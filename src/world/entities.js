@@ -227,6 +227,7 @@ export async function buildVelmoraWorld(scene, physics, assetManager, qualityMan
     return mesh;
   }
 
+  const rockShadowGeo = new THREE.IcosahedronGeometry(1,1);
   function placeBoulder(parent, x, z, scale = 1.0, rotY = 0, addCollider = true, id = '') {
     const gy = sampleValleyHeight(x, z);
     if (boulderGltf) {
@@ -234,8 +235,20 @@ export async function buildVelmoraWorld(scene, physics, assetManager, qualityMan
       b.scale.setScalar(scale);
       b.position.set(x, gy - 0.18 * scale, z);
       b.rotation.y = rotY;
-      b.traverse((c) => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; } });
+      b.traverse((c) => { if (c.isMesh) { c.castShadow = false; c.receiveShadow = true; } });
       parent.add(b);
+      b.updateWorldMatrix(true,true);
+      const bounds=new THREE.Box3().setFromObject(b);
+      if(!bounds.isEmpty()){
+        const center=bounds.getCenter(new THREE.Vector3());
+        const size=bounds.getSize(new THREE.Vector3());
+        const proxy=new THREE.Mesh(rockShadowGeo,lanternShadowMat);
+        proxy.name='boulder_shadow_proxy';
+        proxy.position.copy(parent.worldToLocal(center));
+        proxy.scale.copy(size.multiplyScalar(0.47));
+        proxy.castShadow=true;
+        parent.add(proxy);
+      }
     } else {
       const m = new THREE.Mesh(new THREE.DodecahedronGeometry(scale * 1.1, 1), rockMat);
       m.position.set(x, gy + scale * 0.4, z);
