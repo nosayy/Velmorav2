@@ -14,6 +14,7 @@ export class InputRouter {
   }
 
   setGameplayActive(active) {
+    if (this._active !== !!active) this.gamepad.reset();
     this._active = !!active;
     this.keyboard.setEnabled(active);
     this.touch.setVisible(active && this.isTouchDevice);
