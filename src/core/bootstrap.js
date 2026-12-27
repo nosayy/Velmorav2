@@ -7,7 +7,7 @@ import { FixedLoop } from './loop.js?v=025';
 import { QualityManager } from '../render/quality.js';
 import { createRenderer } from '../render/renderer.js';
 import { createGpuTimer } from '../render/gpu-timer.js';
-import { setupLighting } from '../render/lighting.js?v=019';
+import { setupLighting } from '../render/lighting.js?v=028';
 import { AssetManager } from '../render/assets.js';
 import { PhysicsWorld } from '../physics/world.js?v=025qa20';
 import { createCharacterRig } from '../player/animation.js?v=025qa5';
@@ -817,7 +817,7 @@ async function boot() {
       };
       return {checks,warnings,visited:[...checkpoints.visited],activeCheckpoint:checkpoints.getActive()?.id||null,sequenceGaps:['campLogRead','riverCrossed','gorgeReached','bridgeLowered','shelterReached'].filter((k,i,a)=>!q[k]&&a.slice(i+1).some(next=>q[next])),counterweight:{collected:!!w.counterweightCollected,loaded:!!w.counterweightLoaded,inInventory:inventory.hasItem('counterweight')}};
     }
-    const shaderWarmup={status:'pending',durationMs:0,error:null};
+    const shaderWarmup={status:'pending',durationMs:0,error:null,environment:'pending'};
     const selfTestResults=runSelfTests();
     window.VELMORA_DEBUG = {
       getState: () => ({
@@ -849,7 +849,7 @@ async function boot() {
           checks:{finitePosition:[player.pos.x,player.pos.y,player.pos.z].every(Number.isFinite),healthInRange:Number.isFinite(player.health)&&player.health>=0&&player.health<=100,joltActive:physics.backend==='jolt',bridgeFlagMatches:quests.flags.bridgeLowered===!!world.state.bridgeLowered,chapterPrerequisites:!quests.flags.chapter1Complete||quests.flags.shelterReached}
         },
         version: CONFIG.version,
-        build: '027',
+        build: '028',
         shaderWarmup:{...shaderWarmup},
         physicsBackend: physics.backend,
         qaOverlayEnabled:!!qaOverlay?.visible,
@@ -906,6 +906,10 @@ async function boot() {
       if(!on)physics.qaRays=[];
     }
     setProgress(94, loc.locale === 'sk' ? 'Príprava grafických shaderov...' : 'Preparing graphics shaders...');
+    let environmentTimer;
+    try {
+      shaderWarmup.environment=await Promise.race([lighting.environmentReady,new Promise(resolve=>{environmentTimer=setTimeout(()=>resolve('timeout'),5000);})]);
+    }finally{clearTimeout(environmentTimer);}
     const warmupStarted=performance.now();
     let warmupTimer;
     try {
