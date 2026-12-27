@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { CONFIG } from './config.js';
-import { EventBus } from './events.js';
+import { EventBus } from './events.js?v=025qa';
 import { FixedLoop } from './loop.js?v=025';
 import { QualityManager } from '../render/quality.js';
 import { createRenderer } from '../render/renderer.js';
@@ -32,6 +32,10 @@ const START_POS = { x: 0, y: sampleValleyHeight(0, 6.2), z: 6.2 };
 
 async function boot() {
   const events = new EventBus();
+  const runtimeErrors=[];
+  const captureError=(type,message)=>{runtimeErrors.push({type,atMs:Math.round(performance.now()),message:String(message||'Unknown error').slice(0,500)});if(runtimeErrors.length>40)runtimeErrors.shift();};
+  window.addEventListener('error',e=>captureError('error',e.message||e.target?.tagName),true);
+  window.addEventListener('unhandledrejection',e=>captureError('promise',e.reason?.message||e.reason));
   const saveStore = new SaveStore();
   const settings = saveStore.loadSettings();
   const loc = new Localization(settings.locale);
@@ -427,7 +431,22 @@ async function boot() {
       if (transport.isHost) {
         transport.sendSnapshot({
           worldState: world.state,
-          questFlags: quests.serialize(),
+          gameplayQA:{
+          objective:quests.getCurrentObjectiveKey(),
+          inventory:inventory.serialize(),
+          downed:!!player.downed,
+          groundY:Number.isFinite(player.groundY)?player.groundY:null,
+          yaw:player.yaw,
+          context:[latestContext?.slotA,latestContext?.slotB].map(s=>s?{kind:s.kind,targetId:s.target?.id||null}:null),
+          saveExists:saveStore.hasCampaignSave(),
+          network:{status:transport.status,connected:transport.connected,isHost:transport.isHost},
+          eventCounts:{...events.qaCounts},
+          recentEvents:events.qaHistory.slice(),
+          listenerErrors:events.qaErrors.slice(),
+          runtimeErrors:runtimeErrors.slice(),
+          checks:{finitePosition:[player.pos.x,player.pos.y,player.pos.z].every(Number.isFinite),healthInRange:Number.isFinite(player.health)&&player.health>=0&&player.health<=100,joltActive:physics.backend==='jolt',bridgeFlagMatches:quests.flags.bridgeLowered===!!world.state.bridgeLowered,chapterPrerequisites:!quests.flags.chapter1Complete||quests.flags.shelterReached}
+        },
+        questFlags: quests.serialize(),
           checkpointId: checkpoints.activeId
         });
       }
@@ -749,7 +768,7 @@ async function boot() {
     window.VELMORA_DEBUG = {
       getState: () => ({
         version: CONFIG.version,
-        build: '025',
+        build: '025-QA1',
         physicsBackend: physics.backend,
         mode,
         activeSector,
