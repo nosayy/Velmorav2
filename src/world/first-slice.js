@@ -34,5 +34,15 @@ export function buildFirstSlice(scene,physics){
   technician.position.set(35,sampleChapterHeight(35,-134)+.45,-134);group.add(technician);
   const water=new THREE.Mesh(new THREE.PlaneGeometry(19,6),new THREE.MeshStandardMaterial({color:0x416d80,transparent:true,opacity:.65,roughness:.35,depthWrite:false}));
   water.name='station_water_visual';water.rotation.x=-Math.PI/2;water.position.set(35,sampleChapterHeight(35,-130)+.25,-130);group.add(water);
-  return {group,technician,water};
+  const initialWaterY=water.position.y;
+  const initialTechnician=technician.position.clone();
+  function syncProgress(progress){
+    const state=progress.snapshot();
+    water.position.y=initialWaterY-(1-state.waterLevel)*.8;
+    water.visible=state.waterLevel>.01;
+    const rescued=Object.hasOwn(state.missions,'rescue');
+    technician.position.copy(initialTechnician);
+    if(rescued){technician.position.set(35,sampleChapterHeight(35,-125),-125);}
+  }
+  return {group,technician,water,syncProgress};
 }
