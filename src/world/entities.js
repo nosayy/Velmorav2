@@ -262,11 +262,30 @@ export async function buildVelmoraWorld(scene, physics, assetManager, qualityMan
   physics.addStaticBox({ id: 'camp_tent', cx: -5.2, cy: tentGround + h/2, cz: 4.5, hx: w, hy: h/2, hz: d, tag: 'tent' });
 
   // Expedition supply table & radio relay unit
-  addSolidBox(secCamp, { id: 'camp_table', x: 3.9, y: sampleValleyHeight(3.9, 1.8) + 0.45, z: 1.8, w: 2.4, h: 0.9, d: 1.15, mat: woodMat });
+  const tableY = sampleValleyHeight(3.9, 1.8);
+  addSolidBox(secCamp, { id: 'camp_table', x: 3.9, y: tableY + 0.45, z: 1.8, w: 2.4, h: 0.9, d: 1.15, mat: woodMat }).visible = false;
+  addSolidBox(secCamp, { x: 3.9, y: tableY + 0.85, z: 1.8, w: 2.4, h: 0.1, d: 1.15, mat: woodMat, collider: false });
+  for (const dx of [-1.03,1.03]) for (const dz of [-0.43,0.43]) {
+    addSolidBox(secCamp, { x: 3.9+dx, y: tableY+0.4, z: 1.8+dz, w: 0.12, h: 0.8, d: 0.12, mat: steelMat, collider: false });
+  }
+  for (const dz of [-0.43,0.43]) {
+    addSolidBox(secCamp, { x: 3.9, y: tableY+0.23, z: 1.8+dz, w: 2.06, h: 0.07, d: 0.07, mat: steelMat, collider: false });
+  }
   const radioBox = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.42, 0.42), steelMat);
   radioBox.position.set(3.9, sampleValleyHeight(3.9, 1.8) + 1.11, 1.8);
   radioBox.castShadow = true;
   secCamp.add(radioBox);
+  const antenna = new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.022,0.74,8),steelMat);
+  antenna.position.set(3.65,tableY+1.68,1.66);
+  antenna.rotation.z = 0.12;
+  secCamp.add(antenna);
+  const dialMat = new THREE.MeshStandardMaterial({color:0x202426,roughness:0.8});
+  for (const x of [3.76,3.94]) {
+    const dial = new THREE.Mesh(new THREE.CylinderGeometry(0.065,0.065,0.045,12),dialMat);
+    dial.rotation.x = Math.PI/2;
+    dial.position.set(x,tableY+1.06,2.035);
+    secCamp.add(dial);
+  }
   const radioLed = new THREE.Mesh(
     new THREE.SphereGeometry(0.045, 8, 8),
     new THREE.MeshBasicMaterial({ color: 0xffb347 })
