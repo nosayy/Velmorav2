@@ -4,6 +4,7 @@ import { EventBus } from './events.js';
 import { FixedLoop } from './loop.js';
 import { QualityManager } from '../render/quality.js';
 import { createRenderer } from '../render/renderer.js';
+import { createGpuTimer } from '../render/gpu-timer.js';
 import { setupLighting } from '../render/lighting.js';
 import { AssetManager } from '../render/assets.js';
 import { PhysicsWorld } from '../physics/world.js';
@@ -88,6 +89,8 @@ async function boot() {
     const quality = new QualityManager(settings.quality);
     rendererWrap = createRenderer(viewportEl, quality);
     const { renderer, canvas } = rendererWrap;
+    const gpuTimer=createGpuTimer(renderer.getContext());
+    const renderMeasured=()=>{gpuTimer.begin();try{renderer.render(scene,camera);}finally{gpuTimer.end();}};
 
     scene = new THREE.Scene();
     camera = new THREE.PerspectiveCamera(
@@ -661,7 +664,7 @@ async function boot() {
           camCtrl.update(dt, START_POS, { simTime });
           world.update(dt, simTime, START_POS);
           lighting.update(dt, START_POS, simTime);
-          renderer.render(scene, camera);
+          renderMeasured();
           return;
         }
 
@@ -720,7 +723,7 @@ async function boot() {
           if(Math.abs(previousRatio-quality.getEffectivePixelRatio())>0.001) rendererWrap.applySize();
         }
 
-        renderer.render(scene, camera);
+        renderMeasured();
       }
     });
 
@@ -759,6 +762,7 @@ async function boot() {
         adaptiveScale: quality.adaptiveScale,
         topSceneMeshes: inspectMeshes(),
         timing: {...loop.metrics},
+        gpu: gpuTimer.getStats(),
         softwareRenderer: rendererWrap.isSoftwareGl,
         viewport: { width: canvas.width, height: canvas.height, pixelRatio: renderer.getPixelRatio() },
         render: { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures },
