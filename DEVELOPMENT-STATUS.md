@@ -1,0 +1,2 @@
+# Development status
+Static audit: AUDIT.md. Imported modular prototype and human GLBs present. Runtime acceptance pending. Current priority: P0 physics/traversal and saves, then P1 animation/camera, networking and world visuals. No chapter expansion until first slice is playable end-to-end. Maintain this file with commit SHA, actual tests, device, known bugs and next task. Do not mark stages complete from syntax checks alone.
