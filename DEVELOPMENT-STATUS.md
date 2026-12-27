@@ -53,3 +53,6 @@ QA20 device report: Extreme, camp, 60 FPS estimate, 319 samples over 5.7 s, p95 
 
 ## BUILD 027
 Original log retained nearby; interim irregular wood-material distant mesh switches at 51.75m outward / 38.25m inward. Ferns culled beyond 46m and restored within 38m. Existing collision and shadow proxies unchanged. Distance measured from player, not camera; visual transitions and device performance unverified. Authored textured reduced log LOD remains preferred.
+
+## BUILD 028
+HDRI/PMREM readiness is awaited before shader precompile (bounded asynchronous 5 s wait). Skip directional shadow refresh scheduling when shadows disabled; Extreme shadow cadence and lighting appearance unchanged. Late HDRI completion after timeout may still trigger compilation. No measured gain or runtime acceptance yet.
