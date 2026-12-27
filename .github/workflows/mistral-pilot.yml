@@ -1,0 +1,29 @@
+name: Mistral pilot
+on:
+  push:
+    branches: [ai/gemini-pilot]
+    paths: ['.github/workflows/mistral-pilot.yml']
+  workflow_dispatch:
+permissions: {}
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify model catalog without inference
+        env:
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import os,json,urllib.request,urllib.error
+          key=os.environ.get("MISTRAL_API_KEY")
+          if not key: raise SystemExit("Missing MISTRAL_API_KEY")
+          req=urllib.request.Request("https://api.mistral.ai/v1/models",headers={"Authorization":"Bearer "+key})
+          try:
+              with urllib.request.urlopen(req,timeout=30) as r: result=json.load(r)
+          except urllib.error.HTTPError as e: raise SystemExit("Mistral HTTP "+str(e.code))
+          models=[m["id"] for m in result.get("data",[]) if "id" in m]
+          if not models: raise SystemExit("Empty model catalog")
+          print("Available models:",len(models))
+          print("Coding candidates:",[m for m in models if "code" in m.lower() or "devstral" in m.lower()])
+          PY
