@@ -1,4 +1,4 @@
-import {RopeTraversal} from './rope-traversal.js?v=047';
+import {RopeTraversal} from './rope-traversal.js?v=048';
 import { CONFIG } from '../core/config.js';
 import { clearApproach, supported, findValidatedLedge, hasHeadroomClearance } from '../physics/queries.js?v=044';
 

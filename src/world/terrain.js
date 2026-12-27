@@ -28,7 +28,11 @@ export function sampleChapterHeight(x,z){
   const millEdge=Math.max(Math.abs(x+46)-30,Math.abs(z+196)-23);
   h=1+(h-1)*smooth(millEdge/10);
   const quarryEdge=Math.max(Math.abs(x-34)-24,Math.abs(z+249)-24);
-  return 6+(h-6)*smooth(quarryEdge/10);
+  h=6+(h-6)*smooth(quarryEdge/10);
+  const gorgeEdge=Math.max(Math.abs(x)-38,Math.abs(z+325)-24);
+  h=4+(h-4)*smooth(gorgeEdge/10);
+  const cut=(1-smooth((Math.abs(z+325)-11)/2))*(1-smooth((Math.abs(x)-32)/8));
+  return h-26*cut;
 }
 // Shared vertex data for future render mesh and Jolt collider. No quality-dependent physics.
 export function buildChapterTerrainGrid(step=2){

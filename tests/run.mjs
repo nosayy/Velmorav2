@@ -187,3 +187,25 @@ assert(!slice.interact('ridge_survey',{x:40,y:6,z:-247},{lineOfSight:true}),'rid
 slice.ropeDescentReady=true;
 assert(slice.interact('quarry_survey',{x:37,y:6.02,z:-256.5},{lineOfSight:true}),'actual descent unlocks quarry evidence');
 assert(store.saveFirstSlice(slice)&&store.loadFirstSlice()?.graph.completed.get('ridge_crossing')==='rope_descent','ridge route persists in existing save');
+
+const {BridgeMechanism}=await import('../src/game/bridge-mechanism.js');
+const bridge48=new BridgeMechanism();
+assert(!bridge48.start('cart')&&!bridge48.hook()&&!bridge48.release(),'bridge requires secured brake');
+assert(bridge48.pin()&&!bridge48.pin(),'brake locks once');
+assert(!bridge48.start('pulley')&&bridge48.hook()&&bridge48.start('pulley'),'pulley needs anchored line');
+assert(!bridge48.start('cart'),'bridge solution cannot switch during load movement');
+bridge48.tick(.1,{pulleyNearby:false,moveWeight:()=>true});assert(bridge48.travel===0,'leaving pulley pauses load');
+bridge48.tick(.1,{pulleyNearby:true,moveWeight:()=>false});assert(bridge48.blocked&&bridge48.travel===0,'blocked rail cannot advance state');
+for(let i=0;i<100;i++)bridge48.tick(.1,{pulleyNearby:true,moveWeight:()=>true});
+assert(bridge48.travel===1&&bridge48.release()&&!bridge48.release(),'only docked load permits lowering');
+bridge48.tick(.1,{moveDeck:()=>false});assert(bridge48.lower===0&&!bridge48.locked,'obstructed bridge stays closed');
+for(let i=0;i<30;i++)bridge48.tick(.1,{moveDeck:()=>true});
+assert(bridge48.locked&&bridge48.lower===1,'bridge locks only when fully horizontal');
+bridge48.observe({x:0,y:4.18,z:-338.2},true);assert(bridge48.crossStage===0,'far bank alone cannot validate crossing');
+for(const z of [-311.8,-325,-338.2])bridge48.observe({x:0,y:4.18,z},true);
+assert(bridge48.crossStage===3,'ordered grounded crossing required');
+assert(!slice.interact('gorge_cross_cart',{x:0,y:4.02,z:-340},{lineOfSight:true}),'bridge mission rejects bypass');
+assert(slice.markBridgeApproach({x:0,y:4.02,z:-304}),'bridge approach persists only after ridge');
+slice.bridgeRouteReady='cart';
+assert(slice.interact('gorge_cross_cart',{x:0,y:4.02,z:-340},{lineOfSight:true}),'crossing proof authorizes specific route');
+assert(store.saveFirstSlice(slice)&&store.loadFirstSlice()?.graph.completed.get('bridge_crossing')==='cart'&&store.loadFirstSlice()?.bridgeApproach,'bridge route and checkpoint save round trip');

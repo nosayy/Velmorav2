@@ -155,6 +155,28 @@ async function chapter(browser,avatar) {
       walk(54,-256);walk(34,-255.85);
       if(runQA.state().gameplayQA.context[0]?.targetId==='quarry_rope_bottom')throw Error('Unsecured return rope available');
     }
+    // Sector F: real approach, brake, physical rail load or fixed pulley, lower and cross.
+    walk(40,-266);walk(24,-284);walk(12,-297);walk(0,-304);
+    if(!world.progress.bridgeApproach)throw Error('Missing bridge approach checkpoint');
+    if(world.bridge.machine.locked)throw Error('Bridge already open');
+    walk(4,-303.6);use('gorge_brake');
+    if(avatar==='mara'){
+      walk(-7,-304);walk(-7,-308.7);walk(-11,-308.7);use('gorge_cart');
+      for(let i=0;i<850&&world.bridge.machine.travel<1;i++){
+        const w=world.bridge.weight.entry,dx=w.cx-player.pos.x,dz=-308.7-player.pos.z;
+        runQA.inputRouter.sample=()=>({moveX:Math.max(-1,Math.min(1,dx*1.6)),moveY:Math.max(-1,Math.min(1,-dz*1.6)),sprint:true});
+        tick();
+      }
+      runQA.inputRouter.sample=()=>({moveX:0,moveY:0});tick(15);
+    }else{
+      walk(-11,-304.6);use('gorge_hook');walk(-9.4,-303.6);walk(-9.4,-301.2);walk(-11,-301.2);use('gorge_pulley');tick(500);
+    }
+    if(world.bridge.machine.travel!==1)throw Error('Weight not loaded '+JSON.stringify([world.bridge.machine,player.pos,world.bridge.weight.entry.cx]));
+    walk(4,-307.6);use('gorge_release');tick(200);
+    if(!world.bridge.machine.locked||physics.staticBoxes.find(b=>b.id==='gorge_gate_start').active)throw Error('Bridge did not lock');
+    walk(0,-309.5);walk(0,-325);walk(0,-340);
+    if(world.bridge.machine.crossStage!==3)throw Error('Physical crossing not tracked '+JSON.stringify(world.bridge.machine));
+    use(avatar==='mara'?'gorge_cross_cart':'gorge_cross_pulley');
     return [physics.backend,world.progress.snapshot()];
   },avatar);
   console.log(avatar,result);
@@ -162,6 +184,7 @@ async function chapter(browser,avatar) {
   assert.equal(result[1].missions.rescue,'safe_bank');
   assert.equal(result[1].missions.sawmill_evidence,avatar==='mara'?'exterior_cache':'office');
   assert.equal(result[1].missions.ridge_crossing,avatar==='mara'?'rope_descent':'ridge');
+  assert.equal(result[1].missions.bridge_crossing,avatar==='mara'?'cart':'pulley');
   await page.reload();
   await page.waitForFunction(()=>window.runQA);
   await setup(true);
@@ -169,9 +192,13 @@ async function chapter(browser,avatar) {
   assert.equal(await page.evaluate(()=>runQA.world.progress.millApproach),true);
   assert.equal(await page.evaluate(()=>runQA.world.progress.graph.completed.get('sawmill_evidence')),avatar==='mara'?'exterior_cache':'office');
   assert.equal(await page.evaluate(()=>runQA.world.progress.graph.completed.get('ridge_crossing')),avatar==='mara'?'rope_descent':'ridge');
+  assert.equal(await page.evaluate(()=>runQA.world.progress.graph.completed.get('bridge_crossing')),avatar==='mara'?'cart':'pulley');
+  assert.equal(await page.evaluate(()=>runQA.world.bridge.machine.locked),true);
+  assert.equal(await page.evaluate(()=>runQA.world.progress.bridgeApproach),true);
   assert.equal(await page.evaluate(()=>localStorage.getItem('velmora_campaign_save_v1')),'legacy-sentinel');
   if(avatar==='mara')await page.evaluate(()=>{
     const {walk,tick,use,player,traversal,inputRouter}=runQA;
+    player.teleport(37,6.12,-256.5);tick(15);
     walk(34,-255.85);use('quarry_rope_bottom');
     inputRouter.sample=()=>({moveX:0,moveY:1});tick(650);
     if(traversal.rope.endpoint!=='top')throw Error('Saved rope shortcut ascent failed '+JSON.stringify(player.pos));

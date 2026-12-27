@@ -40,3 +40,6 @@ Blocks 08/09 progressed: static authored obstacle detour, last-known position an
 
 ## 047 checkpoint
 Block 06 partial (reusable solo fixed-rope attach, reversible descent/climb, stop, swept motion, endpoint release and checkpoint recovery). Block 10 partial (sector E ridge and quarry, three authored mantles, independent ridge vs rope evidence and persistent route checkpoint, return shortcut). Both alternate A–E routes passed browser and actual Jolt tests. Co-op ownership, final rope/character animation, optional recorder and full art are open. Next coherent implementation is the F bridge weight/brake/pulley state and physics; keep G/H and chapter release gates separate.
+
+## 048 checkpoint
+Block 10 partial: F gorge geometry, physical guided cart/pulley load, brake ordering, rotating collision deck, release gates, ordered physical crossing, safe checkpoint and durable route restored. Both A–F paths and original campaign verified. Not a full constraint solver or co-op. Next block 11: G rockfall warning/shelter, optional recorder effect; then H intake water routing and player-controlled chapter exit. Do not equate six playable greybox sectors with final chapter acceptance.
