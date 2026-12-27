@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { CONFIG } from './config.js';
 import { EventBus } from './events.js';
-import { FixedLoop } from './loop.js?v=024';
+import { FixedLoop } from './loop.js?v=025';
 import { QualityManager } from '../render/quality.js';
 import { createRenderer } from '../render/renderer.js';
 import { createGpuTimer } from '../render/gpu-timer.js';
@@ -569,6 +569,7 @@ async function boot() {
 
     // Main Fixed-Timestep Loop
     loop = new FixedLoop({
+      isBenchmarkActive:()=>mode==='playing',
       onFixed(dt, simTime) {
         if (mode !== 'playing') return;
 
@@ -748,7 +749,7 @@ async function boot() {
     window.VELMORA_DEBUG = {
       getState: () => ({
         version: CONFIG.version,
-        build: '024',
+        build: '025',
         physicsBackend: physics.backend,
         mode,
         activeSector,
