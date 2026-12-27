@@ -1,5 +1,5 @@
 import { TestDriver } from '../qa/test-driver.js?v=025qa18';
-import { runSelfTests } from '../qa/self-tests.js?v=025qa19';
+import { runSelfTests } from '../qa/self-tests.js?v=032';
 import * as THREE from 'three';
 import { CONFIG } from './config.js';
 import { EventBus } from './events.js?v=025qa';
@@ -19,7 +19,7 @@ import { WorldStreaming } from '../world/streaming.js';
 import { InteractionResolver } from '../world/interactions.js';
 import { buildVelmoraWorld, sampleValleyHeight } from '../world/entities.js?v=029';
 import { Localization, StorySystem } from '../game/story.js';
-import { QuestSystem } from '../game/quests.js';
+import { QuestSystem } from '../game/quests.js?v=032';
 import { InventorySystem } from '../game/inventory.js';
 import { CheckpointSystem } from '../game/checkpoints.js';
 import { CombatHazardSystem } from '../game/combat.js';
@@ -197,6 +197,10 @@ async function boot() {
         camCtrl.addShake(0.45);
       },
       onChapterComplete() {
+        if(!quests.canCompleteChapter()){
+          ui.showToast(loc.t(quests.getCurrentObjectiveKey()),4);
+          return;
+        }
         quests.setFlag('chapter1Complete', true);
         mode = 'chapter_done';
         loop.setPaused(true);
@@ -849,7 +853,7 @@ async function boot() {
           checks:{finitePosition:[player.pos.x,player.pos.y,player.pos.z].every(Number.isFinite),healthInRange:Number.isFinite(player.health)&&player.health>=0&&player.health<=100,joltActive:physics.backend==='jolt',bridgeFlagMatches:quests.flags.bridgeLowered===!!world.state.bridgeLowered,chapterPrerequisites:!quests.flags.chapter1Complete||quests.flags.shelterReached}
         },
         version: CONFIG.version,
-        build: '031',
+        build: '032',
         shaderWarmup:{...shaderWarmup},
         physicsBackend: physics.backend,
         qaOverlayEnabled:!!qaOverlay?.visible,
