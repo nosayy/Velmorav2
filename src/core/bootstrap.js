@@ -433,26 +433,6 @@ async function boot() {
       if (transport.isHost) {
         transport.sendSnapshot({
           worldState: world.state,
-          gameplayQA:{
-          actions:actionQA,
-          velocity:{x:player.vel.x,y:player.vel.y,z:player.vel.z},
-          jumpBuffer:player.jumpBufferTimer,
-          coyoteTimer:player.coyoteTimer,
-          crouchIntent:player.crouchIntent,
-          objective:quests.getCurrentObjectiveKey(),
-          inventory:inventory.serialize(),
-          downed:!!player.downed,
-          groundY:Number.isFinite(player.groundY)?player.groundY:null,
-          yaw:player.yaw,
-          context:[latestContext?.slotA,latestContext?.slotB].map(s=>s?{kind:s.kind,targetId:s.target?.id||null}:null),
-          saveExists:saveStore.hasCampaignSave(),
-          network:{status:transport.status,connected:transport.connected,isHost:transport.isHost},
-          eventCounts:{...events.qaCounts},
-          recentEvents:events.qaHistory.slice(),
-          listenerErrors:events.qaErrors.slice(),
-          runtimeErrors:runtimeErrors.slice(),
-          checks:{finitePosition:[player.pos.x,player.pos.y,player.pos.z].every(Number.isFinite),healthInRange:Number.isFinite(player.health)&&player.health>=0&&player.health<=100,joltActive:physics.backend==='jolt',bridgeFlagMatches:quests.flags.bridgeLowered===!!world.state.bridgeLowered,chapterPrerequisites:!quests.flags.chapter1Complete||quests.flags.shelterReached}
-        },
         questFlags: quests.serialize(),
           checkpointId: checkpoints.activeId
         });
@@ -593,6 +573,8 @@ async function boot() {
       }
     });
 
+    const movementQA={blockedSeconds:0,blockedEpisodes:0,invalidSamples:0,jumpUnconfirmed:0};
+    let pendingJump=null;
     const actionQA={requests:{slotA:0,slotB:0,jump:0,crouch:0},transitions:{grounded:0,airborne:0,crouch:0,stand:0,traversal:0},recent:[]};
     const recordAction=(entry)=>{actionQA.recent.push({at:Math.round(playSeconds*100)/100,...entry});if(actionQA.recent.length>80)actionQA.recent.shift();};
     // Main Fixed-Timestep Loop
@@ -648,7 +630,13 @@ async function boot() {
         }
 
         for(const [key,pressed] of [['jump',intent.jumpPressed],['crouch',intent.crouchPressed]])if(pressed){actionQA.requests[key]++;recordAction({type:'request',key,...before});}
+        const px=player.pos.x,pz=player.pos.z;
+        if(intent.jumpPressed)pendingJump={remaining:Math.max(.3,CONFIG.player.jumpBufferTime+.1),count:events.qaCounts['player:jump']||0};
         player.update(dt, intent, camCtrl.yaw);
+        if(![player.pos.x,player.pos.y,player.pos.z,player.vel.x,player.vel.y,player.vel.z].every(Number.isFinite))movementQA.invalidSamples++;
+        const blocked=Math.hypot(intent.moveX||0,intent.moveY||0)>.65&&player.grounded&&!player.downed&&traversal.mode==='normal'&&Math.hypot(player.pos.x-px,player.pos.z-pz)<dt*.08;
+        if(blocked){const old=movementQA.blockedSeconds;movementQA.blockedSeconds+=dt;if(old<1.5&&movementQA.blockedSeconds>=1.5){movementQA.blockedEpisodes++;recordAction({type:'warning',key:'movement_blocked',x:player.pos.x,z:player.pos.z});}}else movementQA.blockedSeconds=0;
+        if(pendingJump){if((events.qaCounts['player:jump']||0)>pendingJump.count||before.traversal!==traversal.mode)pendingJump=null;else if((pendingJump.remaining-=dt)<=0){movementQA.jumpUnconfirmed++;recordAction({type:'warning',key:'jump_unconfirmed'});pendingJump=null;}}
         if(before.grounded!==player.grounded){const key=player.grounded?'grounded':'airborne';actionQA.transitions[key]++;recordAction({type:'transition',key});}
         if(before.crouching!==player.crouching){const key=player.crouching?'crouch':'stand';actionQA.transitions[key]++;recordAction({type:'transition',key});}
         if(before.traversal!==traversal.mode){actionQA.transitions.traversal++;recordAction({type:'traversal',from:before.traversal,to:traversal.mode});}
@@ -784,8 +772,29 @@ async function boot() {
     // Read-only runtime inspection hook for QA verification (never alters gameplay)
     window.VELMORA_DEBUG = {
       getState: () => ({
+        gameplayQA:{
+          actions:actionQA,
+          movement:movementQA,
+          velocity:{x:player.vel.x,y:player.vel.y,z:player.vel.z},
+          jumpBuffer:player.jumpBufferTimer,
+          coyoteTimer:player.coyoteTimer,
+          crouchIntent:player.crouchIntent,
+          objective:quests.getCurrentObjectiveKey(),
+          inventory:inventory.serialize(),
+          downed:!!player.downed,
+          groundY:Number.isFinite(player.groundY)?player.groundY:null,
+          yaw:player.yaw,
+          context:[latestContext?.slotA,latestContext?.slotB].map(s=>s?{kind:s.kind,targetId:s.target?.id||null}:null),
+          saveExists:saveStore.hasCampaignSave(),
+          network:{status:transport.status,connected:transport.connected,isHost:transport.isHost},
+          eventCounts:{...events.qaCounts},
+          recentEvents:events.qaHistory.slice(),
+          listenerErrors:events.qaErrors.slice(),
+          runtimeErrors:runtimeErrors.slice(),
+          checks:{finitePosition:[player.pos.x,player.pos.y,player.pos.z].every(Number.isFinite),healthInRange:Number.isFinite(player.health)&&player.health>=0&&player.health<=100,joltActive:physics.backend==='jolt',bridgeFlagMatches:quests.flags.bridgeLowered===!!world.state.bridgeLowered,chapterPrerequisites:!quests.flags.chapter1Complete||quests.flags.shelterReached}
+        },
         version: CONFIG.version,
-        build: '025-QA7',
+        build: '025-QA8',
         physicsBackend: physics.backend,
         qaOverlayEnabled:!!qaOverlay?.visible,
         physicsQA:{character:physics.characterQA||physics.qaCharacter||null,rayCount:physics.qaRayCount||0,recentRays:physics.qaRays||[],standingHeight:CONFIG.player.standingHeight,crouchHeight:CONFIG.player.crouchHeight,stepHeight:CONFIG.player.stepHeight},
