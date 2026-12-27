@@ -17,6 +17,8 @@ export class QualityManager {
     this.presetKey = isSoftwareGl ? 'low' : (CONFIG.qualityProfiles[initialPreset] ? initialPreset : 'high');
     this.adaptiveScale = 1.0;
     this._listeners = new Set();
+    this._fastSamples=0;
+    this.adaptiveChanges=0;
   }
 
   get profile() {
@@ -32,6 +34,7 @@ export class QualityManager {
   setPreset(presetKey) {
     if (!CONFIG.qualityProfiles[presetKey]) return;
     this.presetKey = presetKey;
+    this._fastSamples=0;
     this.adaptiveScale = 1.0;
     for (const fn of this._listeners) fn(this.presetKey, this.profile);
   }
@@ -43,10 +46,14 @@ export class QualityManager {
 
   updateAdaptive(avgFrameMs) {
     if (this.isSoftwareGl) return;
+    if(!Number.isFinite(avgFrameMs)||avgFrameMs<=0)return;
+    this._fastSamples=avgFrameMs<16.9?this._fastSamples+1:0;
+    const before=this.adaptiveScale;
     if (avgFrameMs > 28 && this.adaptiveScale > 0.72) {
       this.adaptiveScale = Math.max(0.72, this.adaptiveScale - 0.05);
-    } else if (avgFrameMs < 15.5 && this.adaptiveScale < 1.0) {
+    } else if (this._fastSamples >= 5 && this.adaptiveScale < 1.0) {
       this.adaptiveScale = Math.min(1.0, this.adaptiveScale + 0.03);
     }
+    if(before!==this.adaptiveScale){this.adaptiveChanges++;this._fastSamples=0;}
   }
 }
