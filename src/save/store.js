@@ -25,10 +25,12 @@ function safeJsonParse(raw) {
 }
 
 export class SaveStore {
+  constructor(storage=null){this.storage=storage;}
+  get backend(){return this.storage||globalThis.localStorage;}
   qa={writes:0,writeFailures:0,lastWrite:null};
   inspectCampaign(){
     try{
-      const raw=localStorage.getItem(CONFIG.saveStorageKey);
+      const raw=this.backend.getItem(CONFIG.saveStorageKey);
       if(!raw)return {status:'missing',...this.qa};
       const parsed=safeJsonParse(raw),d=parsed.value;
       if(!parsed.ok||!d||typeof d!=='object')return {status:'corrupt',...this.qa};
@@ -38,7 +40,7 @@ export class SaveStore {
   }
   loadSettings() {
     try {
-      const raw = localStorage.getItem(CONFIG.settingsStorageKey);
+      const raw = this.backend.getItem(CONFIG.settingsStorageKey);
       if (!raw) return { ...DEFAULT_SETTINGS };
       const parsed = safeJsonParse(raw);
       if (!parsed.ok || typeof parsed.value !== 'object' || !parsed.value) {
@@ -59,7 +61,7 @@ export class SaveStore {
 
   saveSettings(settings) {
     try {
-      localStorage.setItem(CONFIG.settingsStorageKey, JSON.stringify(settings));
+      this.backend.setItem(CONFIG.settingsStorageKey, JSON.stringify(settings));
     } catch (err) {
       console.warn('[SaveStore] Could not save settings:', err?.message);
     }
@@ -91,8 +93,8 @@ export class SaveStore {
 
     try {
       const raw=JSON.stringify(doc);
-      localStorage.setItem(CONFIG.saveStorageKey,raw);
-      this.qa.writes++;this.qa.lastWrite={ok:true,at:Date.now(),readbackMatches:localStorage.getItem(CONFIG.saveStorageKey)===raw};
+      this.backend.setItem(CONFIG.saveStorageKey,raw);
+      this.qa.writes++;this.qa.lastWrite={ok:true,at:Date.now(),readbackMatches:this.backend.getItem(CONFIG.saveStorageKey)===raw};
       return true;
     } catch (err) {
       this.qa.writeFailures++;this.qa.lastWrite={ok:false,at:Date.now(),error:err?.name||'Error'};
@@ -103,12 +105,12 @@ export class SaveStore {
 
   loadCampaign() {
     try {
-      const raw = localStorage.getItem(CONFIG.saveStorageKey);
+      const raw = this.backend.getItem(CONFIG.saveStorageKey);
       if (!raw) return null;
       const parsed = safeJsonParse(raw);
       if (!parsed.ok || !parsed.value || typeof parsed.value !== 'object') {
         console.warn('[SaveStore] Corrupt campaign save detected — recovering safely.');
-        localStorage.removeItem(CONFIG.saveStorageKey);
+        this.backend.removeItem(CONFIG.saveStorageKey);
         return null;
       }
       const d = parsed.value;
@@ -127,7 +129,7 @@ export class SaveStore {
 
   clearCampaign() {
     try {
-      localStorage.removeItem(CONFIG.saveStorageKey);
+      this.backend.removeItem(CONFIG.saveStorageKey);
     } catch {}
   }
 }
