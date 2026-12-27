@@ -13,6 +13,7 @@ export class AssetManager {
 
     this._gltfCache = new Map();
     this._texCache = new Map();
+    this._imageCache = new Map();
     this._hdriCache = new Map();
     this._maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy?.() || 1);
 
@@ -58,26 +59,30 @@ export class AssetManager {
   }
 
   loadTexture(url, { isColor = true, repeatX = 1, repeatY = 1, aniso = this._maxAniso } = {}) {
-    const key = `${url}|${isColor}|${repeatX}|${repeatY}`;
+    const key = `${url}|${isColor}|${repeatX}|${repeatY}|${Math.min(aniso,this._maxAniso)}`;
     if (this._texCache.has(key)) return this._texCache.get(key);
 
-    const p = new Promise((resolve, reject) => {
-      this.texLoader.load(
-        url,
-        (tex) => {
-          tex.wrapS = THREE.RepeatWrapping;
-          tex.wrapT = THREE.RepeatWrapping;
-          tex.repeat.set(repeatX, repeatY);
-          tex.anisotropy = Math.min(aniso, this._maxAniso);
-          tex.colorSpace = isColor ? THREE.SRGBColorSpace : THREE.NoColorSpace;
-          tex.needsUpdate = true;
-          this.registry.push({ url, type: 'texture', status: 'loaded', license: 'CC0 1.0 (Poly Haven)' });
-          resolve(tex);
-        },
-        undefined,
-        () => reject(new Error(`Failed to load texture: ${url}`))
-      );
-    });
+    const sourceKey = `${url}|${isColor}`;
+    if (!this._imageCache.has(sourceKey)) {
+      const source = this.texLoader.loadAsync(url).then(tex=>{
+        tex.colorSpace=isColor?THREE.SRGBColorSpace:THREE.NoColorSpace;
+        this.registry.push({url,type:'texture',status:'loaded',license:'CC0 1.0 (Poly Haven)'});
+        return tex;
+      }).catch(err=>{
+        this._imageCache.delete(sourceKey);
+        this.registry.push({url,type:'texture',status:'failed',error:String(err)});
+        throw err;
+      });
+      this._imageCache.set(sourceKey,source);
+    }
+    const p=this._imageCache.get(sourceKey).then(source=>{
+      const tex=source.clone();
+      tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
+      tex.repeat.set(repeatX,repeatY);
+      tex.anisotropy=Math.min(aniso,this._maxAniso);
+      tex.needsUpdate=true;
+      return tex;
+    }).catch(err=>{this._texCache.delete(key);throw err;});
     this._texCache.set(key, p);
     return p;
   }
@@ -111,6 +116,8 @@ export class AssetManager {
       p.then((t) => t?.dispose?.()).catch(() => {});
     }
     this._texCache.clear();
+    for(const p of this._imageCache.values())p.then(t=>t.dispose()).catch(()=>{});
+    this._imageCache.clear();
     this._gltfCache.clear();
     this._hdriCache.clear();
   }
