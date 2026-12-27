@@ -21,12 +21,12 @@ import { QuestSystem } from '../game/quests.js';
 import { InventorySystem } from '../game/inventory.js';
 import { CheckpointSystem } from '../game/checkpoints.js';
 import { CombatHazardSystem } from '../game/combat.js';
-import { SaveStore } from '../save/store.js';
+import { SaveStore } from '../save/store.js?v=025qa10';
 import { PeerTransport } from '../net/transport.js';
 import { CoopReplication } from '../net/replication.js';
 import { AudioEngine } from '../audio/engine.js';
 import { UIController } from '../ui/hud.js';
-import { installDebugPanel } from '../ui/debug.js?v=025qa9';
+import { installDebugPanel } from '../ui/debug.js?v=025qa10';
 
 const START_POS = { x: 0, y: sampleValleyHeight(0, 6.2), z: 6.2 };
 
@@ -802,7 +802,8 @@ async function boot() {
           groundY:Number.isFinite(player.groundY)?player.groundY:null,
           yaw:player.yaw,
           context:[latestContext?.slotA,latestContext?.slotB].map(s=>s?{kind:s.kind,targetId:s.target?.id||null}:null),
-          saveExists:saveStore.hasCampaignSave(),
+          saveExists:saveStore.inspectCampaign().status==='valid',
+          saveQA:saveStore.inspectCampaign(),
           network:{status:transport.status,connected:transport.connected,isHost:transport.isHost},
           eventCounts:{...events.qaCounts},
           recentEvents:events.qaHistory.slice(),
@@ -811,7 +812,7 @@ async function boot() {
           checks:{finitePosition:[player.pos.x,player.pos.y,player.pos.z].every(Number.isFinite),healthInRange:Number.isFinite(player.health)&&player.health>=0&&player.health<=100,joltActive:physics.backend==='jolt',bridgeFlagMatches:quests.flags.bridgeLowered===!!world.state.bridgeLowered,chapterPrerequisites:!quests.flags.chapter1Complete||quests.flags.shelterReached}
         },
         version: CONFIG.version,
-        build: '025-QA9',
+        build: '025-QA10',
         physicsBackend: physics.backend,
         qaOverlayEnabled:!!qaOverlay?.visible,
         physicsQA:{character:physics.characterQA||physics.qaCharacter||null,rayCount:physics.qaRayCount||0,recentRays:physics.qaRays||[],standingHeight:CONFIG.player.standingHeight,crouchHeight:CONFIG.player.crouchHeight,stepHeight:CONFIG.player.stepHeight},
