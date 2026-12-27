@@ -12,7 +12,12 @@ export class QuestSystem {
     };
   }
 
+  canCompleteChapter() {
+    return ['campLogRead','riverCrossed','gorgeReached','counterweightTaken','bridgeLowered','shelterReached'].every(k=>this.flags[k]===true);
+  }
+
   setFlag(name, value = true) {
+    if(name==='chapter1Complete' && value && !this.canCompleteChapter())return;
     if (this.flags[name] === value) return;
     this.flags[name] = value;
     this.events.emit('quest:updated', { name, value, currentObjectiveKey: this.getCurrentObjectiveKey() });
