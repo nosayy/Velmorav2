@@ -187,6 +187,18 @@ export async function buildVelmoraWorld(scene, physics, assetManager, qualityMan
 
   const practicalLights = [];
   const propLods=[];
+  const foliageLods=[];
+  const distantLogGeo=new THREE.CylinderGeometry(0.44,0.5,1,16,5);
+  distantLogGeo.rotateZ(Math.PI/2);
+  const lp=distantLogGeo.attributes.position;
+  for(let i=0;i<lp.count;i++){
+    const x=lp.getX(i),y=lp.getY(i),z=lp.getZ(i);
+    const angle=Math.atan2(z,y);
+    const k=1+0.07*Math.cos(angle*5+x*8)+0.04*Math.sin(angle*3-x*12);
+    lp.setXYZ(i,x,y*k,z*k);
+  }
+  distantLogGeo.computeVertexNormals();
+
   const distantRockGeo=new THREE.IcosahedronGeometry(1,2);
   const distantLanternGeo=new THREE.CylinderGeometry(0.10,0.14,0.38,12);
   const distantLanternMat=new THREE.MeshStandardMaterial({color:0x92734a,metalness:0.5,roughness:0.6});
@@ -538,6 +550,7 @@ export async function buildVelmoraWorld(scene, physics, assetManager, qualityMan
       fern.rotation.y = rand() * Math.PI * 2;
       fern.traverse(c=>{if(c.isMesh){c.castShadow=false;c.receiveShadow=true;}});
       secForest.add(fern);
+      foliageLods.push({object:fern,x,z,far:false});
     }
   }
 
@@ -606,6 +619,13 @@ export async function buildVelmoraWorld(scene, physics, assetManager, qualityMan
       const geo=new THREE.CylinderGeometry(0.45,0.5,1,10);
       geo.rotateZ(Math.PI/2);
       const proxy=new THREE.Mesh(geo,lanternShadowMat);
+      const distantLog=new THREE.Mesh(distantLogGeo,woodMat);
+      distantLog.name='distant_log_interim';
+      distantLog.position.copy(secForest.worldToLocal(center.clone()));
+      distantLog.scale.copy(size);
+      distantLog.receiveShadow=true;distantLog.visible=false;
+      secForest.add(distantLog);
+      propLods.push({original:log,low:distantLog,distance:45,far:false});
       proxy.name='log_shadow_proxy';
       proxy.position.copy(secForest.worldToLocal(center));
       proxy.scale.copy(size);
@@ -894,6 +914,11 @@ export async function buildVelmoraWorld(scene, physics, assetManager, qualityMan
   ];
 
   function update(dt, simTime, playerPos) {
+    for(const entry of foliageLods){
+      const limit=entry.far?38:46;
+      const far=(entry.x-playerPos.x)**2+(entry.z-playerPos.z)**2>limit*limit;
+      if(far!==entry.far){entry.far=far;entry.object.visible=!far;}
+    }
     for(const entry of propLods){
       entry.low.getWorldPosition(lodCenter);
       const distance=Math.hypot(lodCenter.x-playerPos.x,lodCenter.y-playerPos.y,lodCenter.z-playerPos.z);
@@ -997,6 +1022,7 @@ export async function buildVelmoraWorld(scene, physics, assetManager, qualityMan
     syncVisualState,
     update,
     dispose() {
+      distantLogGeo.dispose();
       distantRockGeo.dispose();distantLanternGeo.dispose();distantLanternMat.dispose();
       terrainGeo.dispose();
       groundMat.dispose();
