@@ -65,3 +65,6 @@ Compact default debug view and clipboard summary; full JSON export retained. Vis
 
 ## BUILD 031
 Preserve positive vertical velocity in Jolt supported-state idle correction. Record last 32 raw support transitions with position, requested/actual vertical velocity and normal. This is a narrow defensive fix and diagnostic step; terrain contact oscillation root cause remains unverified. Existing StickToFloor settings unchanged. Mobile regression pending.
+
+## BUILD 032
+Chapter completion requires all six objective flags. Free exploration remains possible; incomplete chapter exit shows current objective. Two isolated quest regression tests added. Existing save restoration and co-op consistency still require separate validation. CI and runtime pending.
