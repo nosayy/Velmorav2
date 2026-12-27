@@ -1,7 +1,7 @@
 # VELMORA V2 — mandatory AI development instructions
 
 ## Mission
-Repository: nosayy/Velmorav2. Replace the existing SOLARIS: The Obsidian Vault arcade concept with VELMORA, an original cinematic third-person action adventure. Reference Tomb Raider (2013), Rise of the Tomb Raider and Uncharted for pacing, traversal, camera and environmental storytelling, never copy protected characters, maps, assets or stories. Target campaign 8–12 hours; first milestone is a polished 20–30 minute story-driven vertical slice, not a finished campaign. Quality before feature count.
+Repository: nosayy/Velmorav2. Replace the existing SOLARIS: The Obsidian Vault arcade concept with VELMORA, an original cinematic third-person action adventure. Reference Tomb Raider (2013), Rise of the Tomb Raider and Uncharted for pacing, traversal, camera and environmental storytelling, never copy protected characters, maps, assets or stories. Target campaign 8–12 hours; first milestone is a polished 45-minute first chapter (one map with multiple sectors), not a finished campaign. Quality before feature count.
 
 ## Audit before edits
 Read this file, README, all source files and existing design/test records. Historical SOLARIS entry point loaded root scripts; current active entry point is index.html -> src/core/bootstrap.js and modular src tree. Do not confuse legacy files with active runtime. Historical game had three hearts, three seals, twelve relics, timer, replay screen, five action buttons, procedural character and magical disc/tether/bridges. These are legacy arcade mechanics, not the desired design. Preserve useful camera, collision, material and networking code only where verified. game.js and world.js are oversized; split responsibilities. Existing best-time/audio storage is not campaign persistence. Static review is not gameplay verification.
@@ -36,10 +36,13 @@ Target POCO X7 Pro 12 GB RAM, stable 60 FPS at suitable settings; higher refresh
 8. Co-op integration and two-client tests.
 9. Optimization, regression tests and deployment checks.
 10. Expand campaign in coherent chapters.
-First slice should be 20–30 minutes of meaningful gameplay, measured in playtests, not padded. Do not claim AAA parity or a complete campaign before evidence.
+First chapter should target 45 minutes of meaningful gameplay, measured in playtests, not padded. Do not claim AAA parity or a complete campaign before evidence.
 
 ## Mandatory workflow
 Work in largest feasible coherent blocks, but finish and verify dependencies before adding more mechanics. Inspect current branch, code and CI before editing. Preserve working features, use safe commits, document changes and tests, fix regressions, report actual completed work and blockers. Do not claim a test, commit or deployment happened without evidence. Do not merely recolor SOLARIS. Do not generate all mechanics as shallow placeholders. If a realistic asset is unavailable, record the blocker and use a clearly labeled temporary development asset only. Ask whether a change would feel natural in a modern cinematic adventure; if not, redesign it. Do not silently change approved design constraints.
 
 ## Current mandatory stabilization gate
-Read AUDIT.md and DEVELOPMENT-STATUS.md before any change. Resolve documented P0 issues first; preserve existing Rocketbox rig/animation pipeline and Jolt. No new chapters until first slice runtime acceptance. Update status with evidence, not assumptions. Read all design documents as relevant; never overwrite newer owner changes. Do not silently fall back from Jolt in release.
+Read AUDIT.md and DEVELOPMENT-STATUS.md before any change. Resolve documented P0 issues first; preserve existing Rocketbox rig/animation pipeline and Jolt. No new chapters until first chapter runtime acceptance. Update status with evidence, not assumptions. Read all design documents as relevant; never overwrite newer owner changes. Do not silently fall back from Jolt in release.
+
+## Chapter 01 redesign gate (2026-12-27)
+Read AUDIT-2026-12-27.md, AUDIT-INTEGRATION.md, MECHANICS-MATRIX.md, GAMEPLAY-RESEARCH.md, CHAPTER-01-REDESIGN.md and IMPLEMENTATION-PLAN.md. The latter defines current implementation order; older sequences are historical. Finish Gate 0 and record evidence before gameplay changes. Chapter 1 is one map targeting 45 minutes; entire campaign 8–12 hours. Proposed 320 x 480 m bounds and eight sectors require blockout validation. No filler, mandatory waiting or artificial slowing. Preserve protagonist rig, movement and animation reserved for separate work; coordinate necessary physics interfaces without altering reserved work. Record every block in DEVELOPMENT-STATUS.md.
