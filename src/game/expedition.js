@@ -124,7 +124,7 @@ export function createExpedition({quests,inventory,world,player,interactions,sto
       else continue;
       break;
     }
-    if(!player.downed&&player.grounded)checkpoints.checkTrigger(player.pos,()=>{save();snapshot();},q);
+    if(!player.downed&&player.grounded)checkpoints.checkTrigger(player.pos,()=>{if(save()===false)return false;snapshot();return true;},q,dt);
   }
   return {act,update,restore,receive,snapshot,get panels(){return panels;},
     request(data){
