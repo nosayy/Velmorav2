@@ -12,6 +12,10 @@ const DEFAULT_SETTINGS = Object.freeze({
   protagonist: 'mara'
 });
 
+function finiteOr(value, fallback) {
+  return typeof value === 'number' && Number.isFinite(value) ? value : fallback;
+}
+
 function safeJsonParse(raw) {
   try {
     return { ok: true, value: JSON.parse(raw) };
@@ -62,16 +66,16 @@ export class SaveStore {
       protagonist: payload.protagonist === 'adam' ? 'adam' : 'mara',
       checkpointId: String(payload.checkpointId || 'cp_camp'),
       player: {
-        x: Number(payload.player?.x) || 0,
-        y: Number(payload.player?.y) || 0,
-        z: Number(payload.player?.z) || 6.2,
-        yaw: Number(payload.player?.yaw) || Math.PI,
-        health: Math.max(10, Math.min(CONFIG.player.maxHealth, Number(payload.player?.health) || CONFIG.player.maxHealth))
+        x: finiteOr(payload.player?.x, 0),
+        y: finiteOr(payload.player?.y, 0),
+        z: finiteOr(payload.player?.z, 6.2),
+        yaw: finiteOr(payload.player?.yaw, Math.PI),
+        health: Math.max(10, Math.min(CONFIG.player.maxHealth, finiteOr(payload.player?.health, CONFIG.player.maxHealth)))
       },
       questFlags: payload.questFlags || {},
       worldState: payload.worldState || {},
       inventory: payload.inventory || { items: [], clues: [] },
-      playSeconds: Math.max(0, Number(payload.playSeconds) || 0)
+      playSeconds: Math.max(0, finiteOr(payload.playSeconds, 0))
     };
 
     try {
@@ -98,7 +102,7 @@ export class SaveStore {
         return null;
       }
       // Migration hook for future schema versions
-      if (!d.player || !Number.isFinite(d.player.x) || !Number.isFinite(d.player.y) || !Number.isFinite(d.player.z)) {
+      if (!d.player || !Number.isFinite(d.player.x) || !Number.isFinite(d.player.y) || !Number.isFinite(d.player.z) || !Number.isFinite(d.player.yaw)) {
         return null;
       }
       return d;
