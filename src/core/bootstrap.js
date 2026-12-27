@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { CONFIG } from './config.js';
 import { EventBus } from './events.js?v=025qa';
 import { FixedLoop } from './loop.js?v=030';
-import { QualityManager } from '../render/quality.js';
+import { QualityManager } from '../render/quality.js?v=035';
 import { createRenderer } from '../render/renderer.js';
 import { createGpuTimer } from '../render/gpu-timer.js';
 import { setupLighting } from '../render/lighting.js?v=028';
@@ -853,7 +853,7 @@ async function boot() {
           checks:{finitePosition:[player.pos.x,player.pos.y,player.pos.z].every(Number.isFinite),healthInRange:Number.isFinite(player.health)&&player.health>=0&&player.health<=100,joltActive:physics.backend==='jolt',bridgeFlagMatches:quests.flags.bridgeLowered===!!world.state.bridgeLowered,chapterPrerequisites:!quests.flags.chapter1Complete||quests.flags.shelterReached}
         },
         version: CONFIG.version,
-        build: '034',
+        build: '035',
         shaderWarmup:{...shaderWarmup},
         physicsBackend: physics.backend,
         qaOverlayEnabled:!!qaOverlay?.visible,
@@ -870,6 +870,7 @@ async function boot() {
         fpsEstimate: Math.round(1000 / Math.max(0.01,loop.getAvgFrameMs())),
         quality: quality.presetKey,
         adaptiveScale: quality.adaptiveScale,
+        adaptiveChanges: quality.adaptiveChanges,
         topSceneMeshes: inspectMeshes(),
         timing: {...loop.metrics},
         benchmark: loop.getBenchmark(),
