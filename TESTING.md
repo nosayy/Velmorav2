@@ -1,0 +1,18 @@
+# Acceptance gates — no false completion
+All tests initially NOT RUN. Record date, commit, environment, steps, actual result and evidence. Static review is not runtime verification. Proposed numerical thresholds are engineering targets, adjust only with documented evidence.
+| Area | Required acceptance |
+|---|---|
+| Boot | Clean load on GitHub Pages subpath; no uncaught errors; missing assets show recoverable error |
+| Character | Real rigged GLB, valid animation clips; walk/run/idle transitions without visible snapping, sliding or broken limbs; no primitive final avatar |
+| Physics | Stable capsule, no tunneling through walls in repeated runs, correct slopes and steps, stable behavior at 30/60/120 render FPS |
+| Jump | Manual jump, grounded checks, believable landing; no infinite jump |
+| Traversal | Ledge/mantle only when reachable and landing clear; blocked headroom prevents standing; cancel/fall safely; repeat each case 10 times |
+| Camera | No wall penetration, stable shoulder framing, smooth recovery, sensitivity settings |
+| Mobile | One joystick + drag + at most two contextual actions; simultaneous touches, cancel, rotation and resume tested |
+| World | Natural connected routes, no floating obstacle course; inspect actual gameplay screenshots from multiple angles |
+| Story | First-time playtest with meaningful objective, clues, puzzle, danger, checkpoint and chapter continuation; record actual duration |
+| Save | Reload after checkpoint; restore quest/inventory/world state; corrupted data handled safely |
+| Co-op | Two independent clients, host/join, shared puzzle, revive, disconnect/reconnect, duplicate event rejection; report network conditions |
+| Performance | Measure frame times and memory on POCO X7 Pro where available; target stable 60 FPS at suitable profile; no invented device results |
+## Evidence
+Run syntax/import checks and automated tests where available; use browser runtime and real devices when accessible. Record screenshots/video and console output where possible. If a test cannot run, mark NOT RUN and explain. A stage is not accepted while critical tests fail or remain unverified. Do not label placeholders as production assets.
