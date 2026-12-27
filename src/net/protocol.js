@@ -41,10 +41,10 @@ export class ProtocolValidator {
     if (!Number.isInteger(seq) || seq < 0) return null;
 
     if (raw.type === 'state') {
-      if (seq <= this._lastStateSeq && this._lastStateSeq - seq < 500) return null;
-      this._lastStateSeq = seq;
+      if (seq <= this._lastStateSeq) return null;
       const p = raw.p;
-      if (!p || typeof p !== 'object') return null;
+      if (!p || typeof p !== 'object' || Array.isArray(p)) return null;
+      this._lastStateSeq = seq;
       return {
         type: 'state',
         seq,
