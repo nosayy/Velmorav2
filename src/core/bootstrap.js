@@ -12,7 +12,7 @@ import { AssetManager } from '../render/assets.js';
 import { PhysicsWorld } from '../physics/world.js?v=031';
 import { createCharacterRig } from '../player/animation.js?v=025qa5';
 import { TraversalSystem } from '../player/traversal.js';
-import { PlayerController } from '../player/controller.js';
+import { PlayerController } from '../player/controller.js?v=033';
 import { CameraController } from '../camera/controller.js';
 import { InputRouter } from '../input/router.js';
 import { WorldStreaming } from '../world/streaming.js';
@@ -853,7 +853,7 @@ async function boot() {
           checks:{finitePosition:[player.pos.x,player.pos.y,player.pos.z].every(Number.isFinite),healthInRange:Number.isFinite(player.health)&&player.health>=0&&player.health<=100,joltActive:physics.backend==='jolt',bridgeFlagMatches:quests.flags.bridgeLowered===!!world.state.bridgeLowered,chapterPrerequisites:!quests.flags.chapter1Complete||quests.flags.shelterReached}
         },
         version: CONFIG.version,
-        build: '032',
+        build: '033',
         shaderWarmup:{...shaderWarmup},
         physicsBackend: physics.backend,
         qaOverlayEnabled:!!qaOverlay?.visible,
@@ -878,6 +878,7 @@ async function boot() {
         render: { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures },
         traversal: traversal.mode,
         speed: +player.getHorizontalSpeed().toFixed(2),
+        physicsHorizontalSpeed: +Math.hypot(player.vel.x,player.vel.z).toFixed(2),
         camera: { x: +camera.position.x.toFixed(2), y: +camera.position.y.toFixed(2), z: +camera.position.z.toFixed(2), fov: camera.fov },
         playSeconds: Math.floor(playSeconds),
         jsHeapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize/1048576) : null,
