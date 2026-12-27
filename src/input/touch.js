@@ -33,7 +33,7 @@ export class TouchInput {
 
   _bind() {
     const onJoyStart = (e) => {
-      if (this._moveId !== null) return;
+      if (!this._visible || this._moveId !== null) return;
       const t = e.changedTouches[0];
       if (!t) return;
       e.preventDefault();
@@ -65,7 +65,7 @@ export class TouchInput {
     };
 
     const onLookStart = (e) => {
-      if (this._lookId !== null) return;
+      if (!this._visible || this._lookId !== null) return;
       const t = e.changedTouches[0];
       if (!t) return;
       e.preventDefault();
@@ -100,18 +100,21 @@ export class TouchInput {
     const onSlotA = (e) => {
       e.preventDefault();
       e.stopPropagation();
+      if (!this._visible) return;
       this._slotAQueued = true;
     };
 
     const onSlotB = (e) => {
       e.preventDefault();
       e.stopPropagation();
+      if (!this._visible) return;
       this._slotBQueued = true;
     };
 
     this._onCancelAll = () => {
       this._resetJoy();
       this._lookId = null;
+      this._slotAQueued = this._slotBQueued = false;
     };
 
     this.joyEl?.addEventListener('touchstart', onJoyStart, { passive: false });
