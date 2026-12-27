@@ -516,6 +516,7 @@ export async function buildVelmoraWorld(scene, physics, assetManager, qualityMan
       fern.scale.setScalar(0.95 + rand() * 0.65);
       fern.position.set(x, y - 0.05, z);
       fern.rotation.y = rand() * Math.PI * 2;
+      fern.traverse(c=>{if(c.isMesh){c.castShadow=false;c.receiveShadow=true;}});
       secForest.add(fern);
     }
   }
@@ -575,8 +576,22 @@ export async function buildVelmoraWorld(scene, physics, assetManager, qualityMan
     const log = logGltf.scene.clone(true);
     log.scale.set(2.9, 3.8, 3.8);
     log.position.set(0, passY + 1.24, passZ);
-    log.traverse((c) => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; } });
+    log.traverse((c) => { if (c.isMesh) { c.castShadow = false; c.receiveShadow = true; } });
     secForest.add(log);
+    log.updateWorldMatrix(true,true);
+    const logBounds=new THREE.Box3().setFromObject(log);
+    if(!logBounds.isEmpty()){
+      const size=logBounds.getSize(new THREE.Vector3());
+      const center=logBounds.getCenter(new THREE.Vector3());
+      const geo=new THREE.CylinderGeometry(0.45,0.5,1,10);
+      geo.rotateZ(Math.PI/2);
+      const proxy=new THREE.Mesh(geo,lanternShadowMat);
+      proxy.name='log_shadow_proxy';
+      proxy.position.copy(secForest.worldToLocal(center));
+      proxy.scale.copy(size);
+      proxy.castShadow=true;
+      secForest.add(proxy);
+    }
   }
   // Overhead beam collision box leaving 1.32m crouch clearance (standing = 1.76m cannot stand inside!)
   const overheadBox = addSolidBox(secForest, { id: 'squeeze_log_overhead', x: 0, y: passY + 2.0, z: passZ, w: 9.2, h: 1.35, d: 2.2, mat: woodMat, castShadow: !logGltf, tag: 'overhead' });
