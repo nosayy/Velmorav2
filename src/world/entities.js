@@ -186,13 +186,21 @@ export async function buildVelmoraWorld(scene, physics, assetManager, qualityMan
   ]);
 
   const practicalLights = [];
+  const lanternShadowGeo = new THREE.CylinderGeometry(0.10,0.14,0.38,8);
+  const lanternShadowMat = new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false});
   function placeLantern(parent, x, y, z, intensity = 3.2) {
     if (lanternGltf) {
       const l = lanternGltf.scene.clone(true);
       l.scale.setScalar(1.35);
       l.position.set(x, y, z);
-      l.traverse((c) => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; } });
+      l.traverse((c) => { if (c.isMesh) { c.castShadow = false; c.receiveShadow = true; } });
       parent.add(l);
+      // Small prop shadow proxy: retain original textured model in color pass.
+      const proxy = new THREE.Mesh(lanternShadowGeo,lanternShadowMat);
+      proxy.name='lantern_shadow_proxy';
+      proxy.position.set(x,y+0.19,z);
+      proxy.castShadow=true;
+      parent.add(proxy);
     } else {
       const fallbackLan = new THREE.Mesh(
         new THREE.CylinderGeometry(0.11, 0.13, 0.34, 8),
