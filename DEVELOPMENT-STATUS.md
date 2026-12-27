@@ -47,3 +47,6 @@ QA16 CI run 52114519183 succeeded. Opt-in ?qa=1 uses memory-backed SaveStore, di
 
 ## QA20
 QA19 CI run 52114806381 succeeded (26 module tests). Consolidated physics telemetry, deep-frozen report snapshots, exposed live tests and traversal checks, hid collision overlays outside gameplay. Mobile acceptance and QA20 CI pending.
+
+## BUILD 026
+QA20 device report: Extreme, camp, 60 FPS estimate, 319 samples over 5.7 s, p95 24.9 ms, worst 441.6 ms. Added compileAsync before menu with 8 s asynchronous timeout and diagnostics. Only currently visible scene materials and current lighting configuration are targeted; timeout cannot interrupt synchronous driver work. No device improvement or CI result verified yet. Swept capsule acceptance remains pending.
