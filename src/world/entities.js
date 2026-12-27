@@ -226,16 +226,40 @@ export async function buildVelmoraWorld(scene, physics, assetManager, qualityMan
   const ropeMat = new THREE.MeshStandardMaterial({ color: 0x8f7958, roughness: 0.95 });
   const steelMat = new THREE.MeshStandardMaterial({ color: 0x3b4146, roughness: 0.45, metalness: 0.72 });
 
-  // Expedition A-frame canvas tent
-  const tentGeo = new THREE.ConeGeometry(2.6, 2.3, 4);
-  tentGeo.rotateY(Math.PI / 4);
-  const tent = new THREE.Mesh(tentGeo, tentMat);
-  tent.scale.set(1.35, 1.0, 1.55);
-  tent.position.set(-5.2, sampleValleyHeight(-5.2, 4.5) + 1.05, 4.5);
-  tent.castShadow = true;
-  tent.receiveShadow = true;
+  // Closed expedition shelter: match the existing solid gameplay footprint.
+  const tentGround = sampleValleyHeight(-5.2, 4.5);
+  const tent = new THREE.Group();
+  tent.position.set(-5.2, tentGround, 4.5);
+  const w = 1.9, d = 2.1, h = 2.4;
+  const canvas = new THREE.BufferGeometry();
+  canvas.setAttribute('position', new THREE.Float32BufferAttribute([
+    -w,0,-d, 0,h,-d, 0,h,d, -w,0,-d, 0,h,d, -w,0,d,
+    w,0,-d, w,0,d, 0,h,d, w,0,-d, 0,h,d, 0,h,-d,
+    -w,0,-d, w,0,-d, 0,h,-d,
+    -w,0,d, 0,h,d, w,0,d
+  ],3));
+  canvas.computeVertexNormals();
+  const cover = new THREE.Mesh(canvas, tentMat);
+  cover.castShadow = true;
+  cover.receiveShadow = true;
+  tent.add(cover);
+  const seamMat = new THREE.MeshStandardMaterial({color:0x403e31, roughness:1});
+  function tentSeam(a,b,r=0.022) {
+    const va = new THREE.Vector3(...a), vb = new THREE.Vector3(...b);
+    const delta = vb.clone().sub(va);
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(r,r,delta.length(),6),seamMat);
+    m.position.copy(va).add(vb).multiplyScalar(0.5);
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());
+    tent.add(m);
+  }
+  tentSeam([0,h,-d],[0,h,d]);
+  for (const z of [-d,d]) {
+    tentSeam([-w,0,z],[0,h,z]);
+    tentSeam([w,0,z],[0,h,z]);
+  }
+  tentSeam([0,0,d+0.015],[0,h,d+0.015],0.014);
   secCamp.add(tent);
-  physics.addStaticBox({ id: 'camp_tent', cx: -5.2, cy: 1.0, cz: 4.5, hx: 1.9, hy: 1.2, hz: 2.1, tag: 'tent' });
+  physics.addStaticBox({ id: 'camp_tent', cx: -5.2, cy: tentGround + h/2, cz: 4.5, hx: w, hy: h/2, hz: d, tag: 'tent' });
 
   // Expedition supply table & radio relay unit
   addSolidBox(secCamp, { id: 'camp_table', x: 3.9, y: sampleValleyHeight(3.9, 1.8) + 0.45, z: 1.8, w: 2.4, h: 0.9, d: 1.15, mat: woodMat });
