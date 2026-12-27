@@ -1,0 +1,16 @@
+# Stabilization backlog — 2026-12-27
+Derived from AUDIT-2026-12-27.md and AUDIT-INTEGRATION.md. Proposed priorities, not resolved defects. Preserve current build and reserved protagonist work.
+| ID | Priority | Scope | Acceptance |
+|---|---|---|---|
+| S01 | P0 | Jolt traversal trajectory and landing clearance | Obstructed mantle rejects safely; ten repeats, low passage and normal jump unchanged |
+| S02 | P0 | Input intent cancellation across menu/blur/touch cancel | No queued jump/interact on resume; manual stealth preserved |
+| S03 | P0 | Save recovery and checkpoint validity | Preserve corrupt data backup; failed writes retry; valid old saves restore; no checkpoint through floor |
+| S04 | P0 before expansion | Shared map bounds and stable IDs | Existing bounds unchanged for legacy map; new bounds validated by network/save/map |
+| S05 | P0 before new NPCs | Independent physics bodies and host authority | No shared capsule or ID alias; reject invalid actions, duplicate rewards |
+| S06 | P1 | Camera volume clearance | Corners, thin walls and cinematic transitions do not clip |
+| S07 | P1 | PeerJS stale callbacks and snapshot validation | Replaced connection cannot mutate active session; bounded UTF-8 payloads |
+| S08 | P1 | Resource ownership and cache lifecycle | Repeated sector visits do not grow retained resources; retry failed assets |
+| S09 | P1 | Branch-aware map, checkpoints and quests | Alternate routes restore correctly, no hardcoded linear prefix |
+| S10 | P2 | Audio localization, weather, controller reconnect | Accessible cues, indoor rain exclusion, no stale input |
+## Sequence
+Baseline runtime and remaining source review first; S01–S03 stabilization before expansion; S04/S09 with implementation block 01–02; S05/S06 with block 03; S07 with block 02 and 13; S08 before large map art; S10 with blocks 05 and 12. Do not bypass Gate 0 or count this document as a fix. Unit baseline 42/42 verified in BASELINE-VERIFICATION.md; fresh browser, device, WebRTC and independent asset license checks remain open.
