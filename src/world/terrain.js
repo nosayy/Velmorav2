@@ -22,7 +22,9 @@ export function sampleChapterHeight(x,z){
     if(d<nearest){nearest=d;target=a.y+(b.y-a.y)*t;}
   }
   h=target+(h-target)*smooth((nearest-3)/12);
-  return h;
+  // Level the station foundation, blending into the hillside outside its walls.
+  const edge=Math.max(Math.abs(x-35)-13,Math.abs(z+131)-10);
+  return -4+(h+4)*smooth(edge/8);
 }
 // Shared vertex data for future render mesh and Jolt collider. No quality-dependent physics.
 export function buildChapterTerrainGrid(step=2){

@@ -113,13 +113,16 @@ export class PhysicsWorld {
     const index = geometry.getIndex();
     const triList = new Jolt.TriangleList();
 
-    const addTri = (a, b, c) => {
-      const t = new Jolt.Triangle(
-        new Jolt.Vec3(posAttr.getX(a), posAttr.getY(a), posAttr.getZ(a)),
-        new Jolt.Vec3(posAttr.getX(b), posAttr.getY(b), posAttr.getZ(b)),
-        new Jolt.Vec3(posAttr.getX(c), posAttr.getY(c), posAttr.getZ(c))
-      );
-      triList.push_back(t);
+    // TriangleList copies its entries. Reuse vertex wrappers across the grid.
+    const vertices=Array.from({length:3},()=>new Jolt.Vec3(0,0,0));
+    const setVertex=(v,i)=>v.Set(posAttr.getX(i),posAttr.getY(i),posAttr.getZ(i));
+    const addTri = (a,b,c) => {
+      setVertex(vertices[0],a);
+      setVertex(vertices[1],b);
+      setVertex(vertices[2],c);
+      const triangle=new Jolt.Triangle(...vertices);
+      triList.push_back(triangle);
+      Jolt.destroy(triangle);
     };
 
     if (index) {
@@ -132,6 +135,7 @@ export class PhysicsWorld {
       }
     }
 
+    for(const vertex of vertices)Jolt.destroy(vertex);
     const shapeSettings = new Jolt.MeshShapeSettings(triList);
     const result = shapeSettings.Create();
     if (result.HasError()) {

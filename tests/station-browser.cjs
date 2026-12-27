@@ -1,0 +1,105 @@
+// Dev-only. Run against a local static server, never a personal save.
+// Inject fixed-step controls in the browser response, not the shipped game.
+const { chromium } = require('playwright');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+
+async function chapter(browser,avatar) {
+  const page=await browser.newPage({viewport:{width:600,height:320},hasTouch:true});
+  const errors=[];
+  page.on('console',m=>{if(m.type()==='error')console.error(m.text())});
+  page.on('pageerror',err=>errors.push(err.message));
+  await page.addInitScript(protagonist=>{
+    localStorage.setItem('velmora_settings_v1',JSON.stringify({protagonist,locale:protagonist==='adam'?'en':'sk'}));
+  },avatar);
+  if(process.env.VELMORA_TEST_DEPS){
+    await page.route(/^https:\/\/(cdn\.jsdelivr\.net\/npm|unpkg\.com)\//,route=>{
+      const file=new URL(route.request().url()).pathname.replace(/^\/(npm\/)?/,'').replace(/@[0-9.]+\//,'/');
+      assert.match(file,/^(three|peerjs|jolt-physics)\/[\w./-]+$/);
+      return route.fulfill({path:path.join(process.env.VELMORA_TEST_DEPS,file),
+        contentType:'application/javascript',headers:{'access-control-allow-origin':'*'}});
+    });
+  }
+  await page.route('**/src/core/bootstrap.js*',async request=>{
+    const response=await request.fetch();
+    const body=(await response.text()).replace('loop.start();','window.runQA={loop,player,inputRouter,world,physics};');
+    await request.fulfill({response,body});
+  });
+  await page.goto(process.env.VELMORA_TEST_URL||'http://127.0.0.1:8113/');
+  await page.waitForFunction(()=>window.runQA,null,{timeout:90000});
+  await page.click('#btn-slice');
+  await page.waitForURL(/chapter=station/);
+  await page.waitForFunction(()=>window.runQA,null,{timeout:90000});
+  await page.evaluate(()=>localStorage.setItem('velmora_campaign_save_v1','legacy-sentinel'));
+  const setup=load=>page.evaluate(load=>{
+    const {loop,player,inputRouter,world,physics}=runQA;
+    const click=id=>document.querySelector(id).click();
+    const state=()=>VELMORA_DEBUG.getState();
+    let time=0;
+    function tick(n=1){for(let i=0;i<n;i++)loop._onFixed(1/60,time+=1/60);}
+    function idle(){inputRouter.sample=()=>({moveX:0,moveY:0});}
+    function walk(x,z){
+      for(let i=0;i<3000;i++){
+        const dx=x-player.pos.x,dz=z-player.pos.z,d=Math.hypot(dx,dz);
+        if(d<0.3)break;
+        inputRouter.sample=()=>({moveX:dx/d,moveY:-dz/d,sprint:true});
+        tick();
+      }
+      idle();tick(15);
+      if(Math.hypot(x-player.pos.x,z-player.pos.z)>1.3)throw Error('Blocked at '+JSON.stringify(player.pos));
+    }
+    function use(id){
+      if(state().gameplayQA.context[0]?.targetId!==id)throw Error('Missing interaction '+id+JSON.stringify([player.pos,state().gameplayQA.context,world.progress.snapshot()]));
+      inputRouter.sample=()=>({moveX:0,moveY:0,slotAPressed:true});
+      tick();idle();tick(3);
+    }
+    function checkIDs(){
+      const ids=physics.staticBoxes.filter(b=>b.active).map(b=>b.bodyId.GetIndexAndSequenceNumber());
+      if(new Set(ids).size!==ids.length)throw Error('Shared Jolt IDs');
+    }
+    click(load?'#btn-continue':'#btn-solo');tick(15);checkIDs();
+    Object.assign(runQA,{walk,click,tick,use,state,checkIDs});
+  },load);
+  await setup(false);
+  await page.evaluate(avatar=>{
+    const {walk,tick,use,world,physics,checkIDs}=runQA;
+    walk(3,-2.7);use('camp_radio');
+    if(avatar==='mara'){
+      walk(-48,-69);walk(-49,-79);walk(-51,-79);use('forest_high_trail');
+    }else{
+      walk(-12,-83.3);use('forest_stream');
+    }
+    walk(35,-125);
+    if(avatar==='mara'){walk(25,-129);use('station_ladder');}
+    else{walk(45,-129);use('station_latch');}
+    checkIDs();
+    if(world.progress.graph.completed.has('rescue'))throw Error('Premature rescue');
+    walk(35,-126);walk(35,-133);use('station_assist');
+    if(world.progress.graph.completed.has('rescue'))throw Error('Assistance alone cannot finish');
+  },avatar);
+  await page.reload();
+  await page.waitForFunction(()=>window.runQA);
+  await setup(true);
+  const result=await page.evaluate(()=>{
+    const {walk,tick,use,world,physics,player}=runQA;
+    if(Math.abs(player.pos.z+133)>.5)throw Error('Lost rescue checkpoint');
+    walk(35,-129);tick(100);
+    walk(35,-124);tick(160);use('station_bank');
+    return [physics.backend,world.progress.snapshot()];
+  },avatar);
+  console.log(avatar,result);
+  assert.equal(result[0],'jolt');
+  assert.equal(result[1].missions.rescue,'safe_bank');
+  await page.reload();
+  await page.waitForFunction(()=>window.runQA);
+  await page.evaluate(()=>document.querySelector('#btn-continue').click());
+  assert.equal(await page.evaluate(()=>runQA.world.progress.graph.completed.get('rescue')),'safe_bank');
+  assert.equal(await page.evaluate(()=>localStorage.getItem('velmora_campaign_save_v1')),'legacy-sentinel');
+  assert.deepEqual(errors,[]);
+  await page.close();
+}
+(async()=>{
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--enable-unsafe-swiftshader']});
+  try {for(const avatar of ['mara','adam'])await chapter(browser,avatar);}
+  finally {await browser.close();}
+})().catch(err=>{console.error(err);process.exitCode=1;});

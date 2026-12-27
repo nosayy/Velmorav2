@@ -34,7 +34,9 @@ export class MissionGraph {
 export const CHAPTER_ONE_MISSIONS=Object.freeze([
   {id:'distress',solutions:['radio']},
   {id:'forest_route',requires:['distress'],solutions:['high_trail','stream']},
-  {id:'rescue',requires:['forest_route'],solutions:['ladder_anchor','side_latch']},
+  {id:'station_access',requires:['forest_route'],solutions:['ladder_anchor','side_latch']},
+  {id:'assist',requires:['station_access'],solutions:['technician']},
+  {id:'rescue',requires:['assist'],solutions:['safe_bank']},
   {id:'sawmill_evidence',requires:['forest_route'],solutions:['office','exterior_cache']},
   {id:'ridge_crossing',requires:['rescue','sawmill_evidence'],solutions:['ridge','rope_descent']},
   {id:'bridge_crossing',requires:['ridge_crossing'],solutions:['cart','pulley']},

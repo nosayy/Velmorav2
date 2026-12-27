@@ -140,7 +140,7 @@ export class SaveStore {
     try{
       const snapshot=progress.snapshot();
       if(!new FirstSliceProgress().restore(snapshot))return false;
-      this.backend.setItem(CONFIG.saveStorageKey+'.first-slice',JSON.stringify({version:1,snapshot}));
+      this.backend.setItem(CONFIG.saveStorageKey+'.first-slice',JSON.stringify({version:2,snapshot}));
       return true;
     }catch{return false;}
   }
@@ -148,7 +148,13 @@ export class SaveStore {
   loadFirstSlice(){
     try{
       const doc=JSON.parse(this.backend.getItem(CONFIG.saveStorageKey+'.first-slice')||'null');
-      if(doc?.version!==1)return null;
+      if(![1,2].includes(doc?.version))return null;
+      // The old prototype stored a switch activation as a completed rescue.
+      if(doc.version===1){
+        const m=doc.snapshot.missions;
+        if(Object.keys(m).some(k=>!['distress','forest_route','rescue'].includes(k)))return null;
+        if(Object.hasOwn(m,'rescue')){m.station_access=m.rescue;delete m.rescue;}
+      }
       const progress=new FirstSliceProgress();
       return progress.restore(doc.snapshot)?progress:null;
     }catch{return null;}
