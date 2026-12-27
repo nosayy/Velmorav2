@@ -4,7 +4,7 @@ import { TestDriver } from './test-driver.js';
 import { SaveStore } from '../save/store.js?v=025qa14';
 import { ProtocolValidator } from '../net/protocol.js?v=025qa14';
 import { EventBus } from '../core/events.js';
-import { QuestSystem } from '../game/quests.js';
+import { QuestSystem } from '../game/quests.js?v=032';
 import { InventorySystem } from '../game/inventory.js';
 import { CheckpointSystem } from '../game/checkpoints.js';
 
@@ -13,6 +13,8 @@ export function runSelfTests(){
   const events={emit(){}};
   const assert=(ok)=>{if(!ok)throw new Error('Assertion failed');};
   const test=(name,fn)=>{try{fn();results.push({name,passed:true});}catch(e){results.push({name,passed:false,error:String(e.message)});}};
+  test('chapter completion rejects missing objectives',()=>{const q=new QuestSystem(events);q.setFlag('chapter1Complete');assert(!q.flags.chapter1Complete);});
+  test('chapter completion accepts all objectives',()=>{const q=new QuestSystem(events);for(const k of Object.keys(q.flags))if(k!=='chapter1Complete')q.setFlag(k);assert(q.canCompleteChapter());q.setFlag('chapter1Complete');assert(q.flags.chapter1Complete);});
   test('quest initial objective',()=>assert(new QuestSystem(events).getCurrentObjectiveKey()==='obj.reach_camp_log'));
   test('quest progression',()=>{const q=new QuestSystem(events);q.setFlag('campLogRead');assert(q.getCurrentObjectiveKey()==='obj.cross_river');q.setFlag('riverCrossed');assert(q.getCurrentObjectiveKey()==='obj.reach_gorge');});
   test('quest restore and reset',()=>{const q=new QuestSystem(events);q.restore({campLogRead:true});assert(q.flags.campLogRead);q.reset();assert(!q.flags.campLogRead);});
