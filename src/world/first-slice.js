@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {FIRST_SLICE_ANCHORS} from './chapter-layout.js';
 import {sampleChapterHeight} from './terrain.js';
 
 export function buildFirstSlice(scene,physics){
@@ -45,4 +46,15 @@ export function buildFirstSlice(scene,physics){
     if(rescued){technician.position.set(35,sampleChapterHeight(35,-125),-125);}
   }
   return {group,technician,water,syncProgress};
+}
+
+// Adapter for the existing Smart Controls resolver. Caller supplies authoritative visibility and position.
+export function registerFirstSliceInteractions(resolver,progress,{getPlayerPosition,canSee,onProgress=()=>{}}){
+  return FIRST_SLICE_ANCHORS.map(anchor=>{
+    const pos={x:anchor.x,y:sampleChapterHeight(anchor.x,anchor.z)+.9,z:anchor.z};
+    return resolver.register({id:anchor.id,pos,radius:2.5,labelKey:'action.interact',priority:2,
+      isAvailable:()=>progress.graph.available().includes(anchor.mission)&&canSee(getPlayerPosition(),pos),
+      onInteract:()=>{const player=getPlayerPosition();if(progress.interact(anchor.id,player,{lineOfSight:canSee(player,pos)}))onProgress(progress.snapshot());}
+    });
+  });
 }
