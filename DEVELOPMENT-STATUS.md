@@ -9,3 +9,6 @@ Commit ac5c019b7887165ad4027f1d8c6f950141faa94f: failed Jolt initialization now 
 
 ## Traversal partial stabilization
 Headroom checks now sample center plus eight perimeter rays; crouched jump requires successful standing capsule change. This is not a full capsule sweep. Runtime regression, slope tests, ledge/mantle sweep and animation verification remain pending.
+
+## Ledge and camera query corrections
+Commit 05f67415de2dd034b5a2820513003ebd7c67e0ad: require landing footprint within registered ledge, reuse headroom probes, offset grab by capsule radius plus clearance, permit camera collision distance below former 0.95m floor. Conservative box-based checks may reject narrow ledges; full swept capsule and camera runtime tests still pending.
