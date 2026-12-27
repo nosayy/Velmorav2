@@ -25,6 +25,17 @@ function safeJsonParse(raw) {
 }
 
 export class SaveStore {
+  qa={writes:0,writeFailures:0,lastWrite:null};
+  inspectCampaign(){
+    try{
+      const raw=localStorage.getItem(CONFIG.saveStorageKey);
+      if(!raw)return {status:'missing',...this.qa};
+      const parsed=safeJsonParse(raw),d=parsed.value;
+      if(!parsed.ok||!d||typeof d!=='object')return {status:'corrupt',...this.qa};
+      const checks={schema:Number.isInteger(d.schemaVersion)&&d.schemaVersion>0&&d.schemaVersion<=CONFIG.saveSchemaVersion,position:['x','y','z','yaw'].every(k=>Number.isFinite(d.player?.[k])),health:Number.isFinite(d.player?.health)&&d.player.health>=0&&d.player.health<=CONFIG.player.maxHealth,checkpoint:typeof d.checkpointId==='string',inventory:Array.isArray(d.inventory?.items)&&Array.isArray(d.inventory?.clues),questFlags:!!d.questFlags&&typeof d.questFlags==='object'&&!Array.isArray(d.questFlags),worldState:!!d.worldState&&typeof d.worldState==='object'&&!Array.isArray(d.worldState)};
+      return {status:Object.values(checks).every(Boolean)?'valid':'invalid',checks,schemaVersion:d.schemaVersion,savedAt:d.savedAt,checkpointId:d.checkpointId,bytes:new Blob([raw]).size,...this.qa};
+    }catch(e){return {status:'storage_error',error:e?.name||'Error',...this.qa};}
+  }
   loadSettings() {
     try {
       const raw = localStorage.getItem(CONFIG.settingsStorageKey);
@@ -79,9 +90,12 @@ export class SaveStore {
     };
 
     try {
-      localStorage.setItem(CONFIG.saveStorageKey, JSON.stringify(doc));
+      const raw=JSON.stringify(doc);
+      localStorage.setItem(CONFIG.saveStorageKey,raw);
+      this.qa.writes++;this.qa.lastWrite={ok:true,at:Date.now(),readbackMatches:localStorage.getItem(CONFIG.saveStorageKey)===raw};
       return true;
     } catch (err) {
+      this.qa.writeFailures++;this.qa.lastWrite={ok:false,at:Date.now(),error:err?.name||'Error'};
       console.warn('[SaveStore] Failed to persist campaign:', err?.message);
       return false;
     }
