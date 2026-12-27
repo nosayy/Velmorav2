@@ -74,3 +74,6 @@ Locomotion animation, footsteps and replicated speed use measured horizontal dis
 
 ## BUILD 034
 Sector visibility hysteresis retains active groups for 8m beyond existing 42m activation margin; avoids repeated visibility toggles near boundaries, does not reduce baseline visibility radius. Debug records visible sectors and transition count. May retain extra geometry; performance benefit unverified. No asset unloading or collision changes.
+
+## BUILD 035
+Adaptive resolution recovery requires five consecutive fast samples (approximately 10 simulation seconds at existing 2 s cadence), threshold 16.9 ms to allow recovery at 60 Hz. Downscale unchanged. Debug counts adaptive changes. This targets resize oscillation only; long stall root cause and actual improvement unverified.
