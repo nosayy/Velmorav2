@@ -26,7 +26,7 @@ import { PeerTransport } from '../net/transport.js';
 import { CoopReplication } from '../net/replication.js';
 import { AudioEngine } from '../audio/engine.js';
 import { UIController } from '../ui/hud.js';
-import { installDebugPanel } from '../ui/debug.js?v=019';
+import { installDebugPanel } from '../ui/debug.js?v=025qa2';
 
 const START_POS = { x: 0, y: sampleValleyHeight(0, 6.2), z: 6.2 };
 
@@ -768,7 +768,7 @@ async function boot() {
     window.VELMORA_DEBUG = {
       getState: () => ({
         version: CONFIG.version,
-        build: '025-QA1',
+        build: '025-QA2',
         physicsBackend: physics.backend,
         mode,
         activeSector,
