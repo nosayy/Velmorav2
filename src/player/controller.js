@@ -182,7 +182,8 @@ export class PlayerController {
       this.jumpBufferTimer = Math.max(0, this.jumpBufferTimer - dt);
     }
 
-    if (this.jumpBufferTimer > 0 && this.coyoteTimer > 0 && !mustCrouch) {
+    if (this.jumpBufferTimer > 0 && this.coyoteTimer > 0 && !mustCrouch &&
+        (!this.crouching || this.physics.setCharacterCrouch(false))) {
       this.vel.y = CONFIG.player.jumpVelocity;
       this.grounded = false;
       this.coyoteTimer = 0;
@@ -190,7 +191,6 @@ export class PlayerController {
       if (this.crouching) {
         this.crouching = false;
         this.crouchIntent = false;
-        this.physics.setCharacterCrouch(false);
       } else {
         this.crouchIntent = false;
       }
