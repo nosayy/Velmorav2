@@ -26,7 +26,7 @@ import { PeerTransport } from '../net/transport.js';
 import { CoopReplication } from '../net/replication.js';
 import { AudioEngine } from '../audio/engine.js';
 import { UIController } from '../ui/hud.js';
-import { installDebugPanel } from '../ui/debug.js?v=025qa5';
+import { installDebugPanel } from '../ui/debug.js?v=025qa6';
 
 const START_POS = { x: 0, y: sampleValleyHeight(0, 6.2), z: 6.2 };
 
@@ -94,7 +94,8 @@ async function boot() {
     rendererWrap = createRenderer(viewportEl, quality);
     const { renderer, canvas } = rendererWrap;
     const gpuTimer=createGpuTimer(renderer.getContext());
-    const renderMeasured=()=>{gpuTimer.begin();try{renderer.render(scene,camera);}finally{gpuTimer.end();}};
+    let qaOverlay=null;
+    const renderMeasured=()=>{if(qaOverlay?.visible&&mode==='playing'){const h=player.crouching?CONFIG.player.crouchHeight:CONFIG.player.standingHeight;qaOverlay.position.set(player.pos.x,player.pos.y,player.pos.z);qaOverlay.children[0].visible=!player.crouching;qaOverlay.children[1].visible=player.crouching;const v=player.vel;const speed=Math.hypot(v.x,v.y,v.z);qaOverlay.children[2].visible=speed>0.01;if(speed>0.01){qaOverlay.children[2].setDirection(new THREE.Vector3(v.x,v.y,v.z).normalize());qaOverlay.children[2].setLength(Math.min(3,speed*.3));}}gpuTimer.begin();try{renderer.render(scene,camera);}finally{gpuTimer.end();}};
 
     scene = new THREE.Scene();
     camera = new THREE.PerspectiveCamera(
@@ -783,8 +784,9 @@ async function boot() {
     window.VELMORA_DEBUG = {
       getState: () => ({
         version: CONFIG.version,
-        build: '025-QA5',
+        build: '025-QA6',
         physicsBackend: physics.backend,
+        qaOverlayEnabled:!!qaOverlay?.visible,
         physicsQA:{character:physics.characterQA||physics.qaCharacter||null,rayCount:physics.qaRayCount||0,standingHeight:CONFIG.player.standingHeight,crouchHeight:CONFIG.player.crouchHeight,stepHeight:CONFIG.player.stepHeight},
         mode,
         activeSector,
@@ -819,7 +821,21 @@ async function boot() {
         assetsFailed: assets.registry.filter((a) => a.status === 'failed').map((a) => a.url)
       })
     };
-    installDebugPanel(window.VELMORA_DEBUG.getState);
+    function toggleQAOverlay(on){
+      if(on&&!qaOverlay){
+        qaOverlay=new THREE.Group();qaOverlay.name='QA collision overlay';
+        for(const h of [CONFIG.player.standingHeight,CONFIG.player.crouchHeight]){
+          const r=CONFIG.player.radius;
+          const g=new THREE.CapsuleGeometry(r,Math.max(0,h-2*r),4,12);
+          const m=new THREE.MeshBasicMaterial({color:0x55ff99,wireframe:true,depthTest:false,depthWrite:false});
+          const mesh=new THREE.Mesh(g,m);mesh.position.y=h/2;mesh.renderOrder=999;qaOverlay.add(mesh);
+        }
+        qaOverlay.add(new THREE.ArrowHelper(new THREE.Vector3(0,0,1),new THREE.Vector3(0,.5,0),1,0xffbb33));
+        scene.add(qaOverlay);
+      }
+      if(qaOverlay)qaOverlay.visible=!!on;
+    }
+    installDebugPanel(window.VELMORA_DEBUG.getState,toggleQAOverlay);
 
     setProgress(100, 'Ready');
     loadingOverlay?.classList.add('hidden');
