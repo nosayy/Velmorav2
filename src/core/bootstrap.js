@@ -15,7 +15,7 @@ import { CameraController } from '../camera/controller.js';
 import { InputRouter } from '../input/router.js';
 import { WorldStreaming } from '../world/streaming.js';
 import { InteractionResolver } from '../world/interactions.js';
-import { buildVelmoraWorld, sampleValleyHeight } from '../world/entities.js?v=020';
+import { buildVelmoraWorld, sampleValleyHeight } from '../world/entities.js?v=021';
 import { Localization, StorySystem } from '../game/story.js';
 import { QuestSystem } from '../game/quests.js';
 import { InventorySystem } from '../game/inventory.js';
@@ -748,7 +748,7 @@ async function boot() {
     window.VELMORA_DEBUG = {
       getState: () => ({
         version: CONFIG.version,
-        build: '020',
+        build: '021',
         physicsBackend: physics.backend,
         mode,
         activeSector,
