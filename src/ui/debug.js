@@ -1,25 +1,37 @@
 export function installDebugPanel(readState) {
   const enabled = new URLSearchParams(location.search).get('debug') === '1';
-  // Always expose the collapsed QA toggle during development.
-  const host = document.createElement('div');
-  host.style.cssText = 'position:fixed;top:calc(env(safe-area-inset-top,0px) + 76px);right:8px;z-index:2147483647;font:12px monospace;color:#e5f4e8;max-width:95vw;pointer-events:auto';
+  const host=document.createElement('div');
+  host.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 76px);right:8px;z-index:2147483647;font:12px monospace;color:#e5f4e8;max-width:95vw;pointer-events:auto';
   const shadow=host.attachShadow({mode:'open'});
-  shadow.innerHTML='<style>button{background:#17251e;color:#fff;border:1px solid #799786;border-radius:6px;padding:8px;font:inherit;touch-action:manipulation}section{background:rgba(9,17,13,.95);padding:10px;width:min(330px,85vw);max-height:65vh;overflow:auto;touch-action:pan-y;overscroll-behavior:contain}pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0;user-select:text}header{display:flex;gap:6px;flex-wrap:wrap}</style><button id="toggle">DEBUG</button><section hidden><header><button id="copy">Kopírovať report</button><button id="close">Zavrieť</button></header><pre></pre></section>';
+  shadow.innerHTML='<style>button{background:#17251e;color:#fff;border:1px solid #799786;border-radius:6px;padding:9px;font:inherit;touch-action:manipulation}button[aria-pressed=true]{background:#d5b16b;color:#111}section{background:rgba(9,17,13,.97);padding:10px;width:min(420px,85vw);max-height:65vh;overflow:auto;touch-action:pan-y;overscroll-behavior:contain}pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0;user-select:text}header,nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}h3{margin:0 0 8px;color:#d5b16b}</style><button id="toggle">DEBUG</button><section hidden><h3>VELMORA QA ENGINE</h3><header><button id="copy">Kopírovať celý report</button><button id="export">JSON</button><button id="freeze">Pozastaviť výpis</button><button id="close">Zavrieť</button></header><nav></nav><pre></pre></section>';
   document.body.append(host);
-  const panel=shadow.querySelector('section'), out=shadow.querySelector('pre');
-  let report='';
-  const refresh=()=>{
-    if(panel.hidden)return;
-    try{const s=readState();report=JSON.stringify(s,null,2);out.textContent=report;}catch(e){out.textContent=String(e);}
+  const panel=shadow.querySelector('section'),out=shadow.querySelector('pre'),nav=shadow.querySelector('nav');
+  const pick=(s,keys)=>Object.fromEntries(keys.map(k=>[k,s[k]]));
+  const tabs={
+    'Prehľad':s=>({...pick(s,['version','build','mode','activeSector','fpsEstimate','physicsBackend','assetsFailed']),checks:s.gameplayQA?.checks}),
+    'Hráč':s=>({...pick(s,['protagonist','pos','grounded','crouching','health','speed','traversal','camera']),downed:s.gameplayQA?.downed,context:s.gameplayQA?.context}),
+    'Fyzika':s=>({...pick(s,['physicsBackend','pos','grounded','crouching','traversal']),groundY:s.gameplayQA?.groundY,yaw:s.gameplayQA?.yaw}),
+    'Animácie':s=>pick(s,['animState','animClips','speed','grounded','crouching','traversal']),
+    'Svet':s=>pick(s,['activeSector','worldState','topSceneMeshes','assetsLoaded','assetsFailed']),
+    'Príbeh':s=>({...pick(s,['questFlags','checkpointId','playSeconds']),objective:s.gameplayQA?.objective,inventory:s.gameplayQA?.inventory,saveExists:s.gameplayQA?.saveExists}),
+    'CO-OP':s=>s.gameplayQA?.network,
+    'Výkon':s=>pick(s,['avgFrameMs','fpsEstimate','quality','adaptiveScale','timing','benchmark','gpu','viewport','render','jsHeapMB','softwareRenderer']),
+    'Kontroly':s=>({checks:s.gameplayQA?.checks,note:'Kontroly stavu, nie automatické funkčné testy.'}),
+    'Záznam':s=>pick(s.gameplayQA||{},['eventCounts','recentEvents','listenerErrors','runtimeErrors']),
+    'Všetko':s=>s
   };
+  let selected='Prehľad',frozen=false,snapshot=null,report='';
+  function capture(){snapshot=readState();report=JSON.stringify(snapshot,null,2);return snapshot;}
+  function refresh(){if(panel.hidden)return;try{const s=frozen&&snapshot?snapshot:capture();out.textContent=JSON.stringify(tabs[selected](s)??null,null,2);}catch(e){out.textContent=String(e);}}
+  for(const name of Object.keys(tabs)){const b=document.createElement('button');b.textContent=name;b.setAttribute('aria-pressed',String(name===selected));b.onclick=()=>{selected=name;for(const t of nav.children)t.setAttribute('aria-pressed',String(t===b));refresh();};nav.append(b);}
   const toggle=()=>{panel.hidden=!panel.hidden;refresh();};
   shadow.querySelector('#toggle').onclick=toggle;
   shadow.querySelector('#close').onclick=()=>{panel.hidden=true;};
-  shadow.querySelector('#copy').onclick=async(e)=>{
-    try{await navigator.clipboard.writeText(report);e.target.textContent='Skopírované';}catch{e.target.textContent='Kopírovanie zlyhalo';}
-  };
+  shadow.querySelector('#freeze').onclick=e=>{frozen=!frozen;e.target.textContent=frozen?'Obnoviť výpis':'Pozastaviť výpis';refresh();};
+  shadow.querySelector('#copy').onclick=async e=>{try{if(!frozen||!snapshot)capture();await navigator.clipboard.writeText(report);e.target.textContent='Skopírované';}catch{e.target.textContent='Kopírovanie zlyhalo';}};
+  shadow.querySelector('#export').onclick=e=>{try{if(!frozen||!snapshot)capture();const url=URL.createObjectURL(new Blob([report],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='velmora-qa-'+String(snapshot.build||'unknown').replace(/[^a-zA-Z0-9-]/g,'')+'-'+Date.now()+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}catch(err){out.textContent=String(err);}};
   for(const name of ['pointerdown','pointerup','pointermove','touchstart','touchmove','touchend','click'])host.addEventListener(name,e=>e.stopPropagation());
   window.addEventListener('keydown',e=>{if(e.code==='F3'){e.preventDefault();toggle();}});
   if(enabled){panel.hidden=false;refresh();}
-  setInterval(refresh,500);
+  setInterval(()=>{if(!frozen)refresh();},1000);
 }
