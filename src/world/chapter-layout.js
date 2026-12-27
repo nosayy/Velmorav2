@@ -29,3 +29,28 @@ export function reachableSectors(start, flags={}, layout=CHAPTER_ONE_LAYOUT){
   }
   return visited;
 }
+
+ // Greybox planning: continuous corridor centerlines between authored sector centers.
+ // These are data only; terrain and collision must be generated and validated separately.
+export function buildSectorCorridors(layout=CHAPTER_ONE_LAYOUT){
+  const sectors=new Map(layout.sectors.map(s=>[s.id,s]));
+  return layout.links.map(link=>{
+    const a=sectors.get(link.from),b=sectors.get(link.to);
+    if(!a||!b)throw Error('Unknown corridor endpoint: '+link.id);
+    return {id:link.id,from:a.id,to:b.id,width:link.forwardRequires?8:6,
+      points:[{x:a.x,z:a.z},{x:(a.x+b.x)/2,z:(a.z+b.z)/2},{x:b.x,z:b.z}],
+      forwardRequires:link.forwardRequires};
+  });
+}
+export function validateChapterLayout(layout=CHAPTER_ONE_LAYOUT){
+  const errors=[],ids=new Set();
+  for(const s of layout.sectors){
+    if(ids.has(s.id))errors.push('Duplicate sector '+s.id);
+    ids.add(s.id);
+    if(![s.x,s.z,s.width,s.depth].every(Number.isFinite)||s.width<=0||s.depth<=0)errors.push('Invalid footprint '+s.id);
+    const b=layout.bounds;
+    if(s.x-s.width/2<b.minX||s.x+s.width/2>b.maxX||s.z-s.depth/2<b.minZ||s.z+s.depth/2>b.maxZ)errors.push('Outside bounds '+s.id);
+  }
+  for(const l of layout.links)if(!ids.has(l.from)||!ids.has(l.to)||l.from===l.to)errors.push('Invalid link '+l.id);
+  return errors;
+}
