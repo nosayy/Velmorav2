@@ -1,0 +1,33 @@
+name: Gemini pilot
+on:
+  push:
+    branches: [ai/gemini-pilot]
+    paths: ['.github/workflows/gemini-pilot.yml']
+  workflow_dispatch:
+permissions: {}
+jobs:
+  connectivity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify Gemini API authentication without generation
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import os, json, urllib.request, urllib.error
+          key = os.environ.get("GEMINI_API_KEY")
+          if not key:
+              raise SystemExit("Missing GEMINI_API_KEY")
+          req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/models", headers={"x-goog-api-key": key})
+          try:
+              with urllib.request.urlopen(req, timeout=30) as response:
+                  data = json.load(response)
+          except urllib.error.HTTPError as error:
+              raise SystemExit(f"Gemini HTTP {error.code}")
+          models = [m["name"] for m in data.get("models", []) if "generateContent" in m.get("supportedGenerationMethods", [])]
+          if not models:
+              raise SystemExit("No generation models found")
+          print("Authentication successful. Available generation models:")
+          print("\n".join(models))
+          PY
