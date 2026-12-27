@@ -10,6 +10,13 @@ export class KeyboardMouseInput {
     this._enabled = false;
 
     this._onKeyDown = (e) => {
+      const editable = e.target?.isContentEditable || /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target?.tagName || '');
+      if (editable) return;
+      if (!this._enabled) {
+        if (!e.repeat && e.code === 'Escape') onPause?.();
+        else if (!e.repeat && e.code === 'KeyQ') onJournal?.();
+        return;
+      }
       if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
         e.preventDefault();
       }
@@ -81,8 +88,7 @@ export class KeyboardMouseInput {
     };
 
     this._onBlur = () => {
-      this.keys.clear();
-      this._rmbDown = false;
+      this._resetIntent();
     };
 
     window.addEventListener('keydown', this._onKeyDown, { passive: false });
@@ -97,15 +103,21 @@ export class KeyboardMouseInput {
   setEnabled(enabled) {
     this._enabled = !!enabled;
     if (!enabled) {
-      this.keys.clear();
-      this._rmbDown = false;
+      this._resetIntent();
       if (document.pointerLockElement === this.canvas) {
         document.exitPointerLock?.();
       }
     }
   }
 
+  _resetIntent() {
+    this.keys.clear();
+    this._rmbDown = false;
+    this._jumpQueued = this._crouchQueued = this._slotAQueued = this._slotBQueued = false;
+  }
+
   consume(out) {
+    if (!this._enabled) return;
     let mx = 0;
     let my = 0;
     if (this.keys.has('KeyD') || this.keys.has('ArrowRight')) mx += 1;
