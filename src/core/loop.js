@@ -19,6 +19,8 @@ export class FixedLoop {
     this._frameMsSamples = new Float32Array(60);
     this._sampleIdx = 0;
     this._sampleCount = 0;
+    this._bench = new Float32Array(3600);
+    this._benchCount=0;this._benchIndex=0;
     this.metrics = { fixedCpuMs: 0, renderCpuMs: 0, substeps: 0, droppedFrames: 0 };
 
     this._tick = this._tick.bind(this);
@@ -56,6 +58,14 @@ export class FixedLoop {
     return sum / this._sampleCount;
   }
 
+  getBenchmark(){
+    const a=Array.from(this._bench.subarray(0,this._benchCount)).sort((a,b)=>a-b);
+    const n=a.length;
+    if(!n)return {samples:0};
+    const q=p=>Math.round(a[Math.ceil(p*n)-1]*100)/100;
+    return {samples:n,windowSeconds:Math.round(a.reduce((s,v)=>s+v,0)/1000*10)/10,p50Ms:q(.5),p95Ms:q(.95),p99Ms:q(.99),worstMs:q(1),over33ms:a.filter(v=>v>33.34).length};
+  }
+
   resetAccumulator() {
     this._accumulator = 0;
     this._lastTime = performance.now();
@@ -67,6 +77,11 @@ export class FixedLoop {
 
     const rawMs = now - this._lastTime;
     this._lastTime = now;
+    if(rawMs>0 && !this._paused && !document.hidden){
+      this._bench[this._benchIndex]=rawMs;
+      this._benchIndex=(this._benchIndex+1)%this._bench.length;
+      this._benchCount=Math.min(this._benchCount+1,this._bench.length);
+    }
     if (rawMs > 0 && rawMs < 250) {
       this._frameMsSamples[this._sampleIdx] = rawMs;
       this._sampleIdx = (this._sampleIdx + 1) % this._frameMsSamples.length;
