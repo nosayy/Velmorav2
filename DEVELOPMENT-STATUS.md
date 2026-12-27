@@ -56,3 +56,6 @@ Original log retained nearby; interim irregular wood-material distant mesh switc
 
 ## BUILD 028
 HDRI/PMREM readiness is awaited before shader precompile (bounded asynchronous 5 s wait). Skip directional shadow refresh scheduling when shadows disabled; Extreme shadow cadence and lighting appearance unchanged. Late HDRI completion after timeout may still trigger compilation. No measured gain or runtime acceptance yet.
+
+## BUILD 029
+Deterministic terrain vertex tint patches and fir vertex shading added without new meshes, triangles or collision changes. Existing procedural trees remain interim assets, not final realistic vegetation. Vertex color shader variant and visual impact require device testing. No measured performance claim.
