@@ -42,10 +42,13 @@ jobs:
           root=pathlib.Path("baseline").resolve()
           sha=subprocess.check_output(["git","-C",str(root),"rev-parse","HEAD"],text=True).strip()
           print("Baseline SHA:",sha)
+          documents=[]
           for name in task["requiredReading"]:
               p=(root/name).resolve()
               if not p.is_relative_to(root) or not p.is_file(): raise SystemExit("Missing required document: "+name)
               print("Required document present:",name,p.stat().st_size,"bytes")
+              import hashlib
+              documents.append({"path":name,"bytes":p.stat().st_size,"sha256":hashlib.sha256(p.read_bytes()).hexdigest()})
           print("Active JS source inventory:",len(list((root/"src").rglob("*.js"))))
           registry=json.loads(pathlib.Path("control/ai-team/providers.json").read_text())
           policy=registry["policy"]
@@ -53,10 +56,20 @@ jobs:
           if type(policy["maxCallsPerTask"]) is not int or not 1<=policy["maxCallsPerTask"]<=3: raise SystemExit("Invalid call budget")
           providers=registry["providers"]
           if len({p["id"] for p in providers})!=len(providers): raise SystemExit("Duplicate provider")
+          roles={}
           for role,status in [("implementation","synthetic_functional_pass"),("review","synthetic_review_pass")]:
               eligible=[p["id"] for p in providers if p["role"]==role and p["status"]==status]
               if len(eligible)!=1: raise SystemExit("Missing or ambiguous eligible role: "+role)
               print("Planned role:",role,eligible[0])
+              roles[role]=eligible[0]
           print("External provider dispatch BLOCKED pending billing and data approval.")
           print("Inventory only; no semantic audit or gameplay acceptance claimed.")
+          report={"task":task_id,"baseline":sha,"documents":documents,"sources":sorted(str(p.relative_to(root)) for p in (root/"src").rglob("*.js")),"plannedRoles":roles,"externalCalls":0,"status":"inventory_complete_semantic_audit_pending"}
+          pathlib.Path("audit-report.json").write_text(json.dumps(report,indent=2)+"\n")
           PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: task-inventory
+          path: audit-report.json
+          retention-days: 7
+          if-no-files-found: error
