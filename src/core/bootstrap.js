@@ -25,6 +25,7 @@ import { PeerTransport } from '../net/transport.js';
 import { CoopReplication } from '../net/replication.js';
 import { AudioEngine } from '../audio/engine.js';
 import { UIController } from '../ui/hud.js';
+import { installDebugPanel } from '../ui/debug.js';
 
 const START_POS = { x: 0, y: sampleValleyHeight(0, 6.2), z: 6.2 };
 
@@ -734,6 +735,15 @@ async function boot() {
         crouching: player.crouching,
         health: player.health,
         avgFrameMs: +loop.getAvgFrameMs().toFixed(2),
+        fpsEstimate: Math.round(1000 / Math.max(0.01,loop.getAvgFrameMs())),
+        quality: settings.quality,
+        viewport: { width: canvas.width, height: canvas.height, pixelRatio: renderer.getPixelRatio() },
+        render: { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures },
+        traversal: traversal.mode,
+        speed: +player.getHorizontalSpeed().toFixed(2),
+        camera: { x: +camera.position.x.toFixed(2), y: +camera.position.y.toFixed(2), z: +camera.position.z.toFixed(2), fov: camera.fov },
+        playSeconds: Math.floor(playSeconds),
+        jsHeapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize/1048576) : null,
         questFlags: quests.serialize(),
         worldState: { ...world.state },
         checkpointId: checkpoints.activeId,
@@ -743,6 +753,7 @@ async function boot() {
         assetsFailed: assets.registry.filter((a) => a.status === 'failed').map((a) => a.url)
       })
     };
+    installDebugPanel(window.VELMORA_DEBUG.getState);
 
     setProgress(100, 'Ready');
     loadingOverlay?.classList.add('hidden');
