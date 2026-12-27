@@ -1,3 +1,5 @@
+import { QualityManager } from '../render/quality.js?v=035';
+import { WorldStreaming } from '../world/streaming.js?v=034';
 import { hasHeadroomClearance, findValidatedLedge, sweepCameraDistance } from '../physics/queries.js';
 import { TraversalSystem } from '../player/traversal.js';
 import { TestDriver } from './test-driver.js';
@@ -42,5 +44,8 @@ export function runSelfTests(){
   test('low passage prevents standing',()=>{const t=new TraversalSystem({castRay:()=>({hit:false})},events);t.registerLowPassage({minX:-1,maxX:1,minY:0,maxY:2,minZ:-1,maxZ:1});assert(!t.canStand({x:0,y:0,z:0}));assert(t.canStand({x:2,y:0,z:0}));});
   test('ledge rejects obstructed landing',()=>{const b={active:true,isLedge:true,minX:-2,maxX:2,minZ:0.5,maxZ:3,maxY:1.6};const p={x:0,y:0,z:0};assert(findValidatedLedge({staticBoxes:[b],castRay:()=>({hit:false})},p,0,1));assert(!findValidatedLedge({staticBoxes:[b],castRay:()=>({hit:true})},p,0,1));});
   test('camera retracts on obstruction',()=>assert(sweepCameraDistance({castRay:()=>({hit:true,distance:0.5})},{x:0,y:0,z:0},0,0,1,4)<0.5));
+  test('adaptive recovery requires five fast samples',()=>{const q=new QualityManager('extreme');q.updateAdaptive(35);const low=q.adaptiveScale;for(let i=0;i<4;i++)q.updateAdaptive(16.7);assert(q.adaptiveScale===low);q.updateAdaptive(16.7);assert(q.adaptiveScale>low);});
+  test('adaptive ignores invalid samples',()=>{const q=new QualityManager('extreme');q.updateAdaptive(Infinity);assert(q.adaptiveScale===1);});
+  test('sector visibility hysteresis',()=>{const w=new WorldStreaming(),g={visible:true};w.registerSector('a',g,0,10);w.update(61);assert(!g.visible);w.update(53);assert(!g.visible);w.update(51);assert(g.visible);w.update(55);assert(g.visible);assert(w.transitions===2);});
   return {total:results.length,passed:results.filter(x=>x.passed).length,results};
 }
