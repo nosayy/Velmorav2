@@ -25,6 +25,11 @@ export function setupLighting(scene, renderer, assetManager, qualityManager) {
   sun.shadow.camera.bottom = -d;
   sun.shadow.bias = -0.00055;
   sun.shadow.normalBias = 0.032;
+  // Refresh only the directional shadow map at a bounded cadence.
+  sun.shadow.autoUpdate = false;
+  sun.shadow.needsUpdate = true;
+  let shadowElapsed = 0;
+  let lastShadowFocus = null;
   scene.add(sun);
   scene.add(sun.target);
 
@@ -134,6 +139,8 @@ export function setupLighting(scene, renderer, assetManager, qualityManager) {
         sun.shadow.map = null;
       }
     }
+    sun.shadow.needsUpdate = true;
+    lastShadowFocus = null;
     rain.visible = key !== 'low';
   });
 
@@ -144,9 +151,16 @@ export function setupLighting(scene, renderer, assetManager, qualityManager) {
     rain,
     update(dt, focusPos, simTime) {
       // Keep directional shadow frustum centered around active protagonist
-      sun.position.set(focusPos.x + 34, focusPos.y + 30, focusPos.z + 18);
-      sun.target.position.set(focusPos.x, focusPos.y, focusPos.z - 4);
-      sun.target.updateMatrixWorld();
+      shadowElapsed += dt;
+      const moved = !lastShadowFocus || Math.hypot(focusPos.x-lastShadowFocus.x,focusPos.y-lastShadowFocus.y,focusPos.z-lastShadowFocus.z)>0.75;
+      if (!lastShadowFocus || shadowElapsed >= 1/30 || moved) {
+        sun.position.set(focusPos.x + 34, focusPos.y + 30, focusPos.z + 18);
+        sun.target.position.set(focusPos.x, focusPos.y, focusPos.z - 4);
+        sun.target.updateMatrixWorld();
+        sun.shadow.needsUpdate = true;
+        lastShadowFocus = {x:focusPos.x,y:focusPos.y,z:focusPos.z};
+        shadowElapsed = 0;
+      }
 
       if (rain.visible) {
         const attr = rainGeo.getAttribute('position');
