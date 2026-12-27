@@ -8,7 +8,7 @@ import { createGpuTimer } from '../render/gpu-timer.js';
 import { setupLighting } from '../render/lighting.js?v=019';
 import { AssetManager } from '../render/assets.js';
 import { PhysicsWorld } from '../physics/world.js?v=025qa5';
-import { createCharacterRig } from '../player/animation.js?v=025qa4';
+import { createCharacterRig } from '../player/animation.js?v=025qa5';
 import { TraversalSystem } from '../player/traversal.js';
 import { PlayerController } from '../player/controller.js';
 import { CameraController } from '../camera/controller.js';
@@ -812,6 +812,7 @@ async function boot() {
         questFlags: quests.serialize(),
         worldState: { ...world.state },
         checkpointId: checkpoints.activeId,
+        physicsQA:physics.characterQA||null,
         animationQA:{local:localRig?.getAnimationQA?.()||null,remote:remoteRig?.getAnimationQA?.()||null},
         animState: localRig?.getAnimStateName?.() || null,
         animClips: localRig?.availableClips?.length || 0,
