@@ -17,7 +17,7 @@ export function installDebugPanel(readState,setOverlay=()=>{}) {
     'CO-OP':s=>s.gameplayQA?.network,
     'Výkon':s=>pick(s,['avgFrameMs','fpsEstimate','quality','adaptiveScale','timing','benchmark','gpu','viewport','render','jsHeapMB','softwareRenderer']),
     'Kontroly':s=>({checks:s.gameplayQA?.checks,note:'Kontroly stavu, nie automatické funkčné testy.'}),
-    'Záznam':s=>pick(s.gameplayQA||{},['eventCounts','recentEvents','listenerErrors','runtimeErrors']),
+    'Záznam':s=>pick(s.gameplayQA||{},['eventCounts','recentEvents','listenerErrors','runtimeErrors','flightRecorder']),
     'Všetko':s=>s
   };
   let selected='Prehľad',frozen=false,snapshot=null,report='';
