@@ -15,9 +15,13 @@ jobs:
             model: gpt-oss-120b:free
             provider: uno
             task: "Design a physical NPC evacuation route contract for two alternatives, ladder and side latch. Include collision checks, abort recovery, safe arrival and persistence. Return concise implementation pseudocode and acceptance cases. Do not duplicate the existing rescue state machine."
+          - id: gorge-rope
+            model: gemini-3.1-flash-lite
+            provider: gemini
+            task: "Implement a pure JavaScript rope traversal progress controller with attach, advance, detach and safe landing guards. Return source only, no imports."
           - id: sawmill-patrol
-            model: liquid/lfm-3-1.7b:free
-            provider: open
+            model: gpt-oss-120b:free
+            provider: uno
             task: "Design patrol waypoint navigation and obstacle recovery for a third-person stealth game. Awareness already exists; do not implement awareness again. Include bounded pursuit, bypass and deterministic acceptance cases. Return pseudocode."
     runs-on: ubuntu-latest
     timeout-minutes: 4
@@ -27,6 +31,7 @@ jobs:
           PROVIDER: ${{ matrix.provider }}
           MODEL: ${{ matrix.model }}
           TASK: ${{ matrix.task }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           UNOROUTER_API_KEY: ${{ secrets.UNOROUTER_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: |
@@ -34,6 +39,13 @@ jobs:
           import os,json,urllib.request
           p=os.environ["PROVIDER"]
           model=os.environ["MODEL"]
+          if p=="gemini":
+              req=urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent",data=json.dumps({"contents":[{"parts":[{"text":os.environ["TASK"]}]}],"generationConfig":{"maxOutputTokens":2048}}).encode(),headers={"x-goog-api-key":os.environ["GEMINI_API_KEY"],"Content-Type":"application/json"})
+              with urllib.request.urlopen(req,timeout=60) as r: result=json.load(r)
+              output="".join(x.get("text","") for x in result["candidates"][0]["content"]["parts"] if not x.get("thought"))
+              if not output.strip(): raise SystemExit("Empty result")
+              open("assignment.txt","w").write(output)
+              raise SystemExit(0)
           if not model.endswith(":free"): raise SystemExit("Free model required")
           url,key=("https://api.unorouter.com/v1/chat/completions","UNOROUTER_API_KEY") if p=="uno" else ("https://openrouter.ai/api/v1/chat/completions","OPENROUTER_API_KEY")
           body={"model":model,"messages":[{"role":"user","content":os.environ["TASK"]}],"max_tokens":1500}
