@@ -13,7 +13,7 @@ export function installDebugPanel(readState,setOverlay=()=>{}) {
     'Fyzika':s=>({...pick(s,['physicsBackend','physicsQA','pos','grounded','crouching','traversal']),groundY:s.gameplayQA?.groundY,yaw:s.gameplayQA?.yaw,velocity:s.gameplayQA?.velocity,jumpBuffer:s.gameplayQA?.jumpBuffer,coyoteTimer:s.gameplayQA?.coyoteTimer,crouchIntent:s.gameplayQA?.crouchIntent}),
     'Animácie':s=>pick(s,['animState','animClips','animationQA','speed','grounded','crouching','traversal']),
     'Svet':s=>pick(s,['activeSector','worldState','topSceneMeshes','assetsLoaded','assetsFailed']),
-    'Príbeh':s=>({...pick(s,['questFlags','checkpointId','playSeconds']),objective:s.gameplayQA?.objective,inventory:s.gameplayQA?.inventory,saveExists:s.gameplayQA?.saveExists}),
+    'Príbeh':s=>({...pick(s,['questFlags','checkpointId','playSeconds']),campaign:s.gameplayQA?.campaign,objective:s.gameplayQA?.objective,inventory:s.gameplayQA?.inventory,saveExists:s.gameplayQA?.saveExists}),
     'CO-OP':s=>s.gameplayQA?.network,
     'Výkon':s=>pick(s,['avgFrameMs','fpsEstimate','quality','adaptiveScale','timing','benchmark','gpu','viewport','render','jsHeapMB','softwareRenderer']),
     'Kontroly':s=>({checks:s.gameplayQA?.checks,note:'Kontroly stavu, nie automatické funkčné testy.'}),
