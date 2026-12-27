@@ -65,5 +65,7 @@ export const FIRST_SLICE_ANCHORS=Object.freeze([
  ['station_assist','ch01_flood_station',35,-134,'assist','technician'],
  ['station_bank','ch01_flood_station',35,-124,'rescue','safe_bank'],
  ['mill_office','ch01_sawmill',-57,-204,'sawmill_evidence','office'],
- ['mill_cache','ch01_sawmill',-68,-192,'sawmill_evidence','exterior_cache']
+ ['mill_cache','ch01_sawmill',-68,-192,'sawmill_evidence','exterior_cache'],
+ ['ridge_survey','ch01_ridge_quarry',40,-247,'ridge_crossing','ridge',9],
+ ['quarry_survey','ch01_ridge_quarry',37,-256.5,'ridge_crossing','rope_descent',.02]
 ].map(([id,sector,x,z,mission,solution,height=0])=>Object.freeze({id,sector,x,z,mission,solution,height})));

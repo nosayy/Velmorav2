@@ -165,3 +165,25 @@ assert(!slice.markMillApproach({x:0,y:0,z:0}),'approach checkpoint requires actu
 assert(slice.markMillApproach({x:-43,y:1,z:-174})&&!slice.markMillApproach({x:-43,y:1,z:-174}),'safe approach checkpoint marked once');
 assert(store.saveFirstSlice(slice)&&store.loadFirstSlice()?.millApproach===true,'safe approach checkpoint persists');
 assert(!new FirstSliceProgress().restore({revision:0,missions:{},waterLevel:1,millApproach:true}),'invalid early checkpoint rejected');
+
+const {RopeTraversal}=await import('../src/player/rope-traversal.js');
+const fakePhysics47={staticBoxes:[{id:'support',active:true}],sweeps:{clear:()=>true},castRay:(x,y)=>({hit:true,y:y-.2})};
+const rope47=new RopeTraversal(fakePhysics47),line47={id:'test',anchorId:'support',points:[{x:0,y:6,z:0},{x:0,y:6,z:-1},{x:0,y:0,z:-1}]};
+const pos47={...line47.points[0]};
+assert(!rope47.attach({x:4,y:6,z:0},line47,'top'),'rope attachment requires endpoint proximity');
+assert(rope47.attach(pos47,line47,'top'),'rope supports valid endpoint attachment');
+rope47.step(1/60,pos47,0);
+for(let i=0;i<100;i++)rope47.step(1/60,pos47,-1);
+assert(!rope47.canDetach(pos47)&&pos47.y<6,'no mid-air rope detach');
+const hold47={...pos47};rope47.step(1/60,pos47,0);
+assert(JSON.stringify(hold47)===JSON.stringify(pos47),'rope stops without stick intent');
+fakePhysics47.sweeps.clear=()=>false;rope47.step(1/60,pos47,-1);
+assert(rope47.blocked&&JSON.stringify(hold47)===JSON.stringify(pos47),'rope collision blocks actual movement');
+fakePhysics47.sweeps.clear=()=>true;
+for(let i=0;i<400;i++)rope47.step(1/60,pos47,-1);
+assert(rope47.endpoint==='bottom'&&rope47.detach(pos47)?.to==='bottom','safe bottom release records full route');
+assert(!slice.interact('quarry_survey',{x:37,y:6.02,z:-256.5},{lineOfSight:true}),'quarry evidence rejects walking around rope descent');
+assert(!slice.interact('ridge_survey',{x:40,y:6,z:-247},{lineOfSight:true}),'ridge evidence rejects ground below summit');
+slice.ropeDescentReady=true;
+assert(slice.interact('quarry_survey',{x:37,y:6.02,z:-256.5},{lineOfSight:true}),'actual descent unlocks quarry evidence');
+assert(store.saveFirstSlice(slice)&&store.loadFirstSlice()?.graph.completed.get('ridge_crossing')==='rope_descent','ridge route persists in existing save');

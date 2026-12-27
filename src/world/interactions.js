@@ -58,7 +58,11 @@ export class InteractionResolver {
     let slotA;
     let slotB;
 
-    if (playerState.traversalMode === 'ledge') {
+    if (playerState.traversalMode === 'rope') {
+      best=playerState.ropeRelease?{id:'rope_release',label:localization.t('slice.rope_release')}:null;
+      slotA=playerState.ropeRelease?{kind:'rope_release',label:localization.t('slice.rope_release'),keyHint:'E'}:{kind:'rope_none',label:'',keyHint:''};
+      slotB={kind:'rope_none',label:'',keyHint:''};
+    } else if (playerState.traversalMode === 'ledge') {
       slotA = { kind: 'mantle', label: localization.t('action.climb'), keyHint: 'SPACE' };
       slotB = { kind: 'drop', label: localization.t('action.drop'), keyHint: 'C' };
     } else if (best) {

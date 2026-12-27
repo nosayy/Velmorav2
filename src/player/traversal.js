@@ -1,9 +1,11 @@
+import {RopeTraversal} from './rope-traversal.js?v=047';
 import { CONFIG } from '../core/config.js';
 import { clearApproach, supported, findValidatedLedge, hasHeadroomClearance } from '../physics/queries.js?v=044';
 
 export class TraversalSystem {
   constructor(physics, events) {
     this.physics = physics;
+    this.rope=new RopeTraversal(physics);
     this.events = events;
 
     this.mode = 'normal'; // normal | ledge | mantle | interact
@@ -80,7 +82,21 @@ export class TraversalSystem {
     this.regrabDelay=.45;
   }
 
-  update(dt, pos) {
+  startRope(pos,route,end){
+    if(this.mode!=='normal'||!this.rope.attach(pos,route,end))return false;
+    this.mode='rope';return true;
+  }
+  detachRope(pos){
+    const result=this.rope.detach(pos);
+    if(!result)return false;
+    this.mode='normal';this.events.emit('player:rope_detached',result);return true;
+  }
+
+  update(dt, pos, intent={}) {
+    if(this.mode==='rope'){
+      this.rope.step(dt,pos,intent.moveY);
+      return {locked:true,mode:'rope',yaw:0};
+    }
     this.regrabDelay=Math.max(0,this.regrabDelay-dt);
     const l=this.activeLedge;
     if(l && !supported(this.physics,l)){
@@ -143,6 +159,7 @@ export class TraversalSystem {
   }
 
   reset() {
+    this.rope.reset();
     this.mode = 'normal';
     this.activeLedge = null;
     this.mantleTimer = 0;

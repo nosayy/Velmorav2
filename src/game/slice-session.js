@@ -1,20 +1,22 @@
-import {buildSawmill,MILL_DISTRACTION} from '../world/sawmill.js?v=046';
-import {createSawmillEncounter} from './sawmill-encounter.js?v=046';
+import {buildQuarry,QUARRY_ROPE} from '../world/quarry.js?v=047';
+import {buildSawmill,MILL_DISTRACTION} from '../world/sawmill.js?v=047';
+import {createSawmillEncounter} from './sawmill-encounter.js?v=047';
 import {NpcWorld} from '../physics/npc-world.js';
-import {FirstSliceProgress,atAnchorHeight} from './first-slice-progress.js?v=046';
-import {createChapterTerrain} from '../world/terrain-mesh.js?v=046';
-import {sampleChapterHeight} from '../world/terrain.js?v=046';
-import {buildFirstSlice,registerFirstSliceInteractions} from '../world/first-slice.js?v=046';
-import {FIRST_SLICE_ANCHORS} from '../world/chapter-layout.js?v=046';
+import {FirstSliceProgress,atAnchorHeight} from './first-slice-progress.js?v=047';
+import {createChapterTerrain} from '../world/terrain-mesh.js?v=047';
+import {sampleChapterHeight} from '../world/terrain.js?v=047';
+import {buildFirstSlice,registerFirstSliceInteractions} from '../world/first-slice.js?v=047';
+import {FIRST_SLICE_ANCHORS} from '../world/chapter-layout.js?v=047';
 
 export function createSliceSession({scene,physics,traversal,interactions,loc,audio,player,camera,ui,checkpoint,save}){
   createChapterTerrain(scene,physics);
   const model=buildFirstSlice(scene,physics,traversal);
   const mill=buildSawmill(scene,physics);
+  buildQuarry(scene,physics);
   const progress=new FirstSliceProgress();
   const checkpoints=[
-    ['camp',0,0],['high_trail',-52,-81],['stream',-12,-89],['station',35,-125],['platform',35,-133],['mill',-43,-174]
-  ].map(([id,x,z])=>({id,x,z,y:sampleChapterHeight(x,z)+(id==='platform'?.4:.12),yaw:Math.PI}));
+    ['camp',0,0],['high_trail',-52,-81],['stream',-12,-89],['station',35,-125],['platform',35,-133],['mill',-43,-174],['ridge_top',40,-247,9],['quarry_floor',37,-256.5]
+  ].map(([id,x,z,offset=0])=>({id,x,z,y:sampleChapterHeight(x,z)+offset+(id==='platform'?.4:.12),yaw:Math.PI}));
   let npcWorld,technician,encounter,elapsed=0;
   const stationStart={x:35,y:-3.73,z:-134},stationSafe={x:36.4,y:-3.98,z:-124};
   const escortReady=()=>!!technician&&technician.grounded&&technician.pos.z>=-125.25&&Math.abs(technician.pos.x-35)<.8;
@@ -23,6 +25,7 @@ export function createSliceSession({scene,physics,traversal,interactions,loc,aud
     model.technician.rotation.y=technician.yaw;
   }
   function resetEscort(){
+    progress.ropeDescentReady=false;
     const point=progress.graph.completed.has('rescue')?stationSafe:stationStart;
     if(!npcWorld)npcWorld=physics.npcWorld=new NpcWorld(physics);
     if(!technician)technician=npcWorld.spawn('technician',point);
@@ -34,12 +37,14 @@ export function createSliceSession({scene,physics,traversal,interactions,loc,aud
   function refresh(){
     const done=progress.graph.completed;
     const cp=checkpoint();
-    cp.activeId=done.has('assist')&&!done.has('rescue')?'platform':
+    cp.activeId=done.has('ridge_crossing')?(done.get('ridge_crossing')==='ridge'?'ridge_top':'quarry_floor'):
+      done.has('assist')&&!done.has('rescue')?'platform':
       (progress.millApproach||done.has('sawmill_evidence')&&done.has('rescue'))?'mill':done.has('station_access')?'station':done.get('forest_route')||'camp';
     cp.visited.add(cp.activeId);
     model.syncProgress(progress);
   }
   function evidenceText(){const route=progress.graph.completed.get('sawmill_evidence');return route?loc.t('slice.evidence_'+route):'';}
+  function quarryText(){const route=progress.graph.completed.get('ridge_crossing');return route?loc.t('slice.quarry_'+route):'';}
   function guide(){
     const p=player().pos;
     const available=progress.graph.available();
@@ -49,6 +54,15 @@ export function createSliceSession({scene,physics,traversal,interactions,loc,aud
     const targets=all.filter(a=>nearMill?a.sector==='ch01_sawmill':a.sector!=='ch01_sawmill'||progress.graph.completed.has('rescue'));
     if(nearMill&&encounter?.guards.some(g=>encounter.canDefend(g,player())))return loc.t('slice.defend_hint');
     if(nearMill&&encounter?.threatened(p))return loc.t('slice.guard_alert');
+    if(traversal.mode==='rope')return loc.t(traversal.rope.blocked?'slice.rope_blocked':traversal.rope.canDetach(p)?'slice.rope_end':'slice.rope_move');
+    if(available.includes('ridge_crossing')){
+      const top=p.y>14.75&&p.x>23&&p.x<45&&p.z<-241&&p.z>-255;
+      if(progress.ropeDescentReady)return loc.t('slice.quarry_survey')+' · '+Math.round(Math.hypot(p.x-37,p.z+256.5))+' m';
+      if(top)return loc.t('slice.ridge_choice');
+      if(Math.hypot(p.x-34,p.z+238)<15)return loc.t('slice.ridge_climb');
+      const dx=34-p.x,dz=-233-p.z,angle=Math.atan2(dx,-dz)+camera().yaw;
+      return loc.t('slice.ridge_approach')+' '+'↑↗→↘↓↙←↖'[(Math.round(angle*4/Math.PI)%8+8)%8]+' '+Math.round(Math.hypot(dx,dz))+' m';
+    }
     if(nearMill&&!targets.length&&!progress.graph.completed.has('rescue'))return loc.t('slice.return_station');
     if(!targets.length)return loc.t('slice.done');
     if(targets.some(a=>a.mission==='rescue')&&!escortReady())return loc.t('slice.escort')+' · '+Math.round(Math.hypot(p.x-35,p.z-(technician?.pos.z??-134)))+' m';
@@ -66,6 +80,7 @@ export function createSliceSession({scene,physics,traversal,interactions,loc,aud
     getPlayerPosition:()=>player().pos,
     canSee(p,target,a){
       if(!player().grounded||player().downed||a.mission==='rescue'&&!escortReady())return false;
+      if(a.solution==='rope_descent'&&!progress.ropeDescentReady)return false;
       if(!atAnchorHeight(a,p)||a.mission==='sawmill_evidence'&&encounter?.threatened(p))return false;
       const dx=target.x-p.x,dy=target.y-p.y-1.42,dz=target.z-p.z;
       const distance=Math.hypot(dx,dy,dz);
@@ -74,7 +89,7 @@ export function createSliceSession({scene,physics,traversal,interactions,loc,aud
     onProgress(anchor){
       refresh();
       ui().updateObjective(guide());
-      const clue=anchor.mission==='sawmill_evidence'?evidenceText():'';
+      const clue=anchor.mission==='sawmill_evidence'?evidenceText():anchor.mission==='ridge_crossing'?quarryText():'';
       if(save())ui().showToast(clue||loc.t('hud.checkpoint'),clue?5:2.8);
     }
   });
@@ -89,6 +104,15 @@ export function createSliceSession({scene,physics,traversal,interactions,loc,aud
       isAvailable(){const g=encounter?.guards[i];if(!g||!encounter.canDefend(g,player()))return false;Object.assign(point,g.actor.pos);return true;},
       onInteract(){if(encounter.defend(encounter.guards[i],player()))ui().showToast(loc.t('slice.defended'));}});
   }
+  for(const end of ['top','bottom']){
+    const pos=end==='top'?QUARRY_ROPE.points[0]:QUARRY_ROPE.points.at(-1);
+    interactions.register({id:'quarry_rope_'+end,pos,radius:1,priority:5,labelKey:'slice.rope_attach',
+      isAvailable(){const pl=player();return progress.graph.completed.has('rescue')&&progress.graph.completed.has('sawmill_evidence')&&pl.grounded&&!pl.downed&&!pl.crouching&&traversal.mode==='normal'&&(end==='top'||progress.ropeDescentReady||progress.graph.completed.get('ridge_crossing')==='rope_descent')&&traversal.rope.canAttach(pl.pos,QUARRY_ROPE,end);},
+      onInteract(){const pl=player();if(pl.grounded&&!pl.downed&&!pl.crouching)traversal.startRope(pl.pos,QUARRY_ROPE,end);}});
+  }
+  traversal.events.on('player:rope_detached',r=>{
+    if(r.id==='quarry_rope'&&r.from==='top'&&r.to==='bottom')progress.ropeDescentReady=true;
+  });
   model.syncProgress(progress);
   return {
     progress,checkpoints,state:{},guide,resetEscort,
@@ -102,7 +126,7 @@ export function createSliceSession({scene,physics,traversal,interactions,loc,aud
       camera().snapBehind(player().pos,0);
       ui().updateObjective(guide());
     },
-    journal(){document.getElementById('trail').textContent=[loc.t('slice.note'),evidenceText()].filter(Boolean).join(' · ');},
+    journal(){document.getElementById('trail').textContent=[loc.t('slice.note'),evidenceText(),quarryText()].filter(Boolean).join(' · ');},
     fixed(dt){
       const p=player().pos,done=progress.graph.completed;
       const water=progress.waterLevel;
@@ -130,6 +154,6 @@ export function createSliceSession({scene,physics,traversal,interactions,loc,aud
         ui().updateObjective(guide());
       }
     },
-    update(dt,time,p){return p.z<-166?'ch01_sawmill':p.z<-105?'ch01_flood_station':p.z<-20?'ch01_storm_forest':'ch01_camp';}
+    update(dt,time,p){return p.z<-224?'ch01_ridge_quarry':p.z<-166?'ch01_sawmill':p.z<-105?'ch01_flood_station':p.z<-20?'ch01_storm_forest':'ch01_camp';}
   };
 }

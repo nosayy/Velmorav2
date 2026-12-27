@@ -1,18 +1,19 @@
 import {MissionGraph,CHAPTER_ONE_MISSIONS} from './mission-graph.js';
-import {FIRST_SLICE_ANCHORS} from '../world/chapter-layout.js?v=046';
+import {FIRST_SLICE_ANCHORS} from '../world/chapter-layout.js?v=047';
 
-import {sampleChapterHeight} from '../world/terrain.js?v=046';
+import {sampleChapterHeight} from '../world/terrain.js?v=047';
 
 export function atAnchorHeight(a,p){
   return !a.height||(Number.isFinite(p.y)&&Math.abs(p.y-sampleChapterHeight(a.x,a.z)-a.height)<=.15);
 }
 
 export class FirstSliceProgress {
-  constructor(){this.graph=new MissionGraph(CHAPTER_ONE_MISSIONS);this.waterLevel=1;this.revision=0;this.millApproach=false;}
+  constructor(){this.graph=new MissionGraph(CHAPTER_ONE_MISSIONS);this.waterLevel=1;this.revision=0;this.millApproach=false;this.ropeDescentReady=false;}
   interact(id,position,{lineOfSight=false,expectedRevision=this.revision}={}){
     const a=FIRST_SLICE_ANCHORS.find(x=>x.id===id);
     if(!a||!position||![position.x,position.z].every(Number.isFinite)||!lineOfSight||expectedRevision!==this.revision)return false;
     if(!atAnchorHeight(a,position)||Math.hypot(position.x-a.x,position.z-a.z)>2.5)return false;
+    if(a.solution==='rope_descent'&&!this.ropeDescentReady)return false;
     if(a.mission==='assist'&&this.waterLevel>.25)return false;
     if(!this.graph.complete(a.mission,a.solution))return false;
     this.revision++;return true;
@@ -39,7 +40,7 @@ export class FirstSliceProgress {
     if(candidate.completed.has('assist')&&snapshot.waterLevel>.25)return false;
     if(snapshot.millApproach!==undefined&&(typeof snapshot.millApproach!=='boolean'||snapshot.millApproach&&!candidate.completed.has('rescue')))return false;
     this.millApproach=snapshot.millApproach===true;
-    this.graph=candidate;this.revision=snapshot.revision;this.waterLevel=snapshot.waterLevel;return true;
+    this.ropeDescentReady=false;this.graph=candidate;this.revision=snapshot.revision;this.waterLevel=snapshot.waterLevel;return true;
   }
   snapshot(){return {revision:this.revision,missions:this.graph.serialize(),waterLevel:this.waterLevel,...(this.millApproach?{millApproach:true}:{})};}
 }

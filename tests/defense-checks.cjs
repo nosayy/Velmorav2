@@ -19,7 +19,8 @@ module.exports=async function defenseChecks(){
   inputRouter.sample=()=>({moveX:0,moveY:0});tick(70);
   assert(g.defense.phase==='stagger'&&player.health===hp,'Context defense failed');
   player.damage(100,'qa_checkpoint');tick(220);
-  assert(!player.downed&&player.health===100&&Math.hypot(player.pos.x+43,player.pos.z+174)<1,'Checkpoint respawn failed');
+  const cp=world.checkpoints.find(c=>c.id===(world.progress.graph.completed.get('ridge_crossing')==='ridge'?'ridge_top':world.progress.graph.completed.has('ridge_crossing')?'quarry_floor':'mill'));
+  assert(!player.downed&&player.health===100&&Math.hypot(player.pos.x-cp.x,player.pos.z-cp.z)<1,'Checkpoint respawn failed');
   assert(g.defense.phase==='ready'&&world.progress.graph.completed.has('sawmill_evidence'),'Attack state/evidence not restored coherently');
   return {contextDefense:true,manualJumpSlot:true,respawn:true};
 };

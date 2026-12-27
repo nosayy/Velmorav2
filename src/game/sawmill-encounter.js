@@ -1,8 +1,8 @@
-import {MillNavigation} from './mill-navigation.js?v=046';
-import {GuardDefense,GUARD_ATTACK} from './guard-defense.js?v=046';
+import {MillNavigation} from './mill-navigation.js?v=047';
+import {GuardDefense,GUARD_ATTACK} from './guard-defense.js?v=047';
 import {GuardAwareness} from './guard-awareness.js';
-import {MILL_PATROLS,MILL_DISTRACTION} from '../world/sawmill.js?v=046';
-import {sampleChapterHeight} from '../world/terrain.js?v=046';
+import {MILL_PATROLS,MILL_DISTRACTION} from '../world/sawmill.js?v=047';
+import {sampleChapterHeight} from '../world/terrain.js?v=047';
 
 function inYard(p){return p.x>-71&&p.x<-22&&p.z<-178&&p.z>-217;}
 export function createSawmillEncounter(npcs,model,physics){

@@ -37,3 +37,6 @@ Partial blocks 03/04/07/08 integrated in the opt-in A–D path. Independent tech
 
 ## 046 checkpoint
 Blocks 08/09 progressed: static authored obstacle detour, last-known position and limited pursuit, optional telegraphed deflection/retreat, damage and checkpoint recovery verified in Jolt and both browser routes. Added safe approach persistence and two localized quarry evidence variants. Partial defense, no final dodge/animation/weapon system or co-op. Next dependency: block 06 reusable rope with safe attach, motion/clearance and release, then block 10 ridge/quarry (E), not chapter 2. No final release gate closed.
+
+## 047 checkpoint
+Block 06 partial (reusable solo fixed-rope attach, reversible descent/climb, stop, swept motion, endpoint release and checkpoint recovery). Block 10 partial (sector E ridge and quarry, three authored mantles, independent ridge vs rope evidence and persistent route checkpoint, return shortcut). Both alternate A–E routes passed browser and actual Jolt tests. Co-op ownership, final rope/character animation, optional recorder and full art are open. Next coherent implementation is the F bridge weight/brake/pulley state and physics; keep G/H and chapter release gates separate.

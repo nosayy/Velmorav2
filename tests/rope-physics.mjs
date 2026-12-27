@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import * as THREE from 'three';
+import {PhysicsWorld} from '../src/physics/world.js';
+import {createChapterTerrain} from '../src/world/terrain-mesh.js';
+import {buildQuarry,QUARRY_ROPE} from '../src/world/quarry.js';
+import {TraversalSystem} from '../src/player/traversal.js';
+import {PlayerController} from '../src/player/controller.js';
+const physics=new PhysicsWorld();await physics.init();assert.equal(physics.backend,'jolt');
+const scene=new THREE.Scene();createChapterTerrain(scene,physics);buildQuarry(scene,physics);
+const events={emit(){}},traversal=new TraversalSystem(physics,events),top=QUARRY_ROPE.points[0],bottom=QUARRY_ROPE.points.at(-1);
+const player=new PlayerController(physics,traversal,events,{...top});
+function tick(n,moveY=0,extra={}){for(let i=0;i<n;i++){player.update(1/60,{moveX:0,moveY,...extra},0);physics.step(1/60);}}
+assert(traversal.startRope(player.pos,QUARRY_ROPE,'top'),'top attachment');
+tick(4);assert(traversal.rope.canDetach(player.pos),'top supported');
+tick(160,-1);assert(traversal.mode==='rope'&&player.pos.y<top.y&&player.pos.y>bottom.y,'physical descent');
+assert(!traversal.rope.canDetach(player.pos),'mid-air release forbidden');
+const paused={...player.pos};tick(60);assert.deepEqual(player.pos,paused,'release stick stops');
+tick(30,1);assert(player.pos.y>paused.y,'reversible motion');
+const obstruction=physics.addStaticBox({id:'rope_test_blocker',cx:34,cy:player.pos.y-1.6,cz:-255.85,hx:.9,hy:.35,hz:.9});
+tick(150,-1);assert(traversal.rope.blocked&&player.pos.y>bottom.y,'shaft obstruction stops descent');
+const blocked={...player.pos};tick(30,1);assert(player.pos.y>blocked.y,'can reverse away from obstruction');
+physics.setStaticBoxActive(obstruction.id,false);tick(650,-1);
+assert(traversal.rope.endpoint==='bottom'&&traversal.rope.canDetach(player.pos),'bottom supported');
+tick(1,0,{ropeReleasePressed:true});tick(15);assert(traversal.mode==='normal'&&player.grounded&&player.health===100,'safe release');
+assert(traversal.startRope(player.pos,QUARRY_ROPE,'bottom'),'return attachment');
+tick(650,1);assert(traversal.rope.endpoint==='top','return climb');
+tick(1,0,{ropeReleasePressed:true});tick(15);assert(traversal.mode==='normal'&&player.grounded&&player.health===100,'safe top release');
+console.log('PASS real Jolt rope attach, reversible descent, stop, obstruction recovery, safe release and return climb');

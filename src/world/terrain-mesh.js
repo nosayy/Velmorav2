@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { buildChapterTerrainGrid, sampleChapterHeight } from './terrain.js?v=046';
+import { buildChapterTerrainGrid, sampleChapterHeight } from './terrain.js?v=047';
 
 export function createChapterTerrain(scene,physics,{step=2,material=null}={}){
   const grid=buildChapterTerrainGrid(step);

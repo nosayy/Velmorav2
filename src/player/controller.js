@@ -90,9 +90,17 @@ export class PlayerController {
     }
 
     // Handle active traversal lock (ledge/mantle/interact)
-    const trav = this.traversal.update(dt, this.pos);
+    if(this.traversal.mode==='rope'&&intent.ropeReleasePressed&&this.traversal.detachRope(this.pos)){
+      this.grounded=true;this.peakAirY=this.pos.y;
+      intent={...intent,moveX:0,moveY:0,jumpPressed:false,crouchPressed:false};
+    }
+    const trav = this.traversal.update(dt, this.pos, intent);
     if (trav.locked) {
       this.physics.setCharacterPosition(this.pos.x, this.pos.y, this.pos.z);
+      if(trav.mode==='rope'){
+        this.vel.x=this.vel.y=this.vel.z=0;
+        this.grounded=false;this.peakAirY=this.pos.y;this.coyoteTimer=this.jumpBufferTimer=0;
+      }
       if (typeof trav.yaw === 'number') this.yaw = trav.yaw;
       if (trav.mode === 'ledge' && intent.jumpPressed) {
         this.traversal.startMantle(this.pos);

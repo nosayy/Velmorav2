@@ -167,10 +167,12 @@ export class UIController {
     if (this.elTouchSlotA) {
       this.elTouchSlotA.textContent = resolved.slotA.label;
       this.elTouchSlotA.dataset.kind = resolved.slotA.kind;
+      this.elTouchSlotA.style.visibility=a.kind==='rope_none'?'hidden':'';
     }
     if (this.elTouchSlotB) {
       this.elTouchSlotB.textContent = resolved.slotB.label;
       this.elTouchSlotB.dataset.kind = resolved.slotB.kind;
+      this.elTouchSlotB.style.visibility=b.kind==='rope_none'?'hidden':'';
     }
   }
 

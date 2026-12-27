@@ -1,7 +1,7 @@
 import {firAssets} from './firs.js';
 import * as THREE from 'three';
-import {FIRST_SLICE_ANCHORS} from './chapter-layout.js?v=046';
-import {sampleChapterHeight} from './terrain.js?v=046';
+import {FIRST_SLICE_ANCHORS} from './chapter-layout.js?v=047';
+import {sampleChapterHeight} from './terrain.js?v=047';
 
 export function buildFirstSlice(scene,physics,traversal){
   const group=new THREE.Group();group.name='ch01_first_slice';scene.add(group);

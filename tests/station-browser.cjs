@@ -101,7 +101,7 @@ async function chapter(browser,avatar) {
   await page.waitForFunction(()=>window.runQA);
   await setup(true);
   const result=await page.evaluate(avatar=>{
-    const {walk,tick,use,world,physics,player}=runQA;
+    const {walk,climb,tick,use,world,physics,player}=runQA;
     if(Math.abs(player.pos.z+133)>.5)throw Error('Lost rescue checkpoint');
     walk(35,-129);tick(100);
     walk(35,-124);tick(230);if(world.technician.pos.z< -125.25)throw Error('NPC stuck '+JSON.stringify(world.technician.pos));use('station_bank');
@@ -122,19 +122,63 @@ async function chapter(browser,avatar) {
       runQA.inputRouter.sample=()=>({moveX:0,moveY:0,crouchPressed:true});
       tick();walk(-64,-196);walk(-57,-198);walk(-57,-203);tick(370);use('mill_office');
     }
+    // Traverse out of the mill, approach three real quarry cuts, and mantle each.
+    if(avatar==='adam'){walk(-57,-198);walk(-64,-179);}else walk(-64,-179);
+    walk(-43,-174);walk(-20,-174);walk(0,-205);walk(16,-224);walk(34,-233);
+    // Previous Adam route deliberately crouches. Restore standing manual intent.
+    if(player.crouching){runQA.inputRouter.sample=()=>({moveX:0,moveY:0,crouchPressed:true});tick(4);}
+    walk(34,-234.2);climb();
+    if(player.pos.y<8.9)throw Error('First quarry ledge failed '+JSON.stringify(player.pos));
+    walk(34,-238.2);climb();
+    if(player.pos.y<11.9)throw Error('Second quarry ledge failed '+JSON.stringify(player.pos));
+    walk(34,-240.25);climb();
+    if(player.pos.y<14.9)throw Error('Third quarry ledge failed '+JSON.stringify(player.pos));
+    if(avatar==='mara'){
+      walk(34,-253.1);use('quarry_rope_top');
+      if(runQA.traversal.mode!=='rope')throw Error('Rope did not attach');
+      const drive=(y,n)=>{runQA.inputRouter.sample=()=>({moveX:0,moveY:y});tick(n);};
+      drive(-1,180);
+      if(runQA.traversal.rope.canDetach(player.pos))throw Error('Unsafe mid-rope release');
+      const stopped={...player.pos};drive(0,30);
+      if(Math.abs(player.pos.y-stopped.y)>.001)throw Error('Rope did not pause');
+      drive(1,30);if(player.pos.y<=stopped.y)throw Error('Rope did not reverse');
+      drive(-1,560);drive(0,2);
+      if(runQA.traversal.rope.endpoint!=='bottom')throw Error('Descent incomplete '+JSON.stringify(player.pos));
+      if(runQA.state().gameplayQA.context[0].kind!=='rope_release')throw Error('Missing rope detach');
+      runQA.inputRouter.sample=()=>({moveX:0,moveY:0,slotAPressed:true});tick(1);drive(0,15);
+      if(runQA.traversal.mode!=='normal'||!player.grounded||!world.progress.ropeDescentReady)throw Error('Rope release failed');
+      walk(37,-256.5);use('quarry_survey');
+    }else{
+      walk(40,-247);use('ridge_survey');
+      walk(43,-249);walk(46,-249);tick(45);walk(50,-249);tick(45);walk(54,-249);tick(45);
+      if(!player.grounded||player.pos.y>6.2)throw Error('Eastern ridge descent failed '+JSON.stringify(player.pos));
+      walk(54,-256);walk(34,-255.85);
+      if(runQA.state().gameplayQA.context[0]?.targetId==='quarry_rope_bottom')throw Error('Unsecured return rope available');
+    }
     return [physics.backend,world.progress.snapshot()];
   },avatar);
   console.log(avatar,result);
   assert.equal(result[0],'jolt');
   assert.equal(result[1].missions.rescue,'safe_bank');
   assert.equal(result[1].missions.sawmill_evidence,avatar==='mara'?'exterior_cache':'office');
+  assert.equal(result[1].missions.ridge_crossing,avatar==='mara'?'rope_descent':'ridge');
   await page.reload();
   await page.waitForFunction(()=>window.runQA);
-  await page.evaluate(()=>document.querySelector('#btn-continue').click());
+  await setup(true);
   assert.equal(await page.evaluate(()=>runQA.world.progress.graph.completed.get('rescue')),'safe_bank');
   assert.equal(await page.evaluate(()=>runQA.world.progress.millApproach),true);
   assert.equal(await page.evaluate(()=>runQA.world.progress.graph.completed.get('sawmill_evidence')),avatar==='mara'?'exterior_cache':'office');
+  assert.equal(await page.evaluate(()=>runQA.world.progress.graph.completed.get('ridge_crossing')),avatar==='mara'?'rope_descent':'ridge');
   assert.equal(await page.evaluate(()=>localStorage.getItem('velmora_campaign_save_v1')),'legacy-sentinel');
+  if(avatar==='mara')await page.evaluate(()=>{
+    const {walk,tick,use,player,traversal,inputRouter}=runQA;
+    walk(34,-255.85);use('quarry_rope_bottom');
+    inputRouter.sample=()=>({moveX:0,moveY:1});tick(650);
+    if(traversal.rope.endpoint!=='top')throw Error('Saved rope shortcut ascent failed '+JSON.stringify(player.pos));
+    inputRouter.sample=()=>({moveX:0,moveY:0,slotAPressed:true});tick(1);
+    inputRouter.sample=()=>({moveX:0,moveY:0});tick(15);
+    if(traversal.mode!=='normal'||!player.grounded)throw Error('Saved rope shortcut release failed');
+  });
   console.log(avatar,await page.evaluate(require('./traversal-checks.cjs')));
   console.log(avatar,await page.evaluate(require('./npc-checks.cjs')));
   console.log(avatar,await page.evaluate(require('./defense-checks.cjs')));
