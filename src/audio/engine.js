@@ -170,6 +170,17 @@ export class AudioEngine {
     osc.stop(now + 1.05);
   }
 
+  playGenerator(){
+    if(!this.ctx||!this._noiseBuf)return;
+    const c=this.ctx,now=c.currentTime,src=c.createBufferSource(),filter=c.createBiquadFilter(),gain=c.createGain();
+    src.buffer=this._noiseBuf;src.loop=true;
+    filter.type='bandpass';filter.frequency.value=165;filter.Q.value=1.6;
+    gain.gain.setValueAtTime(.001,now);gain.gain.linearRampToValueAtTime(.24,now+.25);
+    gain.gain.setValueAtTime(.17,now+2.6);gain.gain.exponentialRampToValueAtTime(.001,now+3);
+    src.connect(filter).connect(gain).connect(this.sfxBus);
+    src.start(now);src.stop(now+3);
+  }
+
   playRockRumble() {
     if (!this.ctx || !this._noiseBuf) return;
     const now = this.ctx.currentTime;

@@ -63,5 +63,7 @@ export const FIRST_SLICE_ANCHORS=Object.freeze([
  ['station_ladder','ch01_flood_station',24,-130,'station_access','ladder_anchor'],
  ['station_latch','ch01_flood_station',46,-130,'station_access','side_latch',2.85],
  ['station_assist','ch01_flood_station',35,-134,'assist','technician'],
- ['station_bank','ch01_flood_station',35,-124,'rescue','safe_bank']
+ ['station_bank','ch01_flood_station',35,-124,'rescue','safe_bank'],
+ ['mill_office','ch01_sawmill',-57,-204,'sawmill_evidence','office'],
+ ['mill_cache','ch01_sawmill',-68,-192,'sawmill_evidence','exterior_cache']
 ].map(([id,sector,x,z,mission,solution,height=0])=>Object.freeze({id,sector,x,z,mission,solution,height})));

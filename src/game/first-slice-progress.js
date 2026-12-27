@@ -1,7 +1,7 @@
 import {MissionGraph,CHAPTER_ONE_MISSIONS} from './mission-graph.js';
-import {FIRST_SLICE_ANCHORS} from '../world/chapter-layout.js?v=044';
+import {FIRST_SLICE_ANCHORS} from '../world/chapter-layout.js?v=045';
 
-import {sampleChapterHeight} from '../world/terrain.js';
+import {sampleChapterHeight} from '../world/terrain.js?v=045';
 
 export function atAnchorHeight(a,p){
   return !a.height||(Number.isFinite(p.y)&&Math.abs(p.y-sampleChapterHeight(a.x,a.z)-a.height)<=.15);

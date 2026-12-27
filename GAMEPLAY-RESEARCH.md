@@ -14,3 +14,7 @@ Teach, practice, combine each mechanic in distinct situations. Every location mu
 
 ## 2026-12-27 · Traversal integration
 [Stella's Tomb Raider 2013 controls](https://ns2.tombraiders.net/stella/walks/controls/TR9controls.html) and the existing mobile comparisons above informed the manual jump and contextual climb/drop decision. Keep the two existing action slots. Signal usable edges with a painted stripe and preserve the route through the ford for players who prefer to avoid climbing. The low windfall uses the existing designated passage rule. No new input scheme or external art.
+
+## 2026-12-27 · NPCs and sawmill
+Reuse the documented stealth/alternative-route lessons from Tomb Raider 2013 and co-op puzzle research above. The sawmill has a guarded office and an exterior evidence cache; either can advance the same mission. Visible cover and reduced crouch detection let the player avoid confrontation. Investigate noise and last observed position, expire pursuit outside the encounter and avoid mandatory kills. This first iteration deliberately leaves attacks/capture for the planned defense block.
+Physics implementation checked against Jolt's CharacterVirtualSettings reference (https://jrouwe.github.io/JoltPhysicsDocs/5.6.0/class_character_virtual_settings.html) and the actual installed pinned 0.29.0 bindings. Use independent engine-managed inner bodies; the CharacterVsCharacterCollisionSimple constructor is unavailable in those bindings. No new external assets.

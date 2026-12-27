@@ -572,6 +572,7 @@ export class PhysicsWorld {
   dispose() {
     if (this.backend === 'jolt' && this.jolt) {
       try {
+        this.npcWorld?.dispose();
         this.sweeps?.dispose();
         if (this.character) this.jolt.destroy(this.character);
         if (this._charCapsuleStanding) this._charCapsuleStanding.Release();

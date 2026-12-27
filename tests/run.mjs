@@ -128,3 +128,19 @@ assert(slice.interact('station_bank',{x:35,z:-124},{lineOfSight:true}),'finish a
 storage.setItem(CONFIG.saveStorageKey+'.first-slice',JSON.stringify({version:1,snapshot:{revision:3,waterLevel:0,missions:{distress:'radio',forest_route:'stream',rescue:'side_latch'}}}));
 const migrated=store.loadFirstSlice();
 assert(migrated?.graph.completed.get('station_access')==='side_latch'&&!migrated.graph.completed.has('rescue'),'old latch save migrates to access only');
+
+const {GuardAwareness}=await import('../src/game/guard-awareness.js');
+const mind=new GuardAwareness();
+const seen={visible:true,distance:5,position:{x:1,z:2}};
+for(let i=0;i<7;i++)mind.update(.1,seen);
+assert(mind.state==='chase','patrol acquires player only after suspicion');
+mind.update(.1,{visible:false,position:{x:99,z:99}});
+assert(mind.state==='search'&&mind.lastKnown.x===1,'patrol remembers last observed position');
+for(let i=0;i<60;i++)mind.update(.1);
+assert(mind.state==='patrol'&&!mind.lastKnown,'patrol search expires');
+mind.update(.1,{noise:{x:3,z:4}});
+assert(mind.state==='investigate'&&mind.lastKnown.x===3,'patrol investigates noise');
+mind.reset();for(let i=0;i<10;i++)mind.update(.1,{...seen,distance:10,crouched:true});
+assert(mind.state==='patrol','stealth reduces detection radius');
+assert(slice.interact('mill_cache',{x:-68,z:-192},{lineOfSight:true}),'sawmill evidence available after forest route');
+assert(store.saveFirstSlice(slice)&&store.loadFirstSlice()?.graph.completed.get('sawmill_evidence')==='exterior_cache','sawmill save round trip');

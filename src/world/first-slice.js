@@ -1,7 +1,7 @@
 import {firAssets} from './firs.js';
 import * as THREE from 'three';
-import {FIRST_SLICE_ANCHORS} from './chapter-layout.js?v=044';
-import {sampleChapterHeight} from './terrain.js';
+import {FIRST_SLICE_ANCHORS} from './chapter-layout.js?v=045';
+import {sampleChapterHeight} from './terrain.js?v=045';
 
 export function buildFirstSlice(scene,physics,traversal){
   const group=new THREE.Group();group.name='ch01_first_slice';scene.add(group);
@@ -77,7 +77,7 @@ export function buildFirstSlice(scene,physics,traversal){
     const pole=new THREE.Mesh(new THREE.BoxGeometry(.14,1.5,.14),paint);
     pole.position.set(x,sampleChapterHeight(x,z)+.75+h,z);group.add(pole);
   }
-  for(const a of FIRST_SLICE_ANCHORS)marker(a.x+.85,a.z,a.height);
+  for(const a of FIRST_SLICE_ANCHORS.filter(a=>a.sector!=='ch01_sawmill'))marker(a.x+.85,a.z,a.height);
   // Trail blazes along the two approaches, drawn in one call.
   const paths=[[[0,-7],[-26,-40],[-50,-70],[-52,-79],[16,-112],[35,-124]],
     [[0,-7],[-8,-43],[-12,-85],[16,-112]]];
@@ -112,7 +112,7 @@ export function buildFirstSlice(scene,physics,traversal){
   points.forEach(([x,z],i)=>blazes.setMatrixAt(i,new THREE.Matrix4().makeTranslation(x,sampleChapterHeight(x,z)+.09,z)));
   group.add(blazes);
   const initialWaterY=water.position.y;
-  function syncProgress(progress,escortZ){
+  function syncProgress(progress){
     const done=progress.graph.completed;
     water.position.y=initialWaterY-(1-progress.waterLevel)*.8;
     water.visible=progress.waterLevel>.01;
@@ -127,8 +127,7 @@ export function buildFirstSlice(scene,physics,traversal){
       physics.setStaticBoxActive(panel.name,panel.visible);
     }
     latch.material.color.setHex(released?0x73ca94:0xffac37);
-    technician.position.z=escortZ;
-    technician.position.y=-4+(escortZ<=-132?.25:ladder.visible&&escortZ<=-127?.22:0);
+
   }
   return {group,technician,water,syncProgress};
 }

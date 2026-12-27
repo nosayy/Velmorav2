@@ -59,7 +59,7 @@ async function chapter(browser,avatar) {
       if(!player.grounded||runQA.traversal.mode!=='normal')throw Error('Unstable landing');
     }
     function use(id){
-      if(state().gameplayQA.context[0]?.targetId!==id)throw Error('Missing interaction '+id+JSON.stringify([player.pos,state().gameplayQA.context,world.progress.snapshot()]));
+      if(state().gameplayQA.context[0]?.targetId!==id)throw Error('Missing interaction '+id+JSON.stringify([player.pos,state().gameplayQA.context,world.progress.snapshot(),player.grounded,world.encounter?.guards.map(g=>[g.mind.state,g.actor.pos])]));
       inputRouter.sample=()=>({moveX:0,moveY:0,slotAPressed:true});
       tick();idle();tick(3);
     }
@@ -100,22 +100,41 @@ async function chapter(browser,avatar) {
   await page.reload();
   await page.waitForFunction(()=>window.runQA);
   await setup(true);
-  const result=await page.evaluate(()=>{
+  const result=await page.evaluate(avatar=>{
     const {walk,tick,use,world,physics,player}=runQA;
     if(Math.abs(player.pos.z+133)>.5)throw Error('Lost rescue checkpoint');
     walk(35,-129);tick(100);
-    walk(35,-124);tick(160);use('station_bank');
+    walk(35,-124);tick(230);if(world.technician.pos.z< -125.25)throw Error('NPC stuck '+JSON.stringify(world.technician.pos));use('station_bank');
+    const npc=world.technician;
+    if(!npc.grounded||npc.pos.z<-125.25)throw Error('Rescue without grounded NPC');
+    const ids=[npc,...world.encounter.guards.map(g=>g.actor)].map(a=>a.body.GetInnerBodyID().GetIndexAndSequenceNumber());
+    if(new Set(ids).size!==3)throw Error('NPCs share bodies');
+    walk(20,-125);walk(20,-142);walk(-6,-158);walk(-43,-174);
+    // Both routes are traversed without position overrides.
+    if(avatar==='mara'){
+      walk(-33,-180);walk(-33,-186.5);use('mill_noise');
+      tick(35);
+      if(!world.encounter.guards.some(g=>g.mind.state==='investigate'||g.mind.state==='chase'))throw Error('Noise ignored');
+      walk(-43,-178);walk(-64,-179);walk(-68,-190.5);use('mill_cache');
+    }else{
+      walk(-64,-179);
+      runQA.inputRouter.sample=()=>({moveX:0,moveY:0,crouchPressed:true});
+      tick();walk(-64,-196);walk(-57,-198);walk(-57,-203);tick(370);use('mill_office');
+    }
     return [physics.backend,world.progress.snapshot()];
   },avatar);
   console.log(avatar,result);
   assert.equal(result[0],'jolt');
   assert.equal(result[1].missions.rescue,'safe_bank');
+  assert.equal(result[1].missions.sawmill_evidence,avatar==='mara'?'exterior_cache':'office');
   await page.reload();
   await page.waitForFunction(()=>window.runQA);
   await page.evaluate(()=>document.querySelector('#btn-continue').click());
   assert.equal(await page.evaluate(()=>runQA.world.progress.graph.completed.get('rescue')),'safe_bank');
+  assert.equal(await page.evaluate(()=>runQA.world.progress.graph.completed.get('sawmill_evidence')),avatar==='mara'?'exterior_cache':'office');
   assert.equal(await page.evaluate(()=>localStorage.getItem('velmora_campaign_save_v1')),'legacy-sentinel');
   console.log(avatar,await page.evaluate(require('./traversal-checks.cjs')));
+  console.log(avatar,await page.evaluate(require('./npc-checks.cjs')));
   assert.deepEqual(errors,[]);
   await page.close();
 }
