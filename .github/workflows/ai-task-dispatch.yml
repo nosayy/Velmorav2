@@ -1,0 +1,49 @@
+name: AI task dispatcher
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: Task identifier
+        required: true
+        default: VEL-001
+permissions:
+  contents: read
+concurrency:
+  group: ai-task-dispatch
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ai/gemini-pilot
+          persist-credentials: false
+          path: control
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+          path: baseline
+      - name: Validate task and inventory baseline locally
+        env:
+          TASK_ID: ${{ inputs.task }}
+        run: |
+          python3 - <<'PY'
+          import json,os,pathlib,re,subprocess
+          task_id=os.environ["TASK_ID"]
+          if not re.fullmatch(r"VEL-[0-9]{3}",task_id): raise SystemExit("Invalid task ID")
+          task=json.loads(pathlib.Path("control/ai-team/tasks",task_id+".json").read_text())
+          if task["id"]!=task_id or task["type"]!="read-only-audit" or task["allowedWrites"]!=[]: raise SystemExit("Unsupported task")
+          root=pathlib.Path("baseline").resolve()
+          sha=subprocess.check_output(["git","-C",str(root),"rev-parse","HEAD"],text=True).strip()
+          print("Baseline SHA:",sha)
+          for name in task["requiredReading"]:
+              p=(root/name).resolve()
+              if not p.is_relative_to(root) or not p.is_file(): raise SystemExit("Missing required document: "+name)
+              print("Required document present:",name,p.stat().st_size,"bytes")
+          print("Active JS source inventory:",len(list((root/"src").rglob("*.js"))))
+          print("External provider dispatch BLOCKED pending billing and data approval.")
+          print("Inventory only; no semantic audit or gameplay acceptance claimed.")
+          PY
