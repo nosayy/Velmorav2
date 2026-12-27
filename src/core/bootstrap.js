@@ -26,7 +26,7 @@ import { PeerTransport } from '../net/transport.js';
 import { CoopReplication } from '../net/replication.js';
 import { AudioEngine } from '../audio/engine.js';
 import { UIController } from '../ui/hud.js';
-import { installDebugPanel } from '../ui/debug.js?v=025qa2';
+import { installDebugPanel } from '../ui/debug.js?v=025qa3';
 
 const START_POS = { x: 0, y: sampleValleyHeight(0, 6.2), z: 6.2 };
 
@@ -432,6 +432,11 @@ async function boot() {
         transport.sendSnapshot({
           worldState: world.state,
           gameplayQA:{
+          actions:actionQA,
+          velocity:{x:player.vel.x,y:player.vel.y,z:player.vel.z},
+          jumpBuffer:player.jumpBufferTimer,
+          coyoteTimer:player.coyoteTimer,
+          crouchIntent:player.crouchIntent,
           objective:quests.getCurrentObjectiveKey(),
           inventory:inventory.serialize(),
           downed:!!player.downed,
@@ -586,6 +591,8 @@ async function boot() {
       }
     });
 
+    const actionQA={requests:{slotA:0,slotB:0,jump:0,crouch:0},transitions:{grounded:0,airborne:0,crouch:0,stand:0,traversal:0},recent:[]};
+    const recordAction=(entry)=>{actionQA.recent.push({at:Math.round(playSeconds*100)/100,...entry});if(actionQA.recent.length>80)actionQA.recent.shift();};
     // Main Fixed-Timestep Loop
     loop = new FixedLoop({
       isBenchmarkActive:()=>mode==='playing',
@@ -618,6 +625,10 @@ async function boot() {
           partnerDowned
         );
 
+        const before={grounded:player.grounded,crouching:player.crouching,traversal:traversal.mode};
+        for(const [key,pressed,slot] of [['slotA',intent.slotAPressed,latestContext.slotA],['slotB',intent.slotBPressed,latestContext.slotB]]){
+          if(pressed){actionQA.requests[key]++;recordAction({type:'slot',key,kind:slot?.kind,target:slot?.target?.id||null});}
+        }
         // Execute Smart Controls Slot A / Slot B mapping cleanly
         if (intent.slotAPressed) {
           if (latestContext.slotA.kind === 'interact' && latestContext.slotA.target) {
@@ -634,7 +645,11 @@ async function boot() {
           }
         }
 
+        for(const [key,pressed] of [['jump',intent.jumpPressed],['crouch',intent.crouchPressed]])if(pressed){actionQA.requests[key]++;recordAction({type:'request',key,...before});}
         player.update(dt, intent, camCtrl.yaw);
+        if(before.grounded!==player.grounded){const key=player.grounded?'grounded':'airborne';actionQA.transitions[key]++;recordAction({type:'transition',key});}
+        if(before.crouching!==player.crouching){const key=player.crouching?'crouch':'stand';actionQA.transitions[key]++;recordAction({type:'transition',key});}
+        if(before.traversal!==traversal.mode){actionQA.transitions.traversal++;recordAction({type:'traversal',from:before.traversal,to:traversal.mode});}
         combat.update(dt, player);
         physics.step(dt);
 
@@ -768,7 +783,7 @@ async function boot() {
     window.VELMORA_DEBUG = {
       getState: () => ({
         version: CONFIG.version,
-        build: '025-QA2',
+        build: '025-QA3',
         physicsBackend: physics.backend,
         mode,
         activeSector,
