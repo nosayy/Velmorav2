@@ -50,3 +50,6 @@ QA19 CI run 52114806381 succeeded (26 module tests). Consolidated physics teleme
 
 ## BUILD 026
 QA20 device report: Extreme, camp, 60 FPS estimate, 319 samples over 5.7 s, p95 24.9 ms, worst 441.6 ms. Added compileAsync before menu with 8 s asynchronous timeout and diagnostics. Only currently visible scene materials and current lighting configuration are targeted; timeout cannot interrupt synchronous driver work. No device improvement or CI result verified yet. Swept capsule acceptance remains pending.
+
+## BUILD 027
+Original log retained nearby; interim irregular wood-material distant mesh switches at 51.75m outward / 38.25m inward. Ferns culled beyond 46m and restored within 38m. Existing collision and shadow proxies unchanged. Distance measured from player, not camera; visual transitions and device performance unverified. Authored textured reduced log LOD remains preferred.
