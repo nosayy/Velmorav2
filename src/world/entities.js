@@ -308,19 +308,31 @@ export async function buildVelmoraWorld(scene, physics, assetManager, qualityMan
   const trunkGeo = new THREE.CylinderGeometry(0.18, 0.34, 4.8, 7);
   trunkGeo.translate(0, 2.4, 0);
   const trunkMat = new THREE.MeshStandardMaterial({ color: 0x453528, roughness: 0.95 });
-  const foliageGeo = new THREE.ConeGeometry(2.1, 6.2, 7);
-  foliageGeo.translate(0, 5.6, 0);
+  // Interim procedural fir silhouette: irregular layered branch whorls,
+  // still a development asset until licensed tree meshes are integrated.
+  const firProfile = [
+    [0.12, 2.0], [1.95, 2.35], [1.48, 2.8], [0.55, 3.65],
+    [1.75, 3.5], [1.22, 4.1], [0.42, 4.95],
+    [1.35, 4.8], [0.92, 5.45], [0.28, 6.25],
+    [0.98, 6.1], [0.58, 6.85], [0.04, 8.6]
+  ];
+  const foliageGeo = new THREE.LatheGeometry(firProfile.map(([r, y]) => new THREE.Vector2(r, y)), 15);
+  const fp = foliageGeo.attributes.position;
+  for (let i = 0; i < fp.count; i++) {
+    const x = fp.getX(i), y = fp.getY(i), z = fp.getZ(i);
+    const a = Math.atan2(z, x);
+    const variation = 1 + 0.17 * Math.cos(a * 5 + y * 1.8) + 0.08 * Math.sin(a * 9 - y);
+    fp.setXYZ(i, x * variation, y, z * variation);
+  }
+  fp.needsUpdate = true;
+  foliageGeo.computeVertexNormals();
   const foliageMat = new THREE.MeshStandardMaterial({ color: 0x2f4331, roughness: 0.92, metalness: 0.02 });
-  const crownGeo = new THREE.ConeGeometry(1.45, 4.4, 7);
-  crownGeo.translate(0, 8.2, 0);
 
   const trunks = new THREE.InstancedMesh(trunkGeo, trunkMat, treeCount);
   const foliage = new THREE.InstancedMesh(foliageGeo, foliageMat, treeCount);
-  const crowns = new THREE.InstancedMesh(crownGeo, foliageMat, treeCount);
   trunks.castShadow = true;
   foliage.castShadow = true;
   foliage.receiveShadow = true;
-  crowns.castShadow = true;
 
   const dummy = new THREE.Object3D();
   let tIdx = 0;
@@ -344,10 +356,10 @@ export async function buildVelmoraWorld(scene, physics, assetManager, qualityMan
     dummy.updateMatrix();
     trunks.setMatrixAt(tIdx, dummy.matrix);
     foliage.setMatrixAt(tIdx, dummy.matrix);
-    crowns.setMatrixAt(tIdx, dummy.matrix);
+    foliage.setColorAt(tIdx, new THREE.Color().setHSL(0.27 + rand() * 0.055, 0.18 + rand() * 0.12, 0.66 + rand() * 0.24));
     tIdx++;
   }
-  worldRoot.add(trunks, foliage, crowns);
+  worldRoot.add(trunks, foliage);
 
   // Scatter real CC0 fern_02 GLTF clusters along trail edges
   if (fernGltf) {
