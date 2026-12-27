@@ -96,3 +96,23 @@ Base 02a9eac399c1684d1dba4f571558b85f9703988a passed the push regression. Consol
 - 42/42 module checks passed. Both browser routes reached chapter_done with all 14 flags, no reported runtime/listener/asset errors. Mara took one impact (68 health). Adam found the recorder and avoided the rockfall (100). See TESTING.md and PERFORMANCE-RESEARCH.md.
 - Two browser contexts synchronized the memo, radio and reconnect via a local test message bridge. PeerJS with local signaling exchanged offers and answers but supplied no usable ICE candidates in this environment. Full real network and mobile playtests remain open. Hazards run locally and the partner simulation is not locked to cinematic timing.
 - Remaining work includes first-time duration, real phone FPS/memory, complete playthrough in online co-op, art polish, swept ledge clearance and the separate movement/animation issue. No new chapter added.
+
+
+## 2026-12-27 — Chapter 01 redesign handoff (work in progress)
+
+The original playable campaign remains the baseline. The redesigned chapter is NOT playable end-to-end. Follow CHAPTER-01-REDESIGN.md and IMPLEMENTATION-PLAN.md; target ~45 minutes of meaningful first-time play, not artificial delays.
+
+Implemented foundations, not accepted gameplay:
+- chapter-layout.js: eight sectors, proposed 320 x 480 m bounds, corridors and first-slice anchors.
+- terrain.js / terrain-mesh.js: shared terrain grid and Jolt mesh; terrain-lab.html is an isolated fixture, not campaign acceptance. Experimental ascent remains unverified; S01 open.
+- mission-graph.js: branching prerequisites and alternative solutions; legacy projection only records confirmed radio progress.
+- first-slice.js: camp/forest/station greybox, placeholder technician, visual water and progress synchronization (61a0e9e); Smart Controls adapter (de831a4), not called by bootstrap.
+- first-slice-progress.js: mission interactions, revision, water state and restore validation (5f4b7ad, 1636abd).
+- save/store.js: separate versioned first-slice slot (1ed5ee9), no automatic campaign integration.
+- tests/run.mjs: first-slice tests added (e6858c6); verify actual CI results and test harness compatibility before claiming pass.
+- guard-awareness.js: isolated patrol awareness prototype (ecddd5a); no enemy entities, navigation, combat or stealth integration.
+- Input cancellation and checkpoint retry fixes previously passed automated regression; real device acceptance outstanding.
+
+Exact next step: inspect current main, AGENTS.md, bootstrap.js, first-slice modules, mission graph API and CI. Fix any adapter/import/test defects first. Integrate a selectable development campaign path into bootstrap using existing renderer, Jolt, player, input, resolver and SaveStore; keep legacy campaign intact. Wire actual position and physics visibility, mission callbacks, fixed-step updates and host-only persistence. Do not equate anchor interaction with completed physical rescue. Implement physical ladder/latch, water effects, visible rescue and alternate traversable routes. Then browser-test both protagonists and routes before expanding to sawmill. Preserve protagonist rig/animations and two contextual action slots with manual jump. No new standalone lab expansion.
+
+Outstanding: swept traversal/landing, camera clearance, independent NPC bodies, patrol/stealth/defense, rope traversal, remaining five sectors, resource lifecycle, real PeerJS co-op, asset license verification, POCO performance and blind playtime acceptance. Latest integration commits have not been runtime verified. Do not claim completion or FPS from static code.
