@@ -7,14 +7,14 @@ export function installDebugPanel(readState,setOverlay=()=>{}) {
   document.body.append(host);
   const panel=shadow.querySelector('section'),out=shadow.querySelector('pre'),nav=shadow.querySelector('nav');
   const pick=(s,keys)=>Object.fromEntries(keys.map(k=>[k,s[k]]));
-  const brief=s=>({build:s.build,mode:s.mode,sector:s.activeSector,quality:s.quality,fps:s.fpsEstimate,scale:s.adaptiveScale,shaderWarmup:s.shaderWarmup,benchmark:s.benchmark,render:s.render,checks:s.gameplayQA?.checks,modules:{total:s.gameplayQA?.selfTests?.total,passed:s.gameplayQA?.selfTests?.passed},live:s.gameplayQA?.testRun?.results,errors:s.gameplayQA?.runtimeErrors,listenerErrors:s.gameplayQA?.listenerErrors,assetsFailed:s.assetsFailed});
+  const brief=s=>({build:s.build,mode:s.mode,sector:s.activeSector,quality:s.quality,fps:s.fpsEstimate,scale:s.adaptiveScale,adaptiveChanges:s.adaptiveChanges,streaming:s.streamingQA,contactTransitions:s.physicsQA?.character?.contactTransitions,actualSpeed:s.speed,physicsSpeed:s.physicsHorizontalSpeed,shaderWarmup:s.shaderWarmup,benchmark:s.benchmark,timing:s.timing,render:s.render,checks:s.gameplayQA?.checks,modules:{total:s.gameplayQA?.selfTests?.total,passed:s.gameplayQA?.selfTests?.passed},live:s.gameplayQA?.testRun?.results,errors:s.gameplayQA?.runtimeErrors,listenerErrors:s.gameplayQA?.listenerErrors,assetsFailed:s.assetsFailed});
   const tabs={
     'Stručný':brief,
     'Prehľad':s=>({...pick(s,['version','build','mode','activeSector','fpsEstimate','physicsBackend','assetsFailed']),checks:s.gameplayQA?.checks}),
     'Hráč':s=>({...pick(s,['protagonist','pos','grounded','crouching','health','speed','traversal','camera']),downed:s.gameplayQA?.downed,context:s.gameplayQA?.context,actions:s.gameplayQA?.actions,movement:s.gameplayQA?.movement}),
     'Fyzika':s=>({...pick(s,['physicsBackend','physicsQA','pos','grounded','crouching','traversal']),traversalQA:s.gameplayQA?.traversalQA,groundY:s.gameplayQA?.groundY,yaw:s.gameplayQA?.yaw,velocity:s.gameplayQA?.velocity,jumpBuffer:s.gameplayQA?.jumpBuffer,coyoteTimer:s.gameplayQA?.coyoteTimer,crouchIntent:s.gameplayQA?.crouchIntent}),
     'Animácie':s=>pick(s,['animState','animClips','animationQA','speed','grounded','crouching','traversal']),
-    'Svet':s=>pick(s,['activeSector','worldState','topSceneMeshes','assetsLoaded','assetsFailed']),
+    'Svet':s=>pick(s,['activeSector','streamingQA','worldState','topSceneMeshes','assetsLoaded','assetsFailed']),
     'Príbeh':s=>({...pick(s,['questFlags','checkpointId','playSeconds']),campaign:s.gameplayQA?.campaign,objective:s.gameplayQA?.objective,inventory:s.gameplayQA?.inventory,saveExists:s.gameplayQA?.saveExists,saveQA:s.gameplayQA?.saveQA}),
     'CO-OP':s=>s.gameplayQA?.network,
     'Výkon':s=>pick(s,['shaderWarmup','avgFrameMs','fpsEstimate','quality','adaptiveScale','timing','benchmark','gpu','viewport','render','jsHeapMB','softwareRenderer']),
