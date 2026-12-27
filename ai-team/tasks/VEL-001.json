@@ -1,0 +1,37 @@
+{
+  "id": "VEL-001",
+  "status": "blocked_pending_baseline_and_provider_approval",
+  "type": "read-only-audit",
+  "target": "main",
+  "objective": "Identify remaining Gate 0 blockers for integrated camp–forest–flood-station campaign slice",
+  "requiredReading": [
+    "AGENTS.md",
+    "README.md",
+    "AUDIT.md",
+    "DEVELOPMENT-STATUS.md",
+    "AUDIT-2026-12-27.md",
+    "AUDIT-INTEGRATION.md",
+    "MECHANICS-MATRIX.md",
+    "GAMEPLAY-RESEARCH.md",
+    "CHAPTER-01-REDESIGN.md",
+    "IMPLEMENTATION-PLAN.md",
+    "GDD.md",
+    "ROADMAP.md",
+    "TESTING.md"
+  ],
+  "allowedWrites": [],
+  "acceptance": [
+    "Pin baseline SHA",
+    "Identify active runtime files and CI evidence",
+    "Distinguish verified results from pending mobile and browser acceptance",
+    "Propose one bounded implementation task with deterministic tests"
+  ],
+  "constraints": [
+    "No source sent to external providers until billing and data handling approved",
+    "No gameplay changes",
+    "Preserve protagonist rig and animation",
+    "Jolt only",
+    "No automatic merge",
+    "No paid fallback"
+  ]
+}
