@@ -14,5 +14,16 @@ export class FirstSliceProgress {
     if(!Number.isFinite(dt)||dt<=0)return;
     if(this.graph.completed.has('rescue'))this.waterLevel=Math.max(0,this.waterLevel-Math.min(dt,.1)*.25);
   }
+  restore(snapshot){
+    if(!snapshot||!Number.isSafeInteger(snapshot.revision)||snapshot.revision<0)return false;
+    const candidate=new MissionGraph(CHAPTER_ONE_MISSIONS);
+    candidate.restore(snapshot.missions);
+    const missions=candidate.serialize();
+    if(Object.keys(missions).length!==Object.keys(snapshot.missions||{}).length)return false;
+    if(snapshot.revision!==Object.keys(missions).length)return false;
+    if(!Number.isFinite(snapshot.waterLevel)||snapshot.waterLevel<0||snapshot.waterLevel>1)return false;
+    if(!candidate.completed.has('rescue')&&snapshot.waterLevel!==1)return false;
+    this.graph=candidate;this.revision=snapshot.revision;this.waterLevel=snapshot.waterLevel;return true;
+  }
   snapshot(){return {revision:this.revision,missions:this.graph.serialize(),waterLevel:this.waterLevel};}
 }
