@@ -1,5 +1,5 @@
 import { TestDriver } from '../qa/test-driver.js?v=025qa18';
-import { runSelfTests } from '../qa/self-tests.js?v=032';
+import { runSelfTests } from '../qa/self-tests.js?v=036';
 import * as THREE from 'three';
 import { CONFIG } from './config.js';
 import { EventBus } from './events.js?v=025qa';
@@ -28,7 +28,7 @@ import { PeerTransport } from '../net/transport.js?v=025qa15';
 import { CoopReplication } from '../net/replication.js';
 import { AudioEngine } from '../audio/engine.js';
 import { UIController } from '../ui/hud.js';
-import { installDebugPanel } from '../ui/debug.js?v=030';
+import { installDebugPanel } from '../ui/debug.js?v=036';
 
 const START_POS = { x: 0, y: sampleValleyHeight(0, 6.2), z: 6.2 };
 
@@ -853,7 +853,7 @@ async function boot() {
           checks:{finitePosition:[player.pos.x,player.pos.y,player.pos.z].every(Number.isFinite),healthInRange:Number.isFinite(player.health)&&player.health>=0&&player.health<=100,joltActive:physics.backend==='jolt',bridgeFlagMatches:quests.flags.bridgeLowered===!!world.state.bridgeLowered,chapterPrerequisites:!quests.flags.chapter1Complete||quests.flags.shelterReached}
         },
         version: CONFIG.version,
-        build: '035',
+        build: '036',
         shaderWarmup:{...shaderWarmup},
         physicsBackend: physics.backend,
         qaOverlayEnabled:!!qaOverlay?.visible,
