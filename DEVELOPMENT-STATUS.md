@@ -68,3 +68,6 @@ Preserve positive vertical velocity in Jolt supported-state idle correction. Rec
 
 ## BUILD 032
 Chapter completion requires all six objective flags. Free exploration remains possible; incomplete chapter exit shows current objective. Two isolated quest regression tests added. Existing save restoration and co-op consistency still require separate validation. CI and runtime pending.
+
+## BUILD 033
+Locomotion animation, footsteps and replicated speed use measured horizontal displacement per fixed step, capped at 1.5x sprint speed to limit correction spikes. Teleport, downed and locked traversal reset measured speed. Physics velocity remains unchanged. Debug exposes both speeds. Visual transitions, wall contact and co-op acceptance pending.
