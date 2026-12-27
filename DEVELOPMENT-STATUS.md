@@ -62,3 +62,6 @@ Deterministic terrain vertex tint patches and fir vertex shading added without n
 
 ## BUILD 030
 Compact default debug view and clipboard summary; full JSON export retained. Visibility changes reset frame clock and exclude transition from benchmark. Device acceptance: compare same camp/river route on Extreme for 60 seconds, inspect shaderWarmup, p95/p99, errors and full JSON if needed. CI and deployment pending.
+
+## BUILD 031
+Preserve positive vertical velocity in Jolt supported-state idle correction. Record last 32 raw support transitions with position, requested/actual vertical velocity and normal. This is a narrow defensive fix and diagnostic step; terrain contact oscillation root cause remains unverified. Existing StickToFloor settings unchanged. Mobile regression pending.
