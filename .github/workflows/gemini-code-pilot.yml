@@ -1,0 +1,41 @@
+name: Gemini code pilot
+on:
+  push:
+    branches: [ai/gemini-pilot]
+    paths: ['.github/workflows/gemini-code-pilot.yml']
+permissions: {}
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Request one small JavaScript function
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import os,json,urllib.request,urllib.error
+          key=os.environ["GEMINI_API_KEY"]
+          base="https://generativelanguage.googleapis.com/v1beta/"
+          headers={"x-goog-api-key":key,"Content-Type":"application/json"}
+          def request(path,body=None):
+              req=urllib.request.Request(base+path,headers=headers,data=json.dumps(body).encode() if body else None)
+              try:
+                  with urllib.request.urlopen(req,timeout=60) as r:
+                      return json.load(r)
+              except urllib.error.HTTPError as e:
+                  raise SystemExit(f"Gemini HTTP {e.code}")
+          models=request("models").get("models",[])
+          choices=[m["name"] for m in models if "generateContent" in m.get("supportedGenerationMethods",[]) and "flash" in m["name"] and not any(x in m["name"] for x in ["image","audio","tts","live","preview"])]
+          if not choices: raise SystemExit("No suitable Flash model")
+          model=next((m for m in choices if m=="models/gemini-2.5-flash"),choices[0])
+          result=request(model+":generateContent",{"contents":[{"parts":[{"text":"Return only a JavaScript function named clamp01(x) that clamps a finite number to [0,1] and returns 0 for non-finite or non-number input. No imports, no markdown, no side effects. This is an isolated Velmora V2 coding capability test, not a gameplay change."}]}],"generationConfig":{"maxOutputTokens":2048}})
+          parts=result["candidates"][0]["content"]["parts"]
+          code="".join(p.get("text","") for p in parts if not p.get("thought")).strip()
+          if not code: raise SystemExit("Empty generation")
+          print("Model:",model)
+          print("Generated source (not executed):",repr(code))
+          open("candidate.js","w").write(code)
+          PY
+      - name: Syntax check only
+        run: node --check candidate.js
