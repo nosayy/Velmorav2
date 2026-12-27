@@ -1,3 +1,4 @@
+import { TestDriver } from '../qa/test-driver.js?v=025qa17';
 import { runSelfTests } from '../qa/self-tests.js?v=025qa16';
 import * as THREE from 'three';
 import { CONFIG } from './config.js';
@@ -37,7 +38,11 @@ async function boot() {
   const captureError=(type,message)=>{runtimeErrors.push({type,atMs:Math.round(performance.now()),message:String(message||'Unknown error').slice(0,500)});if(runtimeErrors.length>40)runtimeErrors.shift();};
   window.addEventListener('error',e=>captureError('error',e.message||e.target?.tagName),true);
   window.addEventListener('unhandledrejection',e=>captureError('promise',e.reason?.message||e.reason));
-  const saveStore = new SaveStore();
+  const qaMode=new URLSearchParams(location.search).get('qa')==='1';
+  const qaMemory=new Map();
+  const saveStore=new SaveStore(qaMode?{getItem:k=>qaMemory.get(k)??null,setItem:(k,v)=>qaMemory.set(k,String(v)),removeItem:k=>qaMemory.delete(k)}:null);
+  const qaDriver=qaMode?new TestDriver():null;
+  const qaRun={enabled:qaMode,status:qaMode?'ready':'disabled',start:null,end:null};
   const settings = saveStore.loadSettings();
   const loc = new Localization(settings.locale);
   const story = new StorySystem(events, loc);
@@ -216,6 +221,7 @@ async function boot() {
       onStartSolo: () => startGame(false),
       onContinue: () => startGame(true),
       onHost: async () => {
+        if(qaMode)return;
         audio.unlock();
         try {
           await transport.hostRoom();
@@ -225,6 +231,7 @@ async function boot() {
         }
       },
       onJoin: async (code) => {
+        if(qaMode)return;
         audio.unlock();
         try {
           await transport.joinRoom(code);
@@ -508,6 +515,7 @@ async function boot() {
     }
 
     function startGame(loadFromSave) {
+      if(qaMode){qaDriver.reset();qaRun.status='running';qaRun.start=null;qaRun.end=null;loadFromSave=false;}
       audio.unlock();
       if (loadFromSave) {
         const saved = saveStore.loadCampaign();
@@ -589,6 +597,12 @@ async function boot() {
 
         playSeconds += dt;
         const intent = inputRouter.sample(dt);
+        if(qaMode){
+          if(!qaRun.start)qaRun.start={x:player.pos.x,y:player.pos.y,z:player.pos.z};
+          const step=qaDriver.sample(dt);
+          Object.assign(intent,{moveX:step.moveX,moveY:step.moveY,jumpPressed:false,crouchPressed:false,slotAPressed:false,slotBPressed:false});
+          if(step.done&&qaRun.status==='running'){qaRun.status='finished';qaRun.end={x:player.pos.x,y:player.pos.y,z:player.pos.z};}
+        }
 
         // Partner downed check for Smart Controls revive prompt
         let partnerDowned = null;
@@ -798,6 +812,7 @@ async function boot() {
           actions:actionQA,
           movement:movementQA,
           selfTests:selfTestResults,
+          testRun:{...qaRun,step:qaDriver?.index??null},
           flightRecorder:{sampleHz:10,capacity:600,samples:flightSnapshot()},
           campaign:inspectCampaignQA(),
           velocity:{x:player.vel.x,y:player.vel.y,z:player.vel.z},
@@ -820,7 +835,7 @@ async function boot() {
           checks:{finitePosition:[player.pos.x,player.pos.y,player.pos.z].every(Number.isFinite),healthInRange:Number.isFinite(player.health)&&player.health>=0&&player.health<=100,joltActive:physics.backend==='jolt',bridgeFlagMatches:quests.flags.bridgeLowered===!!world.state.bridgeLowered,chapterPrerequisites:!quests.flags.chapter1Complete||quests.flags.shelterReached}
         },
         version: CONFIG.version,
-        build: '025-QA16',
+        build: '025-QA17',
         physicsBackend: physics.backend,
         qaOverlayEnabled:!!qaOverlay?.visible,
         physicsQA:{character:physics.characterQA||physics.qaCharacter||null,rayCount:physics.qaRayCount||0,recentRays:physics.qaRays||[],standingHeight:CONFIG.player.standingHeight,crouchHeight:CONFIG.player.crouchHeight,stepHeight:CONFIG.player.stepHeight},
@@ -881,6 +896,7 @@ async function boot() {
     loadingOverlay?.classList.add('hidden');
     ui.showMenu(saveStore.hasCampaignSave());
     loop.start();
+    if(qaMode)startGame(false);
   } catch (err) {
     console.error('[VELMORA] Boot failure:', err);
     loadingOverlay?.classList.add('hidden');
