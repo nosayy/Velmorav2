@@ -1,13 +1,15 @@
 import { CONFIG } from './config.js';
 
 export class FixedLoop {
-  constructor({ onFixed, onRender, isBenchmarkActive = () => true, fixedDt = CONFIG.sim.fixedDt, maxFrameDt = CONFIG.sim.maxFrameDt, maxSubsteps = CONFIG.sim.maxSubsteps }) {
+  constructor({ onFixed, onRender, isBenchmarkActive = () => true, benchmarkContext = () => null, fixedDt = CONFIG.sim.fixedDt, maxFrameDt = CONFIG.sim.maxFrameDt, maxSubsteps = CONFIG.sim.maxSubsteps }) {
     this._onFixed = onFixed;
     this._onRender = onRender;
     this._isBenchmarkActive=isBenchmarkActive;
     this._previousBenchmarkActive=false;
     this._excludedTransitions=0;
     this._longFrames=[];
+    this._worstFrames=[];
+    this._benchmarkContext=benchmarkContext;
     this._benchmarkStarted=0;
     this._fixedDt = fixedDt;
     this._maxFrameDt = maxFrameDt;
@@ -71,7 +73,7 @@ export class FixedLoop {
     const n=a.length;
     if(!n)return {samples:0};
     const q=p=>Math.round(a[Math.ceil(p*n)-1]*100)/100;
-    return {samples:n,excludedTransitions:this._excludedTransitions,longFrames:this._longFrames.slice(),windowSeconds:Math.round(a.reduce((s,v)=>s+v,0)/1000*10)/10,p50Ms:q(.5),p95Ms:q(.95),p99Ms:q(.99),worstMs:q(1),over33ms:a.filter(v=>v>33.34).length};
+    return {samples:n,excludedTransitions:this._excludedTransitions,longFrames:this._longFrames.slice(),worstFrames:this._worstFrames.slice(),averageFps:Math.round(n*10000/a.reduce((s,v)=>s+v,0))/10,windowSeconds:Math.round(a.reduce((s,v)=>s+v,0)/1000*10)/10,p50Ms:q(.5),p95Ms:q(.95),p99Ms:q(.99),worstMs:q(1),over33ms:a.filter(v=>v>33.34).length};
   }
 
   resetAccumulator() {
@@ -88,7 +90,7 @@ export class FixedLoop {
     const active=!this._paused && !document.hidden && this._isBenchmarkActive();
     if(active && !this._previousBenchmarkActive){this._excludedTransitions++;if(!this._benchmarkStarted)this._benchmarkStarted=now;}
     if(rawMs>0 && active && this._previousBenchmarkActive){
-      if(rawMs>50){this._longFrames.push({ms:Math.round(rawMs*10)/10,atSeconds:Math.round((now-this._benchmarkStarted)/100)/10,previousFixedCpuMs:this.metrics.fixedCpuMs,previousRenderCpuMs:this.metrics.renderCpuMs});if(this._longFrames.length>20)this._longFrames.shift();}
+      if(rawMs>50){const entry={ms:Math.round(rawMs*10)/10,atSeconds:Math.round((now-this._benchmarkStarted)/100)/10,previousFixedCpuMs:this.metrics.fixedCpuMs,previousRenderCpuMs:this.metrics.renderCpuMs,context:this._benchmarkContext()};this._longFrames.push(entry);if(this._longFrames.length>20)this._longFrames.shift();this._worstFrames.push(entry);this._worstFrames.sort((a,b)=>b.ms-a.ms);if(this._worstFrames.length>10)this._worstFrames.pop();}
       this._bench[this._benchIndex]=rawMs;
       this._benchIndex=(this._benchIndex+1)%this._bench.length;
       this._benchCount=Math.min(this._benchCount+1,this._bench.length);
