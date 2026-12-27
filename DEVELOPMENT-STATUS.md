@@ -32,3 +32,6 @@ Commit b9c787d689102ef201d8ea59db28ce7ce83b2e92: irregular stone hearth, charred
 ## Trail and water iteration
 Commit 6f5901510cbd9ea75bc79e600f71b33dbe6088fd: instanced trail scree and irregular stepping-rock meshes, existing colliders retained.
 Commit ac99c8e406c07a94365246a0b1e4fffc66718941: procedural tileable animated water normals, disable transmission pass, retain water planes and gameplay. Foam and physical current not implemented. Transparency ordering, visuals, runtime and performance pending.
+
+## Gorge visual iteration
+Commit 3fbf6090734c0d381baf51908883fe90909d8422: add 48 instanced decorative rock strata outside bridge corridor; bridge and terrain collision unchanged. Procedural scenery, no new licensed assets. Visual placement and runtime tests pending.
