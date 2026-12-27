@@ -26,7 +26,7 @@ import { PeerTransport } from '../net/transport.js?v=025qa11';
 import { CoopReplication } from '../net/replication.js';
 import { AudioEngine } from '../audio/engine.js';
 import { UIController } from '../ui/hud.js';
-import { installDebugPanel } from '../ui/debug.js?v=025qa10';
+import { installDebugPanel } from '../ui/debug.js?v=025qa12';
 
 const START_POS = { x: 0, y: sampleValleyHeight(0, 6.2), z: 6.2 };
 
@@ -573,6 +573,9 @@ async function boot() {
       }
     });
 
+    const flightRecorder={samples:new Array(600),cursor:0,count:0,elapsed:0,clock:0};
+    function recordFlight(dt,intent){flightRecorder.clock+=dt;flightRecorder.elapsed+=dt;if(flightRecorder.elapsed<.1)return;flightRecorder.elapsed%=.1;const p=player.pos,v=player.vel;flightRecorder.samples[flightRecorder.cursor]={t:+flightRecorder.clock.toFixed(2),p:[p.x,p.y,p.z],v:[v.x,v.y,v.z],input:[intent.moveX||0,intent.moveY||0],grounded:player.grounded,crouching:player.crouching,traversal:traversal.mode,health:player.health,animation:localRig?.getAnimStateName?.()||null,objective:quests.getCurrentObjectiveKey(),checkpoint:checkpoints.activeId,frameMs:loop.getAvgFrameMs()};flightRecorder.cursor=(flightRecorder.cursor+1)%600;flightRecorder.count=Math.min(600,flightRecorder.count+1);}
+    function flightSnapshot(){return Array.from({length:flightRecorder.count},(_,i)=>flightRecorder.samples[(flightRecorder.cursor-flightRecorder.count+i+600)%600]);}
     const movementQA={blockedSeconds:0,blockedEpisodes:0,invalidSamples:0,jumpUnconfirmed:0};
     let pendingJump=null;
     const actionQA={requests:{slotA:0,slotB:0,jump:0,crouch:0},transitions:{grounded:0,airborne:0,crouch:0,stand:0,traversal:0},recent:[]};
@@ -640,6 +643,7 @@ async function boot() {
         if(before.grounded!==player.grounded){const key=player.grounded?'grounded':'airborne';actionQA.transitions[key]++;recordAction({type:'transition',key});}
         if(before.crouching!==player.crouching){const key=player.crouching?'crouch':'stand';actionQA.transitions[key]++;recordAction({type:'transition',key});}
         if(before.traversal!==traversal.mode){actionQA.transitions.traversal++;recordAction({type:'traversal',from:before.traversal,to:traversal.mode});}
+        recordFlight(dt,intent);
         combat.update(dt, player);
         physics.step(dt);
 
@@ -791,6 +795,7 @@ async function boot() {
         gameplayQA:{
           actions:actionQA,
           movement:movementQA,
+          flightRecorder:{sampleHz:10,capacity:600,samples:flightSnapshot()},
           campaign:inspectCampaignQA(),
           velocity:{x:player.vel.x,y:player.vel.y,z:player.vel.z},
           jumpBuffer:player.jumpBufferTimer,
@@ -812,7 +817,7 @@ async function boot() {
           checks:{finitePosition:[player.pos.x,player.pos.y,player.pos.z].every(Number.isFinite),healthInRange:Number.isFinite(player.health)&&player.health>=0&&player.health<=100,joltActive:physics.backend==='jolt',bridgeFlagMatches:quests.flags.bridgeLowered===!!world.state.bridgeLowered,chapterPrerequisites:!quests.flags.chapter1Complete||quests.flags.shelterReached}
         },
         version: CONFIG.version,
-        build: '025-QA11',
+        build: '025-QA12',
         physicsBackend: physics.backend,
         qaOverlayEnabled:!!qaOverlay?.visible,
         physicsQA:{character:physics.characterQA||physics.qaCharacter||null,rayCount:physics.qaRayCount||0,recentRays:physics.qaRays||[],standingHeight:CONFIG.player.standingHeight,crouchHeight:CONFIG.player.crouchHeight,stepHeight:CONFIG.player.stepHeight},
