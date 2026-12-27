@@ -15,7 +15,7 @@ import { TraversalSystem } from '../player/traversal.js';
 import { PlayerController } from '../player/controller.js?v=033';
 import { CameraController } from '../camera/controller.js';
 import { InputRouter } from '../input/router.js';
-import { WorldStreaming } from '../world/streaming.js';
+import { WorldStreaming } from '../world/streaming.js?v=034';
 import { InteractionResolver } from '../world/interactions.js';
 import { buildVelmoraWorld, sampleValleyHeight } from '../world/entities.js?v=029';
 import { Localization, StorySystem } from '../game/story.js';
@@ -853,13 +853,14 @@ async function boot() {
           checks:{finitePosition:[player.pos.x,player.pos.y,player.pos.z].every(Number.isFinite),healthInRange:Number.isFinite(player.health)&&player.health>=0&&player.health<=100,joltActive:physics.backend==='jolt',bridgeFlagMatches:quests.flags.bridgeLowered===!!world.state.bridgeLowered,chapterPrerequisites:!quests.flags.chapter1Complete||quests.flags.shelterReached}
         },
         version: CONFIG.version,
-        build: '033',
+        build: '034',
         shaderWarmup:{...shaderWarmup},
         physicsBackend: physics.backend,
         qaOverlayEnabled:!!qaOverlay?.visible,
         physicsQA:{character:physics.qaCharacter||null,rayCount:physics.qaRayCount||0,recentRays:physics.qaRays||[],standingHeight:CONFIG.player.standingHeight,crouchHeight:CONFIG.player.crouchHeight,stepHeight:CONFIG.player.stepHeight},
         mode,
         activeSector,
+        streamingQA: streaming.getDiagnostics(),
         protagonist: settings.protagonist,
         pos: { x: +player.pos.x.toFixed(2), y: +player.pos.y.toFixed(2), z: +player.pos.z.toFixed(2) },
         grounded: player.grounded,
