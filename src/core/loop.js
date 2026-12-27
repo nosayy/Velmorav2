@@ -19,6 +19,7 @@ export class FixedLoop {
     this._frameMsSamples = new Float32Array(60);
     this._sampleIdx = 0;
     this._sampleCount = 0;
+    this.metrics = { fixedCpuMs: 0, renderCpuMs: 0, substeps: 0, droppedFrames: 0 };
 
     this._tick = this._tick.bind(this);
   }
@@ -74,9 +75,10 @@ export class FixedLoop {
 
     const clampedDt = Math.min(Math.max(rawMs / 1000, 0), this._maxFrameDt);
 
+    const fixedStart = performance.now();
+    let steps = 0;
     if (!this._paused) {
       this._accumulator += clampedDt;
-      let steps = 0;
       while (this._accumulator >= this._fixedDt && steps < this._maxSubsteps) {
         this._onFixed(this._fixedDt, this._simTime);
         this._simTime += this._fixedDt;
@@ -84,11 +86,16 @@ export class FixedLoop {
         steps++;
       }
       if (steps >= this._maxSubsteps) {
+        if(this._accumulator >= this._fixedDt) this.metrics.droppedFrames++;
         this._accumulator = 0; // bounded catch-up prevents spiral of death
       }
     }
 
     const alpha = this._paused ? 1 : Math.min(1, this._accumulator / this._fixedDt);
+    this.metrics.fixedCpuMs = performance.now()-fixedStart;
+    this.metrics.substeps = steps;
+    const renderStart=performance.now();
     this._onRender(clampedDt, alpha, this._simTime);
+    this.metrics.renderCpuMs=performance.now()-renderStart;
   }
 }
