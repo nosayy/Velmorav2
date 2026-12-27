@@ -545,6 +545,25 @@ export async function buildVelmoraWorld(scene, physics, assetManager, qualityMan
   // ==================== SECTOR 3: DAMAGED BRIDGE GORGE & COUNTERWEIGHT PUZZLE ====================
   // bridgeY = +0.28 keeps both south (+0.19m) and north (+0.28m) abutment steps below stepHeight (0.42m)
   const bridgeY = 0.28;
+  // Exposed strata outside the bridge corridor; decorative only.
+  const strataGeo = new THREE.DodecahedronGeometry(1,1);
+  const strataCount = 48;
+  const strata = new THREE.InstancedMesh(strataGeo,cliffMat,strataCount);
+  for(let i=0;i<strataCount;i++){
+    const side=i%2===0?-1:1;
+    const x=side*(8+rand()*18);
+    const z=(i%4<2?-55.8:-68.2)+(rand()-0.5)*2;
+    const y=sampleValleyHeight(x,z);
+    dummy.position.set(x,y-0.65,z);
+    dummy.rotation.set((rand()-0.5)*0.45,rand()*Math.PI,(rand()-0.5)*0.55);
+    dummy.scale.set(0.9+rand()*1.8,0.65+rand()*1.25,0.65+rand()*0.8);
+    dummy.updateMatrix();
+    strata.setMatrixAt(i,dummy.matrix);
+    strata.setColorAt(i,new THREE.Color().setScalar(0.72+rand()*0.28));
+  }
+  strata.receiveShadow=true;
+  secBridge.add(strata);
+
   // Stone bridge abutments on both cliffs
   addSolidBox(secBridge, { id: 'bridge_abut_south', x: 0, y: bridgeY - 1.2, z: -53.8, w: 6.4, h: 2.4, d: 3.6, mat: cliffMat });
   addSolidBox(secBridge, { id: 'bridge_abut_north', x: 0, y: bridgeY - 1.2, z: -70.2, w: 6.4, h: 2.4, d: 3.6, mat: cliffMat });
@@ -875,6 +894,7 @@ export async function buildVelmoraWorld(scene, physics, assetManager, qualityMan
       woodMat.dispose();
       waterMat.dispose();
       rippleMap.dispose();
+      strataGeo.dispose();
       flameTexture.dispose();
       flameMat.dispose();
       fireStoneGeo.dispose();
