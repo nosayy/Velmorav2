@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>SOLARIS: The Obsidian Vault</title>
+  <meta name="description" content="An original 3D third-person action-adventure with 2-player online co-op above a sea of clouds." />
+  <meta property="og:title" content="SOLARIS: The Obsidian Vault" />
+  <meta property="og:description" content="Explore sunlit alpine temples, wield the Solar Disc, swing on energy tethers, and claim the Obsidian Seals solo or in 2-player co-op." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="game-canvas" aria-label="SOLARIS 3D World"></canvas>
+
+  <!-- WebGL Fallback -->
+  <div id="webgl-fallback" class="overlay hidden" role="alert">
+    <div class="panel panel-compact">
+      <h1 class="brand-title">SOLARIS</h1>
+      <p class="panel-subtitle">The Obsidian Vault</p>
+      <p class="panel-copy">WebGL is required to render the 3D temple world. Please enable hardware acceleration or use a modern browser.</p>
+    </div>
+  </div>
+
+  <!-- Main Menu Overlay (over live 3D temple scene) -->
+  <div id="menu-overlay" class="overlay">
+    <div class="menu-layout">
+      <header class="menu-hero">
+        <p class="menu-eyebrow">Highland Sanctuary · Solo or 2-Player Co-op</p>
+        <h1 class="brand-title">SOLARIS</h1>
+        <p class="brand-sub">The Obsidian Vault</p>
+      </header>
+
+      <div class="panel menu-panel">
+        <div id="menu-main-view">
+          <div class="menu-actions">
+            <button id="btn-solo" class="btn btn-primary" type="button">PLAY SOLO</button>
+            <div class="menu-row-2">
+              <button id="btn-host" class="btn btn-secondary" type="button">HOST CO-OP</button>
+              <button id="btn-show-join" class="btn btn-secondary" type="button">JOIN CO-OP</button>
+            </div>
+          </div>
+
+          <div class="menu-divider"></div>
+
+          <div class="menu-utility-row">
+            <button id="btn-controls" class="btn btn-ghost" type="button">CONTROLS</button>
+            <button id="btn-sound-menu" class="btn btn-ghost" type="button">SOUND: ON</button>
+          </div>
+        </div>
+
+        <!-- Host Lobby View -->
+        <div id="menu-host-view" class="hidden">
+          <p class="lobby-label">Share this room code with your partner</p>
+          <div class="room-code-row">
+            <span id="host-room-code" class="room-code tabular">----</span>
+            <button id="btn-copy-code" class="btn btn-secondary btn-sm" type="button">COPY</button>
+          </div>
+          <p id="host-status" class="lobby-status">Creating peer room…</p>
+          <div class="menu-actions">
+            <button id="btn-start-host" class="btn btn-primary" type="button">ENTER TEMPLE</button>
+            <button id="btn-host-back" class="btn btn-ghost" type="button">BACK</button>
+          </div>
+        </div>
+
+        <!-- Join Lobby View -->
+        <div id="menu-join-view" class="hidden">
+          <p class="lobby-label">Enter 4-character room code</p>
+          <div class="join-input-row">
+            <input id="join-code-input" class="code-input tabular" type="text" maxlength="4" placeholder="ABCD" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" />
+            <button id="btn-join-connect" class="btn btn-primary btn-sm" type="button">CONNECT</button>
+          </div>
+          <p id="join-status" class="lobby-status">Waiting for room code.</p>
+          <div class="menu-actions">
+            <button id="btn-join-back" class="btn btn-ghost" type="button">BACK</button>
+          </div>
+        </div>
+      </div>
+
+      <footer class="menu-hint">
+        <span>Move: WASD</span>
+        <span class="sep">·</span>
+        <span>Jump / Climb: Space</span>
+        <span class="sep">·</span>
+        <span>Roll: Shift</span>
+        <span class="sep">·</span>
+        <span>Action / Tether: E</span>
+        <span class="sep">·</span>
+        <span>Solar Disc: Click / F</span>
+        <span class="sep">·</span>
+        <span>Scan: Q</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Active Gameplay HUD -->
+  <div id="hud" class="hidden" aria-live="polite">
+    <div class="hud-top">
+      <div class="hud-left">
+        <div id="hud-hearts" class="hearts-row" aria-label="Health">
+          <svg class="heart full" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          <svg class="heart full" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          <svg class="heart full" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        </div>
+        <div class="hud-meta">
+          <span id="hud-zone">Entry Terrace</span>
+          <span class="sep">·</span>
+          <span id="hud-timer" class="tabular">00:00</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="hud-stats tabular">
+          <span id="hud-seals">Seals 0/3</span>
+          <span class="sep">·</span>
+          <span id="hud-relics">Relics 0/12</span>
+          <span id="hud-coop-sep" class="sep hidden">·</span>
+          <span id="hud-coop-state" class="hidden">Solo</span>
+        </div>
+        <div class="hud-buttons">
+          <button id="btn-sound-hud" class="hud-icon-btn" type="button" title="Toggle Sound" aria-label="Toggle Sound">SFX</button>
+          <button id="btn-pause-menu" class="hud-icon-btn" type="button" title="Main Menu" aria-label="Main Menu">MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Subtle reticle for aiming Solar Disc -->
+    <div id="reticle" aria-hidden="true"></div>
+
+    <!-- Timed effect bars (Light bridge / Ruin Scanner) -->
+    <div id="hud-bars" class="hud-bars">
+      <div id="bar-scan" class="effect-bar hidden">
+        <span class="effect-label">Ruin Scanner</span>
+        <div class="effect-track"><div id="bar-scan-fill" class="effect-fill jade"></div></div>
+      </div>
+      <div id="bar-bridge" class="effect-bar hidden">
+        <span class="effect-label">Light Bridge</span>
+        <div class="effect-track"><div id="bar-bridge-fill" class="effect-fill gold"></div></div>
+      </div>
+    </div>
+
+    <!-- Contextual interaction prompt -->
+    <div id="hud-prompt" class="hud-prompt hidden"></div>
+
+    <!-- Co-op downed respawn banner -->
+    <div id="respawn-banner" class="respawn-banner hidden">
+      <span id="respawn-text">Downed — Respawning in 3s…</span>
+    </div>
+
+    <!-- Disc cooldown / tether indicator -->
+    <div class="hud-bottom-left">
+      <span id="hud-disc-state">Solar Disc Ready</span>
+    </div>
+  </div>
+
+  <!-- Toast notifications -->
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <!-- Controls Modal -->
+  <div id="controls-modal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="controls-title">
+    <div class="panel controls-panel">
+      <h2 id="controls-title" class="modal-title">Controls</h2>
+      <div class="controls-grid">
+        <div class="controls-col">
+          <h3 class="controls-heading">PC (Keyboard &amp; Mouse)</h3>
+          <dl class="controls-list">
+            <div><dt>WASD / Arrows</dt><dd>Move Lyra</dd></div>
+            <div><dt>Space</dt><dd>Jump / Climb Ledge</dd></div>
+            <div><dt>Shift</dt><dd>Dodge Roll (i-frames)</dd></div>
+            <div><dt>E</dt><dd>Grapple / Switch / Push / Mirror</dd></div>
+            <div><dt>Left Click / F</dt><dd>Throw Solar Disc</dd></div>
+            <div><dt>Q</dt><dd>Ruin Scanner (3s highlight)</dd></div>
+            <div><dt>Mouse / Right Drag</dt><dd>Orbit Camera</dd></div>
+            <div><dt>Esc</dt><dd>Release Pointer Lock</dd></div>
+          </dl>
+        </div>
+        <div class="controls-col">
+          <h3 class="controls-heading">Mobile (Touch)</h3>
+          <dl class="controls-list">
+            <div><dt>Left Joystick</dt><dd>Move &amp; Aim Direction</dd></div>
+            <div><dt>Right Screen Drag</dt><dd>Orbit Camera</dd></div>
+            <div><dt>Jump Button</dt><dd>Jump / Climb Ledge</dd></div>
+            <div><dt>Roll Button</dt><dd>Dodge Roll</dd></div>
+            <div><dt>Action Button</dt><dd>Grapple / Interact</dd></div>
+            <div><dt>Disc Button</dt><dd>Throw Solar Disc</dd></div>
+            <div><dt>Scan Button</dt><dd>Ruin Scanner</dd></div>
+          </dl>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-controls-close" class="btn btn-primary" type="button">CLOSE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Over Overlay -->
+  <div id="gameover-overlay" class="overlay hidden" role="dialog" aria-modal="true">
+    <div class="panel panel-compact">
+      <p class="menu-eyebrow">Expedition Ended</p>
+      <h2 class="modal-title large">Fallen at the Vault</h2>
+      <div class="summary-stats tabular">
+        <span id="go-seals">Seals 0/3</span>
+        <span class="sep">·</span>
+        <span id="go-relics">Relics 0/12</span>
+        <span class="sep">·</span>
+        <span id="go-time">00:00</span>
+      </div>
+      <div class="menu-actions">
+        <button id="btn-retry" class="btn btn-primary" type="button">RETRY</button>
+        <button id="btn-go-menu" class="btn btn-ghost" type="button">MAIN MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Victory Overlay -->
+  <div id="victory-overlay" class="overlay hidden" role="dialog" aria-modal="true">
+    <div class="panel panel-compact">
+      <p class="menu-eyebrow">The Obsidian Vault Unsealed</p>
+      <h2 class="modal-title large gold-text">Sanctuary Cleared</h2>
+      <div class="summary-stats tabular">
+        <span id="win-seals">Seals 3/3</span>
+        <span class="sep">·</span>
+        <span id="win-relics">Relics 0/12</span>
+        <span class="sep">·</span>
+        <span id="win-time">00:00</span>
+      </div>
+      <p id="win-mode" class="lobby-status">Completed Solo</p>
+      <div class="menu-actions">
+        <button id="btn-play-again" class="btn btn-primary" type="button">PLAY AGAIN</button>
+        <button id="btn-win-menu" class="btn btn-ghost" type="button">MAIN MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Touch Controls (Mobile / Tablet) -->
+  <div id="touch-controls" class="hidden" aria-hidden="true">
+    <div id="camera-drag-zone"></div>
+    <div id="joystick-base">
+      <div id="joystick-knob"></div>
+    </div>
+    <div id="touch-buttons">
+      <button id="touch-scan" class="touch-btn touch-sm" type="button">SCAN</button>
+      <button id="touch-roll" class="touch-btn touch-sm" type="button">ROLL</button>
+      <button id="touch-disc" class="touch-btn touch-md accent-gold" type="button">DISC</button>
+      <button id="touch-action" class="touch-btn touch-md accent-jade" type="button">ACT</button>
+      <button id="touch-jump" class="touch-btn touch-lg" type="button">JUMP</button>
+    </div>
+  </div>
+
+  <!-- Pure CDN Dependencies (No build step, GitHub Pages ready) -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+
+  <!-- Game Modules via shared window.SOLARIS namespace -->
+  <script src="audio.js"></script>
+  <script src="textures.js"></script>
+  <script src="character.js"></script>
+  <script src="world.js"></script>
+  <script src="coop.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+Si skúsený QA Tester, Senior 3D Graphics & Three.js Engineer a Creative Director pre hru **SOLARIS: The Obsidian Vault** (našu 100 % originálnu 3D akčnú adventúru s Online Co-op cez PeerJS na GitHub Pages). Vývoj hry už začal a existujú súbory projektu (`index.html`, `style.css`, `audio.js`, `textures.js`, `character.js`, `world.js`, `coop.js`, `game.js`).
+
+Chcem, aby si urobil **dôkladný technický audit**, pripravil **logický plán ďalšieho vývoja** a zároveň **posunul vizuál hry na realistický PBR štýl** (bez externých `.glb` modelov a pri zachovaní plynulého FPS na mobile).
+
+### 1. Kompletný QA Audit & Hľadanie bugov (Najprv skontroluj kód!)
+Prejdi celú logiku a vzájomné prepojenie všetkých súborov cez `window.SOLARIS` a skontroluj:
+* **Prepojenia a syntax:** Chýbajúce alebo nesprávne pomenované funkcie/premenné medzi `world.js`, `character.js`, `coop.js` a `game.js`, poradie načítania `<script>` tagov v `index.html`.
+* **Fyzika a kolízie:** Prepadávanie cez podlahu, zasekávanie v stenách, nekonečný pád, prenášanie delty pohybu z pohyblivých plošín na hráča a reálna preskočiteľnosť všetkých priepastí.
+* **Adventúrne mechaniky:** Spoľahlivosť `Ledge Grab & Climb`, svetelného lana (`Grapple`), aktivácie svetelných mostov Slnečným diskom, posuvného bloku/zrkadla a skenera ruín (`Q`).
+* **Online Co-op (PeerJS):** Ošetrenie chýb siete (`try/catch`), odpojenie partnera, plynulá interpolácia (`lerp`), synchronizácia zberu pečatí/relikvií a 3-sekundový respawn bez ukončenia hry obom hráčom.
+* **Mobil a výkon:** `touch-action: none; user-select: none;`, `resize` pri otočení mobilu na šírku, zbytočné alokácie v `requestAnimationFrame` slučke (`new THREE.Vector3()` každý frame) a záťaž tieňov.
+
+*Výstup:* Vypíš konkrétny zoznam nájdených chýb podľa priority (**Kritické / Stredné / Vizuálne**) s presným uvedením súboru a riešenia.
+
+### 2. Realistický PBR Vizuálny Upgrade (`textures.js`, `world.js`, `character.js`, `game.js`, `style.css`)
+Preveď hru zo základného low-poly vzhľadu na **čo najrealistickejší PBR štýl** pri zachovaní plnej kompatibility s GitHub Pages a mobilmi:
+* **Vysokokvalitné procedurálne PBR textúry (`textures.js`):** Pre vápencový kameň, machom zarastené dlaždice, mokrú skalu, staré zlato, kožu/látku a drevo vygeneruj cez `<canvas>` (`512x512` alebo `1024x1024`) kompletnú sadu máp:
+  * **`map`** (vrstvený šum, škvrny vlhkosti, praskliny, škáry, jemná farebná variácia – žiadne ploché farby),
+  * **`normalMap` / `bumpMap`** (reálny 3D reliéf puklín a ornamentov),
+  * **`roughnessMap`** (suchý kameň matný/drsný, mokré miesta a zlato lesklé).
+  * Použi `MeshStandardMaterial` a `MeshPhysicalMaterial` (pre vlhké kamene a nefritové kryštály).
+* **Realistickejšie proporcie a materiály postáv (`character.js`):** Vyššia segmentácia hladkých kapsúl/valcov/gúľ namiesto ostrých kociek, prirodzenejšie proporcie tela, rozlíšenie materiálov (matná látka nohavíc a bundy, pololesklá koža opasku/čižiem/ruksaku, kovové pracky, svietiaci nefritový kryštál). Pridaj kontaktný tieň (*blob shadow*) pod postavu pre presnejšie skákanie na mobile, jemné nakláňanie do zákruty a plynulé miešanie animácií.
+* **Filmové osvetlenie, odrazy a atmosféra (`world.js`, `game.js`):**
+  * Vygeneruj procedurálnu **Environment Map (`PMREMGenerator`)** do `scene.environment`, aby sa kov, zlato, nefrit a mokrý kameň reálne odrážali.
+  * Nastav `renderer.toneMapping = THREE.ACESFilmicToneMapping`, jemný `toneMappingExposure` (`1.1–1.2`), teplé zlaté slnko (`DirectionalLight` s mäkkými tieňmi `PCFSoftShadowMap`, rozlíšenie `2048x2048`), chladný modrozelený tieň oblohy (`HemisphereLight`), blikajúce oranžové fakle (`PointLight`) a atmosférickú hmlu (`FogExp2`).
+  * Pridaj objemové slnečné lúče (*god rays* cez polopriehľadné kužele), jemný pohyb vegetácie vo vetre, plávajúce častice (prach v slnku, iskry z faklí), obláčik prachu pri dopade a svetelnú stopu za letiacim Slnečným diskom.
+* **UI a prezentácia (`style.css`, `index.html`):** Moderný polopriehľadný *glassmorphism* štýl (`backdrop-filter: blur(8px)`) s tenkými zlatými/nefritovými rámčekmi a ergonomickými dotykovými tlačidlami na mobile, ktoré nezakrývajú postavu.
+* **Výkonová poistka:** Všetky textúry a `PMREM` mapu generuj **len raz pri štarte hry**, materiály a geometrie zdieľaj a nepoužívaj ťažké post-processing shadery, ktoré by prehrievali mobil.
+
+### 3. Návrh ďalšieho vývoja (Aby príbeh a hrateľnosť plynulo nadväzovali)
+Na základe aktuálneho kódu navrhni konkrétnu roadmapu v míľnikoch:
+* **Príbeh a lore (100 % originálne):** Krátky príbehový oblúk pre *Lyru Kováč* a jej partnera vo vysokohorských chrámoch nad oblakmi (kto boli stavitelia *Solaris*, čo ukrýva *Obsidiánová komora*) prepojený s krátkymi nápismi pri checkpointoch a oltároch.
+* **Nové zóny a boss:** Plynulé nadviazanie na prvé 3 zóny (napr. 4. zóna *Zrkadlová veža* alebo finálny súboj s *Solaris Warden*, ktorý vyžaduje Slnečný disk, svetelné mosty a v co-ope spoluprácu oboch hráčov).
+* **Game Feel & Polish:** *Coyote time* a *jump buffering* pri skákaní, hit-stop pri zásahu, dynamická ambientná hudba cez Web Audio API a ukladanie pokroku do `localStorage`.
+
+### 4. Pravidlo pre výstup
+Najprv mi daj **stručný, prehľadný audit bugov + plán vizuálneho PBR upgradu + roadmapu ďalšieho vývoja**. **Zatiaľ neprepisuj všetky súbory naraz** – na konci mi napíš presný návrh prvého kroku (napr. *„Opravím kritické bugy v `world.js` a `game.js` a hneď potom prejdem na PBR upgrade v `textures.js`“*), aby sme išli čisto, šetrili tokeny a nerozbili to, čo už funguje.

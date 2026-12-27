@@ -1,0 +1,12 @@
+{
+  "name": "solaris-obsidian-vault",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SOLARIS: The Obsidian Vault - static 3D action-adventure with 2-player PeerJS co-op",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node --check server.js && node --check audio.js && node --check textures.js && node --check character.js && node --check world.js && node --check coop.js && node --check game.js",
+    "lint": "node --check server.js && node --check audio.js && node --check textures.js && node --check character.js && node --check world.js && node --check coop.js && node --check game.js"
+  }
+}
