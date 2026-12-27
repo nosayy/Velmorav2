@@ -8,3 +8,5 @@
 7. Heart of Velmora (90m): underground city, interconnected mechanisms, restore safe flow, reveal system purpose.
 8. Final Decision (75m): central complex, stabilize cascade, evacuate survivors, choose preservation or isolation, epilogue and free exploration.
 Each chapter needs objective graph, optional exploration, environmental clues, checkpoints, accessibility route hints, solo/co-op parity and tested transitions. Times are design targets, never pad or claim measured duration without playtests.
+## Revizia 27. 12. 2026
+Podrobný postup pre kapitolu 1 určuje [CHAPTER-01.md](CHAPTER-01.md). Prvé vyhnuteľné stretnutie so zberačmi patrí do úseku medzi riekou a mostom. Kapitola 5 rozvinie bezpečnostné pásma a náročnejší stealth. Časové údaje zostávajú neoverené návrhy.

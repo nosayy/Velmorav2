@@ -1,14 +1,34 @@
-# Implementation roadmap
-Read AGENTS.md, GDD.md, ARCHITECTURE.md, TESTING.md before work. All stages pending verification. Work in coherent blocks, do not implement every feature superficially.
-1. Inventory source and assets; audit CI; create baseline test report; validate pinned Three.js/Jolt/PeerJS on Pages; establish modular boot and error handling.
-2. Build rigged character asset pipeline, licensed asset manifest, animation state machine and blending; prove locomotion clips in runtime.
-3. Implement capsule locomotion, manual jump, camera collision, two-slot Smart Controls; pass controller tests.
-4. Build natural forest/valley environment, coherent scale, terrain, PBR assets, lighting, sound and quality profiles; inspect actual screenshots.
-5. Implement physically validated ledge/mantle/climb/crouch/crawl and interactions; regression tests.
-6. Build first narrative chapter: opening, integrated tutorial, exploration, meaningful puzzle, hazard, checkpoint, continuation. Measure 20–30 min target; no filler.
-7. Integrate campaign saves, inventory, quests, combat and stealth; validate progression.
-8. Integrate two-player co-op and test two independent clients; reconnect and shared state.
-9. Optimize, verify mobile/desktop, accessibility and deployment.
-10. Expand campaign chapter by chapter toward 8–12 hours.
-## Per-block exit
-Read current state; implement; run available tests; fix regressions; update records; commit coherent changes; report commit SHA, changed files, actual results and blockers. Never overwrite unrelated work. If runtime verification is unavailable, report it and do not claim acceptance. Do not merge unrelated branches or use paid services without approval.
+# VELMORA · plán vývoja od buildu 042
+
+**Aktualizácia 27. 12. 2026.** Platí pre nosayy/Velmorav2. Začni dokumentmi AGENTS.md, AUDIT.md a posledným záznamom v DEVELOPMENT-STATUS.md. Táto mapa určuje poradie práce, [plán kapitoly](CHAPTER-01.md) opisuje hrateľnosť a TESTING.md obsahuje overenie. Nové detaily deja sú pracovné návrhy. Stav „overené“ vždy platí iba pre uvedené prostredie.
+
+## Čo už vieme
+
+Build 042 na hlavnej vetve (6291b65) má hrateľný začiatok a koniec. Prešlo 42 izolovaných testov a dve riadené trasy v Chromiu s fyzikou Jolt. Hráč sa v pôvodnom teréne 96 × 152 m presunie zo z = 6,2 k východu pri z = −106,6. Štyri mechanizmy sa ovládajú v samostatných paneloch. Štrnásť stavov úloh ešte nehovorí, koľko má hráč skutočných rozhodnutí. Zosuv je environmentálne riziko. V 042 chýbajú nepriateľské postavy, súboj, zmysluplný úkryt pred hliadkou aj odlákanie pozornosti.
+
+| Poradie | Hrateľný výsledok | Dôkaz potrebný na ďalší krok |
+|---|---|---|
+| 1 · Píla | Hliadka, kontakt, odlákanie, únik, obrana a prestup od rieky k mostu | Obe postavy prejdú až do úkrytu. Zásah cez stenu zlyhá, útok sa dá prerušiť, obchádzka funguje bez boja. |
+| 2 · Záchrana | Hráč vidí, kde je technik, sleduje hladinu a fyzicky zaistí rebrík | Obe riešenia záchrany, chybné kotvenie, prerušenie a návrat bez straty lana. |
+| 3 · Prieskum | Výšková cesta, zaistenie zostupu, skratka na návrat a stopa po tíme | Pred vstupom vidno cieľ a riziko. Skratka ostáva otvorená po načítaní. Pred lezením overiť celý objem kapsuly a bezpečný výstup. |
+| 4 · Tiesňava | Vizuálne vedenie lana a brzda priamo na moste, spoločné riešenie aj sólo | Rozpojenie, pád, obnovenie z oboch strán, kontakt s mostom až po dosadnutí. |
+| 5 · Úkryt | Zosuv mení dostupné kryty, odtok ukazuje tok v kameni, nález ovplyvní rozhovor | Prechod s dôkazom aj bez neho. Zlyhanie nesmie vyžadovať opakovať celý región. |
+| 6 · Spojenie a výkon | Hrateľná kapitola na telefóne a s partnerom | Dva skutočné WebRTC klienty, návrat, odchod hostiteľa, dlhý priechod na POCO, porovnateľný záznam na každej trase. |
+| 7 · Uzavretie kapitoly | Úvod, dialógy, finálne prostredie, prístupnosť a prvé hrania | Záznam od nových hráčov, opravené slepé miesta, zdokumentované licencie a otvorené nedostatky. Až potom vývoj kapitoly 2. |
+
+Každý blok má priniesť aspoň jedno nové rozhodnutie v priestore. Samostatný panel, dlhšia cesta, zbieranie povinných súčiastok, nepriateľ s väčším zdravím alebo odpočet samy o sebe blok nesplnia. Pri nejasnom cieli oprav orientáciu. Pri prázdnej ceste ju skráť alebo prepoj s inou činnosťou. Pri jednoduchej prekážke najprv skús alternatívu s iným rizikom.
+
+## Ako spolu súvisia pôvodné dokumenty
+
+| Dokumenty | Použitie v nasledujúcich blokoch |
+|---|---|
+| GDD.md, CHAPTERS.md, STORY.md | Pôvodný námet a cieľ 8–12 hodín. Osem kapitol a časy zostávajú návrhom. |
+| WORLD.md, ART-DIRECTION.md, ASSETS.md, ASSET-CATALOG.md | Rozvrhnúť výhľady, cesty a kryty. Zdroj, licencia a cena vykreslenia každého nového modelu pred nasadením. |
+| CHARACTERS.md, DIALOGUES.md, SOUND-DESIGN.md | Rovnocenný priechod pre oboch protagonistov. Slovenské a anglické titulky aj pri dôležitom zvuku. Nahrávky a finálne animácie zostávajú otvorené. |
+| COMBAT.md, PROGRESSION.md, PUZZLES.md | Čitateľná hrozba, obrana bez povinného zabíjania, trvalé dôsledky a návrat k pokusu. |
+| ARCHITECTURE.md, COOP-DESIGN.md | Jolt, modulárny statický web, hostiteľ rozhoduje o svete a zásahoch. Hosť dostáva potvrdený výsledok. |
+| PERFORMANCE-RESEARCH.md, TESTING.md, AUDIT.md, DEVELOPMENT-STATUS.md | Regresia, technické riziká, merania a výsledky na konkrétnom commite. |
+
+## Záznam po každom bloku
+
+Zapíš nové možnosti hráča, čo sa dá obísť, ktoré staré uloženia fungujú, lokálny test, CI a nasadenie. Skontroluj únik z každej oblasti aj po páde alebo odpojení. Zachovaj jeden joystick, otáčanie kamery a dva kontextové sloty. Hráčsky model, pohyb a animácie sú vyhradené samostatnej práci. Telá nepriateľov majú vlastné inštancie.
