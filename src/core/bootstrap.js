@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { CONFIG } from './config.js';
 import { EventBus } from './events.js';
-import { FixedLoop } from './loop.js?v=019';
+import { FixedLoop } from './loop.js?v=024';
 import { QualityManager } from '../render/quality.js';
 import { createRenderer } from '../render/renderer.js';
 import { createGpuTimer } from '../render/gpu-timer.js';
@@ -748,7 +748,7 @@ async function boot() {
     window.VELMORA_DEBUG = {
       getState: () => ({
         version: CONFIG.version,
-        build: '023',
+        build: '024',
         physicsBackend: physics.backend,
         mode,
         activeSector,
@@ -763,6 +763,7 @@ async function boot() {
         adaptiveScale: quality.adaptiveScale,
         topSceneMeshes: inspectMeshes(),
         timing: {...loop.metrics},
+        benchmark: loop.getBenchmark(),
         gpu: gpuTimer.getStats(),
         softwareRenderer: rendererWrap.isSoftwareGl,
         viewport: { width: canvas.width, height: canvas.height, pixelRatio: renderer.getPixelRatio() },
