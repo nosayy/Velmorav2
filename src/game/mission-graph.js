@@ -23,7 +23,7 @@ export class MissionGraph {
     if(!n||!n.solutions.includes(solution)||this.completed.has(id)||!n.requires.every(k=>this.completed.has(k)))return false;
     this.completed.set(id,solution);return true;
   }
-  serialize(){return Object.fromEntries(this.completed);}
+  serialize(){return Object.fromEntries([...this.nodes.keys()].filter(id=>this.completed.has(id)).map(id=>[id,this.completed.get(id)]));}
   restore(saved={}){
     this.completed.clear();
     if(!saved||typeof saved!=='object'||Array.isArray(saved))return;
