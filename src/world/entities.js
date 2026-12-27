@@ -455,10 +455,37 @@ export async function buildVelmoraWorld(scene, physics, assetManager, qualityMan
     }
   }
 
+  // Small non-colliding trail-edge scree, kept outside the central walking route.
+  const screeCount = Math.min(160, Math.max(24, treeCount * 2));
+  const screeGeo = new THREE.DodecahedronGeometry(1,0);
+  const scree = new THREE.InstancedMesh(screeGeo,rockMat,screeCount);
+  for(let i=0;i<screeCount;i++){
+    const z=-8-rand()*39;
+    const x=(rand()<0.5?-1:1)*(3.1+rand()*2.5);
+    const y=sampleValleyHeight(x,z);
+    const s=0.07+rand()*0.22;
+    dummy.position.set(x,y+s*0.18,z);
+    dummy.rotation.set(rand()*0.6,rand()*6.28,rand()*0.6);
+    dummy.scale.set(s*(1+rand()*0.6),s*0.48,s);
+    dummy.updateMatrix();
+    scree.setMatrixAt(i,dummy.matrix);
+  }
+  scree.receiveShadow=true;
+  secForest.add(scree);
+
   // Natural river stepping boulders
   const stepCoords = [[0.2, -23.0, 0.9], [-1.1, -25.4, 0.95], [0.4, -27.8, 0.92]];
   for (const [sx, sz, s] of stepCoords) {
-    const m = new THREE.Mesh(new THREE.CylinderGeometry(s * 1.15, s * 1.35, 0.65, 8), rockMat);
+    const stepGeo = new THREE.CylinderGeometry(s * 1.15, s * 1.35, 0.72, 12, 2);
+    const sp=stepGeo.attributes.position;
+    for(let i=0;i<sp.count;i++){
+      const x=sp.getX(i),z=sp.getZ(i);
+      const a=Math.atan2(z,x);
+      const k=1+0.07*Math.cos(a*3+sz)+0.04*Math.sin(a*5);
+      sp.setXYZ(i,x*k,sp.getY(i),z*k);
+    }
+    stepGeo.computeVertexNormals();
+    const m = new THREE.Mesh(stepGeo, rockMat);
     m.position.set(sx, -0.95, sz);
     m.receiveShadow = true;
     m.castShadow = true;
