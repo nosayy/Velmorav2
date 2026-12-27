@@ -9,7 +9,7 @@ import { createRenderer } from '../render/renderer.js';
 import { createGpuTimer } from '../render/gpu-timer.js';
 import { setupLighting } from '../render/lighting.js?v=019';
 import { AssetManager } from '../render/assets.js';
-import { PhysicsWorld } from '../physics/world.js?v=025qa7';
+import { PhysicsWorld } from '../physics/world.js?v=025qa20';
 import { createCharacterRig } from '../player/animation.js?v=025qa5';
 import { TraversalSystem } from '../player/traversal.js';
 import { PlayerController } from '../player/controller.js';
@@ -28,7 +28,7 @@ import { PeerTransport } from '../net/transport.js?v=025qa15';
 import { CoopReplication } from '../net/replication.js';
 import { AudioEngine } from '../audio/engine.js';
 import { UIController } from '../ui/hud.js';
-import { installDebugPanel } from '../ui/debug.js?v=025qa13';
+import { installDebugPanel } from '../ui/debug.js?v=025qa20';
 
 const START_POS = { x: 0, y: sampleValleyHeight(0, 6.2), z: 6.2 };
 
@@ -100,9 +100,10 @@ async function boot() {
     rendererWrap = createRenderer(viewportEl, quality);
     const { renderer, canvas } = rendererWrap;
     const gpuTimer=createGpuTimer(renderer.getContext());
-    let qaOverlay=null,qaRayLines=null;
+    let qaOverlay=null,qaRayLines=null,qaOverlayRequested=false;
+    const qaArrowDirection=new THREE.Vector3();
     function updateQARays(){if(!qaRayLines?.visible)return;const pos=qaRayLines.geometry.attributes.position,col=qaRayLines.geometry.attributes.color;let count=0;const now=performance.now();for(const ray of physics.qaRays||[]){if(now-ray.at>250)continue;for(const point of [ray.from,ray.to]){pos.setXYZ(count,...point);col.setXYZ(count,ray.hit?1:.1,ray.hit?.15:1,.2);count++;}}pos.needsUpdate=true;col.needsUpdate=true;qaRayLines.geometry.setDrawRange(0,count);}
-    const renderMeasured=()=>{updateQARays();if(qaOverlay?.visible&&mode==='playing'){const h=player.crouching?CONFIG.player.crouchHeight:CONFIG.player.standingHeight;qaOverlay.position.set(player.pos.x,player.pos.y,player.pos.z);qaOverlay.children[0].visible=!player.crouching;qaOverlay.children[1].visible=player.crouching;const v=player.vel;const speed=Math.hypot(v.x,v.y,v.z);qaOverlay.children[2].visible=speed>0.01;if(speed>0.01){qaOverlay.children[2].setDirection(new THREE.Vector3(v.x,v.y,v.z).normalize());qaOverlay.children[2].setLength(Math.min(3,speed*.3));}}gpuTimer.begin();try{renderer.render(scene,camera);}finally{gpuTimer.end();}};
+    const renderMeasured=()=>{if(qaOverlay)qaOverlay.visible=qaOverlayRequested&&mode==='playing';if(qaRayLines)qaRayLines.visible=qaOverlayRequested&&mode==='playing';physics.qaCaptureRays=qaOverlayRequested&&mode==='playing';updateQARays();if(qaOverlay?.visible&&mode==='playing'){qaOverlay.position.set(player.pos.x,player.pos.y,player.pos.z);qaOverlay.children[0].visible=!player.crouching;qaOverlay.children[1].visible=player.crouching;const v=player.vel;const speed=Math.hypot(v.x,v.y,v.z);qaOverlay.children[2].visible=speed>0.01;if(speed>0.01){qaOverlay.children[2].setDirection(qaArrowDirection.set(v.x,v.y,v.z).normalize());qaOverlay.children[2].setLength(Math.min(3,speed*.3));}}gpuTimer.begin();try{renderer.render(scene,camera);}finally{gpuTimer.end();}};
 
     scene = new THREE.Scene();
     camera = new THREE.PerspectiveCamera(
@@ -837,7 +838,7 @@ async function boot() {
           groundY:Number.isFinite(player.groundY)?player.groundY:null,
           yaw:player.yaw,
           context:[latestContext?.slotA,latestContext?.slotB].map(s=>s?{kind:s.kind,targetId:s.target?.id||null}:null),
-          saveExists:saveStore.inspectCampaign().status==='valid',
+          saveExists:saveStore.hasCampaignSave(),
           saveQA:saveStore.inspectCampaign(),
           network:{status:transport.status,connected:transport.connected,isHost:transport.isHost,counters:{...transport.qa},stateAgeMs:transport.qa.lastStateAt===null?null:performance.now()-transport.qa.lastStateAt,remoteInterpolationError:replication.remoteState&&replication.remoteTarget?Math.hypot(replication.remoteState.x-replication.remoteTarget.x,replication.remoteState.y-replication.remoteTarget.y,replication.remoteState.z-replication.remoteTarget.z):null,rttMs:null},
           eventCounts:{...events.qaCounts},
@@ -847,10 +848,10 @@ async function boot() {
           checks:{finitePosition:[player.pos.x,player.pos.y,player.pos.z].every(Number.isFinite),healthInRange:Number.isFinite(player.health)&&player.health>=0&&player.health<=100,joltActive:physics.backend==='jolt',bridgeFlagMatches:quests.flags.bridgeLowered===!!world.state.bridgeLowered,chapterPrerequisites:!quests.flags.chapter1Complete||quests.flags.shelterReached}
         },
         version: CONFIG.version,
-        build: '025-QA19',
+        build: '025-QA20',
         physicsBackend: physics.backend,
         qaOverlayEnabled:!!qaOverlay?.visible,
-        physicsQA:{character:physics.characterQA||physics.qaCharacter||null,rayCount:physics.qaRayCount||0,recentRays:physics.qaRays||[],standingHeight:CONFIG.player.standingHeight,crouchHeight:CONFIG.player.crouchHeight,stepHeight:CONFIG.player.stepHeight},
+        physicsQA:{character:physics.qaCharacter||null,rayCount:physics.qaRayCount||0,recentRays:physics.qaRays||[],standingHeight:CONFIG.player.standingHeight,crouchHeight:CONFIG.player.crouchHeight,stepHeight:CONFIG.player.stepHeight},
         mode,
         activeSector,
         protagonist: settings.protagonist,
@@ -897,7 +898,7 @@ async function boot() {
         scene.add(qaOverlay);
       }
       if(qaOverlay)qaOverlay.visible=!!on;
-      physics.qaCaptureRays=!!on;
+      qaOverlayRequested=!!on;physics.qaCaptureRays=!!on&&mode==='playing';
       if(on&&!qaRayLines){const g=new THREE.BufferGeometry();for(const name of ['position','color'])g.setAttribute(name,new THREE.BufferAttribute(new Float32Array(96*2*3),3).setUsage(THREE.DynamicDrawUsage));g.setDrawRange(0,0);qaRayLines=new THREE.LineSegments(g,new THREE.LineBasicMaterial({vertexColors:true,depthTest:false,depthWrite:false}));qaRayLines.frustumCulled=false;qaRayLines.renderOrder=1000;scene.add(qaRayLines);}
       if(qaRayLines)qaRayLines.visible=!!on;
       if(!on)physics.qaRays=[];
