@@ -315,7 +315,7 @@ export class PhysicsWorld {
     let vx = velocity.x;
     let vy = velocity.y;
     let vz = velocity.z;
-    if (prevGrounded && !prevSteep) {
+    if (prevGrounded && !prevSteep && vy <= 0) {
       if (vy < 0) vy = 0;
       if (idle) {
         vx = 0;
@@ -359,7 +359,14 @@ export class PhysicsWorld {
     }
 
     const qa=this.qaCharacter||(this.qaCharacter={steps:0,requested:{},actual:{},normal:{}});
-    qa.steps++;qa.groundState=grounded?'grounded':onSteep?'steep':String(gs);
+    qa.steps++;
+    if(prevGrounded!==grounded){
+      qa.contactTransitions=(qa.contactTransitions||0)+1;
+      const recent=qa.recentContacts||(qa.recentContacts=[]);
+      recent.push({step:qa.steps,from:prevGrounded,to:grounded,x:p.GetX(),y:p.GetY(),z:p.GetZ(),requestedY:vy,actualY:outVy,normalY:n.GetY()});
+      if(recent.length>32)recent.shift();
+    }
+    qa.groundState=grounded?'grounded':onSteep?'steep':String(gs);
     qa.requested.x=vx;qa.requested.y=vy;qa.requested.z=vz;
     qa.actual.x=outVx;qa.actual.y=outVy;qa.actual.z=outVz;
     qa.normal.x=n.GetX();qa.normal.y=n.GetY();qa.normal.z=n.GetZ();
