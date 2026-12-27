@@ -1,0 +1,51 @@
+name: Chapter parallel assignments
+on:
+  push:
+    branches: [ai/gemini-pilot]
+    paths: ['.github/workflows/chapter-parallel.yml']
+  workflow_dispatch:
+permissions: {}
+jobs:
+  assignments:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - id: rescue-route
+            model: gpt-oss-120b:free
+            provider: uno
+            task: "Design a physical NPC evacuation route contract for two alternatives, ladder and side latch. Include collision checks, abort recovery, safe arrival and persistence. Return concise implementation pseudocode and acceptance cases. Do not duplicate the existing rescue state machine."
+          - id: sawmill-patrol
+            model: liquid/lfm-3-1.7b:free
+            provider: open
+            task: "Design patrol waypoint navigation and obstacle recovery for a third-person stealth game. Awareness already exists; do not implement awareness again. Include bounded pursuit, bypass and deterministic acceptance cases. Return pseudocode."
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Independent assignment
+        env:
+          PROVIDER: ${{ matrix.provider }}
+          MODEL: ${{ matrix.model }}
+          TASK: ${{ matrix.task }}
+          UNOROUTER_API_KEY: ${{ secrets.UNOROUTER_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import os,json,urllib.request
+          p=os.environ["PROVIDER"]
+          model=os.environ["MODEL"]
+          if not model.endswith(":free"): raise SystemExit("Free model required")
+          url,key=("https://api.unorouter.com/v1/chat/completions","UNOROUTER_API_KEY") if p=="uno" else ("https://openrouter.ai/api/v1/chat/completions","OPENROUTER_API_KEY")
+          body={"model":model,"messages":[{"role":"user","content":os.environ["TASK"]}],"max_tokens":1500}
+          if p=="open": body["provider"]={"allow_fallbacks":False,"max_price":{"prompt":0,"completion":0,"request":0}}
+          req=urllib.request.Request(url,data=json.dumps(body).encode(),headers={"Authorization":"Bearer "+os.environ[key],"Content-Type":"application/json"})
+          with urllib.request.urlopen(req,timeout=60) as r: result=json.load(r)
+          output=result["choices"][0]["message"].get("content") or ""
+          if not output.strip(): raise SystemExit("Empty result")
+          open("assignment.txt","w").write(output)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.id }}
+          path: assignment.txt
+          retention-days: 7
