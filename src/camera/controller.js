@@ -13,6 +13,7 @@ export class CameraController {
     this.shakeEnabled = true;
 
     this._curDist = CONFIG.camera.distance;
+    this._curHeight = CONFIG.camera.heightStanding;
     this._pivot = new THREE.Vector3();
     this._lookTarget = new THREE.Vector3();
     this._desiredPos = new THREE.Vector3();
@@ -43,6 +44,7 @@ export class CameraController {
     this.yaw = yaw;
     this.pitch = 0.2;
     this._curDist = CONFIG.camera.distance;
+    this._curHeight = CONFIG.camera.heightStanding;
     const rightX = Math.cos(this.yaw);
     const rightZ = -Math.sin(this.yaw);
     this._pivot.set(
@@ -87,13 +89,14 @@ export class CameraController {
     }
 
     const height = crouching ? CONFIG.camera.heightCrouching : CONFIG.camera.heightStanding;
+    this._curHeight = THREE.MathUtils.lerp(this._curHeight, height, 1 - Math.exp(-dt * 10));
     const rightX = Math.cos(this.yaw);
     const rightZ = -Math.sin(this.yaw);
     const shoulder = CONFIG.camera.shoulderOffset;
 
     this._pivot.set(
       targetPos.x + rightX * shoulder,
-      targetPos.y + height,
+      targetPos.y + this._curHeight,
       targetPos.z + rightZ * shoulder
     );
 
@@ -110,8 +113,7 @@ export class CameraController {
 
     const safeDist = sweepCameraDistance(this.physics, this._pivot, dirX, dirY, dirZ, desiredDist);
     // Pull in fast to avoid wall clipping, recover smoothly
-    const distRate = safeDist < this._curDist ? 22 : 6.5;
-    this._curDist = THREE.MathUtils.lerp(this._curDist, safeDist, Math.min(1, dt * distRate));
+    this._curDist = safeDist < this._curDist ? safeDist : THREE.MathUtils.lerp(this._curDist, safeDist, 1 - Math.exp(-dt * 6.5));
 
     this._desiredPos.set(
       this._pivot.x + dirX * this._curDist,
@@ -119,14 +121,15 @@ export class CameraController {
       this._pivot.z + dirZ * this._curDist
     );
 
-    this.camera.position.lerp(this._desiredPos, Math.min(1, dt * 16));
+    this.camera.position.copy(this._desiredPos);
     this._lookTarget.set(
       this._pivot.x - Math.sin(this.yaw) * 4.0,
       this._pivot.y - Math.sin(this.pitch) * 1.4,
       this._pivot.z - Math.cos(this.yaw) * 4.0
     );
 
-    this._applyShake(dt, simTime);
+    if (safeDist >= desiredDist) this._applyShake(dt, simTime);
+    else this._shakeStrength = Math.max(0, this._shakeStrength - dt * 1.8);
     this.camera.lookAt(this._lookTarget);
   }
 
