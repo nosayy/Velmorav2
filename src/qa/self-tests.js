@@ -1,3 +1,4 @@
+import { TestDriver } from './test-driver.js';
 import { SaveStore } from '../save/store.js?v=025qa14';
 import { ProtocolValidator } from '../net/protocol.js?v=025qa14';
 import { EventBus } from '../core/events.js';
@@ -30,5 +31,7 @@ export function runSelfTests(){
   test('protocol malformed state does not advance sequence',()=>{const v=new ProtocolValidator();assert(!v.validateIncoming(v.encode('state',1000,null)));assert(v.validateIncoming(v.encode('state',1,{})));});
   test('event once',()=>{const e=new EventBus();let n=0;e.once('test',()=>n++);e.emit('test');e.emit('test');assert(n===1);});
   test('event unsubscribe',()=>{const e=new EventBus();let n=0;const off=e.on('test',()=>n++);off();e.emit('test');assert(n===0);});
+  test('driver deterministic sequence',()=>{const d=new TestDriver();const samples=Array.from({length:7},()=>d.sample(1));assert(samples[0].moveY===0&&samples[1].moveY===1&&samples[4].moveX===1&&d.done);});
+  test('driver reset and idle after finish',()=>{const d=new TestDriver();for(let i=0;i<7;i++)d.sample(1);assert(d.sample(1).done);d.reset();assert(!d.sample(1).done);});
   return {total:results.length,passed:results.filter(x=>x.passed).length,results};
 }
