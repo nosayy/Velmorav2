@@ -15,7 +15,7 @@ jobs:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: |
           python3 - <<'PY'
-          import os,json,urllib.request,urllib.error
+          import os,json,time,urllib.request,urllib.error
           from decimal import Decimal
           key=os.environ.get("OPENROUTER_API_KEY")
           if not key: raise SystemExit("Missing OPENROUTER_API_KEY")
@@ -23,13 +23,26 @@ jobs:
               req=urllib.request.Request("https://openrouter.ai/api/v1/"+path,headers={"Authorization":"Bearer "+key,"Content-Type":"application/json"},data=json.dumps(body).encode() if body else None)
               try:
                   with urllib.request.urlopen(req,timeout=60) as r: return json.load(r)
-              except urllib.error.HTTPError as e: raise SystemExit(f"OpenRouter HTTP {e.code} at {path}")
+              except urllib.error.HTTPError as e: raise e
           models=request("models")["data"]
-          free=[m for m in models if m["id"].endswith(":free") and m.get("pricing") and all(Decimal(str(v))==0 for v in m["pricing"].values() if v is not None) and "text" in m.get("architecture",{}).get("output_modalities",[])]
+          free=[m for m in models if m["id"].endswith(":free") and m.get("pricing",{}).get("prompt") is not None and m.get("pricing",{}).get("completion") is not None and all(Decimal(str(v))==0 for v in m["pricing"].values() if v is not None) and "text" in m.get("architecture",{}).get("output_modalities",[])]
           if not free: raise SystemExit("No explicitly free text model available")
-          model=sorted(free,key=lambda m: (not any(x in m["id"].lower() for x in ["qwen","coder","deepseek"]),m["id"]))[0]["id"]
-          print("Selected free model:",model,flush=True)
-          result=request("chat/completions",{"model":model,"messages":[{"role":"user","content":"Return only JavaScript source for a pure function clamp01(x) that clamps finite numbers to [0,1] and returns zero otherwise. No markdown or side effects."}],"max_tokens":512,"provider":{"allow_fallbacks":False,"max_price":{"prompt":0,"completion":0,"request":0}}})
+          candidates=sorted(free,key=lambda m: (not any(x in m["id"].lower() for x in ["qwen","coder","deepseek"]),m["id"]))[:3]
+          for candidate in candidates:
+              model=candidate["id"]
+              print("Selected free model:",model,flush=True)
+              try:
+                  result=request("chat/completions",{"model":model,"messages":[{"role":"user","content":"Return only JavaScript source for a pure function clamp01(x) that clamps finite numbers to [0,1] and returns zero otherwise. No markdown or side effects."}],"max_tokens":512,"provider":{"allow_fallbacks":False,"max_price":{"prompt":0,"completion":0,"request":0}}})
+                  break
+              except urllib.error.HTTPError as e:
+                  print("HTTP",e.code,flush=True)
+                  if e.code != 429: raise SystemExit("Non-retryable API error")
+                  retry=e.headers.get("Retry-After")
+                  if retry:
+                      raise SystemExit("Rate limit with Retry-After; stopping to respect provider limit")
+                  time.sleep(5)
+          else:
+              raise SystemExit("Free model rate limits reached; stopping")
           code=result["choices"][0]["message"]["content"]
           if not code: raise SystemExit("Empty generation")
           code=code.strip()
