@@ -8,7 +8,7 @@ import { QualityManager } from '../render/quality.js?v=035';
 import { createRenderer } from '../render/renderer.js';
 import { createGpuTimer } from '../render/gpu-timer.js';
 import { setupLighting } from '../render/lighting.js?v=028';
-import { AssetManager } from '../render/assets.js';
+import { AssetManager } from '../render/assets.js?v=038';
 import { PhysicsWorld } from '../physics/world.js?v=031';
 import { createCharacterRig } from '../player/animation.js?v=025qa5';
 import { TraversalSystem } from '../player/traversal.js';
@@ -854,7 +854,7 @@ async function boot() {
           checks:{finitePosition:[player.pos.x,player.pos.y,player.pos.z].every(Number.isFinite),healthInRange:Number.isFinite(player.health)&&player.health>=0&&player.health<=100,joltActive:physics.backend==='jolt',bridgeFlagMatches:quests.flags.bridgeLowered===!!world.state.bridgeLowered,chapterPrerequisites:!quests.flags.chapter1Complete||quests.flags.shelterReached}
         },
         version: CONFIG.version,
-        build: '037',
+        build: '038',
         shaderWarmup:{...shaderWarmup},
         physicsBackend: physics.backend,
         qaOverlayEnabled:!!qaOverlay?.visible,
