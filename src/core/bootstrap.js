@@ -7,7 +7,7 @@ import { createRenderer } from '../render/renderer.js';
 import { createGpuTimer } from '../render/gpu-timer.js';
 import { setupLighting } from '../render/lighting.js?v=019';
 import { AssetManager } from '../render/assets.js';
-import { PhysicsWorld } from '../physics/world.js?v=025qa5';
+import { PhysicsWorld } from '../physics/world.js?v=025qa7';
 import { createCharacterRig } from '../player/animation.js?v=025qa5';
 import { TraversalSystem } from '../player/traversal.js';
 import { PlayerController } from '../player/controller.js';
@@ -94,8 +94,9 @@ async function boot() {
     rendererWrap = createRenderer(viewportEl, quality);
     const { renderer, canvas } = rendererWrap;
     const gpuTimer=createGpuTimer(renderer.getContext());
-    let qaOverlay=null;
-    const renderMeasured=()=>{if(qaOverlay?.visible&&mode==='playing'){const h=player.crouching?CONFIG.player.crouchHeight:CONFIG.player.standingHeight;qaOverlay.position.set(player.pos.x,player.pos.y,player.pos.z);qaOverlay.children[0].visible=!player.crouching;qaOverlay.children[1].visible=player.crouching;const v=player.vel;const speed=Math.hypot(v.x,v.y,v.z);qaOverlay.children[2].visible=speed>0.01;if(speed>0.01){qaOverlay.children[2].setDirection(new THREE.Vector3(v.x,v.y,v.z).normalize());qaOverlay.children[2].setLength(Math.min(3,speed*.3));}}gpuTimer.begin();try{renderer.render(scene,camera);}finally{gpuTimer.end();}};
+    let qaOverlay=null,qaRayLines=null;
+    function updateQARays(){if(!qaRayLines?.visible)return;const pos=qaRayLines.geometry.attributes.position,col=qaRayLines.geometry.attributes.color;let count=0;const now=performance.now();for(const ray of physics.qaRays||[]){if(now-ray.at>250)continue;for(const point of [ray.from,ray.to]){pos.setXYZ(count,...point);col.setXYZ(count,ray.hit?1:.1,ray.hit?.15:1,.2);count++;}}pos.needsUpdate=true;col.needsUpdate=true;qaRayLines.geometry.setDrawRange(0,count);}
+    const renderMeasured=()=>{updateQARays();if(qaOverlay?.visible&&mode==='playing'){const h=player.crouching?CONFIG.player.crouchHeight:CONFIG.player.standingHeight;qaOverlay.position.set(player.pos.x,player.pos.y,player.pos.z);qaOverlay.children[0].visible=!player.crouching;qaOverlay.children[1].visible=player.crouching;const v=player.vel;const speed=Math.hypot(v.x,v.y,v.z);qaOverlay.children[2].visible=speed>0.01;if(speed>0.01){qaOverlay.children[2].setDirection(new THREE.Vector3(v.x,v.y,v.z).normalize());qaOverlay.children[2].setLength(Math.min(3,speed*.3));}}gpuTimer.begin();try{renderer.render(scene,camera);}finally{gpuTimer.end();}};
 
     scene = new THREE.Scene();
     camera = new THREE.PerspectiveCamera(
@@ -784,10 +785,10 @@ async function boot() {
     window.VELMORA_DEBUG = {
       getState: () => ({
         version: CONFIG.version,
-        build: '025-QA6',
+        build: '025-QA7',
         physicsBackend: physics.backend,
         qaOverlayEnabled:!!qaOverlay?.visible,
-        physicsQA:{character:physics.characterQA||physics.qaCharacter||null,rayCount:physics.qaRayCount||0,standingHeight:CONFIG.player.standingHeight,crouchHeight:CONFIG.player.crouchHeight,stepHeight:CONFIG.player.stepHeight},
+        physicsQA:{character:physics.characterQA||physics.qaCharacter||null,rayCount:physics.qaRayCount||0,recentRays:physics.qaRays||[],standingHeight:CONFIG.player.standingHeight,crouchHeight:CONFIG.player.crouchHeight,stepHeight:CONFIG.player.stepHeight},
         mode,
         activeSector,
         protagonist: settings.protagonist,
@@ -834,6 +835,10 @@ async function boot() {
         scene.add(qaOverlay);
       }
       if(qaOverlay)qaOverlay.visible=!!on;
+      physics.qaCaptureRays=!!on;
+      if(on&&!qaRayLines){const g=new THREE.BufferGeometry();for(const name of ['position','color'])g.setAttribute(name,new THREE.BufferAttribute(new Float32Array(96*2*3),3).setUsage(THREE.DynamicDrawUsage));g.setDrawRange(0,0);qaRayLines=new THREE.LineSegments(g,new THREE.LineBasicMaterial({vertexColors:true,depthTest:false,depthWrite:false}));qaRayLines.frustumCulled=false;qaRayLines.renderOrder=1000;scene.add(qaRayLines);}
+      if(qaRayLines)qaRayLines.visible=!!on;
+      if(!on)physics.qaRays=[];
     }
     installDebugPanel(window.VELMORA_DEBUG.getState,toggleQAOverlay);
 
