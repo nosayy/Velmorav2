@@ -9,8 +9,8 @@ export function installDebugPanel(readState) {
   const pick=(s,keys)=>Object.fromEntries(keys.map(k=>[k,s[k]]));
   const tabs={
     'Prehľad':s=>({...pick(s,['version','build','mode','activeSector','fpsEstimate','physicsBackend','assetsFailed']),checks:s.gameplayQA?.checks}),
-    'Hráč':s=>({...pick(s,['protagonist','pos','grounded','crouching','health','speed','traversal','camera']),downed:s.gameplayQA?.downed,context:s.gameplayQA?.context}),
-    'Fyzika':s=>({...pick(s,['physicsBackend','pos','grounded','crouching','traversal']),groundY:s.gameplayQA?.groundY,yaw:s.gameplayQA?.yaw}),
+    'Hráč':s=>({...pick(s,['protagonist','pos','grounded','crouching','health','speed','traversal','camera']),downed:s.gameplayQA?.downed,context:s.gameplayQA?.context,actions:s.gameplayQA?.actions}),
+    'Fyzika':s=>({...pick(s,['physicsBackend','pos','grounded','crouching','traversal']),groundY:s.gameplayQA?.groundY,yaw:s.gameplayQA?.yaw,velocity:s.gameplayQA?.velocity,jumpBuffer:s.gameplayQA?.jumpBuffer,coyoteTimer:s.gameplayQA?.coyoteTimer,crouchIntent:s.gameplayQA?.crouchIntent}),
     'Animácie':s=>pick(s,['animState','animClips','speed','grounded','crouching','traversal']),
     'Svet':s=>pick(s,['activeSector','worldState','topSceneMeshes','assetsLoaded','assetsFailed']),
     'Príbeh':s=>({...pick(s,['questFlags','checkpointId','playSeconds']),objective:s.gameplayQA?.objective,inventory:s.gameplayQA?.inventory,saveExists:s.gameplayQA?.saveExists}),
