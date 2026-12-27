@@ -673,6 +673,11 @@ export async function createCharacterRig(assetManager, protagonistId = 'mara') {
       contactShadow.scale.setScalar(sScale);
       contactShadow.material.opacity = Math.max(0.12, 0.56 - hAbove * 0.12);
     },
+    getAnimationQA() {
+      const clips=Object.entries(actions).map(([name,a])=>({name,weight:a.getEffectiveWeight(),target:targetWeights[name],time:a.time,duration:a.getClip().duration,timeScale:a.getEffectiveTimeScale(),running:a.isRunning()}));
+      const boneList=Object.values(bones);
+      return {dominantState,clips:clips.filter(a=>a.weight>0.001||a.target>0),availableClips:Object.keys(actions),boneCount:boneList.length,invalidBones:boneList.filter(b=>![b.position.x,b.position.y,b.position.z,b.quaternion.x,b.quaternion.y,b.quaternion.z,b.quaternion.w].every(Number.isFinite)).map(b=>b.name),weightSum:clips.reduce((sum,a)=>sum+a.weight,0),pivotY:pivot.position.y,spineLean:spineLeanSmoothed};
+    },
     getAnimStateName() {
       return dominantState;
     },
