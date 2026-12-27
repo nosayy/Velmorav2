@@ -457,7 +457,30 @@ export async function buildVelmoraWorld(scene, physics, assetManager, qualityMan
     foliage.setColorAt(tIdx, new THREE.Color().setHSL(0.27 + rand() * 0.055, 0.18 + rand() * 0.12, 0.66 + rand() * 0.24));
     tIdx++;
   }
-  worldRoot.add(trunks, foliage);
+  // Split forest instances into spatial batches so Three.js can cull distant
+  // groups independently instead of drawing the whole valley's trees.
+  const treeBatches = new Map();
+  const treeMatrix = new THREE.Matrix4();
+  const treeColor = new THREE.Color();
+  for(let i=0;i<treeCount;i++){
+    trunks.getMatrixAt(i,treeMatrix);
+    const key=Math.floor(treeMatrix.elements[14]/24);
+    if(!treeBatches.has(key))treeBatches.set(key,[]);
+    treeBatches.get(key).push(i);
+  }
+  for(const indices of treeBatches.values()){
+    const tb=new THREE.InstancedMesh(trunkGeo,trunkMat,indices.length);
+    const fb=new THREE.InstancedMesh(foliageGeo,foliageMat,indices.length);
+    tb.castShadow=true;fb.castShadow=true;fb.receiveShadow=true;
+    indices.forEach((source,i)=>{
+      trunks.getMatrixAt(source,treeMatrix);
+      tb.setMatrixAt(i,treeMatrix);fb.setMatrixAt(i,treeMatrix);
+      foliage.getColorAt(source,treeColor);fb.setColorAt(i,treeColor);
+    });
+    tb.computeBoundingSphere();fb.computeBoundingSphere();
+    worldRoot.add(tb,fb);
+  }
+  trunks.dispose();foliage.dispose();
 
   // Scatter real CC0 fern_02 GLTF clusters along trail edges
   if (fernGltf) {
