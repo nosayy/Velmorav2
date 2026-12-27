@@ -10,19 +10,19 @@ export function installDebugPanel(readState,setOverlay=()=>{}) {
   const tabs={
     'Prehľad':s=>({...pick(s,['version','build','mode','activeSector','fpsEstimate','physicsBackend','assetsFailed']),checks:s.gameplayQA?.checks}),
     'Hráč':s=>({...pick(s,['protagonist','pos','grounded','crouching','health','speed','traversal','camera']),downed:s.gameplayQA?.downed,context:s.gameplayQA?.context,actions:s.gameplayQA?.actions,movement:s.gameplayQA?.movement}),
-    'Fyzika':s=>({...pick(s,['physicsBackend','physicsQA','pos','grounded','crouching','traversal']),groundY:s.gameplayQA?.groundY,yaw:s.gameplayQA?.yaw,velocity:s.gameplayQA?.velocity,jumpBuffer:s.gameplayQA?.jumpBuffer,coyoteTimer:s.gameplayQA?.coyoteTimer,crouchIntent:s.gameplayQA?.crouchIntent}),
+    'Fyzika':s=>({...pick(s,['physicsBackend','physicsQA','pos','grounded','crouching','traversal']),traversalQA:s.gameplayQA?.traversalQA,groundY:s.gameplayQA?.groundY,yaw:s.gameplayQA?.yaw,velocity:s.gameplayQA?.velocity,jumpBuffer:s.gameplayQA?.jumpBuffer,coyoteTimer:s.gameplayQA?.coyoteTimer,crouchIntent:s.gameplayQA?.crouchIntent}),
     'Animácie':s=>pick(s,['animState','animClips','animationQA','speed','grounded','crouching','traversal']),
     'Svet':s=>pick(s,['activeSector','worldState','topSceneMeshes','assetsLoaded','assetsFailed']),
     'Príbeh':s=>({...pick(s,['questFlags','checkpointId','playSeconds']),campaign:s.gameplayQA?.campaign,objective:s.gameplayQA?.objective,inventory:s.gameplayQA?.inventory,saveExists:s.gameplayQA?.saveExists,saveQA:s.gameplayQA?.saveQA}),
     'CO-OP':s=>s.gameplayQA?.network,
     'Výkon':s=>pick(s,['avgFrameMs','fpsEstimate','quality','adaptiveScale','timing','benchmark','gpu','viewport','render','jsHeapMB','softwareRenderer']),
-    'Testy':s=>s.gameplayQA?.selfTests,
+    'Testy':s=>({modules:s.gameplayQA?.selfTests,live:s.gameplayQA?.testRun}),
     'Kontroly':s=>({checks:s.gameplayQA?.checks,note:'Kontroly stavu, nie automatické funkčné testy.'}),
     'Záznam':s=>pick(s.gameplayQA||{},['eventCounts','recentEvents','listenerErrors','runtimeErrors','flightRecorder']),
     'Všetko':s=>s
   };
   let selected='Prehľad',frozen=false,snapshot=null,report='';
-  function capture(){snapshot=readState();report=JSON.stringify(snapshot,null,2);return snapshot;}
+  function capture(){report=JSON.stringify(readState(),null,2);snapshot=JSON.parse(report);return snapshot;}
   function refresh(){if(panel.hidden)return;try{const s=frozen&&snapshot?snapshot:capture();out.textContent=JSON.stringify(tabs[selected](s)??null,null,2);}catch(e){out.textContent=String(e);}}
   for(const name of Object.keys(tabs)){const b=document.createElement('button');b.textContent=name;b.setAttribute('aria-pressed',String(name===selected));b.onclick=()=>{selected=name;for(const t of nav.children)t.setAttribute('aria-pressed',String(t===b));refresh();};nav.append(b);}
   let overlay=false;shadow.querySelector('#overlay').onclick=e=>{overlay=!overlay;setOverlay(overlay);e.target.setAttribute('aria-pressed',String(overlay));};
