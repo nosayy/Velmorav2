@@ -9,7 +9,7 @@ export function installDebugPanel(readState,setOverlay=()=>{}) {
   const pick=(s,keys)=>Object.fromEntries(keys.map(k=>[k,s[k]]));
   const tabs={
     'Prehľad':s=>({...pick(s,['version','build','mode','activeSector','fpsEstimate','physicsBackend','assetsFailed']),checks:s.gameplayQA?.checks}),
-    'Hráč':s=>({...pick(s,['protagonist','pos','grounded','crouching','health','speed','traversal','camera']),downed:s.gameplayQA?.downed,context:s.gameplayQA?.context,actions:s.gameplayQA?.actions}),
+    'Hráč':s=>({...pick(s,['protagonist','pos','grounded','crouching','health','speed','traversal','camera']),downed:s.gameplayQA?.downed,context:s.gameplayQA?.context,actions:s.gameplayQA?.actions,movement:s.gameplayQA?.movement}),
     'Fyzika':s=>({...pick(s,['physicsBackend','physicsQA','pos','grounded','crouching','traversal']),groundY:s.gameplayQA?.groundY,yaw:s.gameplayQA?.yaw,velocity:s.gameplayQA?.velocity,jumpBuffer:s.gameplayQA?.jumpBuffer,coyoteTimer:s.gameplayQA?.coyoteTimer,crouchIntent:s.gameplayQA?.crouchIntent}),
     'Animácie':s=>pick(s,['animState','animClips','animationQA','speed','grounded','crouching','traversal']),
     'Svet':s=>pick(s,['activeSector','worldState','topSceneMeshes','assetsLoaded','assetsFailed']),
