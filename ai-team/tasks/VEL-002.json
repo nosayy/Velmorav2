@@ -1,0 +1,27 @@
+{
+  "id": "VEL-002",
+  "status": "integration_pending",
+  "baselineEvidence": {
+    "src/world/first-slice.js": "1c666e62c6e311c3957f62853c0d703f6f2af3e1",
+    "src/core/bootstrap.js": "acecc11f4fddff769514f6b37dcee98be672210f",
+    "src/game/first-slice-progress.js": "653db894781b843bbd907d1ea295307ef3a6aaea"
+  },
+  "objective": "Integrate selectable camp–forest–station campaign slice, with physical rescue rather than instant teleport",
+  "candidate": "ai-team/candidates/rescue-state.mjs",
+  "candidateEvidence": "52151666114",
+  "dependencies": [
+    "Gate 0 remaining checks",
+    "Jolt terrain and collision integration",
+    "Existing Smart Controls and SaveStore"
+  ],
+  "acceptance": [
+    "Legacy campaign remains playable",
+    "Both rescue routes physically traversable",
+    "Rescue mission completes only after technician reaches safe area",
+    "Abort and checkpoint restore are coherent",
+    "No protagonist rig changes",
+    "Both protagonists pass browser routes",
+    "Record actual device and co-op limitations"
+  ],
+  "dispatchPolicy": "Recheck source hashes and current implementation before any external request; no duplicate task; no paid fallback; no production source sharing until approved"
+}
