@@ -20,6 +20,7 @@ export class PeerTransport {
     this.connected = false;
     this.status = 'solo'; // solo | connecting | waiting | connected | disconnected | error
     this._stateSeq = 0;
+    this.qa={sent:0,received:0,rejected:0,sendErrors:0,receiveErrors:0,lastStateAt:null,stateIntervalMs:null,jitterMs:0,connections:0,disconnects:0};
   }
 
   _ensurePeerGlobal() {
@@ -111,6 +112,7 @@ export class PeerTransport {
     this.validator.reset();
 
     conn.on('open', () => {
+      this.qa.connections++;this.qa.lastStateAt=null;this.qa.stateIntervalMs=null;this.qa.jitterMs=0;
       this.connected = true;
       this.status = 'connected';
       this.events.emit('net:status', { status: 'connected', roomCode: this.roomCode, isHost: this.isHost });
@@ -121,14 +123,18 @@ export class PeerTransport {
     conn.on('data', (raw) => {
       try {
         const valid = this.validator.validateIncoming(raw);
-        if (!valid) return;
+        this.qa.received++;
+        if (!valid){this.qa.rejected++;return;}
+        if(valid.type==='state'){const now=performance.now();if(this.qa.lastStateAt!==null){const interval=now-this.qa.lastStateAt;if(this.qa.stateIntervalMs!==null)this.qa.jitterMs+=(Math.abs(interval-this.qa.stateIntervalMs)-this.qa.jitterMs)/16;this.qa.stateIntervalMs=interval;}this.qa.lastStateAt=now;}
         this.events.emit(`net:${valid.type}`, valid.p);
       } catch (err) {
+        this.qa.receiveErrors++;
         console.warn('[Transport] Ignored malformed packet:', err?.message);
       }
     });
 
     conn.on('close', () => {
+      this.qa.disconnects++;
       this.connected = false;
       this.status = 'disconnected';
       this.events.emit('net:status', { status: 'disconnected', roomCode: this.roomCode });
@@ -144,21 +150,21 @@ export class PeerTransport {
     if (!this.connected || !this.conn) return;
     const msg = this.validator.encode('state', ++this._stateSeq, state);
     if (!msg) return;
-    try { this.conn.send(msg); } catch {}
+    try { this.conn.send(msg); this.qa.sent++; } catch {this.qa.sendErrors++;}
   }
 
   sendEvent(name, data = {}) {
     if (!this.connected || !this.conn) return;
     const msg = this.validator.encode('event', this.validator.nextSeq(), { name, data });
     if (!msg) return;
-    try { this.conn.send(msg); } catch {}
+    try { this.conn.send(msg); this.qa.sent++; } catch {this.qa.sendErrors++;}
   }
 
   sendSnapshot(snapshot) {
     if (!this.connected || !this.conn) return;
     const msg = this.validator.encode('snapshot', this.validator.nextSeq(), snapshot);
     if (!msg) return;
-    try { this.conn.send(msg); } catch {}
+    try { this.conn.send(msg); this.qa.sent++; } catch {this.qa.sendErrors++;}
   }
 
   destroy() {
