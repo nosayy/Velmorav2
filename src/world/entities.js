@@ -585,9 +585,33 @@ export async function buildVelmoraWorld(scene, physics, assetManager, qualityMan
   for (let i = 0; i < 14; i++) {
     const plank = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.24, 0.86), woodMat);
     plank.position.set(0, 0, -0.55 - i * 0.96);
+    plank.scale.x=0.97+0.03*Math.sin(i*2.7);
     plank.castShadow = true;
     plank.receiveShadow = true;
     bridgePivot.add(plank);
+  }
+  // Longitudinal support beams and rope lashings move with the deck.
+  const supportGeo=new THREE.BoxGeometry(0.28,0.34,deckLen);
+  const tieGeo=new THREE.TorusGeometry(0.25,0.035,5,10);
+  for(const sx of [-1.35,1.35]){
+    const support=new THREE.Mesh(supportGeo,woodMat);
+    support.position.set(sx,-0.23,-deckLen*0.5);
+    support.castShadow=true;
+    bridgePivot.add(support);
+    for(let i=0;i<14;i++){
+      const tie=new THREE.Mesh(tieGeo,ropeMat);
+      tie.rotation.y=Math.PI/2;
+      tie.position.set(sx,-0.05,-0.55-i*0.96);
+      bridgePivot.add(tie);
+    }
+  }
+  const postGeo=new THREE.CylinderGeometry(0.075,0.1,1.05,7);
+  for(const sx of [-1.82,1.82]){
+    for(let i=0;i<5;i++){
+      const post=new THREE.Mesh(postGeo,woodMat);
+      post.position.set(sx,0.49,-0.55-i*3.12);
+      bridgePivot.add(post);
+    }
   }
   const railGeo = new THREE.CylinderGeometry(0.045, 0.045, deckLen, 6);
   railGeo.rotateX(Math.PI / 2);
@@ -895,6 +919,9 @@ export async function buildVelmoraWorld(scene, physics, assetManager, qualityMan
       waterMat.dispose();
       rippleMap.dispose();
       strataGeo.dispose();
+      supportGeo.dispose();
+      tieGeo.dispose();
+      postGeo.dispose();
       flameTexture.dispose();
       flameMat.dispose();
       fireStoneGeo.dispose();
