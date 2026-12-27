@@ -39,3 +39,18 @@ pads=[pad]; out={moveX:0,moveY:0};gp.consume(out,null,0);assert(!out.jumpPressed
 pad.buttons[0].pressed=false;gp.consume({moveX:0,moveY:0},null,0);pad.buttons[0].pressed=true;
 out={moveX:0,moveY:0};gp.consume(out,null,0);assert(out.jumpPressed,'fresh gamepad press jumps');
 pads=[];gp.consume({moveX:0,moveY:0},null,0);pads=[pad];out={moveX:0,moveY:0};gp.consume(out,null,0);assert(!out.jumpPressed,'reconnect does not replay held action');
+
+const { SaveStore } = await import('../src/save/store.js');
+const { CONFIG } = await import('../src/core/config.js');
+const { CheckpointSystem } = await import('../src/game/checkpoints.js');
+const data=new Map();
+const storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};
+const store=new SaveStore(storage);
+storage.setItem(CONFIG.saveStorageKey,'{broken');
+assert(store.loadCampaign()===null && storage.getItem(CONFIG.saveStorageKey)==='{broken','corrupt save preserved on load');
+assert(store.saveCampaign({}) && storage.getItem(CONFIG.saveStorageKey+'.corrupt-backup')==='{broken','corrupt save backed up before replacement');
+const cp=new CheckpointSystem([{id:'a',x:0,y:0,z:0,radius:1},{id:'b',x:10,y:0,z:0,radius:2}],{emit(){}});
+assert(!cp.checkTrigger({x:10,y:5,z:0},()=>true),'checkpoint rejects different elevation');
+assert(!cp.checkTrigger({x:10,y:0,z:0},()=>false)&&cp.activeId==='a'&&!cp.visited.has('b'),'failed checkpoint save rolls back');
+assert(!cp.checkTrigger({x:10,y:0,z:0},()=>true,{},1),'checkpoint retry cooldown');
+assert(cp.checkTrigger({x:10,y:0,z:0},()=>true,{},1)?.id==='b','checkpoint retry succeeds');
