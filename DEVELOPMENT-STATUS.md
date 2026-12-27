@@ -71,3 +71,6 @@ Chapter completion requires all six objective flags. Free exploration remains po
 
 ## BUILD 033
 Locomotion animation, footsteps and replicated speed use measured horizontal displacement per fixed step, capped at 1.5x sprint speed to limit correction spikes. Teleport, downed and locked traversal reset measured speed. Physics velocity remains unchanged. Debug exposes both speeds. Visual transitions, wall contact and co-op acceptance pending.
+
+## BUILD 034
+Sector visibility hysteresis retains active groups for 8m beyond existing 42m activation margin; avoids repeated visibility toggles near boundaries, does not reduce baseline visibility radius. Debug records visible sectors and transition count. May retain extra geometry; performance benefit unverified. No asset unloading or collision changes.
