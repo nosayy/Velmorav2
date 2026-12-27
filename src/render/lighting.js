@@ -55,24 +55,27 @@ export function setupLighting(scene, renderer, assetManager, qualityManager) {
     });
 
   // Grounded atmospheric drizzle / mist particles
-  let rainCount = qualityManager.profile.rainCount;
+  const maxRain = 900;
+  let rainCount = Math.min(maxRain, qualityManager.profile.rainCount);
+  let weatherIntensity = 0.8;
   const rainGeo = new THREE.BufferGeometry();
-  const rainPositions = new Float32Array(rainCount * 3);
-  for (let i = 0; i < rainCount; i++) {
-    rainPositions[i * 3] = (Math.random() - 0.5) * 34;
-    rainPositions[i * 3 + 1] = Math.random() * 18;
-    rainPositions[i * 3 + 2] = (Math.random() - 0.5) * 34;
+  const rainPositions = new Float32Array(maxRain * 6);
+  for (let i = 0; i < maxRain; i++) {
+    const j = i * 6;
+    const x = (Math.random() - 0.5) * 34, y = Math.random() * 18, z = (Math.random() - 0.5) * 34;
+    rainPositions.set([x,y,z,x+0.035,y+0.34,z],j);
   }
-  rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPositions, 3));
-  const rainMat = new THREE.PointsMaterial({
+  rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPositions, 3).setUsage(THREE.DynamicDrawUsage));
+  rainGeo.setDrawRange(0, rainCount * 2);
+  const rainMat = new THREE.LineBasicMaterial({
     color: 0xc8d8e2,
-    size: 0.09,
     transparent: true,
     opacity: 0.34,
     depthWrite: false
   });
-  const rain = new THREE.Points(rainGeo, rainMat);
+  const rain = new THREE.LineSegments(rainGeo, rainMat);
   rain.frustumCulled = false;
+  rain.visible = qualityManager.presetKey !== 'low';
   scene.add(rain);
 
   // Subtle sun-shaft planes through valley mist
@@ -120,7 +123,9 @@ export function setupLighting(scene, renderer, assetManager, qualityManager) {
   scene.add(shafts);
 
   const unsub = qualityManager.onChange((key, p) => {
-    scene.fog.density = p.fogDensity;
+    scene.fog.density = p.fogDensity * (0.9 + weatherIntensity * 0.35);
+    rainCount = Math.min(maxRain, p.rainCount);
+    rainGeo.setDrawRange(0, rainCount * 2);
     sun.castShadow = p.shadows && !qualityManager.isSoftwareGl;
     if (sun.shadow.mapSize.width !== p.shadowSize) {
       sun.shadow.mapSize.set(p.shadowSize, p.shadowSize);
@@ -147,15 +152,19 @@ export function setupLighting(scene, renderer, assetManager, qualityManager) {
         const attr = rainGeo.getAttribute('position');
         const arr = attr.array;
         for (let i = 0; i < rainCount; i++) {
-          let y = arr[i * 3 + 1] - dt * 13.5;
-          let x = arr[i * 3] - dt * 1.4;
+          const j = i * 6;
+          let y = arr[j + 1] - dt * 13.5;
+          let x = arr[j] - dt * 1.4;
           if (y < -2) {
             y = 16;
             x = (Math.random() - 0.5) * 34;
           }
           if (x < -17) x += 34;
-          arr[i * 3] = x;
-          arr[i * 3 + 1] = y;
+          arr[j] = x;
+          arr[j + 1] = y;
+          arr[j + 3] = x + 0.035;
+          arr[j + 4] = y + 0.34;
+          arr[j + 5] = arr[j + 2];
         }
         attr.needsUpdate = true;
         rain.position.set(focusPos.x, focusPos.y, focusPos.z);
@@ -164,8 +173,9 @@ export function setupLighting(scene, renderer, assetManager, qualityManager) {
       shaftMat.opacity = 0.30 + Math.sin(simTime * 0.4) * 0.05;
     },
     setWeatherIntensity(intensity) {
-      rainMat.opacity = THREE.MathUtils.clamp(intensity * 0.42, 0.08, 0.52);
-      scene.fog.density = qualityManager.profile.fogDensity * (0.9 + intensity * 0.35);
+      weatherIntensity = THREE.MathUtils.clamp(intensity, 0, 1);
+      rainMat.opacity = weatherIntensity * 0.42;
+      scene.fog.density = qualityManager.profile.fogDensity * (0.9 + weatherIntensity * 0.35);
     },
     dispose() {
       unsub();
