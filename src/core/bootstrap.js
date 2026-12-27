@@ -1,4 +1,4 @@
-import { runSelfTests } from '../qa/self-tests.js?v=025qa13';
+import { runSelfTests } from '../qa/self-tests.js?v=025qa14';
 import * as THREE from 'three';
 import { CONFIG } from './config.js';
 import { EventBus } from './events.js?v=025qa';
@@ -22,8 +22,8 @@ import { QuestSystem } from '../game/quests.js';
 import { InventorySystem } from '../game/inventory.js';
 import { CheckpointSystem } from '../game/checkpoints.js';
 import { CombatHazardSystem } from '../game/combat.js';
-import { SaveStore } from '../save/store.js?v=025qa10';
-import { PeerTransport } from '../net/transport.js?v=025qa11';
+import { SaveStore } from '../save/store.js?v=025qa14';
+import { PeerTransport } from '../net/transport.js?v=025qa14';
 import { CoopReplication } from '../net/replication.js';
 import { AudioEngine } from '../audio/engine.js';
 import { UIController } from '../ui/hud.js';
@@ -820,7 +820,7 @@ async function boot() {
           checks:{finitePosition:[player.pos.x,player.pos.y,player.pos.z].every(Number.isFinite),healthInRange:Number.isFinite(player.health)&&player.health>=0&&player.health<=100,joltActive:physics.backend==='jolt',bridgeFlagMatches:quests.flags.bridgeLowered===!!world.state.bridgeLowered,chapterPrerequisites:!quests.flags.chapter1Complete||quests.flags.shelterReached}
         },
         version: CONFIG.version,
-        build: '025-QA13',
+        build: '025-QA14',
         physicsBackend: physics.backend,
         qaOverlayEnabled:!!qaOverlay?.visible,
         physicsQA:{character:physics.characterQA||physics.qaCharacter||null,rayCount:physics.qaRayCount||0,recentRays:physics.qaRays||[],standingHeight:CONFIG.player.standingHeight,crouchHeight:CONFIG.player.crouchHeight,stepHeight:CONFIG.player.stepHeight},
