@@ -315,10 +315,44 @@ export async function buildVelmoraWorld(scene, physics, assetManager, qualityMan
 
   // Campfire stone ring & glowing embers
   const fireY = sampleValleyHeight(0, 1.5);
-  const fireRing = new THREE.Mesh(new THREE.TorusGeometry(0.68, 0.16, 6, 10), rockMat);
-  fireRing.rotation.x = Math.PI / 2;
-  fireRing.position.set(0, fireY + 0.08, 1.5);
-  secCamp.add(fireRing);
+  const fireStoneGeo = new THREE.DodecahedronGeometry(0.19,1);
+  for (let i=0;i<13;i++) {
+    const a=i*Math.PI*2/13;
+    const stone=new THREE.Mesh(fireStoneGeo,rockMat);
+    stone.position.set(Math.cos(a)*0.68,fireY+0.09,1.5+Math.sin(a)*0.68);
+    stone.scale.set(1+0.18*Math.sin(i*3),0.65+0.15*Math.cos(i),1);
+    stone.rotation.set(i*0.4,i*1.7,i*0.2);
+    stone.castShadow=true;
+    stone.receiveShadow=true;
+    secCamp.add(stone);
+  }
+  const charredMat=new THREE.MeshStandardMaterial({color:0x30231c,roughness:1});
+  for(let i=0;i<3;i++){
+    const log=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.12,0.85,8),charredMat);
+    log.position.set(0,fireY+0.13+i*0.055,1.5);
+    log.rotation.set(Math.PI/2,0,i*Math.PI/3);
+    secCamp.add(log);
+  }
+  const flameCanvas=document.createElement('canvas');
+  flameCanvas.width=64; flameCanvas.height=128;
+  const fc=flameCanvas.getContext('2d');
+  const fg=fc.createRadialGradient(32,94,2,32,76,45);
+  fg.addColorStop(0,'rgba(255,244,170,1)');
+  fg.addColorStop(0.35,'rgba(255,160,40,0.85)');
+  fg.addColorStop(0.7,'rgba(220,65,10,0.35)');
+  fg.addColorStop(1,'rgba(180,35,0,0)');
+  fc.scale(0.65,1.35);
+  fc.translate(17,-20);
+  fc.fillStyle=fg; fc.fillRect(-30,-20,130,150);
+  const flameTexture=new THREE.CanvasTexture(flameCanvas);
+  const flameMat=new THREE.SpriteMaterial({map:flameTexture,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
+  const flames=[];
+  for(let i=0;i<3;i++){
+    const flame=new THREE.Sprite(flameMat);
+    flame.position.set((i-1)*0.16,fireY+0.48,1.5);
+    flame.scale.set(0.52,0.9,1);
+    secCamp.add(flame); flames.push(flame);
+  }
   const fireGlow = new THREE.PointLight(0xff8e3c, 5.5, 16, 1.6);
   fireGlow.position.set(0, fireY + 0.72, 1.5);
   secCamp.add(fireGlow);
@@ -695,6 +729,11 @@ export async function buildVelmoraWorld(scene, physics, assetManager, qualityMan
       p.light.intensity = p.base + Math.sin(simTime * 5.2 + p.phase) * 0.35 + Math.cos(simTime * 8.9 + p.phase) * 0.16;
     }
 
+    for(let i=0;i<flames.length;i++){
+      const pulse=0.85+0.15*Math.sin(simTime*8+i*2.1)+0.08*Math.sin(simTime*17+i);
+      flames[i].scale.set(0.48*pulse,0.95*pulse,1);
+      flames[i].position.y=fireY+0.43*pulse;
+    }
     // Campfire rising embers
     const ea = emberGeo.getAttribute('position');
     const arr = ea.array;
@@ -786,6 +825,10 @@ export async function buildVelmoraWorld(scene, physics, assetManager, qualityMan
       cliffMat.dispose();
       woodMat.dispose();
       waterMat.dispose();
+      flameTexture.dispose();
+      flameMat.dispose();
+      fireStoneGeo.dispose();
+      charredMat.dispose();
       emberGeo.dispose();
       emberMat.dispose();
     }
