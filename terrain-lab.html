@@ -21,11 +21,15 @@ for(const s of CHAPTER_ONE_LAYOUT.sectors){const m=new THREE.Mesh(markerGeo,mark
 let target=new THREE.Vector3(0,0,-200),angle=.2,distance=520;
 function view(){camera.position.set(target.x+Math.sin(angle)*distance*.65,target.y+distance*.75,target.z+Math.cos(angle)*distance*.65);camera.lookAt(target);}
 select.onchange=()=>{const s=CHAPTER_ONE_LAYOUT.sectors.find(s=>s.id===select.value);target.set(s?.x??0,s?sampleChapterHeight(s.x,s.z):0,s?.z??-200);distance=s?85:520;view();};
-renderer.domElement.onpointerdown=e=>renderer.domElement.setPointerCapture(e.pointerId);
-renderer.domElement.onpointermove=e=>{if(e.buttons){angle-=e.movementX*.008;view();}};
+let pointer=null,lastX=0;
+renderer.domElement.onpointerdown=e=>{pointer=e.pointerId;lastX=e.clientX;renderer.domElement.setPointerCapture(e.pointerId);};
+renderer.domElement.onpointermove=e=>{if(e.pointerId===pointer){angle-=(e.clientX-lastX)*.008;lastX=e.clientX;view();}};
+renderer.domElement.onpointerup=renderer.domElement.onpointercancel=renderer.domElement.onlostpointercapture=()=>{pointer=null;};
 function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}addEventListener('resize',resize);resize();view();
-const hit=physics.castRay(0,50,0,0,-1,0,100);
-status.textContent='Terén: '+terrain.grid.indices.length/3+' trojuholníkov | Jolt ray: '+(hit.hit?'OK':'MISS');
+physics.optimizeBroadPhase();
+const checks=CHAPTER_ONE_LAYOUT.sectors.map(s=>{const hit=physics.castRay(s.x,50,s.z,0,-1,0,100);return {id:s.id,ok:hit.hit&&Math.abs(hit.y-sampleChapterHeight(s.x,s.z))<0.5};});
+status.textContent='Terén: '+terrain.grid.indices.length/3+' trojuholníkov | Jolt: '+checks.filter(c=>c.ok).length+'/'+checks.length;
+for(const c of checks){const option=[...select.options].find(o=>o.value===c.id);if(option)option.textContent+=(c.ok?' ✓':' ✗');}
 renderer.setAnimationLoop(()=>renderer.render(scene,camera));
 }catch(e){status.textContent='Chyba: '+e.message;console.error(e);}
 </script></html>
