@@ -17,7 +17,7 @@ import { CameraController } from '../camera/controller.js';
 import { InputRouter } from '../input/router.js';
 import { WorldStreaming } from '../world/streaming.js';
 import { InteractionResolver } from '../world/interactions.js';
-import { buildVelmoraWorld, sampleValleyHeight } from '../world/entities.js?v=023';
+import { buildVelmoraWorld, sampleValleyHeight } from '../world/entities.js?v=027';
 import { Localization, StorySystem } from '../game/story.js';
 import { QuestSystem } from '../game/quests.js';
 import { InventorySystem } from '../game/inventory.js';
@@ -849,7 +849,7 @@ async function boot() {
           checks:{finitePosition:[player.pos.x,player.pos.y,player.pos.z].every(Number.isFinite),healthInRange:Number.isFinite(player.health)&&player.health>=0&&player.health<=100,joltActive:physics.backend==='jolt',bridgeFlagMatches:quests.flags.bridgeLowered===!!world.state.bridgeLowered,chapterPrerequisites:!quests.flags.chapter1Complete||quests.flags.shelterReached}
         },
         version: CONFIG.version,
-        build: '026',
+        build: '027',
         shaderWarmup:{...shaderWarmup},
         physicsBackend: physics.backend,
         qaOverlayEnabled:!!qaOverlay?.visible,
