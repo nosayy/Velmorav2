@@ -3,7 +3,7 @@ import { runSelfTests } from '../qa/self-tests.js?v=036';
 import * as THREE from 'three';
 import { CONFIG } from './config.js';
 import { EventBus } from './events.js?v=025qa';
-import { FixedLoop } from './loop.js?v=030';
+import { FixedLoop } from './loop.js?v=037';
 import { QualityManager } from '../render/quality.js?v=035';
 import { createRenderer } from '../render/renderer.js';
 import { createGpuTimer } from '../render/gpu-timer.js';
@@ -597,6 +597,7 @@ async function boot() {
     // Main Fixed-Timestep Loop
     loop = new FixedLoop({
       isBenchmarkActive:()=>mode==='playing',
+      benchmarkContext:()=>({sector:activeSector,scale:quality.adaptiveScale,adaptiveChanges:quality.adaptiveChanges,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles}),
       onFixed(dt, simTime) {
         if (mode !== 'playing') return;
 
@@ -853,7 +854,7 @@ async function boot() {
           checks:{finitePosition:[player.pos.x,player.pos.y,player.pos.z].every(Number.isFinite),healthInRange:Number.isFinite(player.health)&&player.health>=0&&player.health<=100,joltActive:physics.backend==='jolt',bridgeFlagMatches:quests.flags.bridgeLowered===!!world.state.bridgeLowered,chapterPrerequisites:!quests.flags.chapter1Complete||quests.flags.shelterReached}
         },
         version: CONFIG.version,
-        build: '036',
+        build: '037',
         shaderWarmup:{...shaderWarmup},
         physicsBackend: physics.backend,
         qaOverlayEnabled:!!qaOverlay?.visible,
