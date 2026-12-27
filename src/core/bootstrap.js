@@ -22,7 +22,7 @@ import { InventorySystem } from '../game/inventory.js';
 import { CheckpointSystem } from '../game/checkpoints.js';
 import { CombatHazardSystem } from '../game/combat.js';
 import { SaveStore } from '../save/store.js?v=025qa10';
-import { PeerTransport } from '../net/transport.js';
+import { PeerTransport } from '../net/transport.js?v=025qa11';
 import { CoopReplication } from '../net/replication.js';
 import { AudioEngine } from '../audio/engine.js';
 import { UIController } from '../ui/hud.js';
@@ -804,7 +804,7 @@ async function boot() {
           context:[latestContext?.slotA,latestContext?.slotB].map(s=>s?{kind:s.kind,targetId:s.target?.id||null}:null),
           saveExists:saveStore.inspectCampaign().status==='valid',
           saveQA:saveStore.inspectCampaign(),
-          network:{status:transport.status,connected:transport.connected,isHost:transport.isHost},
+          network:{status:transport.status,connected:transport.connected,isHost:transport.isHost,counters:{...transport.qa},stateAgeMs:transport.qa.lastStateAt===null?null:performance.now()-transport.qa.lastStateAt,remoteInterpolationError:replication.remoteState&&replication.remoteTarget?Math.hypot(replication.remoteState.x-replication.remoteTarget.x,replication.remoteState.y-replication.remoteTarget.y,replication.remoteState.z-replication.remoteTarget.z):null,rttMs:null},
           eventCounts:{...events.qaCounts},
           recentEvents:events.qaHistory.slice(),
           listenerErrors:events.qaErrors.slice(),
@@ -812,7 +812,7 @@ async function boot() {
           checks:{finitePosition:[player.pos.x,player.pos.y,player.pos.z].every(Number.isFinite),healthInRange:Number.isFinite(player.health)&&player.health>=0&&player.health<=100,joltActive:physics.backend==='jolt',bridgeFlagMatches:quests.flags.bridgeLowered===!!world.state.bridgeLowered,chapterPrerequisites:!quests.flags.chapter1Complete||quests.flags.shelterReached}
         },
         version: CONFIG.version,
-        build: '025-QA10',
+        build: '025-QA11',
         physicsBackend: physics.backend,
         qaOverlayEnabled:!!qaOverlay?.visible,
         physicsQA:{character:physics.characterQA||physics.qaCharacter||null,rayCount:physics.qaRayCount||0,recentRays:physics.qaRays||[],standingHeight:CONFIG.player.standingHeight,crouchHeight:CONFIG.player.crouchHeight,stepHeight:CONFIG.player.stepHeight},
