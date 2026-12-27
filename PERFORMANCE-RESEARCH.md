@@ -16,3 +16,13 @@
 5. Validate visuals, traversal and co-op after changes.
 
 Scene mesh ranking is an estimate of visible scene graph geometry, not actual frustum-filtered GPU draw counts. No FPS improvement verified yet.
+
+## 038 and 042 controlled camp comparison · 2026-12-27
+Chromium 131 SwiftShader Low, 600 × 320 CSS, drawing buffer 450 × 240, 0.75 pixel ratio, same Mara spawn, opening skipped, 30 simulation steps at 60 Hz and one rendered frame at 0.5 s. Camera (0.52, 2.41, 10.32), FOV 54. Local copies of the pinned dependencies. No failed assets. Values are renderer counters, not device benchmarks.
+
+| Build | Draw calls | Triangles | Geometries | Textures |
+| --- | ---: | ---: | ---: | ---: |
+| 038 | 385 | 534936 | 104 | 48 |
+| 042 | 321 | 537472 | 98 | 46 |
+
+Bridge parts share instanced draws. Practical lights reuse three slots on Low or four on other startup profiles. The sky and reflections share the PMREM atlas. Static LOD distances refresh after 0.4 m of displacement. Paused instruments stop scene updates. The diagnostic estimates unique RGBA sources and mesh buffers separately from JS heap. It excludes driver overhead, framebuffer and shadow costs, runtime shader memory and internal allocations. The estimate cannot establish physical VRAM usage. Compare full Extreme runs on POCO using identical paths before drawing any FPS conclusion.

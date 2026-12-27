@@ -1,5 +1,8 @@
+import { drawTrail } from '../ui/trail.js';
+import {estimateSceneMemory} from '../render/budget.js';
+import { createExpedition } from '../game/expedition.js';
 import { TestDriver } from '../qa/test-driver.js?v=025qa18';
-import { runSelfTests } from '../qa/self-tests.js?v=036';
+import { runSelfTests } from '../qa/self-tests.js?v=042';
 import * as THREE from 'three';
 import { CONFIG } from './config.js';
 import { EventBus } from './events.js?v=025qa';
@@ -7,9 +10,9 @@ import { FixedLoop } from './loop.js?v=037';
 import { QualityManager } from '../render/quality.js?v=035';
 import { createRenderer } from '../render/renderer.js';
 import { createGpuTimer } from '../render/gpu-timer.js';
-import { setupLighting } from '../render/lighting.js?v=028';
+import { setupLighting } from '../render/lighting.js?v=042';
 import { AssetManager } from '../render/assets.js?v=038';
-import { PhysicsWorld } from '../physics/world.js?v=031';
+import { PhysicsWorld } from '../physics/world.js?v=042';
 import { createCharacterRig } from '../player/animation.js?v=025qa5';
 import { TraversalSystem } from '../player/traversal.js';
 import { PlayerController } from '../player/controller.js?v=033';
@@ -17,18 +20,18 @@ import { CameraController } from '../camera/controller.js';
 import { InputRouter } from '../input/router.js';
 import { WorldStreaming } from '../world/streaming.js?v=034';
 import { InteractionResolver } from '../world/interactions.js';
-import { buildVelmoraWorld, sampleValleyHeight } from '../world/entities.js?v=029';
-import { Localization, StorySystem } from '../game/story.js';
-import { QuestSystem } from '../game/quests.js?v=032';
+import { buildVelmoraWorld, sampleValleyHeight } from '../world/entities.js?v=042';
+import { Localization, StorySystem } from '../game/story.js?v=042';
+import { QuestSystem } from '../game/quests.js?v=042';
 import { InventorySystem } from '../game/inventory.js';
-import { CheckpointSystem } from '../game/checkpoints.js';
+import { CheckpointSystem } from '../game/checkpoints.js?v=042';
 import { CombatHazardSystem } from '../game/combat.js';
-import { SaveStore } from '../save/store.js?v=025qa14';
-import { PeerTransport } from '../net/transport.js?v=025qa15';
+import { SaveStore } from '../save/store.js?v=042';
+import { PeerTransport } from '../net/transport.js?v=042';
 import { CoopReplication } from '../net/replication.js';
 import { AudioEngine } from '../audio/engine.js';
-import { UIController } from '../ui/hud.js';
-import { installDebugPanel } from '../ui/debug.js?v=036';
+import { UIController } from '../ui/hud.js?v=042';
+import { installDebugPanel } from '../ui/debug.js?v=042';
 
 const START_POS = { x: 0, y: sampleValleyHeight(0, 6.2), z: 6.2 };
 
@@ -86,10 +89,18 @@ async function boot() {
 
   let mode = 'menu'; // menu | playing | paused | chapter_done
   let playSeconds = 0;
+  let puzzleSeconds=0, instrumentStart=null, respawnRemaining=0;
+  function puzzleTime() {
+    return puzzleSeconds+(instrumentStart===null?0:(performance.now()-instrumentStart)/1000);
+  }
+  function stopInstrumentClock() {
+    puzzleSeconds=puzzleTime();
+    instrumentStart=null;
+  }
   let activeSector = 'camp';
   let latestContext = null;
   let adaptiveTimer = 0;
-  let bridgeHintPlayed = false;
+  let expedition;
   let openingCamActive = false;
 
   const interpPos = { x: START_POS.x, y: START_POS.y, z: START_POS.z };
@@ -124,65 +135,9 @@ async function boot() {
 
     setProgress(58, loc.locale === 'sk' ? 'Načítavam údolie a PBR materiály...' : 'Loading valley & CC0 PBR materials...');
     world = await buildVelmoraWorld(scene, physics, assets, quality, streaming, interactions, traversal, {
-      onClue(clueId) {
-        traversal.triggerInteract(0.5);
-        if (clueId === 'clue_ward_memo') {
-          world.state.clue1Read = true;
-          quests.setFlag('campLogRead', true);
-          inventory.addClue('clue_ward_memo', 'clue.ward_memo.title', 'clue.ward_memo.text');
-          world.syncVisualState();
-          saveNow();
-          broadcastEvent('clue_read', { id: 'clue_ward_memo' });
-        } else if (clueId === 'clue_water_marks') {
-          world.state.clue2Read = true;
-          inventory.addClue('clue_water_marks', 'clue.water_marks.title', 'clue.water_marks.text');
-          world.syncVisualState();
-          saveNow();
-          broadcastEvent('clue_read', { id: 'clue_water_marks' });
-        } else if (clueId === 'clue_ward_audio') {
-          world.state.clue3Read = true;
-          inventory.addClue('clue_ward_audio', 'clue.ward_audio.title', 'clue.ward_audio.text');
-          story.playLine('ward_001', 'Dr. Elena Ward', 'dlg.ward_001', 4.5);
-          world.syncVisualState();
-          saveNow();
-          broadcastEvent('clue_read', { id: 'clue_ward_audio' });
-        }
-        audio.playClueCue();
-        ui.showToast(loc.t('hud.clue_added'));
-      },
-      onPickupCounterweight() {
-        traversal.triggerInteract(0.5);
-        world.state.counterweightCollected = true;
-        inventory.addItem('counterweight', 'equipment', 'item.counterweight', 1);
-        quests.setFlag('counterweightTaken', true);
-        world.syncVisualState();
-        audio.playClueCue();
-        saveNow();
-        broadcastEvent('counterweight_taken', {});
-      },
-      onUseWinch() {
-        if (!inventory.hasItem('counterweight') && !world.state.counterweightLoaded) {
-          ui.showToast(loc.t('hud.bridge_missing_weight'), 3.8);
-          if (!bridgeHintPlayed) {
-            bridgeHintPlayed = true;
-            story.playLine('bridge_hint', 'Adam Kováč', 'dlg.bridge_hint', 4.2);
-          }
-          return;
-        }
-        traversal.triggerInteract(0.75);
-        if (!world.state.counterweightLoaded) {
-          inventory.consumeItem('counterweight', 1);
-          world.state.counterweightLoaded = true;
-        }
-        world.state.bridgeLowered = true;
-        quests.setFlag('bridgeLowered', true);
-        world.syncVisualState();
-        audio.playWoodCreak();
-        camCtrl.addShake(0.24);
-        ui.showToast(loc.t('hud.bridge_lowered'), 3.5);
-        saveNow();
-        broadcastEvent('bridge_lowered', {});
-      },
+      flags: quests.flags,
+      next: () => quests.next(),
+      interact: id => expedition.act(id),
       onRockslideStart() {
         audio.playRockRumble();
         camCtrl.addShake(0.45);
@@ -196,18 +151,6 @@ async function boot() {
         combat.applyHazardDamage(player, dmg, 'rockslide');
         camCtrl.addShake(0.45);
       },
-      onChapterComplete() {
-        if(!quests.canCompleteChapter()){
-          ui.showToast(loc.t(quests.getCurrentObjectiveKey()),4);
-          return;
-        }
-        quests.setFlag('chapter1Complete', true);
-        mode = 'chapter_done';
-        loop.setPaused(true);
-        inputRouter.setGameplayActive(false);
-        saveNow();
-        ui.openModal('ch1done');
-      }
     });
     physics.optimizeBroadPhase();
 
@@ -223,6 +166,7 @@ async function boot() {
     camCtrl.shakeEnabled = settings.cameraShake;
 
     ui = new UIController(loc, {
+      onDrawTrail:()=>drawTrail(loc,quests.flags,player.pos,quests.next(),interactions.interactables),
       onStartSolo: () => startGame(false),
       onContinue: () => startGame(true),
       onHost: async () => {
@@ -293,6 +237,7 @@ async function boot() {
         player.revive(1.0);
         openingCamActive = false;
         camCtrl.snapBehind(player.pos, cp.yaw - Math.PI);
+        if(cp.id==='cp_ridge'){world.resetRocks();world.state.rockslideTriggered=world.state.rockslideFinished=false;}
         ui.updateDowned(false);
         resumePlay();
       },
@@ -336,6 +281,24 @@ async function boot() {
       }
     });
 
+    expedition=createExpedition({
+      quests,inventory,world,player,interactions,story,loc,transport,replication,checkpoints,audio,camCtrl,
+      toast:text=>ui.showToast(text),save:saveNow,
+      freeze(active){
+        if(active)instrumentStart=performance.now();
+        else stopInstrumentClock();
+        mode=active?'instrument':'playing';
+        loop.setPaused(active);
+        inputRouter.setGameplayActive(!active);
+      },
+      finish(){
+        mode='chapter_done';
+        loop.setPaused(true);
+        inputRouter.setGameplayActive(false);
+        document.querySelector('[data-i18n="ui.ch1_done_body"]').textContent=loc.t(world.state.recorderRead?'ui.evidence':'ui.ch1_done_body');
+        ui.openModal('ch1done');
+      }
+    });
     ui.syncSettings(settings);
     ui.applyLocalization();
 
@@ -409,18 +372,7 @@ async function boot() {
     events.on('player:healed', (e) => ui.updateHealth(e.health));
     events.on('player:downed', () => {
       ui.updateDowned(true);
-      // In solo mode respawn cleanly at last checkpoint after 2.6s
-      if (!transport.connected) {
-        setTimeout(() => {
-          if (player.downed && !transport.connected && mode === 'playing') {
-            const cp = checkpoints.getActive();
-            player.teleport(cp.x, cp.y, cp.z, cp.yaw);
-            player.revive(1.0);
-            ui.updateDowned(false);
-            ui.updateHealth(player.health);
-          }
-        }, 2600);
-      }
+      respawnRemaining=2.6;
     });
     events.on('player:revived', (e) => {
       ui.updateDowned(false);
@@ -438,17 +390,11 @@ async function boot() {
 
     // Co-op host sends authoritative snapshot on peer join
     events.on('net:peer_connected', async () => {
+      expedition.snapshot();
       const otherId = settings.protagonist === 'mara' ? 'adam' : 'mara';
       if (!remoteRig) {
         remoteRig = await createCharacterRig(assets, otherId);
         scene.add(remoteRig.root, remoteRig.contactShadow);
-      }
-      if (transport.isHost) {
-        transport.sendSnapshot({
-          worldState: world.state,
-        questFlags: quests.serialize(),
-          checkpointId: checkpoints.activeId
-        });
       }
     });
 
@@ -460,39 +406,12 @@ async function boot() {
       }
     });
 
-    events.on('net:snapshot', (snap) => {
-      if (transport.isHost || !snap) return;
-      if (snap.worldState) Object.assign(world.state, snap.worldState);
-      if (snap.questFlags) quests.restore(snap.questFlags);
-      if (snap.checkpointId) checkpoints.restore(snap.checkpointId);
-      world.syncVisualState();
-    });
-
-    events.on('net:event', (ev) => {
-      if (ev.name === 'bridge_lowered') {
-        world.state.counterweightLoaded = true;
-        world.state.bridgeLowered = true;
-        quests.setFlag('bridgeLowered', true);
-        world.syncVisualState();
-        audio.playWoodCreak();
-      } else if (ev.name === 'counterweight_taken') {
-        world.state.counterweightCollected = true;
-        world.syncVisualState();
-      } else if (ev.name === 'clue_read' && ev.data?.id) {
-        if (ev.data.id === 'clue_ward_memo') {
-          world.state.clue1Read = true;
-          quests.setFlag('campLogRead', true);
-          inventory.addClue('clue_ward_memo', 'clue.ward_memo.title', 'clue.ward_memo.text');
-        } else if (ev.data.id === 'clue_water_marks') {
-          world.state.clue2Read = true;
-          inventory.addClue('clue_water_marks', 'clue.water_marks.title', 'clue.water_marks.text');
-        } else if (ev.data.id === 'clue_ward_audio') {
-          world.state.clue3Read = true;
-          inventory.addClue('clue_ward_audio', 'clue.ward_audio.title', 'clue.ward_audio.text');
-        }
-        world.syncVisualState();
-      } else if (ev.name === 'revive') {
-        if (player.downed) player.revive(0.75);
+    events.on('net:snapshot', snap=>expedition.receive(snap));
+    events.on('net:event', ev=>{
+      if(ev.name==='operate') expedition.request(ev.data);
+      if(ev.name==='revive'&&player.downed&&replication.remoteTarget) {
+        const p=replication.remoteTarget;
+        if(!p.downed&&Math.hypot(p.x-player.pos.x,p.y-player.pos.y,p.z-player.pos.z)<3.25)player.revive(0.75);
       }
     });
 
@@ -501,15 +420,17 @@ async function boot() {
     }
 
     function saveNow() {
-      saveStore.saveCampaign({
+      if(transport.status!=='solo'&&!transport.isHost)return;
+      const saved=saveStore.saveCampaign({
         protagonist: settings.protagonist,
         checkpointId: checkpoints.activeId,
         player: { x: player.pos.x, y: player.pos.y, z: player.pos.z, yaw: player.yaw, health: player.health },
         questFlags: quests.serialize(),
-        worldState: { ...world.state },
+        worldState: { ...world.state, panels:expedition.panels,puzzleSeconds:puzzleTime() },
         inventory: inventory.serialize(),
         playSeconds
       });
+      if(!saved)ui.showToast(loc.t("hud.save_failed"));
     }
 
     function resumePlay() {
@@ -522,19 +443,31 @@ async function boot() {
     function startGame(loadFromSave) {
       if(qaMode){qaDriver.reset();qaRun.status='running';qaRun.start=null;qaRun.end=null;qaRun.metrics={distance:0,airborne:false,landed:false,crouched:false,stood:false,invalid:0,jumps:0};qaRun.results=null;loadFromSave=false;}
       audio.unlock();
+      loop.setPaused(false);
+      story.skipOpening();
+      story.activeSubtitle=null;
+      story.playedLines.clear();
+      ui.setSubtitle(null,false);
+      latestContext=null;
+      checkpoints.reset();
+      player.revive(1);
       if (loadFromSave) {
         const saved = saveStore.loadCampaign();
         if (saved) {
           playSeconds = saved.playSeconds || 0;
-          Object.assign(world.state, saved.worldState || {});
+          const previous=saved.worldState.puzzleSeconds;
+          puzzleSeconds=Number.isFinite(previous)&&previous>0?previous:0;
+
           quests.restore(saved.questFlags);
           inventory.restore(saved.inventory);
-          checkpoints.restore(saved.checkpointId);
-          world.syncVisualState();
-          player.teleport(saved.player.x, saved.player.y, saved.player.z, saved.player.yaw);
-          player.health = saved.player.health || CONFIG.player.maxHealth;
-          openingCamActive = false;
-          camCtrl.snapBehind(player.pos, saved.player.yaw - Math.PI);
+          const cp=world.checkpoints.find(c=>c.id===saved.checkpointId);
+          if(cp&&(!cp.requires||quests.flags[cp.requires]))checkpoints.restore(cp.id);
+          expedition.restore(saved.worldState);
+          const spawn=checkpoints.getActive();
+          player.teleport(spawn.x,spawn.y,spawn.z,spawn.yaw);
+          player.health=saved.player.health;
+          openingCamActive=false;
+          camCtrl.snapBehind(player.pos,spawn.yaw-Math.PI);
           ui.updateHealth(player.health);
           ui.updateObjective(quests.getCurrentObjectiveKey());
           mode = 'playing';
@@ -546,19 +479,13 @@ async function boot() {
 
       // Fresh Chapter 1 run
       playSeconds = 0;
-      Object.assign(world.state, {
-        clue1Read: false, clue2Read: false, clue3Read: false,
-        counterweightCollected: false, counterweightLoaded: false,
-        bridgeLowered: false, bridgeAnim: 0,
-        rockslideTriggered: false, rockslideFinished: false, shelterReached: false
-      });
+      puzzleSeconds=0;
       quests.reset();
       inventory.resetDefaults();
-      checkpoints.reset();
-      world.syncVisualState();
+      expedition.restore();
       player.teleport(START_POS.x, START_POS.y, START_POS.z, Math.PI);
       player.revive(1.0);
-      openingCamActive = false;
+      openingCamActive = true;
       camCtrl.snapBehind(player.pos, 0);
       ui.updateHealth(player.health);
       ui.updateObjective(quests.getCurrentObjectiveKey());
@@ -579,9 +506,11 @@ async function boot() {
     window.addEventListener('orientationchange', () => setTimeout(onResize, 120));
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
+        stopInstrumentClock();
         audio.suspend();
-        if (mode === 'playing') saveNow();
+        if (mode === 'playing'||mode==='instrument') saveNow();
       } else {
+        if(mode==='instrument')instrumentStart=performance.now();
         audio.resume();
         loop.resetAccumulator();
       }
@@ -601,8 +530,17 @@ async function boot() {
       onFixed(dt, simTime) {
         if (mode !== 'playing') return;
 
+        if(player.downed && (!transport.connected||replication.remoteTarget?.downed)){
+          respawnRemaining-=dt;
+          if(respawnRemaining<=0){
+            const cp=checkpoints.getActive();
+            player.teleport(cp.x,cp.y,cp.z,cp.yaw);
+            player.revive(1);
+          }
+        }
         playSeconds += dt;
         const intent = inputRouter.sample(dt);
+        if(openingCamActive&&(intent.moveX||intent.moveY))openingCamActive=false;
         if(qaMode){
           if(!qaRun.start)qaRun.start={x:player.pos.x,y:player.pos.y,z:player.pos.z};
           const step=qaDriver.sample(dt);
@@ -638,9 +576,10 @@ async function boot() {
           if(pressed){actionQA.requests[key]++;recordAction({type:'slot',key,kind:slot?.kind,target:slot?.target?.id||null});}
         }
         // Execute Smart Controls Slot A / Slot B mapping cleanly
-        if (intent.slotAPressed) {
+        if (intent.slotAPressed && !player.downed) {
           if (latestContext.slotA.kind === 'interact' && latestContext.slotA.target) {
             latestContext.slotA.target.onInteract();
+            if(mode!=='playing')return;
           } else if (latestContext.slotA.kind === 'mantle' || latestContext.slotA.kind === 'jump') {
             intent.jumpPressed = true;
           }
@@ -679,20 +618,7 @@ async function boot() {
         combat.update(dt, player);
         physics.step(dt);
 
-        // Quest area milestones
-        if (player.pos.z < -28.5 && !quests.flags.riverCrossed) {
-          quests.setFlag('riverCrossed', true);
-        }
-        if (player.pos.z < -48.0 && !quests.flags.gorgeReached) {
-          quests.setFlag('gorgeReached', true);
-        }
-        if (player.pos.z < -93.0 && !quests.flags.shelterReached) {
-          quests.setFlag('shelterReached', true);
-          world.state.shelterReached = true;
-          story.playLine('shelter_found', 'Mara Voss', 'dlg.shelter_found', 4.5);
-        }
-
-        checkpoints.checkTrigger(player.pos, () => saveNow());
+        expedition.update(dt);
         story.update(dt);
 
         // Co-op outbound state (~16 Hz)
@@ -711,6 +637,7 @@ async function boot() {
       },
 
       onRender(dt, alpha, simTime) {
+        if(mode==='instrument'||mode==='chapter_done'||mode==='paused')return;
         if (mode === 'menu') {
           // Live atmospheric 3D menu orbit overlooking expedition camp
           const angle = simTime * 0.14;
@@ -724,6 +651,7 @@ async function boot() {
           localRig.update(dt, { horizontalSpeed: 0, grounded: true, crouching: false, y: START_POS.y, groundY: START_POS.y });
           camCtrl.update(dt, START_POS, { simTime });
           world.update(dt, simTime, START_POS);
+          lighting.setWeatherIntensity(0.55);
           lighting.update(dt, START_POS, simTime);
           renderMeasured();
           return;
@@ -771,6 +699,10 @@ async function boot() {
 
         camCtrl.update(dt, interpPos, { crouching: player.crouching, simTime });
         activeSector = world.update(dt, simTime, interpPos);
+        // The storm builds on the ridge, then fades under the shelter roof.
+        const ridge=THREE.MathUtils.smoothstep(-interpPos.z,49,78);
+        const cover=THREE.MathUtils.smoothstep(-interpPos.z,91,96);
+        lighting.setWeatherIntensity((0.55+0.45*ridge)*(1-cover));
         lighting.update(dt, interpPos, simTime);
         if (latestContext) ui.updateContext(latestContext);
         ui.updateHealth(player.health);
@@ -854,7 +786,7 @@ async function boot() {
           checks:{finitePosition:[player.pos.x,player.pos.y,player.pos.z].every(Number.isFinite),healthInRange:Number.isFinite(player.health)&&player.health>=0&&player.health<=100,joltActive:physics.backend==='jolt',bridgeFlagMatches:quests.flags.bridgeLowered===!!world.state.bridgeLowered,chapterPrerequisites:!quests.flags.chapter1Complete||quests.flags.shelterReached}
         },
         version: CONFIG.version,
-        build: '038',
+        build: '042',
         shaderWarmup:{...shaderWarmup},
         physicsBackend: physics.backend,
         qaOverlayEnabled:!!qaOverlay?.visible,
@@ -876,6 +808,7 @@ async function boot() {
         timing: {...loop.metrics},
         benchmark: loop.getBenchmark(),
         gpu: gpuTimer.getStats(),
+        gpuEstimate:{...estimateSceneMemory(scene),fixtureCount:world.fixtureCount,shadowMapSide:lighting.sun.castShadow?lighting.sun.shadow.mapSize.x:0},
         softwareRenderer: rendererWrap.isSoftwareGl,
         viewport: { width: canvas.width, height: canvas.height, pixelRatio: renderer.getPixelRatio() },
         render: { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures },
@@ -884,9 +817,10 @@ async function boot() {
         physicsHorizontalSpeed: +Math.hypot(player.vel.x,player.vel.z).toFixed(2),
         camera: { x: +camera.position.x.toFixed(2), y: +camera.position.y.toFixed(2), z: +camera.position.z.toFixed(2), fov: camera.fov },
         playSeconds: Math.floor(playSeconds),
+        puzzleSeconds: Math.floor(puzzleTime()),
         jsHeapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize/1048576) : null,
         questFlags: quests.serialize(),
-        worldState: { ...world.state },
+        worldState: { ...world.state, panels:expedition.panels,puzzleSeconds:puzzleTime() },
         checkpointId: checkpoints.activeId,
         animationQA:{local:localRig?.getAnimationQA?.()||null,remote:remoteRig?.getAnimationQA?.()||null},
         animState: localRig?.getAnimStateName?.() || null,
@@ -920,6 +854,7 @@ async function boot() {
     }finally{clearTimeout(environmentTimer);}
     const warmupStarted=performance.now();
     let warmupTimer;
+    world.update(0,0,START_POS);
     try {
       if(typeof renderer.compileAsync==='function'){
         await Promise.race([

@@ -86,3 +86,13 @@ Retain ten worst frame intervals for the session alongside twenty recent long fr
 
 ## BUILD 038
 Share loaded texture sources across UV repeat variants using Texture.clone; preserve color-space separation and anisotropy in variant keys. Three.js can share GPU texture storage for identical sampler/upload settings. Failed texture loads recorded and retryable. No texture downsampling or movement changes. Actual memory savings depend on repeated URLs and renderer cache keys; unmeasured. CI/runtime pending.
+
+## BUILD 042 · Interrupted Expedition · 2026-12-27
+Base 02a9eac399c1684d1dba4f571558b85f9703988a passed the push regression. Consolidated 039–042 for one release. This is a playable chapter route. A 45-minute chapter or 20–30-minute first slice has not been demonstrated by a human playtest.
+
+- Radio distress call, pump, ladder safety line, discharge, crossing, alternate forest routes, winch, animated bridge with delayed collision, staged rockfall, shelter log, water channels and walkable passage. Optional western recorder gives earlier warnings and alters the ending. T-2 and dialogue are provisional. Rescue is communicated through text and equipment, without an animated survivor or recorded voice.
+- The previous log trigger started inside capsule contact. The authored zone now extends 40 cm farther at either end. Jolt's temporary return object previously aliased all 35 static body IDs in the route test. Each removable box now owns a distinct ID. No player or animation module changes.
+- Continue uses the last eligible safe checkpoint and restores puzzle settings. Legacy saves keep coherent completed milestones. Old out-of-order flags are truncated at the first missing prerequisite. Completed campaigns resume in exploration.
+- 42/42 module checks passed. Both browser routes reached chapter_done with all 14 flags, no reported runtime/listener/asset errors. Mara took one impact (68 health). Adam found the recorder and avoided the rockfall (100). See TESTING.md and PERFORMANCE-RESEARCH.md.
+- Two browser contexts synchronized the memo, radio and reconnect via a local test message bridge. PeerJS with local signaling exchanged offers and answers but supplied no usable ICE candidates in this environment. Full real network and mobile playtests remain open. Hazards run locally and the partner simulation is not locked to cinematic timing.
+- Remaining work includes first-time duration, real phone FPS/memory, complete playthrough in online co-op, art polish, swept ledge clearance and the separate movement/animation issue. No new chapter added.

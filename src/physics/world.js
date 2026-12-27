@@ -191,6 +191,7 @@ export class PhysicsWorld {
       } else if (!active && box.bodyId) {
         this.bodyInterface.RemoveBody(box.bodyId);
         this.bodyInterface.DestroyBody(box.bodyId);
+        this.jolt.destroy(box.bodyId);
         box.bodyId = null;
       }
     }
@@ -206,7 +207,9 @@ export class PhysicsWorld {
       Jolt.EMotionType_Static,
       LAYER_NON_MOVING
     );
-    const bodyId = this.bodyInterface.CreateAndAddBody(bcs, Jolt.EActivation_DontActivate);
+    // Jolt WASM reuses the return wrapper. Keep an owned ID for each removable solid.
+    const result = this.bodyInterface.CreateAndAddBody(bcs, Jolt.EActivation_DontActivate);
+    const bodyId = new Jolt.BodyID(result.GetIndexAndSequenceNumber());
     Jolt.destroy(bcs);
     return bodyId;
   }
@@ -574,6 +577,7 @@ export class PhysicsWorld {
         if (this.rayCollector) this.jolt.destroy(this.rayCollector);
         if (this.rayBpFilter) this.jolt.destroy(this.rayBpFilter);
         if (this.rayObjFilter) this.jolt.destroy(this.rayObjFilter);
+        for(const box of this.staticBoxes)if(box.bodyId)this.jolt.destroy(box.bodyId);
         if (this.joltInterface) this.jolt.destroy(this.joltInterface);
       } catch (e) {
         console.warn('[Physics] Dispose warning:', e);

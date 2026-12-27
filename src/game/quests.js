@@ -1,51 +1,51 @@
+// Each milestone depends on everything above it. Optional discoveries live in inventory.
+export const route = [
+  ['campLogRead','reach_camp_log'],
+  ['signalFound','signal'],
+  ['pumpBalanced','pump'],
+  ['lineSecured','secure'],
+  ['evacuated','evacuate'],
+  ['riverCrossed','cross_river'],
+  ['gorgeReached','reach_gorge'],
+  ['counterweightTaken','find_weight'],
+  ['bridgeLowered','rig'],
+  ['ridgeReached','bridge'],
+  ['shelterReached','reach_shelter'],
+  ['recordingFound','recording'],
+  ['passageOpen','passage'],
+  ['chapter1Complete','finish_ch1']
+];
+
 export class QuestSystem {
   constructor(events) {
     this.events = events;
-    this.flags = {
-      campLogRead: false,
-      riverCrossed: false,
-      gorgeReached: false,
-      counterweightTaken: false,
-      bridgeLowered: false,
-      shelterReached: false,
-      chapter1Complete: false
-    };
+    this.flags = Object.fromEntries(route.map(([key]) => [key,false]));
   }
-
-  canCompleteChapter() {
-    return ['campLogRead','riverCrossed','gorgeReached','counterweightTaken','bridgeLowered','shelterReached'].every(k=>this.flags[k]===true);
+  next() { return route.find(([key]) => !this.flags[key])?.[0]; }
+  canCompleteChapter() { return route.slice(0,-1).every(([key]) => this.flags[key]); }
+  setFlag(name) {
+    if (!name || this.next() !== name) return false;
+    this.flags[name] = true;
+    this.events.emit('quest:updated',{name,value:true,currentObjectiveKey:this.getCurrentObjectiveKey()});
+    return true;
   }
-
-  setFlag(name, value = true) {
-    if(name==='chapter1Complete' && value && !this.canCompleteChapter())return;
-    if (this.flags[name] === value) return;
-    this.flags[name] = value;
-    this.events.emit('quest:updated', { name, value, currentObjectiveKey: this.getCurrentObjectiveKey() });
-  }
-
   getCurrentObjectiveKey() {
-    if (!this.flags.campLogRead) return 'obj.reach_camp_log';
-    if (!this.flags.riverCrossed) return 'obj.cross_river';
-    if (!this.flags.gorgeReached) return 'obj.reach_gorge';
-    if (!this.flags.bridgeLowered) return 'obj.find_weight';
-    if (!this.flags.shelterReached) return 'obj.reach_shelter';
-    return 'obj.finish_ch1';
+    return 'obj.'+(route.find(([key])=>!this.flags[key])?.[1] || 'complete');
   }
-
-  serialize() {
-    return { ...this.flags };
-  }
-
-  restore(saved) {
-    if (!saved || typeof saved !== 'object') return;
-    for (const k of Object.keys(this.flags)) {
-      if (typeof saved[k] === 'boolean') this.flags[k] = saved[k];
+  serialize() { return {...this.flags}; }
+  restore(saved = {}) {
+    // Older builds had no rescue or door mechanism. Keep earned downstream progress.
+    const legacy = !Object.hasOwn(saved,'signalFound');
+    let valid = true;
+    for (const [key] of route) {
+      let done = saved[key] === true;
+      if (legacy && ['signalFound','pumpBalanced','lineSecured','evacuated'].includes(key)) done = saved.riverCrossed === true;
+      if (legacy && key === 'ridgeReached') done = saved.shelterReached === true;
+      if (legacy && ['recordingFound','passageOpen'].includes(key)) done = saved.chapter1Complete === true;
+      valid = valid && done;
+      this.flags[key] = valid;
     }
-    this.events.emit('quest:updated', { currentObjectiveKey: this.getCurrentObjectiveKey() });
+    this.events.emit('quest:updated',{currentObjectiveKey:this.getCurrentObjectiveKey()});
   }
-
-  reset() {
-    for (const k of Object.keys(this.flags)) this.flags[k] = false;
-    this.events.emit('quest:updated', { currentObjectiveKey: this.getCurrentObjectiveKey() });
-  }
+  reset() { this.restore({}); }
 }

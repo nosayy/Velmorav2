@@ -53,10 +53,10 @@ export class UIController {
 
     document.getElementById('btn-open-settings')?.addEventListener('click', () => this.openModal('settings'));
     document.getElementById('btn-pause-settings')?.addEventListener('click', () => this.openModal('settings'));
-    document.getElementById('btn-close-settings')?.addEventListener('click', () => this.closeModals());
+    document.getElementById('btn-close-settings')?.addEventListener('click', () => this.elHud.classList.contains('hidden') ? this.closeModals() : this.openModal('pause'));
     document.getElementById('btn-hud-journal')?.addEventListener('click', () => this.cb.onToggleJournal());
     document.getElementById('btn-hud-pause')?.addEventListener('click', () => this.cb.onTogglePause());
-    document.getElementById('btn-close-journal')?.addEventListener('click', () => this.closeModals());
+    document.getElementById('btn-close-journal')?.addEventListener('click', () => this.cb.onResume());
     document.getElementById('btn-resume')?.addEventListener('click', () => this.cb.onResume());
     document.getElementById('btn-load-cp')?.addEventListener('click', () => this.cb.onLoadCheckpoint());
     document.getElementById('btn-main-menu')?.addEventListener('click', () => this.cb.onReturnMenu());
@@ -141,6 +141,8 @@ export class UIController {
   }
 
   updateHealth(hp) {
+    if(this.lastHP===hp)return;
+    this.lastHP=hp;
     const pct = Math.max(0, Math.min(100, (hp / CONFIG.player.maxHealth) * 100));
     if (this.elHealthBar) this.elHealthBar.style.width = `${pct}%`;
   }
@@ -150,6 +152,10 @@ export class UIController {
   }
 
   updateContext(resolved) {
+    const {slotA:a,slotB:b,activePrompt:prompt}=resolved;
+    const old=this.lastContext;
+    if(old&&old.slotA.kind===a.kind&&old.slotB.kind===b.kind&&old.slotA.label===a.label&&old.slotB.label===b.label&&old.activePrompt?.id===prompt?.id)return;
+    this.lastContext=resolved;
     if (resolved.activePrompt) {
       this.elPrompt.classList.remove('hidden');
       this.elPromptKey.textContent = resolved.slotA.keyHint || 'E';
@@ -210,6 +216,8 @@ export class UIController {
   }
 
   renderJournal(inventory) {
+    this.cb.onDrawTrail();
+    document.getElementById('field-objective').textContent=this.elObjective.textContent;
     const invEl = document.getElementById('journal-items');
     const cluesEl = document.getElementById('journal-clues');
     if (invEl) {
@@ -242,7 +250,7 @@ export class UIController {
         p.textContent = this.loc.locale === 'sk' ? 'Zatiaľ žiadne nájdené stopy.' : 'No clues discovered yet.';
         cluesEl.appendChild(p);
       } else {
-        for (const c of inventory.clues.values()) {
+        for (const c of [...inventory.clues.values()].reverse()) {
           const card = document.createElement('div');
           card.className = 'clue-card';
           const h = document.createElement('h4');

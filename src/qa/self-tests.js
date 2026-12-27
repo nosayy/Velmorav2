@@ -1,14 +1,16 @@
+import { initial, move, solved, restoreMechanisms, flow } from '../game/mechanisms.js';
+import { Localization } from '../game/story.js?v=042';
 import { QualityManager } from '../render/quality.js?v=035';
 import { WorldStreaming } from '../world/streaming.js?v=034';
 import { hasHeadroomClearance, findValidatedLedge, sweepCameraDistance } from '../physics/queries.js';
 import { TraversalSystem } from '../player/traversal.js';
 import { TestDriver } from './test-driver.js';
-import { SaveStore } from '../save/store.js?v=025qa14';
+import { SaveStore } from '../save/store.js?v=042';
 import { ProtocolValidator } from '../net/protocol.js?v=025qa14';
 import { EventBus } from '../core/events.js';
-import { QuestSystem } from '../game/quests.js?v=032';
+import { QuestSystem, route } from '../game/quests.js?v=042';
 import { InventorySystem } from '../game/inventory.js';
-import { CheckpointSystem } from '../game/checkpoints.js';
+import { CheckpointSystem } from '../game/checkpoints.js?v=042';
 
 export function runSelfTests(){
   const results=[];
@@ -18,7 +20,7 @@ export function runSelfTests(){
   test('chapter completion rejects missing objectives',()=>{const q=new QuestSystem(events);q.setFlag('chapter1Complete');assert(!q.flags.chapter1Complete);});
   test('chapter completion accepts all objectives',()=>{const q=new QuestSystem(events);for(const k of Object.keys(q.flags))if(k!=='chapter1Complete')q.setFlag(k);assert(q.canCompleteChapter());q.setFlag('chapter1Complete');assert(q.flags.chapter1Complete);});
   test('quest initial objective',()=>assert(new QuestSystem(events).getCurrentObjectiveKey()==='obj.reach_camp_log'));
-  test('quest progression',()=>{const q=new QuestSystem(events);q.setFlag('campLogRead');assert(q.getCurrentObjectiveKey()==='obj.cross_river');q.setFlag('riverCrossed');assert(q.getCurrentObjectiveKey()==='obj.reach_gorge');});
+  test('quest progression',()=>{const q=new QuestSystem(events);q.setFlag('campLogRead');assert(q.getCurrentObjectiveKey()==='obj.signal');q.setFlag('signalFound');q.setFlag('pumpBalanced');q.setFlag('lineSecured');q.setFlag('evacuated');q.setFlag('riverCrossed');assert(q.getCurrentObjectiveKey()==='obj.reach_gorge');});
   test('quest restore and reset',()=>{const q=new QuestSystem(events);q.restore({campLogRead:true});assert(q.flags.campLogRead);q.reset();assert(!q.flags.campLogRead);});
   test('inventory defaults',()=>assert(new InventorySystem(events).items.get('bandage').qty===2));
   test('inventory consume',()=>{const i=new InventorySystem(events);assert(i.consumeItem('bandage',2));assert(!i.hasItem('bandage'));assert(!i.consumeItem('bandage'));});
@@ -47,5 +49,58 @@ export function runSelfTests(){
   test('adaptive recovery requires five fast samples',()=>{const q=new QualityManager('extreme');q.updateAdaptive(35);const low=q.adaptiveScale;for(let i=0;i<4;i++)q.updateAdaptive(16.7);assert(q.adaptiveScale===low);q.updateAdaptive(16.7);assert(q.adaptiveScale>low);});
   test('adaptive ignores invalid samples',()=>{const q=new QualityManager('extreme');q.updateAdaptive(Infinity);assert(q.adaptiveScale===1);});
   test('sector visibility hysteresis',()=>{const w=new WorldStreaming(),g={visible:true};w.registerSector('a',g,0,10);w.update(61);assert(!g.visible);w.update(53);assert(!g.visible);w.update(51);assert(g.visible);w.update(55);assert(g.visible);assert(w.transitions===2);});
+  test('out of order or duplicate action never advances the chapter',()=>{
+    const q=new QuestSystem(events);
+    for(const [key] of route) {
+      if(key!=='chapter1Complete')assert(!q.setFlag('chapter1Complete'));
+      assert(q.setFlag(key));assert(!q.setFlag(key));
+      const copy=new QuestSystem(events); copy.restore(q.serialize());
+      assert(copy.next()===q.next());
+    }
+    assert(q.getCurrentObjectiveKey()==='obj.complete');
+  });
+  test('restore only coherent milestones',()=>{
+    const q=new QuestSystem(events);
+    q.restore({campLogRead:true,signalFound:false,bridgeLowered:true,chapter1Complete:true});
+    assert(!q.flags.chapter1Complete&&!q.flags.bridgeLowered);
+  });
+  test('migrate a pre-rescue save past the bridge',()=>{
+    const q=new QuestSystem(events);
+    q.restore({campLogRead:true,riverCrossed:true,gorgeReached:true,counterweightTaken:true,bridgeLowered:true,shelterReached:true});
+    assert(q.next()==='recordingFound');
+  });
+  test('all objectives have Slovak and English strings',()=>{
+    for(const language of ['sk','en']) {
+      const loc=new Localization(language);
+      for(const [,name] of route)assert(loc.t('obj.'+name)!=='obj.'+name);
+    }
+  });
+  test('checkpoint cannot move backwards after reload',()=>{
+    const c=new CheckpointSystem([{id:'a',x:0,z:0,radius:1},{id:'b',requires:'evacuated',x:2,z:0,radius:1}],events);
+    assert(!c.checkTrigger({x:2,z:0}));
+    c.restore('b');assert(!c.checkTrigger({x:0,z:0})&&c.activeId==='b');
+  });
+  for(const [id,actions] of Object.entries({
+    radio:[1,1,1,1,2,2,2], pump:[1,5,6,5,1,5,6], winch:[1,1,1,3,3], door:[0,1,2,3,3,3,4,7,8]
+  }))test(id+' survives partial save, reset and solution',()=>{
+    let v=initial[id];
+    for(const action of actions) {
+      assert(!solved(id,v));
+      const updated=move(id,v,action);
+      assert(updated);
+      v=restoreMechanisms(JSON.parse(JSON.stringify({[id]:updated})))[id];
+    }
+    assert(solved(id,v));assert(!solved(id,move(id,v,'reset')));
+    assert(move(id,v,90)===null);
+  });
+  test('reject invalid fluid levels and valve moves',()=>{
+    assert(!move('pump',[8,0,0],5));
+    assert(!move('pump',[8,0,0],0));
+    for(const pump of [[8,1,2],[4,4,-1],[4,4],[4,0.5,3.5]])assert(restoreMechanisms({pump}).pump[0]===8);
+  });
+  test('connected channels cannot wrap between rows',()=>{
+    assert(flow([1,1,0,0,0,0,0,0,0]).size===2);
+    assert(!solved('door',initial.door));
+  });
   return {total:results.length,passed:results.filter(x=>x.passed).length,results};
 }

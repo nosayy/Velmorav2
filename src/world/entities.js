@@ -1,3 +1,4 @@
+import {poolFixtures} from '../render/budget.js';
 import * as THREE from 'three';
 import { CONFIG } from '../core/config.js';
 
@@ -654,7 +655,7 @@ export async function buildVelmoraWorld(scene, physics, assetManager, qualityMan
   if (logGltf) overheadBox.visible = false;
   addSolidBox(secForest, { id: 'squeeze_rock_left', x: -4.2, y: passY + 1.4, z: passZ, w: 3.2, h: 2.8, d: 2.8, mat: rockMat });
   addSolidBox(secForest, { id: 'squeeze_rock_right', x: 4.2, y: passY + 1.4, z: passZ, w: 3.2, h: 2.8, d: 2.8, mat: rockMat });
-  traversal.registerLowPassage({ minX: -2.8, minY: passY - 0.5, minZ: passZ - 1.35, maxX: 2.8, maxY: passY + 2.2, maxZ: passZ + 1.35 });
+  traversal.registerLowPassage({ minX: -2.8, minY: passY - 0.5, minZ: passZ - 1.75, maxX: 2.8, maxY: passY + 2.2, maxZ: passZ + 1.75 });
   placeLantern(secForest, 1.8, passY + 0.05, passZ - 2.6, 3.2);
 
   // ==================== SECTOR 3: DAMAGED BRIDGE GORGE & COUNTERWEIGHT PUZZLE ====================
@@ -735,7 +736,25 @@ export async function buildVelmoraWorld(scene, physics, assetManager, qualityMan
     rail.position.set(sx, 0.95, -deckLen * 0.5);
     bridgePivot.add(rail);
   }
-  // Start tilted upright (unusable until counterweight is attached & winch pulled)
+  const batches = new Map();
+  for (const mesh of bridgePivot.children.slice()) {
+    const key = mesh.geometry.type + JSON.stringify(mesh.geometry.parameters) + mesh.material.uuid + mesh.castShadow;
+    if (!batches.has(key)) batches.set(key,[]);
+    batches.get(key).push(mesh);
+  }
+  for (const parts of batches.values()) {
+    const first = parts[0];
+    const batch = new THREE.InstancedMesh(first.geometry,first.material,parts.length);
+    batch.castShadow = first.castShadow;
+    batch.receiveShadow = first.receiveShadow;
+    parts.forEach((mesh,i)=>{
+      mesh.updateMatrix();
+      batch.setMatrixAt(i,mesh.matrix);
+      bridgePivot.remove(mesh);
+      if(mesh.geometry!==first.geometry) mesh.geometry.dispose();
+    });
+    bridgePivot.add(batch);
+  }
   bridgePivot.rotation.x = 1.08;
 
   // Authoritative bridge deck collider (starts INACTIVE until puzzle lowers bridge!)
@@ -782,7 +801,14 @@ export async function buildVelmoraWorld(scene, physics, assetManager, qualityMan
   addSolidBox(secShelter, { id: 'shelter_wall_l', x: -5.2, y: shY + 2.6, z: shZ, w: 4.8, h: 5.2, d: 6.8, mat: cliffMat });
   addSolidBox(secShelter, { id: 'shelter_wall_r', x: 5.2, y: shY + 2.6, z: shZ, w: 4.8, h: 5.2, d: 6.8, mat: cliffMat });
   addSolidBox(secShelter, { id: 'shelter_roof', x: 0, y: shY + 5.1, z: shZ, w: 15.2, h: 1.8, d: 7.4, mat: rockMat });
-  addSolidBox(secShelter, { id: 'shelter_back', x: 0, y: shY + 2.6, z: shZ - 4.0, w: 11.0, h: 5.2, d: 1.2, mat: cliffMat });
+  // The door opens onto a walkable corridor, with a solid threshold until fully raised.
+  for(const side of [-1,1]) {
+    addSolidBox(secShelter,{id:'passage_wall_'+side,x:side*3.55,y:shY+2.6,z:-104.6,w:3.9,h:5.2,d:7.6,mat:cliffMat});
+  }
+  addSolidBox(secShelter,{id:'passage_ceiling',x:0,y:shY+4.8,z:-104.6,w:4,h:1.5,d:7.6,mat:rockMat});
+  addSolidBox(secShelter,{id:'passage_end',x:0,y:shY+2.5,z:-108.6,w:5,h:5,d:0.8,mat:cliffMat});
+  physics.addStaticBox({id:'stone_gate',cx:0,cy:shY+1.8,cz:shZ-3.1,hx:1.6,hy:1.8,hz:0.23});
+  placeLantern(secShelter,1.05,sampleValleyHeight(1.05,-106.5),-106.5,4.2);
   placeLantern(secShelter, -1.8, shY + 0.05, shZ + 3.4, 4.4);
   placeLantern(secShelter, 1.8, shY + 0.05, shZ + 3.4, 4.4);
   placeLantern(secShelter, 0, shY + 0.1, shZ - 1.2, 5.2);
@@ -795,17 +821,45 @@ export async function buildVelmoraWorld(scene, physics, assetManager, qualityMan
   doorMesh.position.set(0, shY + 1.8, shZ - 3.1);
   secShelter.add(doorMesh);
 
-  // Rockslide hazard boulders (animated falling sequence along ridge z: -76 .. -90)
-  const fallingRocks = [];
-  for (let i = 0; i < 6; i++) {
-    const rx = (i % 2 === 0 ? -1.8 : 2.1) + (Math.random() - 0.5) * 1.4;
-    const rz = -76 - i * 2.4;
-    const m = new THREE.Mesh(new THREE.DodecahedronGeometry(0.95 + (i % 2) * 0.3, 1), rockMat);
-    m.visible = false;
-    m.castShadow = true;
-    secShelter.add(m);
-    fallingRocks.push({ mesh: m, x: rx, z: rz, y: 18 + i * 2.5, vy: 0, landY: sampleValleyHeight(rx, rz) + 0.6, active: false, hitPlayer: false, landed: false });
+  // Field pump and independent evacuation lever on the near bank.
+  function station(id,x,z,mat) {
+    const y=sampleValleyHeight(x,z);
+    addSolidBox(secForest,{id,x,y:y+0.56,z,w:1.05,h:1.12,d:0.72,mat});
+    const wheel=new THREE.Mesh(new THREE.TorusGeometry(0.31,0.045,6,20),clueMarkerMat);
+    wheel.position.set(x,y+0.81,z+0.42);
+    secForest.add(wheel);
+    for(let i=0;i<3;i++){
+      const spoke=new THREE.Mesh(new THREE.BoxGeometry(0.61,0.035,0.04),steelMat);
+      spoke.rotation.z=i*Math.PI/3;
+      wheel.add(spoke);
+    }
+    return {wheel,pos:{x,y:y+0.8,z:z+0.42}};
   }
+  // Each rock waits for the approach to its own section of the ridge.
+  const fallingRocks = [];
+  const rockGeo=new THREE.DodecahedronGeometry(1,1);
+  const warningGeo=new THREE.RingGeometry(1.13,1.3,20);
+  const warningMat=new THREE.MeshBasicMaterial({color:0xe9aa5b,transparent:true,opacity:0.73,depthWrite:false,side:THREE.DoubleSide});
+  for(let i=0;i<6;i++) {
+    const x=[0,-2.5,1.2,0,2.4,-1.2][i],z=-77-i*2.6;
+    const floor=sampleValleyHeight(x,z);
+    const mesh=new THREE.Mesh(rockGeo,rockMat);
+    mesh.castShadow=true;
+    const warning=new THREE.Mesh(warningGeo,warningMat);
+    warning.rotation.x=-Math.PI/2;
+    warning.position.set(x,floor+0.17,z);
+    secShelter.add(mesh,warning);
+    fallingRocks.push({x,z,mesh,warning,landY:floor+0.55});
+  }
+  function resetRocks(finished=false) {
+    for(const r of fallingRocks) {
+      r.elapsed=finished?2:-1;
+      r.mesh.visible=finished;
+      r.mesh.position.set(r.x,r.landY,r.z);
+      r.warning.visible=false;
+    }
+  }
+  resetRocks();
 
   // ==================== INTERACTIVE PROPS / CLUES (Context Resolver) ====================
   const clueMarkerMat = new THREE.MeshStandardMaterial({ color: 0xd9c28d, emissive: 0xd9a14b, emissiveIntensity: 0.45, roughness: 0.55 });
@@ -824,112 +878,135 @@ export async function buildVelmoraWorld(scene, physics, assetManager, qualityMan
   const clue2Pos = { x: 6.2, y: ledgeY + ledgeH, z: -31.5 };
   const clue2Mesh = addClueProp(secForest, clue2Pos.x, clue2Pos.y, clue2Pos.z);
 
+  // Optional field recorder at the end of the western detour.
+  const recorderPos={x:-8.6,y:sampleValleyHeight(-8.6,-42.5)+0.4,z:-42.5};
+  const recorder=new THREE.Group();
+  recorder.position.set(recorderPos.x,recorderPos.y-0.18,recorderPos.z);
+  const caseShell=new THREE.Mesh(new THREE.BoxGeometry(0.65,0.44,0.42),steelMat);
+  const faceplate=new THREE.Mesh(new THREE.BoxGeometry(0.53,0.25,0.04),clueMarkerMat);
+  faceplate.position.set(0,0.02,0.22);
+  const recorderAntenna=new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.025,0.9,5),steelMat);
+  recorderAntenna.position.set(-0.25,0.66,0);
+  recorder.add(caseShell,faceplate,recorderAntenna);
+  recorder.rotation.y=0.55;
+  secForest.add(recorder);
+
   const clue3Pos = { x: 0.8, y: shY + 0.08, z: shZ - 1.4 };
   const clue3Mesh = addClueProp(secShelter, clue3Pos.x, clue3Pos.y, clue3Pos.z);
 
-  // World mutable state (serialized cleanly into campaign saves & co-op snapshots)
+  const pump=station('pump',-4.8,-19.5,steelMat);
+  const release=station('release',5.1,-19.6,woodMat);
+  // The rescue anchor must hold above the flood line. Fractured wood cannot take the load.
+  const towerX=-5.4, towerZ=-12.3, towerY=sampleValleyHeight(towerX,towerZ);
+  const postX=3.8, postZ=-13.6, postY=sampleValleyHeight(postX,postZ);
+  const anchorRock=new THREE.Mesh(new THREE.DodecahedronGeometry(1,1),rockMat);
+  anchorRock.position.set(towerX,towerY+0.54,towerZ);
+  anchorRock.scale.set(0.83,1.15,0.68);
+  anchorRock.rotation.y=0.3;
+  anchorRock.castShadow=true;anchorRock.receiveShadow=true;
+  secForest.add(anchorRock);
+  physics.addStaticBox({id:'anchor_stone',cx:towerX,cy:towerY+0.65,cz:towerZ,hx:0.66,hy:0.89,hz:0.54});
+  addSolidBox(secForest,{id:'anchor_post',x:postX,y:postY+0.5,z:postZ,w:0.33,h:1.05,d:0.33,mat:woodMat});
+  const splinter=new THREE.Mesh(new THREE.BoxGeometry(0.26,0.65,0.23),woodMat);
+  splinter.position.set(postX+0.2,postY+1.21,postZ);
+  splinter.rotation.z=-0.75;
+  secForest.add(splinter);
+  const eyeGeo=new THREE.TorusGeometry(0.19,0.04,6,16);
+  for(const [x,y,z] of [[towerX,towerY+1.24,towerZ+0.58],[postX,postY+0.72,postZ+0.19]]){
+    const eye=new THREE.Mesh(eyeGeo,clueMarkerMat);
+    eye.position.set(x,y,z);
+    secForest.add(eye);
+  }
+  const cable=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+    new THREE.Vector3(towerX,towerY+1.24,towerZ+0.58),new THREE.Vector3(-4.65,towerY+1.19,towerZ),
+    new THREE.Vector3(-3.55,0.32,-17.5),new THREE.Vector3(-3.2,0.48,-21.6),new THREE.Vector3(-3.2,-0.98,-21.6)
+  ]),22,0.04,6,false),ropeMat);
+  secForest.add(cable);
+  const ladder=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),steelMat,8);
+  const segment=new THREE.Object3D();
+  for(let i=0;i<8;i++){
+    segment.position.set(-3.2+(i<2?(i?0.48:-0.48):0),i<2?-0.43:0.35-(i-2)*0.3,-21.6);
+    segment.scale.set(i<2?0.06:1,i<2?2:0.05,0.07);
+    segment.updateMatrix();ladder.setMatrixAt(i,segment.matrix);
+  }
+  secForest.add(ladder);
   const state = {
-    clue1Read: false,
-    clue2Read: false,
-    clue3Read: false,
-    counterweightCollected: false,
-    counterweightLoaded: false,
-    bridgeLowered: false,
-    bridgeAnim: 0, // 0 = raised, 1 = lowered
-    rockslideTriggered: false,
-    rockslideFinished: false,
-    shelterReached: false
+    recorderRead:false,clue1Read:false, clue2Read:false, clue3Read:false, counterweightCollected:false,
+    counterweightLoaded:false, bridgeLowered:false, bridgeAnim:0, rockslideTriggered:false,
+    rockslideFinished:false, shelterReached:false
   };
-
-  function syncVisualState() {
-    cwMesh.visible = !state.counterweightCollected && !state.counterweightLoaded;
-    loadedWeight.visible = state.counterweightLoaded;
-    clue1Mesh.visible = !state.clue1Read;
-    clue2Mesh.visible = !state.clue2Read;
-    clue3Mesh.visible = !state.clue3Read;
-    if (state.bridgeLowered) {
-      state.bridgeAnim = 1;
-      bridgePivot.rotation.x = 0;
-      winchLever.rotation.z = 0.55;
-      physics.setStaticBoxActive('bridge_deck_solid', true);
-    } else {
-      state.bridgeAnim = 0;
-      bridgePivot.rotation.x = 1.08;
-      winchLever.rotation.z = -0.5;
-      physics.setStaticBoxActive('bridge_deck_solid', false);
+  const flags=callbacks.flags;
+  let doorTravel=0;
+  function syncVisualState(restore=false) {
+    cable.visible=flags.lineSecured&&!flags.evacuated;
+    state.clue1Read=flags.campLogRead;
+    state.clue3Read=flags.recordingFound;
+    state.counterweightCollected=flags.counterweightTaken;
+    state.counterweightLoaded=flags.bridgeLowered;
+    state.shelterReached=flags.shelterReached;
+    cwMesh.visible=!flags.counterweightTaken;
+    loadedWeight.visible=flags.bridgeLowered;
+    clue1Mesh.visible=!flags.campLogRead;
+    faceplate.visible=!state.recorderRead;
+    clue2Mesh.visible=!state.clue2Read;
+    clue3Mesh.visible=!flags.recordingFound;
+    radioLed.material.color.setHex(flags.signalFound?0x69ffd0:0xffb347);
+    pump.wheel.rotation.z=flags.pumpBalanced?0.48:0;
+    release.wheel.rotation.z=flags.evacuated?0.48:0;
+    if(restore || !flags.bridgeLowered) {
+      state.bridgeAnim=flags.bridgeLowered?1:0;
+      bridgePivot.rotation.x=flags.bridgeLowered?0:1.08;
+      winchLever.rotation.z=flags.bridgeLowered?0.55:-0.5;
+      physics.setStaticBoxActive('bridge_deck_solid',flags.bridgeLowered);
+    }
+    state.bridgeLowered=flags.bridgeLowered;
+    if(restore) {
+      state.rockslideTriggered=state.rockslideFinished=flags.shelterReached;
+      resetRocks(flags.shelterReached);
+      doorTravel=flags.passageOpen?1:0;
+      physics.setStaticBoxActive('stone_gate',!flags.passageOpen);
+      doorMesh.position.y=shY+1.8+doorTravel*3.6;
+      riverMesh.position.y=flags.evacuated?-1.05:-0.29;
     }
   }
+  syncVisualState(true);
 
-  // Register Smart Controls interactables
-  interactions.register({
-    id: 'camp_radio_log',
-    pos: clue1Pos,
-    radius: 2.8,
-    priority: 2,
-    labelKey: 'action.inspect_log',
-    isAvailable: () => !state.clue1Read,
-    onInteract: () => callbacks.onClue('clue_ward_memo')
-  });
-
-  interactions.register({
-    id: 'river_engraving',
-    pos: clue2Pos,
-    radius: 2.6,
-    priority: 2,
-    labelKey: 'action.inspect_clue',
-    isAvailable: () => !state.clue2Read,
-    onInteract: () => callbacks.onClue('clue_water_marks')
-  });
-
-  interactions.register({
-    id: 'pickup_counterweight',
-    pos: cwPos,
-    radius: 2.8,
-    priority: 3,
-    labelKey: 'action.take_weight',
-    isAvailable: () => !state.counterweightCollected && !state.counterweightLoaded,
-    onInteract: () => callbacks.onPickupCounterweight()
-  });
-
-  interactions.register({
-    id: 'bridge_winch',
-    pos: { x: winchX, y: winchY + 0.8, z: winchZ },
-    radius: 3.1,
-    priority: 4,
-    labelKey: 'action.use_winch',
-    isAvailable: () => !state.bridgeLowered,
-    onInteract: () => callbacks.onUseWinch()
-  });
-
-  interactions.register({
-    id: 'shelter_audio_log',
-    pos: clue3Pos,
-    radius: 2.8,
-    priority: 3,
-    labelKey: 'action.inspect_log',
-    isAvailable: () => !state.clue3Read,
-    onInteract: () => callbacks.onClue('clue_ward_audio')
-  });
-
-  interactions.register({
-    id: 'chapter_exit_door',
-    pos: { x: 0, y: shY + 1.0, z: shZ - 2.6 },
-    radius: 3.2,
-    priority: 5,
-    labelKey: 'action.continue_ch2',
-    isAvailable: () => state.bridgeLowered,
-    onInteract: () => callbacks.onChapterComplete()
-  });
+  function register(id,pos,label,step,radius=2.8) {
+    interactions.register({id,pos,labelKey:'action.'+label,radius,priority:step?4:2,
+      isAvailable:()=>step?callbacks.next()===step:!state.clue2Read,
+      onInteract:()=>callbacks.interact(id)});
+  }
+  register('memo',clue1Pos,'inspect_log','campLogRead');
+  register('radio',clue1Pos,'radio','signalFound');
+  register('pump',pump.pos,'pump','pumpBalanced');
+  register('anchor',{x:towerX,y:towerY+1,z:towerZ},'anchor','lineSecured');
+  register('weak_anchor',{x:postX,y:postY+0.7,z:postZ},'anchor','lineSecured');
+  register('release',release.pos,'release','evacuated');
+  register('marks',clue2Pos,'inspect_clue',null,2.6);
+  interactions.register({id:'recorder',pos:recorderPos,labelKey:'action.recorder',radius:2.5,priority:3,
+    isAvailable:()=>!state.recorderRead,onInteract:()=>callbacks.interact('recorder')});
+  register('weight',cwPos,'take_weight','counterweightTaken');
+  register('winch',{x:winchX,y:winchY+0.8,z:winchZ},'use_winch','bridgeLowered',3.1);
+  register('audio',clue3Pos,'inspect_log','recordingFound');
+  const doorPos={x:0,y:shY+1,z:shZ-2.6};
+  register('door',doorPos,'door','passageOpen',3.2);
+  register('exit',{x:0,y:sampleValleyHeight(0,-106.6)+0.75,z:-106.6},'continue_ch2','chapter1Complete',2.5);
 
   // Checkpoint zones
   const checkpoints = [
     { id: 'cp_camp', x: 0, y: sampleValleyHeight(0, 6.2), z: 6.2, radius: 5.5, yaw: Math.PI },
-    { id: 'cp_river', x: 0, y: sampleValleyHeight(0, -19.0), z: -19.0, radius: 4.5, yaw: Math.PI },
-    { id: 'cp_gorge', x: 0, y: sampleValleyHeight(0, -48.5), z: -48.5, radius: 4.5, yaw: Math.PI },
-    { id: 'cp_shelter', x: 0, y: sampleValleyHeight(0, -93.5), z: -93.5, radius: 5.0, yaw: Math.PI }
+    { id: 'cp_river', requires:'signalFound', x: 0, y: sampleValleyHeight(0, -17.5), z: -17.5, radius: 6.0, yaw: Math.PI },
+    { id: 'cp_gorge', requires:'gorgeReached', x: 0, y: sampleValleyHeight(0, -48.5), z: -48.5, radius: 4.5, yaw: Math.PI },
+    { id:'cp_ridge', requires:'ridgeReached', x:0, y:sampleValleyHeight(0,-72.5), z:-72.5, radius:2.5, yaw:Math.PI },
+    { id: 'cp_shelter', requires:'shelterReached', x: 0, y: sampleValleyHeight(0, -93.5), z: -93.5, radius: 5.0, yaw: Math.PI }
   ];
 
-  function update(dt, simTime, playerPos) {
+  const fixtureCount=qualityManager.presetKey==='low'?3:4;
+  const lightFixtures=poolFixtures(worldRoot,practicalLights,fixtureCount);
+  let lastLodX=Infinity,lastLodZ=Infinity;
+  function updateLods(playerPos) {
+    if((lastLodX-playerPos.x)**2+(lastLodZ-playerPos.z)**2<0.16)return;
+    lastLodX=playerPos.x;lastLodZ=playerPos.z;
     for(const entry of foliageLods){
       const limit=entry.far?38:46;
       const far=(entry.x-playerPos.x)**2+(entry.z-playerPos.z)**2>limit*limit;
@@ -942,12 +1019,12 @@ export async function buildVelmoraWorld(scene, physics, assetManager, qualityMan
       const far=distance>threshold;
       if(far!==entry.far){entry.far=far;entry.original.visible=!far;entry.low.visible=far;}
     }
+  }
+  function update(dt,simTime,playerPos) {
+    updateLods(playerPos);
+    lightFixtures(playerPos,simTime);
     rippleMap.offset.set((simTime*0.075)%1,(simTime*0.012)%1);
-    // Animate warm practical lanterns subtly
-    for (const p of practicalLights) {
-      p.light.intensity = p.base + Math.sin(simTime * 5.2 + p.phase) * 0.35 + Math.cos(simTime * 8.9 + p.phase) * 0.16;
-    }
-
+    if(secCamp.visible){
     for(let i=0;i<flames.length;i++){
       const pulse=0.85+0.15*Math.sin(simTime*8+i*2.1)+0.08*Math.sin(simTime*17+i);
       flames[i].scale.set(0.48*pulse,0.95*pulse,1);
@@ -965,79 +1042,71 @@ export async function buildVelmoraWorld(scene, physics, assetManager, qualityMan
       }
     }
     ea.needsUpdate = true;
+    }
 
     // Gentle rotating counterweight glimmer
     if (cwMesh.visible) {
       cwMesh.rotation.y += dt * 0.9;
     }
 
+    return streaming.update(playerPos.z);
+  }
+
+  function simulate(dt,playerPos) {
     // Smooth drawbridge lowering animation when solved
     if (state.bridgeLowered && state.bridgeAnim < 1) {
       state.bridgeAnim = Math.min(1, state.bridgeAnim + dt * 0.42);
       const ease = state.bridgeAnim * state.bridgeAnim * (3 - 2 * state.bridgeAnim);
       bridgePivot.rotation.x = THREE.MathUtils.lerp(1.08, 0, ease);
       winchLever.rotation.z = THREE.MathUtils.lerp(-0.5, 0.55, ease);
-      if (state.bridgeAnim >= 0.94) {
+      if (state.bridgeAnim >= 1) {
         physics.setStaticBoxActive('bridge_deck_solid', true);
       }
     }
 
-    // Rockslide hazard sequence along north ridge (z < -74)
-    if (!state.rockslideTriggered && playerPos.z < -74.5) {
-      state.rockslideTriggered = true;
-      for (const r of fallingRocks) {
-        r.active = true;
-        r.landed = false;
-        r.hitPlayer = false;
-        r.mesh.visible = true;
-        r.mesh.position.set(r.x, r.y, r.z);
-        r.vy = -1.5;
-      }
-      callbacks.onRockslideStart?.();
+
+    if(flags.evacuated) riverMesh.position.y=Math.max(-1.05,riverMesh.position.y-dt*0.52);
+    if(flags.passageOpen && doorTravel<1) {
+      doorTravel=Math.min(1,doorTravel+dt*0.7);
+      if(doorTravel>=1)physics.setStaticBoxActive('stone_gate',false);
+      doorMesh.position.y=shY+1.8+doorTravel*3.6;
     }
-
-    if (state.rockslideTriggered && !state.rockslideFinished) {
-      let allLanded = true;
-      for (const r of fallingRocks) {
-        if (!r.active) continue;
-        if (!r.landed) {
-          allLanded = false;
-          r.vy -= 18.0 * dt;
-          r.y += r.vy * dt;
-          r.mesh.position.y = r.y;
-          r.mesh.rotation.x += dt * 2.4;
-          r.mesh.rotation.z += dt * 1.8;
-
-          if (!r.hitPlayer && playerPos.z < -73) {
-            const dist = Math.hypot(playerPos.x - r.x, playerPos.y - r.y, playerPos.z - r.z);
-            if (dist < 1.55) {
-              r.hitPlayer = true;
-              callbacks.onRockslideHit?.(28);
-            }
-          }
-
-          if (r.y <= r.landY) {
-            r.y = r.landY;
-            r.mesh.position.y = r.y;
-            r.landed = true;
-            callbacks.onBoulderImpact?.();
-          }
-        }
-      }
-      if (allLanded) state.rockslideFinished = true;
+    if(!flags.ridgeReached || state.rockslideFinished) return;
+    if(!state.rockslideTriggered && playerPos.z<-73.5){
+      state.rockslideTriggered=true;
+      callbacks.onRockslideStart();
     }
-
-    return streaming.update(playerPos.z);
+    if(!state.rockslideTriggered) return;
+    for(const r of fallingRocks) {
+      if(r.elapsed>=1.55)continue;
+      if(r.elapsed<0 && playerPos.z>r.z+5) {
+        r.warning.visible=state.recorderRead&&playerPos.z<=r.z+12;
+        continue;
+      }
+      r.elapsed=Math.max(0,r.elapsed)+dt;
+      r.warning.visible=r.elapsed<1.55;
+      r.mesh.visible=true;
+      r.mesh.position.y=r.landY+Math.max(0,12.96-9*Math.max(0,r.elapsed-0.35)**2);
+      r.mesh.rotation.z+=dt*2.4;
+      if(r.elapsed>=1.55) {
+        callbacks.onBoulderImpact();
+        if(Math.hypot(playerPos.x-r.x,playerPos.z-r.z,playerPos.y-r.landY)<1.65) callbacks.onRockslideHit(32);
+      }
+    }
+    state.rockslideFinished=fallingRocks.every(r=>r.elapsed>=1.55);
   }
 
+
+
   return {
-    root: worldRoot,
+    root: worldRoot, fixtureCount,
     state,
     checkpoints,
     cluePositions: { clue1Pos, clue2Pos, clue3Pos, cwPos, winchPos: { x: winchX, y: winchY, z: winchZ } },
-    syncVisualState,
+    syncVisualState, simulate, resetRocks, get doorReady(){return doorTravel>=1;},
     update,
     dispose() {
+      warningGeo.dispose();warningMat.dispose();rockGeo.dispose();
       distantLogGeo.dispose();
       distantRockGeo.dispose();distantLanternGeo.dispose();distantLanternMat.dispose();
       terrainGeo.dispose();

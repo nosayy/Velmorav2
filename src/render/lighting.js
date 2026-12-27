@@ -49,8 +49,8 @@ export function setupLighting(scene, renderer, assetManager, qualityManager) {
       scene.environment = envRT.texture;
       scene.environmentIntensity = 0.72;
       // Use softly dimmed sky dome as background
-      hdrTex.mapping = THREE.EquirectangularReflectionMapping;
-      scene.background = hdrTex;
+      // Reuse the prefiltered cube atlas for the blurred sky and PBR reflections.
+      scene.background = envRT.texture;
       scene.backgroundBlurriness = 0.08;
       scene.backgroundIntensity = 0.52;
       pmrem.dispose();
@@ -165,7 +165,7 @@ export function setupLighting(scene, renderer, assetManager, qualityManager) {
         shadowElapsed = 0;
       }
 
-      if (rain.visible) {
+      if (rain.visible && weatherIntensity>0) {
         const attr = rainGeo.getAttribute('position');
         const arr = attr.array;
         for (let i = 0; i < rainCount; i++) {
@@ -191,6 +191,7 @@ export function setupLighting(scene, renderer, assetManager, qualityManager) {
     },
     setWeatherIntensity(intensity) {
       weatherIntensity = THREE.MathUtils.clamp(intensity, 0, 1);
+      rain.visible=qualityManager.presetKey!=='low'&&weatherIntensity>0;
       rainMat.opacity = weatherIntensity * 0.42;
       scene.fog.density = qualityManager.profile.fogDensity * (0.9 + weatherIntensity * 0.35);
     },

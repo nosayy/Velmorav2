@@ -10,9 +10,9 @@ export class CheckpointSystem {
     return this.checkpoints.find((c) => c.id === this.activeId) || this.checkpoints[0];
   }
 
-  checkTrigger(playerPos, onSave) {
+  checkTrigger(playerPos, onSave, flags={}) {
     for (const cp of this.checkpoints) {
-      if (this.visited.has(cp.id)) continue;
+      if ((cp.requires && !flags[cp.requires]) || this.visited.has(cp.id)) continue;
       const dist = Math.hypot(playerPos.x - cp.x, playerPos.z - cp.z);
       if (dist < cp.radius) {
         this.visited.add(cp.id);
@@ -29,7 +29,7 @@ export class CheckpointSystem {
     const found = this.checkpoints.find((c) => c.id === id);
     if (found) {
       this.activeId = found.id;
-      this.visited.add(found.id);
+      this.visited = new Set(this.checkpoints.slice(0,this.checkpoints.indexOf(found)+1).map(cp=>cp.id));
     }
   }
 

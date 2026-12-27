@@ -7,7 +7,7 @@
   <meta property="og:title" content="VELMORA" />
   <meta property="og:description" content="Original cinematic 3D third-person action adventure set in an isolated mountain valley." />
   <title>VELMORA</title>
-  <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="./style.css?v=042" />
 
   <!-- Pinned CDN dependencies (no bundler, GitHub Pages compatible) -->
   <script type="importmap">
@@ -169,11 +169,13 @@
       <h2 data-i18n="ui.journal">DENNÍK &amp; STOPY</h2>
       <div class="journal-grid">
         <div>
-          <h3>Equipment</h3>
+          <div id="trail"></div>
+          <h3 data-i18n="ui.gear">Equipment</h3>
           <ul id="journal-items" class="journal-list"></ul>
         </div>
         <div>
-          <h3>Clues</h3>
+          <p id="field-objective"></p>
+          <h3 data-i18n="ui.notes">Clues</h3>
           <div id="journal-clues" class="clues-stack"></div>
         </div>
       </div>
@@ -203,7 +205,7 @@
     </div>
   </div>
 
-  <script type="module" src="./src/core/bootstrap.js?v=0.1.38"></script>
-  <div id="build-label" style="position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);left:50%;transform:translateX(-50%);z-index:2147483646;color:#fff;background:#101810cc;padding:3px 8px;border-radius:4px;font:11px monospace;pointer-events:none">VELMORA · BUILD 038</div>
+  <script type="module" src="./src/core/bootstrap.js?v=0.1.42"></script>
+  <div id="build-label" style="position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);left:50%;transform:translateX(-50%);z-index:2147483646;color:#fff;background:#101810cc;padding:3px 8px;border-radius:4px;font:11px monospace;pointer-events:none">VELMORA · BUILD 042</div>
 </body>
 </html>

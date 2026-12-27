@@ -114,13 +114,16 @@ export class SaveStore {
         return null;
       }
       const d = parsed.value;
-      if (typeof d.schemaVersion !== 'number' || d.schemaVersion > CONFIG.saveSchemaVersion) {
+      if (!Number.isInteger(d.schemaVersion) || d.schemaVersion < 1 || d.schemaVersion > CONFIG.saveSchemaVersion) {
         return null;
       }
       // Migration hook for future schema versions
       if (!d.player || !Number.isFinite(d.player.x) || !Number.isFinite(d.player.y) || !Number.isFinite(d.player.z) || !Number.isFinite(d.player.yaw)) {
         return null;
       }
+      const record=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+      if(!record(d.questFlags)||!record(d.worldState)||!Array.isArray(d.inventory?.items)||!Array.isArray(d.inventory?.clues))return null;
+      if(!Number.isFinite(d.player.health)||d.player.health<1||d.player.health>CONFIG.player.maxHealth||!Number.isFinite(d.playSeconds)||d.playSeconds<0)return null;
       return d;
     } catch {
       return null;
