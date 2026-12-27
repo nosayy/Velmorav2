@@ -122,13 +122,34 @@ export async function buildVelmoraWorld(scene, physics, assetManager, qualityMan
   physics.addTerrainMesh(terrainGeo, 'valley_terrain');
 
   // Flowing river water plane (Forest River & Gorge Abyss)
+  // Tileable procedural ripple normal map, animated without changing collision geometry.
+  const rippleSize=128;
+  const rippleData=new Uint8Array(rippleSize*rippleSize*4);
+  for(let y=0;y<rippleSize;y++) for(let x=0;x<rippleSize;x++){
+    const u=x/rippleSize*Math.PI*2,v=y/rippleSize*Math.PI*2;
+    const nx=0.16*Math.cos(u*3+v*5)+0.08*Math.sin(u*7-v*2);
+    const ny=0.24*Math.cos(v*5+u*3)+0.06*Math.sin(v*9-u*4);
+    const nz=Math.sqrt(1-nx*nx-ny*ny);
+    const i=(y*rippleSize+x)*4;
+    rippleData.set([Math.round((nx+1)*127.5),Math.round((ny+1)*127.5),Math.round((nz+1)*127.5),255],i);
+  }
+  const rippleMap=new THREE.DataTexture(rippleData,rippleSize,rippleSize);
+  rippleMap.wrapS=rippleMap.wrapT=THREE.RepeatWrapping;
+  rippleMap.repeat.set(8,3);
+  rippleMap.magFilter=THREE.LinearFilter;
+  rippleMap.minFilter=THREE.LinearMipmapLinearFilter;
+  rippleMap.generateMipmaps=true;
+  rippleMap.needsUpdate=true;
   const waterMat = new THREE.MeshPhysicalMaterial({
     color: 0x2a4d57,
     roughness: 0.14,
     metalness: 0.12,
-    transmission: 0.18,
+    transmission: 0,
+    normalMap: rippleMap,
+    normalScale: new THREE.Vector2(0.65,0.65),
     transparent: true,
     opacity: 0.84,
+    depthWrite: false,
     reflectivity: 0.85
   });
   const riverMesh = new THREE.Mesh(new THREE.PlaneGeometry(58, 12), waterMat);
@@ -751,6 +772,7 @@ export async function buildVelmoraWorld(scene, physics, assetManager, qualityMan
   ];
 
   function update(dt, simTime, playerPos) {
+    rippleMap.offset.set((simTime*0.075)%1,(simTime*0.012)%1);
     // Animate warm practical lanterns subtly
     for (const p of practicalLights) {
       p.light.intensity = p.base + Math.sin(simTime * 5.2 + p.phase) * 0.35 + Math.cos(simTime * 8.9 + p.phase) * 0.16;
@@ -852,6 +874,7 @@ export async function buildVelmoraWorld(scene, physics, assetManager, qualityMan
       cliffMat.dispose();
       woodMat.dispose();
       waterMat.dispose();
+      rippleMap.dispose();
       flameTexture.dispose();
       flameMat.dispose();
       fireStoneGeo.dispose();
