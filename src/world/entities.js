@@ -105,6 +105,12 @@ export async function buildVelmoraWorld(scene, physics, assetManager, qualityMan
     const highRock = Math.min(1, Math.max(0, (y - 2.2) / 5.0));
     const gorgeWall = (z < -53 && z > -71) ? 0.65 : 0;
     cTmp.copy(cMoss).lerp(cMud, onTrail * 0.72).lerp(cSlate, Math.min(1, highRock * 0.85 + gorgeWall * 0.55));
+    // Deterministic broad patches and fine variation, no extra geometry.
+    const patch=0.5+0.5*Math.sin(x*0.49+Math.sin(z*0.23)*2.1)*Math.cos(z*0.37-x*0.19);
+    const grain=Math.sin(x*2.7+z*1.9)*Math.cos(z*2.3-x*1.1);
+    const damp=0.5+0.5*Math.cos(z*0.61+x*0.33);
+    cTmp.lerp(cMud,patch*0.22*(1-onTrail)*(1-highRock));
+    cTmp.multiplyScalar(0.94+0.10*patch+0.045*grain-0.045*damp*onTrail);
     colors[i * 3] = cTmp.r;
     colors[i * 3 + 1] = cTmp.g;
     colors[i * 3 + 2] = cTmp.b;
@@ -477,7 +483,17 @@ export async function buildVelmoraWorld(scene, physics, assetManager, qualityMan
   }
   fp.needsUpdate = true;
   foliageGeo.computeVertexNormals();
-  const foliageMat = new THREE.MeshStandardMaterial({ color: 0x2f4331, roughness: 0.92, metalness: 0.02 });
+  const foliageColors=new Float32Array(fp.count*3);
+  const needleTint=new THREE.Color();
+  for(let i=0;i<fp.count;i++){
+    const x=fp.getX(i),y=fp.getY(i),z=fp.getZ(i);
+    const radius=Math.hypot(x,z);
+    const light=THREE.MathUtils.clamp(0.72+0.15*(y/8.6)+0.13*Math.min(1,radius)+0.05*Math.sin(y*7+Math.atan2(z,x)*5),0.65,1);
+    needleTint.setRGB(light,light,light*0.97);
+    foliageColors.set([needleTint.r,needleTint.g,needleTint.b],i*3);
+  }
+  foliageGeo.setAttribute('color',new THREE.BufferAttribute(foliageColors,3));
+  const foliageMat = new THREE.MeshStandardMaterial({ color: 0x2f4331, vertexColors:true, roughness: 0.92, metalness: 0.02 });
 
   const trunks = new THREE.InstancedMesh(trunkGeo, trunkMat, treeCount);
   const foliage = new THREE.InstancedMesh(foliageGeo, foliageMat, treeCount);
