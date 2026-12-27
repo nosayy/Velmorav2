@@ -103,3 +103,16 @@ assert(projectLegacyChapterProgress({}).available.join()==='distress','empty leg
 const legacyProjection=projectLegacyChapterProgress({signalFound:true,evacuated:true,chapter1Complete:true});
 assert(legacyProjection.completed.distress==='radio'&&legacyProjection.available.join()==='forest_route','legacy radio progress projects without invented routes');
 assert(legacyProjection.legacyRescueRecorded&&legacyProjection.legacyChapterCompleted&&!legacyProjection.completed.rescue,'legacy completion preserved separately from new route choices');
+
+const {FirstSliceProgress}=await import('../src/game/first-slice-progress.js');
+const slice=new FirstSliceProgress();
+assert(!slice.interact('station_ladder',{x:24,z:-130},{lineOfSight:true}),'slice rejects rescue before prerequisites');
+assert(!slice.interact('camp_radio',{x:3,z:-4}),'slice rejects interaction without visibility');
+assert(slice.interact('camp_radio',{x:3,z:-4},{lineOfSight:true}),'slice radio interaction succeeds');
+assert(!slice.interact('forest_stream',{x:-12,z:-85},{lineOfSight:true,expectedRevision:0}),'slice rejects stale revision');
+assert(slice.interact('forest_stream',{x:-12,z:-85},{lineOfSight:true})&&slice.interact('station_latch',{x:46,z:-130},{lineOfSight:true}),'slice supports alternate route and rescue');
+slice.update(.1);
+const originalCampaign=storage.getItem(CONFIG.saveStorageKey);
+assert(store.saveFirstSlice(slice)&&JSON.stringify(store.loadFirstSlice()?.snapshot())===JSON.stringify(slice.snapshot()),'slice save round trip');
+assert(storage.getItem(CONFIG.saveStorageKey)===originalCampaign,'slice save preserves legacy campaign');
+assert(!slice.restore({...slice.snapshot(),revision:99})&&slice.revision===3,'slice invalid restore leaves progress intact');
