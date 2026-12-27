@@ -29,17 +29,20 @@ export class FixedLoop {
     this.metrics = { fixedCpuMs: 0, renderCpuMs: 0, substeps: 0, droppedFrames: 0 };
 
     this._tick = this._tick.bind(this);
+    this._visibilityChanged=()=>{this._previousBenchmarkActive=false;this.resetAccumulator();};
   }
 
   start() {
     if (this._running) return;
     this._running = true;
+    document.addEventListener('visibilitychange',this._visibilityChanged);
     this._lastTime = performance.now();
     this._rafId = requestAnimationFrame(this._tick);
   }
 
   stop() {
     this._running = false;
+    document.removeEventListener('visibilitychange',this._visibilityChanged);
     if (this._rafId) cancelAnimationFrame(this._rafId);
     this._rafId = 0;
   }
