@@ -1,13 +1,22 @@
 export class GamepadInput {
   constructor() {
+    this.reset();
+  }
+
+  reset() {
     this._prevButtons = [];
+    this._padKey = null;
   }
 
   consume(out, onLook, dt) {
     const pads = navigator.getGamepads?.();
-    if (!pads) return;
-    const gp = pads.find((p) => p && p.connected);
-    if (!gp) return;
+    const gp = Array.from(pads || []).find((p) => p && p.connected);
+    if (!gp) { this.reset(); return; }
+    const key = `${gp.index}:${gp.id}`;
+    if (key !== this._padKey) {
+      this._padKey = key;
+      this._prevButtons = Array.from(gp.buttons, b => !!b.pressed);
+    }
 
     const dead = 0.16;
     const ax0 = Math.abs(gp.axes[0] || 0) > dead ? gp.axes[0] : 0;
