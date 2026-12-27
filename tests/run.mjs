@@ -54,3 +54,23 @@ assert(!cp.checkTrigger({x:10,y:5,z:0},()=>true),'checkpoint rejects different e
 assert(!cp.checkTrigger({x:10,y:0,z:0},()=>false)&&cp.activeId==='a'&&!cp.visited.has('b'),'failed checkpoint save rolls back');
 assert(!cp.checkTrigger({x:10,y:0,z:0},()=>true,{},1),'checkpoint retry cooldown');
 assert(cp.checkTrigger({x:10,y:0,z:0},()=>true,{},1)?.id==='b','checkpoint retry succeeds');
+
+const { CHAPTER_ONE_LAYOUT, reachableSectors } = await import('../src/world/chapter-layout.js');
+const { MissionGraph, CHAPTER_ONE_MISSIONS } = await import('../src/game/mission-graph.js');
+const layout=CHAPTER_ONE_LAYOUT;
+assert(layout.sectors.length===8 && new Set(layout.sectors.map(s=>s.id)).size===8,'chapter layout has eight unique sectors');
+assert(layout.links.every(l=>layout.sectors.some(s=>s.id===l.from)&&layout.sectors.some(s=>s.id===l.to)),'sector links reference existing IDs');
+assert(reachableSectors('ch01_camp').has('ch01_sawmill')&&!reachableSectors('ch01_camp').has('ch01_ridge_quarry'),'rescue gates ridge but allows sawmill reconnaissance');
+assert(reachableSectors('ch01_camp',{evacuated:true}).size===8,'rescue unlocks all planned sectors');
+assert(reachableSectors('unknown').size===0,'unknown sector rejected');
+const graph=new MissionGraph(CHAPTER_ONE_MISSIONS);
+assert(!graph.complete('rescue','side_latch'),'mission rejects missing prerequisites');
+assert(graph.complete('distress','radio')&&graph.complete('forest_route','stream'),'mission accepts alternative forest route');
+assert(graph.complete('sawmill_evidence','exterior_cache')&&!graph.complete('ridge_crossing','ridge'),'sawmill can precede rescue but ridge requires both');
+assert(graph.complete('rescue','side_latch')&&graph.complete('ridge_crossing','rope_descent'),'alternate rescue and ridge solutions accepted');
+assert(!graph.complete('rescue','ladder_anchor')&&!graph.complete('bridge_crossing','invalid'),'duplicate and invalid solutions rejected');
+const restored=new MissionGraph(CHAPTER_ONE_MISSIONS);restored.restore(graph.serialize());
+assert(JSON.stringify(restored.serialize())===JSON.stringify(graph.serialize()),'mission progress round trip');
+restored.restore({ridge_crossing:'ridge'});assert(Object.keys(restored.serialize()).length===0,'restore rejects orphaned progress');
+let cycleRejected=false;try{new MissionGraph([{id:'a',requires:['b']},{id:'b',requires:['a']}]);}catch{cycleRejected=true;}
+assert(cycleRejected,'mission graph rejects cycles');
