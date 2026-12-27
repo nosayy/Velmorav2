@@ -1,5 +1,8 @@
 name: AI task dispatcher
 on:
+  push:
+    branches: [ai/gemini-pilot]
+    paths: ['.github/workflows/ai-task-dispatch.yml']
   workflow_dispatch:
     inputs:
       task:
@@ -28,7 +31,7 @@ jobs:
           path: baseline
       - name: Validate task and inventory baseline locally
         env:
-          TASK_ID: ${{ inputs.task }}
+          TASK_ID: ${{ inputs.task || 'VEL-001' }}
         run: |
           python3 - <<'PY'
           import json,os,pathlib,re,subprocess
