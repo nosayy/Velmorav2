@@ -3,3 +3,6 @@ Static audit: AUDIT.md. Imported modular prototype and human GLBs present. Runti
 
 ## Save stabilization
 Commit b854bb7fd5cfa9a9c7eb105b64454327d016f011: preserve zero coordinates/yaw, reject non-finite numeric inputs, validate loaded yaw. Existing minimum saved health of 10 preserved. Static patch only; runtime round-trip, full schema validation and safe spawn checks remain pending. No animation or physics changes.
+
+## Jolt initialization gate
+Commit ac5c019b7887165ad4027f1d8c6f950141faa94f: failed Jolt initialization now throws to existing bootstrap error UI rather than entering fallback gameplay. Reload is the retry path. Legacy fallback code remains unreachable through normal initialization; removal and runtime tests pending. No changes to successful Jolt initialization, traversal or animation. Static inspection only.
