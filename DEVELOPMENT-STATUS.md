@@ -44,3 +44,6 @@ QA15 regression workflow run 52114430495 completed successfully. Added isolated 
 
 ## QA17
 QA16 CI run 52114519183 succeeded. Opt-in ?qa=1 uses memory-backed SaveStore, disables host/join, starts fresh solo and injects deterministic movement. No live browser verification yet; normal campaign storage untouched by SaveStore in QA mode.
+
+## QA20
+QA19 CI run 52114806381 succeeded (26 module tests). Consolidated physics telemetry, deep-frozen report snapshots, exposed live tests and traversal checks, hid collision overlays outside gameplay. Mobile acceptance and QA20 CI pending.
