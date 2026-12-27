@@ -83,3 +83,6 @@ BUILD 035 CI run 52117068774 succeeded. Added three isolated tests for adaptive 
 
 ## BUILD 037
 Retain ten worst frame intervals for the session alongside twenty recent long frames; record sector, resolution scale, adaptive change count and renderer counters at detection. Report average FPS directly from benchmark window. No movement, animation or simulation changes. Worst-frame list is session-wide, not restricted to rolling benchmark window. Runtime and CI pending.
+
+## BUILD 038
+Share loaded texture sources across UV repeat variants using Texture.clone; preserve color-space separation and anisotropy in variant keys. Three.js can share GPU texture storage for identical sampler/upload settings. Failed texture loads recorded and retryable. No texture downsampling or movement changes. Actual memory savings depend on repeated URLs and renderer cache keys; unmeasured. CI/runtime pending.
