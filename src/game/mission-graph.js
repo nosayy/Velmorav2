@@ -42,3 +42,10 @@ export const CHAPTER_ONE_MISSIONS=Object.freeze([
   {id:'intake',requires:['shelter']},
   {id:'chapter_complete',requires:['intake']}
 ]);
+
+// Read-only compatibility projection. Never invent alternative route choices from legacy flags.
+export function projectLegacyChapterProgress(flags={}) {
+  const graph=new MissionGraph(CHAPTER_ONE_MISSIONS);
+  if(flags.signalFound===true)graph.complete('distress','radio');
+  return {completed:graph.serialize(),available:graph.available(),legacyRescueRecorded:flags.evacuated===true,legacyChapterCompleted:flags.chapter1Complete===true};
+}
