@@ -25,12 +25,14 @@ export class PlayerController {
     this.reviveProgress = 0;
     this.turnBank = 0;
     this.footstepTimer = 0;
+    this.actualHorizontalSpeed = 0;
     this.lanternOn = true;
 
     this.physics.createCharacter(this.pos);
   }
 
   teleport(x, y, z, yaw = this.yaw) {
+    this.actualHorizontalSpeed = 0;
     this.pos.x = x;
     this.pos.y = y;
     this.pos.z = z;
@@ -75,6 +77,7 @@ export class PlayerController {
   }
 
   update(dt, intent, cameraYaw) {
+    this.actualHorizontalSpeed = 0;
     this.prevPos.x = this.pos.x;
     this.prevPos.y = this.pos.y;
     this.prevPos.z = this.pos.z;
@@ -220,6 +223,8 @@ export class PlayerController {
     this.pos.x = res.x;
     this.pos.y = res.y;
     this.pos.z = res.z;
+    const displacement = Math.hypot(this.pos.x-this.prevPos.x,this.pos.z-this.prevPos.z);
+    this.actualHorizontalSpeed = dt>0 && Number.isFinite(displacement) ? Math.min(CONFIG.player.sprintSpeed*1.5,displacement/dt) : 0;
     this.vel.x = res.vx;
     this.vel.y = res.vy;
     this.vel.z = res.vz;
@@ -254,7 +259,7 @@ export class PlayerController {
     }
 
     // Surface-aware footstep cadence
-    const hSpeed = Math.hypot(this.vel.x, this.vel.z);
+    const hSpeed = this.actualHorizontalSpeed;
     if (this.grounded && hSpeed > 0.55) {
       this.footstepTimer -= dt * (hSpeed / 2.6);
       if (this.footstepTimer <= 0) {
@@ -285,6 +290,6 @@ export class PlayerController {
   }
 
   getHorizontalSpeed() {
-    return Math.hypot(this.vel.x, this.vel.z);
+    return this.actualHorizontalSpeed;
   }
 }
