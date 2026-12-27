@@ -715,7 +715,9 @@ async function boot() {
         adaptiveTimer += dt;
         if (adaptiveTimer >= 2.0) {
           adaptiveTimer = 0;
+          const previousRatio=quality.getEffectivePixelRatio();
           quality.updateAdaptive(loop.getAvgFrameMs());
+          if(Math.abs(previousRatio-quality.getEffectivePixelRatio())>0.001) rendererWrap.applySize();
         }
 
         renderer.render(scene, camera);
@@ -736,7 +738,10 @@ async function boot() {
         health: player.health,
         avgFrameMs: +loop.getAvgFrameMs().toFixed(2),
         fpsEstimate: Math.round(1000 / Math.max(0.01,loop.getAvgFrameMs())),
-        quality: settings.quality,
+        quality: quality.presetKey,
+        adaptiveScale: quality.adaptiveScale,
+        timing: {...loop.metrics},
+        softwareRenderer: rendererWrap.isSoftwareGl,
         viewport: { width: canvas.width, height: canvas.height, pixelRatio: renderer.getPixelRatio() },
         render: { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures },
         traversal: traversal.mode,
