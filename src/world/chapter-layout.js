@@ -58,10 +58,10 @@ export function validateChapterLayout(layout=CHAPTER_ONE_LAYOUT){
 // Authored first-slice route anchors, shared by future world and mission integration.
 export const FIRST_SLICE_ANCHORS=Object.freeze([
  ['camp_radio','ch01_camp',3,-4,'distress','radio'],
- ['forest_high_trail','ch01_storm_forest',-52,-79,'forest_route','high_trail'],
+ ['forest_high_trail','ch01_storm_forest',-52,-76,'forest_route','high_trail',3],
  ['forest_stream','ch01_storm_forest',-12,-85,'forest_route','stream'],
  ['station_ladder','ch01_flood_station',24,-130,'station_access','ladder_anchor'],
- ['station_latch','ch01_flood_station',46,-130,'station_access','side_latch'],
+ ['station_latch','ch01_flood_station',46,-130,'station_access','side_latch',2.85],
  ['station_assist','ch01_flood_station',35,-134,'assist','technician'],
  ['station_bank','ch01_flood_station',35,-124,'rescue','safe_bank']
-].map(([id,sector,x,z,mission,solution])=>Object.freeze({id,sector,x,z,mission,solution})));
+].map(([id,sector,x,z,mission,solution,height=0])=>Object.freeze({id,sector,x,z,mission,solution,height})));

@@ -4,6 +4,7 @@
  */
 const LOCALES = {
   sk: {
+    'slice.climb':'Skoč k žltej hrane a po zachytení zvoľ Vytiahnuť sa.',
     'slice.menu':'TEST · Tábor → Stanica',
     'slice.back':'Späť na pôvodnú kampaň',
     'slice.note':'Vývojová trasa · sólo · dočasné modely. Sleduj žlté značky. Nový pokus prepíše iba testovaciu pozíciu.',
@@ -126,6 +127,7 @@ const LOCALES = {
     'dlg.shelter_found': 'Úkryt drží. Vpredu vedie chodba hlbšie do údolia.'
   },
   en: {
+    'slice.climb':'Jump toward the yellow edge, then choose Climb Up.',
     'slice.menu':'TEST · Camp → Station',
     'slice.back':'Back to original campaign',
     'slice.note':'Solo development route · temporary models. Follow yellow markers. Restart replaces only the test save.',

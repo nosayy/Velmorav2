@@ -1,12 +1,12 @@
-import {FirstSliceProgress} from './first-slice-progress.js';
+import {FirstSliceProgress,atAnchorHeight} from './first-slice-progress.js?v=044';
 import {createChapterTerrain} from '../world/terrain-mesh.js';
 import {sampleChapterHeight} from '../world/terrain.js';
-import {buildFirstSlice,registerFirstSliceInteractions} from '../world/first-slice.js';
-import {FIRST_SLICE_ANCHORS} from '../world/chapter-layout.js';
+import {buildFirstSlice,registerFirstSliceInteractions} from '../world/first-slice.js?v=044';
+import {FIRST_SLICE_ANCHORS} from '../world/chapter-layout.js?v=044';
 
-export function createSliceSession({scene,physics,interactions,loc,player,camera,ui,checkpoint,save}){
+export function createSliceSession({scene,physics,traversal,interactions,loc,player,camera,ui,checkpoint,save}){
   createChapterTerrain(scene,physics);
-  const model=buildFirstSlice(scene,physics);
+  const model=buildFirstSlice(scene,physics,traversal);
   const progress=new FirstSliceProgress();
   const checkpoints=[
     ['camp',0,0],['high_trail',-52,-81],['stream',-12,-89],['station',35,-125],['platform',35,-133]
@@ -26,6 +26,9 @@ export function createSliceSession({scene,physics,interactions,loc,player,camera
     const targets=FIRST_SLICE_ANCHORS.filter(a=>available.includes(a.mission));
     if(!targets.length)return loc.t('slice.done');
     if(targets[0].mission==='rescue'&&escortZ<-125)return loc.t('slice.escort')+' · '+Math.round(Math.hypot(p.x-35,p.z-escortZ))+' m';
+    if(targets.some(a=>a.height>0&&Math.hypot(a.x-p.x,a.z-p.z)<5&&p.y<sampleChapterHeight(a.x,a.z)+a.height-.4)){
+      return loc.t('slice.climb');
+    }
     return targets.map(a=>{
       const dx=a.x-p.x,dz=a.z-p.z;
       const angle=Math.atan2(dx,-dz)+camera().yaw;
@@ -37,6 +40,7 @@ export function createSliceSession({scene,physics,interactions,loc,player,camera
     getPlayerPosition:()=>player().pos,
     canSee(p,target,a){
       if(!player().grounded||player().downed||a.mission==='rescue'&&escortZ<-125)return false;
+      if(!atAnchorHeight(a,p))return false;
       const dx=target.x-p.x,dy=target.y-p.y-1.42,dz=target.z-p.z;
       const distance=Math.hypot(dx,dy,dz);
       return distance<2.6&&(distance<.05||!physics.castRay(p.x,p.y+1.42,p.z,dx,dy,dz,distance-.04).hit);

@@ -1,12 +1,18 @@
 import {MissionGraph,CHAPTER_ONE_MISSIONS} from './mission-graph.js';
-import {FIRST_SLICE_ANCHORS} from '../world/chapter-layout.js';
+import {FIRST_SLICE_ANCHORS} from '../world/chapter-layout.js?v=044';
+
+import {sampleChapterHeight} from '../world/terrain.js';
+
+export function atAnchorHeight(a,p){
+  return !a.height||(Number.isFinite(p.y)&&Math.abs(p.y-sampleChapterHeight(a.x,a.z)-a.height)<=.15);
+}
 
 export class FirstSliceProgress {
   constructor(){this.graph=new MissionGraph(CHAPTER_ONE_MISSIONS);this.waterLevel=1;this.revision=0;}
   interact(id,position,{lineOfSight=false,expectedRevision=this.revision}={}){
     const a=FIRST_SLICE_ANCHORS.find(x=>x.id===id);
     if(!a||!position||![position.x,position.z].every(Number.isFinite)||!lineOfSight||expectedRevision!==this.revision)return false;
-    if(Math.hypot(position.x-a.x,position.z-a.z)>2.5)return false;
+    if(!atAnchorHeight(a,position)||Math.hypot(position.x-a.x,position.z-a.z)>2.5)return false;
     if(a.mission==='assist'&&this.waterLevel>.25)return false;
     if(!this.graph.complete(a.mission,a.solution))return false;
     this.revision++;return true;

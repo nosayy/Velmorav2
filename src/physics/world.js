@@ -1,3 +1,4 @@
+import {createSweeps} from './sweeps.js';
 import { CONFIG } from '../core/config.js';
 
 const LAYER_NON_MOVING = 0;
@@ -92,6 +93,7 @@ export class PhysicsWorld {
       this.rayBpFilter = new Jolt.BroadPhaseLayerFilter();
       this.rayObjFilter = new Jolt.SpecifiedObjectLayerFilter(LAYER_NON_MOVING);
 
+      this.sweeps=createSweeps(this);
       this.backend = 'jolt';
       console.info('[Physics] Jolt WASM 0.29.0 initialized as single authoritative physics engine.');
       return this.backend;
@@ -570,6 +572,7 @@ export class PhysicsWorld {
   dispose() {
     if (this.backend === 'jolt' && this.jolt) {
       try {
+        this.sweeps?.dispose();
         if (this.character) this.jolt.destroy(this.character);
         if (this._charCapsuleStanding) this._charCapsuleStanding.Release();
         if (this._charCapsuleCrouching) this._charCapsuleCrouching.Release();

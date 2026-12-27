@@ -1,5 +1,5 @@
 import { CONFIG } from '../core/config.js';
-import { findValidatedLedge, hasHeadroomClearance } from '../physics/queries.js';
+import { clearApproach, supported, findValidatedLedge, hasHeadroomClearance } from '../physics/queries.js?v=044';
 
 export class TraversalSystem {
   constructor(physics, events) {
@@ -9,6 +9,7 @@ export class TraversalSystem {
     this.mode = 'normal'; // normal | ledge | mantle | interact
     this.activeLedge = null;
     this.mantleTimer = 0;
+    this.regrabDelay=0;
     this.mantleStart = { x: 0, y: 0, z: 0 };
     this.interactTimer = 0;
     this.lowPassageZones = []; // array of { minX, minY, minZ, maxX, maxY, maxZ }
@@ -37,7 +38,7 @@ export class TraversalSystem {
   }
 
   tryLedgeGrab(pos, yaw, velocityY) {
-    if (this.mode !== 'normal') return false;
+    if (this.mode !== 'normal' || this.regrabDelay>0) return false;
     if (velocityY > 3.2) return false;
     const fx = Math.sin(yaw);
     const fz = Math.cos(yaw);
@@ -45,6 +46,8 @@ export class TraversalSystem {
     if (!ledge) return false;
 
     this.activeLedge = ledge;
+    this.gripTime=0;
+    this.gripStart={x:pos.x,y:pos.y,z:pos.z};
     this.mode = 'ledge';
     this.events.emit('player:ledge_grab', ledge);
     return true;
@@ -52,6 +55,7 @@ export class TraversalSystem {
 
   startMantle(pos) {
     if (this.mode !== 'ledge' || !this.activeLedge) return false;
+    if(!clearApproach(this.physics,pos,this.activeLedge))return false;
     this.mode = 'mantle';
     this.mantleTimer = 0;
     this.mantleStart = { x: pos.x, y: pos.y, z: pos.z };
@@ -61,8 +65,7 @@ export class TraversalSystem {
 
   cancelLedge() {
     if (this.mode !== 'ledge') return false;
-    this.mode = 'normal';
-    this.activeLedge = null;
+    this.release();
     return true;
   }
 
@@ -72,26 +75,53 @@ export class TraversalSystem {
     this.interactTimer = duration;
   }
 
+  release(){
+    this.reset();
+    this.regrabDelay=.45;
+  }
+
   update(dt, pos) {
-    if (this.mode === 'ledge' && this.activeLedge) {
-      pos.x = this.activeLedge.grabX;
-      pos.y = this.activeLedge.grabY;
-      pos.z = this.activeLedge.grabZ;
-      return { locked: true, yaw: this.activeLedge.facingYaw, mode: 'ledge' };
+    this.regrabDelay=Math.max(0,this.regrabDelay-dt);
+    const l=this.activeLedge;
+    if(l && !supported(this.physics,l)){
+      this.release();
+      return {locked:false,mode:'normal'};
+    }
+    if (this.mode === 'ledge' && l) {
+      this.gripTime+=dt;
+      const t=Math.min(1,this.gripTime/.12);
+      const next={
+        x:this.gripStart.x+(l.grabX-this.gripStart.x)*t,
+        y:this.gripStart.y+(l.grabY-this.gripStart.y)*t,
+        z:this.gripStart.z+(l.grabZ-this.gripStart.z)*t
+      };
+      if(!this.physics.sweeps.clear(pos,next)){
+        this.release();
+        return {locked:false,mode:'normal'};
+      }
+      Object.assign(pos,next);
+      return {locked:true,yaw:l.facingYaw,mode:'ledge'};
     }
 
-    if (this.mode === 'mantle' && this.activeLedge) {
+    if (this.mode === 'mantle' && l) {
       this.mantleTimer += dt;
       const t = Math.min(1, this.mantleTimer / CONFIG.player.mantleDuration);
-      // Smooth ease-out climb arc: rise up first, then step forward onto ledge
-      const easeY = 1 - Math.pow(1 - t, 2.6);
-      const easeXZ = t < 0.35 ? 0 : Math.min(1, (t - 0.35) / 0.65);
-      const smoothXZ = easeXZ * easeXZ * (3 - 2 * easeXZ);
-
-      pos.x = this.mantleStart.x + (this.activeLedge.landX - this.mantleStart.x) * smoothXZ;
-      pos.z = this.mantleStart.z + (this.activeLedge.landZ - this.mantleStart.z) * smoothXZ;
-      pos.y = this.mantleStart.y + (this.activeLedge.landY - this.mantleStart.y) * easeY;
-
+      // Clear the lip vertically before crossing it. Test the actual segment
+      // again each step in case a solid was enabled after the initial sweep.
+      const rise=Math.min(1,t/.56);
+      const forward=Math.max(0,(t-.56)/.44);
+      const smooth=v=>v*v*(3-2*v);
+      const start=this.mantleStart;
+      const next={
+        x:start.x+(l.landX-start.x)*smooth(forward),
+        y:start.y+(l.landY-start.y)*smooth(rise),
+        z:start.z+(l.landZ-start.z)*smooth(forward)
+      };
+      if(!this.physics.sweeps.clear(pos,next)){
+        this.release();
+        return {locked:false,mode:'normal'};
+      }
+      Object.assign(pos,next);
       if (t >= 1) {
         this.mode = 'normal';
         const done = this.activeLedge;
@@ -116,6 +146,7 @@ export class TraversalSystem {
     this.mode = 'normal';
     this.activeLedge = null;
     this.mantleTimer = 0;
+    this.regrabDelay=0;
     this.interactTimer = 0;
   }
 }

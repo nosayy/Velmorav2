@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { CONFIG } from '../core/config.js';
-import { sweepCameraDistance } from '../physics/queries.js';
+import { sweepCameraDistance } from '../physics/queries.js?v=044';
 
 export class CameraController {
   constructor(camera, physics) {
@@ -92,7 +92,8 @@ export class CameraController {
     this._curHeight = THREE.MathUtils.lerp(this._curHeight, height, 1 - Math.exp(-dt * 10));
     const rightX = Math.cos(this.yaw);
     const rightZ = -Math.sin(this.yaw);
-    const shoulder = CONFIG.camera.shoulderOffset;
+    this._pivot.set(targetPos.x,targetPos.y+this._curHeight,targetPos.z);
+    const shoulder=sweepCameraDistance(this.physics,this._pivot,rightX,0,rightZ,CONFIG.camera.shoulderOffset);
 
     this._pivot.set(
       targetPos.x + rightX * shoulder,
@@ -128,7 +129,17 @@ export class CameraController {
       this._pivot.z - Math.cos(this.yaw) * 4.0
     );
 
-    if (safeDist >= desiredDist) this._applyShake(dt, simTime);
+    if (safeDist >= desiredDist && shoulder===CONFIG.camera.shoulderOffset) {
+      this._applyShake(dt,simTime);
+      if(this._shakeStrength>0){
+        this._desiredPos.subVectors(this.camera.position,this._pivot);
+        const length=this._desiredPos.length();
+        this._desiredPos.normalize();
+        const d=this._desiredPos;
+        const safe=sweepCameraDistance(this.physics,this._pivot,d.x,d.y,d.z,length);
+        this.camera.position.copy(this._pivot).addScaledVector(d,safe);
+      }
+    }
     else this._shakeStrength = Math.max(0, this._shakeStrength - dt * 1.8);
     this.camera.lookAt(this._lookTarget);
   }

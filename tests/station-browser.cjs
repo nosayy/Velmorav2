@@ -22,7 +22,7 @@ async function chapter(browser,avatar) {
   }
   await page.route('**/src/core/bootstrap.js*',async request=>{
     const response=await request.fetch();
-    const body=(await response.text()).replace('loop.start();','window.runQA={loop,player,inputRouter,world,physics};');
+    const body=(await response.text()).replace('loop.start();','window.runQA={loop,player,inputRouter,world,physics,traversal,camCtrl};');
     await request.fulfill({response,body});
   });
   await page.goto(process.env.VELMORA_TEST_URL||'http://127.0.0.1:8113/');
@@ -48,6 +48,16 @@ async function chapter(browser,avatar) {
       idle();tick(15);
       if(Math.hypot(x-player.pos.x,z-player.pos.z)>1.3)throw Error('Blocked at '+JSON.stringify(player.pos));
     }
+    function climb(){
+      inputRouter.sample=()=>({moveX:0,moveY:1,slotAPressed:true});
+      tick();
+      inputRouter.sample=()=>({moveX:0,moveY:1});
+      tick(24);
+      if(runQA.traversal.mode!=='ledge')throw Error('Grab failed '+JSON.stringify(player.pos));
+      inputRouter.sample=()=>({moveX:0,moveY:0,slotAPressed:true});
+      tick();idle();tick(48);
+      if(!player.grounded||runQA.traversal.mode!=='normal')throw Error('Unstable landing');
+    }
     function use(id){
       if(state().gameplayQA.context[0]?.targetId!==id)throw Error('Missing interaction '+id+JSON.stringify([player.pos,state().gameplayQA.context,world.progress.snapshot()]));
       inputRouter.sample=()=>({moveX:0,moveY:0,slotAPressed:true});
@@ -58,20 +68,30 @@ async function chapter(browser,avatar) {
       if(new Set(ids).size!==ids.length)throw Error('Shared Jolt IDs');
     }
     click(load?'#btn-continue':'#btn-solo');tick(15);checkIDs();
-    Object.assign(runQA,{walk,click,tick,use,state,checkIDs});
+    Object.assign(runQA,{walk,climb,click,tick,use,state,checkIDs});
   },load);
   await setup(false);
   await page.evaluate(avatar=>{
-    const {walk,tick,use,world,physics,checkIDs}=runQA;
+    const {walk,climb,tick,use,world,physics,checkIDs}=runQA;
     walk(3,-2.7);use('camp_radio');
     if(avatar==='mara'){
-      walk(-48,-69);walk(-49,-79);walk(-51,-79);use('forest_high_trail');
+      walk(-48,-69);walk(-52,-71);walk(-52,-73.8);climb();
+      use('forest_high_trail');walk(-52,-81);
     }else{
+      walk(-9,-48);walk(-9,-51);
+      if(!runQA.player.crouching)throw Error('Did not crouch under windfall');
+      walk(-9,-54);
+      if(runQA.player.crouching)throw Error('Did not stand after windfall');
       walk(-12,-83.3);use('forest_stream');
     }
     walk(35,-125);
     if(avatar==='mara'){walk(25,-129);use('station_ladder');}
-    else{walk(45,-129);use('station_latch');}
+    else{
+      walk(46,-124);walk(46,-126.6);climb();walk(46,-129);use('station_latch');
+      walk(46,-124);
+    }
+    const active=id=>physics.staticBoxes.find(b=>b.id===id).active;
+    if(active('station_panel_1')!==(avatar==='mara')||active('station_ladder_deck')!==(avatar==='mara'))throw Error('Incorrect gate configuration');
     checkIDs();
     if(world.progress.graph.completed.has('rescue'))throw Error('Premature rescue');
     walk(35,-126);walk(35,-133);use('station_assist');
@@ -95,6 +115,7 @@ async function chapter(browser,avatar) {
   await page.evaluate(()=>document.querySelector('#btn-continue').click());
   assert.equal(await page.evaluate(()=>runQA.world.progress.graph.completed.get('rescue')),'safe_bank');
   assert.equal(await page.evaluate(()=>localStorage.getItem('velmora_campaign_save_v1')),'legacy-sentinel');
+  console.log(avatar,await page.evaluate(require('./traversal-checks.cjs')));
   assert.deepEqual(errors,[]);
   await page.close();
 }

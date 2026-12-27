@@ -20,3 +20,6 @@ Keyboard f8a3a8d, touch 79f396e, gamepad 733251b, router 65c0010, tests c35bceb.
 
 ## S03 verification (partial)
 Commits 768b744, fa95fec, 0d2d6be, 1576e02 and 2917013. Regression run 52127915894, job 161187691681: all 56 checks passed including six new save/checkpoint checks. Malformed JSON preserved and backed up before replacement; failed checkpoint writes roll back and retry after two seconds; height tolerance defaults to two metres. Automatic recovery, structurally invalid save backup, real map traversal and real co-op remain open. Pages deployment was in progress at verification. S03 not fully accepted.
+
+## S01 · 044
+Static-world capsule casts and landing probes integrated with both gameplay paths. See TESTING.md for successful browser fixture coverage. Keep physical-device validation, dynamic bodies and animation alignment open.

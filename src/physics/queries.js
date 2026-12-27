@@ -41,21 +41,42 @@ export function findValidatedLedge(physics, pos, forwardX, forwardZ) {
         landZ < b.minZ + margin || landZ > b.maxZ - margin) continue;
     if (!hasHeadroomClearance(physics, { x: landX, y: landY + 0.02, z: landZ })) continue;
 
-    return {
+    const ledge={
       id: b.id,
       grabX: cx - nx * (CONFIG.player.radius + 0.03),
-      grabY: b.maxY - 1.52,
+      grabY: Math.max(pos.y, b.maxY - 1.52),
       grabZ: cz - nz * (CONFIG.player.radius + 0.03),
       landX,
       landY: landY + 0.02,
       landZ,
       facingYaw: Math.atan2(nx, nz)
     };
+    if(physics.sweeps && !clearApproach(physics,pos,ledge))continue;
+    return ledge;
   }
   return null;
 }
 
+export function supported(physics,l){
+  const box=physics.staticBoxes.find(b=>b.id===l.id);
+  if(!box?.active||!box.isLedge||Math.abs(box.maxY+.02-l.landY)>.005)return false;
+  const r=CONFIG.player.radius;
+  return [[0,0],[r,0],[-r,0],[0,r],[0,-r]].every(([dx,dz])=>{
+    const hit=physics.castRay(l.landX+dx,l.landY+.1,l.landZ+dz,0,-1,0,.2);
+    return hit.hit&&Math.abs(hit.y-box.maxY)<.01;
+  });
+}
+
+export function clearApproach(physics,p,l){
+  const grip={x:l.grabX,y:l.grabY,z:l.grabZ};
+  const lip={...grip,y:l.landY};
+  const end={x:l.landX,y:l.landY,z:l.landZ};
+  return supported(physics,l)&&physics.sweeps.clear(p,grip)
+    &&physics.sweeps.clear(grip,lip)&&physics.sweeps.clear(lip,end);
+}
+
 export function sweepCameraDistance(physics, pivot, dirX, dirY, dirZ, desiredDist) {
+  if(physics.sweeps)return physics.sweeps.camera(pivot,dirX,dirY,dirZ,desiredDist);
   const hit = physics.castRay(pivot.x, pivot.y, pivot.z, dirX, dirY, dirZ, desiredDist + 0.25);
   if (!hit.hit) return desiredDist;
   return Math.max(0.05, Math.min(desiredDist, hit.distance - CONFIG.camera.collisionRadius));

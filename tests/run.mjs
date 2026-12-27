@@ -110,7 +110,10 @@ assert(!slice.interact('station_ladder',{x:24,z:-130},{lineOfSight:true}),'slice
 assert(!slice.interact('camp_radio',{x:3,z:-4}),'slice rejects interaction without visibility');
 assert(slice.interact('camp_radio',{x:3,z:-4},{lineOfSight:true}),'slice radio interaction succeeds');
 assert(!slice.interact('forest_stream',{x:-12,z:-85},{lineOfSight:true,expectedRevision:0}),'slice rejects stale revision');
-assert(slice.interact('forest_stream',{x:-12,z:-85},{lineOfSight:true})&&slice.interact('station_latch',{x:46,z:-130},{lineOfSight:true}),'slice supports alternate route and latch');
+assert(!slice.interact('forest_high_trail',{x:-52,y:sampleChapterHeight(-52,-76),z:-76},{lineOfSight:true}),'upper route rejects ground below the ledge');
+assert(slice.interact('forest_stream',{x:-12,z:-85},{lineOfSight:true}),'ford remains accessible');
+assert(!slice.interact('station_latch',{x:46,y:-4,z:-130},{lineOfSight:true}),'latch cannot be reached from below');
+assert(slice.interact('station_latch',{x:46,y:-1.15,z:-130},{lineOfSight:true}),'service platform enables latch');
 slice.update(.1);
 const originalCampaign=storage.getItem(CONFIG.saveStorageKey);
 assert(store.saveFirstSlice(slice)&&JSON.stringify(store.loadFirstSlice()?.snapshot())===JSON.stringify(slice.snapshot()),'slice save round trip');

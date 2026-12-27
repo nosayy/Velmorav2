@@ -12,16 +12,16 @@ import { createRenderer } from '../render/renderer.js';
 import { createGpuTimer } from '../render/gpu-timer.js';
 import { setupLighting } from '../render/lighting.js?v=042';
 import { AssetManager } from '../render/assets.js?v=038';
-import { PhysicsWorld } from '../physics/world.js?v=043';
+import { PhysicsWorld } from '../physics/world.js?v=044';
 import { createCharacterRig } from '../player/animation.js?v=025qa5';
-import { TraversalSystem } from '../player/traversal.js';
+import { TraversalSystem } from '../player/traversal.js?v=044';
 import { PlayerController } from '../player/controller.js?v=033';
-import { CameraController } from '../camera/controller.js';
+import { CameraController } from '../camera/controller.js?v=044';
 import { InputRouter } from '../input/router.js';
 import { WorldStreaming } from '../world/streaming.js?v=034';
 import { InteractionResolver } from '../world/interactions.js';
 import { buildVelmoraWorld, sampleValleyHeight } from '../world/entities.js?v=043';
-import { Localization, StorySystem } from '../game/story.js?v=043';
+import { Localization, StorySystem } from '../game/story.js?v=044';
 import { QuestSystem } from '../game/quests.js?v=042';
 import { InventorySystem } from '../game/inventory.js';
 import { CheckpointSystem } from '../game/checkpoints.js?v=042';
@@ -33,7 +33,7 @@ import { AudioEngine } from '../audio/engine.js';
 import { UIController } from '../ui/hud.js?v=042';
 import { installDebugPanel } from '../ui/debug.js?v=042';
 
-import {createSliceSession} from '../game/slice-session.js';
+import {createSliceSession} from '../game/slice-session.js?v=044';
 const preview=new URLSearchParams(location.search).get('chapter')==='station';
 const START_POS = preview ? {x:0,y:.15,z:0} : { x: 0, y: sampleValleyHeight(0, 6.2), z: 6.2 };
 
@@ -136,7 +136,7 @@ async function boot() {
     traversal = new TraversalSystem(physics, events);
 
     setProgress(58, loc.locale === 'sk' ? 'Načítavam údolie a PBR materiály...' : 'Loading valley & CC0 PBR materials...');
-    world = preview ? createSliceSession({scene,physics,interactions,loc,
+    world = preview ? createSliceSession({scene,physics,traversal,interactions,loc,
       player:()=>player, camera:()=>camCtrl, ui:()=>ui, checkpoint:()=>checkpoints, save:saveNow
     }) : await buildVelmoraWorld(scene, physics, assets, quality, streaming, interactions, traversal, {
       flags: quests.flags,
@@ -305,7 +305,7 @@ async function boot() {
         ui.openModal('ch1done');
       }
     });
-    if(preview)document.getElementById('build-label').textContent='VELMORA · 043 · TEST A–C';
+    if(preview)document.getElementById('build-label').textContent='VELMORA · 044 · TEST A–C';
     const switcher=document.getElementById('btn-slice');
     switcher.dataset.i18n=preview?'slice.back':'slice.menu';
     switcher.onclick=()=>{
