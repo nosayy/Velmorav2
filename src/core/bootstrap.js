@@ -1,0 +1,762 @@
+import * as THREE from 'three';
+import { CONFIG } from './config.js';
+import { EventBus } from './events.js';
+import { FixedLoop } from './loop.js';
+import { QualityManager } from '../render/quality.js';
+import { createRenderer } from '../render/renderer.js';
+import { setupLighting } from '../render/lighting.js';
+import { AssetManager } from '../render/assets.js';
+import { PhysicsWorld } from '../physics/world.js';
+import { createCharacterRig } from '../player/animation.js';
+import { TraversalSystem } from '../player/traversal.js';
+import { PlayerController } from '../player/controller.js';
+import { CameraController } from '../camera/controller.js';
+import { InputRouter } from '../input/router.js';
+import { WorldStreaming } from '../world/streaming.js';
+import { InteractionResolver } from '../world/interactions.js';
+import { buildVelmoraWorld, sampleValleyHeight } from '../world/entities.js';
+import { Localization, StorySystem } from '../game/story.js';
+import { QuestSystem } from '../game/quests.js';
+import { InventorySystem } from '../game/inventory.js';
+import { CheckpointSystem } from '../game/checkpoints.js';
+import { CombatHazardSystem } from '../game/combat.js';
+import { SaveStore } from '../save/store.js';
+import { PeerTransport } from '../net/transport.js';
+import { CoopReplication } from '../net/replication.js';
+import { AudioEngine } from '../audio/engine.js';
+import { UIController } from '../ui/hud.js';
+
+const START_POS = { x: 0, y: sampleValleyHeight(0, 6.2), z: 6.2 };
+
+async function boot() {
+  const events = new EventBus();
+  const saveStore = new SaveStore();
+  const settings = saveStore.loadSettings();
+  const loc = new Localization(settings.locale);
+  const story = new StorySystem(events, loc);
+  const quests = new QuestSystem(events);
+  const inventory = new InventorySystem(events);
+  const combat = new CombatHazardSystem(events);
+  const audio = new AudioEngine();
+  audio.setVolumes({ music: settings.volMusic, sfx: settings.volSfx, dialogue: settings.volDialogue });
+
+  const transport = new PeerTransport(events);
+  const replication = new CoopReplication(transport, events);
+  const streaming = new WorldStreaming();
+  const interactions = new InteractionResolver();
+
+  const viewportEl = document.getElementById('viewport');
+  const loadingBar = document.getElementById('loading-fill');
+  const loadingText = document.getElementById('loading-text');
+  const loadingOverlay = document.getElementById('loading-screen');
+
+  const setProgress = (pct, msg) => {
+    if (loadingBar) loadingBar.style.width = `${pct}%`;
+    if (loadingText) loadingText.textContent = msg;
+  };
+
+  let ui;
+  let rendererWrap;
+  let scene;
+  let camera;
+  let lighting;
+  let assets;
+  let physics;
+  let traversal;
+  let player;
+  let localRig = null;
+  let remoteRig = null;
+  let camCtrl;
+  let inputRouter;
+  let world;
+  let checkpoints;
+  let loop;
+
+  let mode = 'menu'; // menu | playing | paused | chapter_done
+  let playSeconds = 0;
+  let activeSector = 'camp';
+  let latestContext = null;
+  let adaptiveTimer = 0;
+  let bridgeHintPlayed = false;
+  let openingCamActive = false;
+
+  const interpPos = { x: START_POS.x, y: START_POS.y, z: START_POS.z };
+
+  try {
+    setProgress(15, loc.locale === 'sk' ? 'Inicializácia WebGL renderera...' : 'Initializing WebGL renderer...');
+    const quality = new QualityManager(settings.quality);
+    rendererWrap = createRenderer(viewportEl, quality);
+    const { renderer, canvas } = rendererWrap;
+
+    scene = new THREE.Scene();
+    camera = new THREE.PerspectiveCamera(
+      CONFIG.camera.fov,
+      Math.max(1, viewportEl.clientWidth) / Math.max(1, viewportEl.clientHeight),
+      CONFIG.camera.near,
+      CONFIG.camera.far
+    );
+
+    assets = new AssetManager(renderer);
+    lighting = setupLighting(scene, renderer, assets, quality);
+
+    setProgress(35, loc.locale === 'sk' ? 'Inicializácia fyziky Jolt WASM...' : 'Initializing Jolt WASM physics...');
+    physics = new PhysicsWorld();
+    await physics.init();
+
+    traversal = new TraversalSystem(physics, events);
+
+    setProgress(58, loc.locale === 'sk' ? 'Načítavam údolie a PBR materiály...' : 'Loading valley & CC0 PBR materials...');
+    world = await buildVelmoraWorld(scene, physics, assets, quality, streaming, interactions, traversal, {
+      onClue(clueId) {
+        traversal.triggerInteract(0.5);
+        if (clueId === 'clue_ward_memo') {
+          world.state.clue1Read = true;
+          quests.setFlag('campLogRead', true);
+          inventory.addClue('clue_ward_memo', 'clue.ward_memo.title', 'clue.ward_memo.text');
+          world.syncVisualState();
+          saveNow();
+          broadcastEvent('clue_read', { id: 'clue_ward_memo' });
+        } else if (clueId === 'clue_water_marks') {
+          world.state.clue2Read = true;
+          inventory.addClue('clue_water_marks', 'clue.water_marks.title', 'clue.water_marks.text');
+          world.syncVisualState();
+          saveNow();
+          broadcastEvent('clue_read', { id: 'clue_water_marks' });
+        } else if (clueId === 'clue_ward_audio') {
+          world.state.clue3Read = true;
+          inventory.addClue('clue_ward_audio', 'clue.ward_audio.title', 'clue.ward_audio.text');
+          story.playLine('ward_001', 'Dr. Elena Ward', 'dlg.ward_001', 4.5);
+          world.syncVisualState();
+          saveNow();
+          broadcastEvent('clue_read', { id: 'clue_ward_audio' });
+        }
+        audio.playClueCue();
+        ui.showToast(loc.t('hud.clue_added'));
+      },
+      onPickupCounterweight() {
+        traversal.triggerInteract(0.5);
+        world.state.counterweightCollected = true;
+        inventory.addItem('counterweight', 'equipment', 'item.counterweight', 1);
+        quests.setFlag('counterweightTaken', true);
+        world.syncVisualState();
+        audio.playClueCue();
+        saveNow();
+        broadcastEvent('counterweight_taken', {});
+      },
+      onUseWinch() {
+        if (!inventory.hasItem('counterweight') && !world.state.counterweightLoaded) {
+          ui.showToast(loc.t('hud.bridge_missing_weight'), 3.8);
+          if (!bridgeHintPlayed) {
+            bridgeHintPlayed = true;
+            story.playLine('bridge_hint', 'Adam Kováč', 'dlg.bridge_hint', 4.2);
+          }
+          return;
+        }
+        traversal.triggerInteract(0.75);
+        if (!world.state.counterweightLoaded) {
+          inventory.consumeItem('counterweight', 1);
+          world.state.counterweightLoaded = true;
+        }
+        world.state.bridgeLowered = true;
+        quests.setFlag('bridgeLowered', true);
+        world.syncVisualState();
+        audio.playWoodCreak();
+        camCtrl.addShake(0.24);
+        ui.showToast(loc.t('hud.bridge_lowered'), 3.5);
+        saveNow();
+        broadcastEvent('bridge_lowered', {});
+      },
+      onRockslideStart() {
+        audio.playRockRumble();
+        camCtrl.addShake(0.45);
+        ui.showToast(loc.t('hud.rockslide_warn'), 3.6);
+      },
+      onBoulderImpact() {
+        audio.playRockRumble();
+        camCtrl.addShake(0.28);
+      },
+      onRockslideHit(dmg) {
+        combat.applyHazardDamage(player, dmg, 'rockslide');
+        camCtrl.addShake(0.45);
+      },
+      onChapterComplete() {
+        quests.setFlag('chapter1Complete', true);
+        mode = 'chapter_done';
+        loop.setPaused(true);
+        inputRouter.setGameplayActive(false);
+        saveNow();
+        ui.openModal('ch1done');
+      }
+    });
+    physics.optimizeBroadPhase();
+
+    checkpoints = new CheckpointSystem(world.checkpoints, events);
+
+    setProgress(82, loc.locale === 'sk' ? 'Načítavam animované postavy...' : 'Loading rigged character...');
+    localRig = await createCharacterRig(assets, settings.protagonist);
+    scene.add(localRig.root, localRig.contactShadow);
+
+    player = new PlayerController(physics, traversal, events, START_POS);
+    camCtrl = new CameraController(camera, physics);
+    camCtrl.sensitivity = settings.sensitivity;
+    camCtrl.shakeEnabled = settings.cameraShake;
+
+    ui = new UIController(loc, {
+      onStartSolo: () => startGame(false),
+      onContinue: () => startGame(true),
+      onHost: async () => {
+        audio.unlock();
+        try {
+          await transport.hostRoom();
+          startGame(false);
+        } catch (err) {
+          ui.updateNetStatus({ status: 'error', error: err?.message });
+        }
+      },
+      onJoin: async (code) => {
+        audio.unlock();
+        try {
+          await transport.joinRoom(code);
+          startGame(false);
+        } catch (err) {
+          ui.updateNetStatus({ status: 'error', error: err?.message });
+        }
+      },
+      onSelectProtagonist: async (id) => {
+        settings.protagonist = id === 'adam' ? 'adam' : 'mara';
+        saveStore.saveSettings(settings);
+        if (localRig) {
+          scene.remove(localRig.root, localRig.contactShadow);
+          localRig.dispose();
+        }
+        localRig = await createCharacterRig(assets, settings.protagonist);
+        scene.add(localRig.root, localRig.contactShadow);
+        localRig.root.position.set(player.pos.x, player.pos.y, player.pos.z);
+      },
+      onToggleJournal: () => {
+        if (mode !== 'playing' && mode !== 'paused') return;
+        const opening = ui.elJournal.classList.contains('hidden');
+        if (opening) {
+          ui.renderJournal(inventory);
+          ui.openModal('journal');
+          inputRouter.setGameplayActive(false);
+          mode = 'paused';
+          loop.setPaused(true);
+        } else {
+          resumePlay();
+        }
+      },
+      onTogglePause: () => {
+        if (mode === 'playing') {
+          mode = 'paused';
+          loop.setPaused(true);
+          inputRouter.setGameplayActive(false);
+          ui.openModal('pause');
+        } else if (mode === 'paused') {
+          resumePlay();
+        }
+      },
+      onResume: () => resumePlay(),
+      onUseBandage: () => {
+        if (combat.useBandage(player, inventory)) {
+          ui.updateHealth(player.health);
+          ui.showToast(loc.locale === 'sk' ? 'Použitý terénny obväz (+45 HP)' : 'Field bandage used (+45 HP)', 2.2);
+          saveNow();
+        }
+      },
+      onLoadCheckpoint: () => {
+        const cp = checkpoints.getActive();
+        player.teleport(cp.x, cp.y, cp.z, cp.yaw);
+        player.revive(1.0);
+        openingCamActive = false;
+        camCtrl.snapBehind(player.pos, cp.yaw - Math.PI);
+        ui.updateDowned(false);
+        resumePlay();
+      },
+      onReturnMenu: () => {
+        transport.destroy();
+        if (remoteRig) {
+          scene.remove(remoteRig.root, remoteRig.contactShadow);
+          remoteRig.dispose();
+          remoteRig = null;
+        }
+        mode = 'menu';
+        story.openingActive = false;
+        openingCamActive = false;
+        camCtrl.setCinematicOverride(null);
+        inputRouter.setGameplayActive(false);
+        loop.setPaused(false);
+        ui.showMenu(saveStore.hasCampaignSave());
+      },
+      onSkipCinematic: () => {
+        openingCamActive = false;
+        if (story.skipOpening()) {
+          camCtrl.setCinematicOverride(null);
+        }
+      },
+      onSettingChange: (key, value) => {
+        settings[key] = value;
+        saveStore.saveSettings(settings);
+        if (key === 'locale') {
+          loc.setLocale(value);
+          ui.applyLocalization();
+          ui.updateObjective(quests.getCurrentObjectiveKey());
+          story.refreshLocale();
+        }
+        if (key === 'quality') quality.setPreset(value);
+        if (key === 'subtitleSize') document.body.dataset.subSize = value;
+        if (key === 'sensitivity') camCtrl.sensitivity = value;
+        if (key === 'cameraShake') camCtrl.shakeEnabled = value;
+        if (key === 'volMusic' || key === 'volSfx' || key === 'volDialogue') {
+          audio.setVolumes({ music: settings.volMusic, sfx: settings.volSfx, dialogue: settings.volDialogue });
+        }
+      }
+    });
+
+    ui.syncSettings(settings);
+    ui.applyLocalization();
+
+    inputRouter = new InputRouter(canvas, document.getElementById('touch-controls'), {
+      onLook: (dx, dy) => {
+        if (mode === 'playing') {
+          if (openingCamActive) {
+            openingCamActive = false;
+            camCtrl.setCinematicOverride(null);
+          }
+          camCtrl.applyLook(dx, dy);
+        }
+      },
+      onPause: () => {
+        if (mode === 'playing') {
+          mode = 'paused';
+          loop.setPaused(true);
+          inputRouter.setGameplayActive(false);
+          ui.openModal('pause');
+        } else if (mode === 'paused') {
+          resumePlay();
+        }
+      },
+      onJournal: () => {
+        if (mode === 'playing' || mode === 'paused') {
+          if (ui.elJournal.classList.contains('hidden')) {
+            ui.renderJournal(inventory);
+            ui.openModal('journal');
+            mode = 'paused';
+            loop.setPaused(true);
+            inputRouter.setGameplayActive(false);
+          } else {
+            resumePlay();
+          }
+        }
+      },
+      onLantern: () => {
+        player.lanternOn = !player.lanternOn;
+        localRig?.setLanternActive(player.lanternOn);
+      },
+      onHeal: () => {
+        if (mode === 'playing' && combat.useBandage(player, inventory)) {
+          ui.updateHealth(player.health);
+          ui.showToast(loc.locale === 'sk' ? 'Použitý terénny obväz (+45 HP)' : 'Field bandage used (+45 HP)', 2.2);
+          saveNow();
+        }
+      },
+      onSkipCinematic: () => {
+        openingCamActive = false;
+        camCtrl.setCinematicOverride(null);
+        return story.skipOpening();
+      }
+    });
+
+    // Event bindings
+    events.on('player:footstep', (e) => audio.playFootstep(e.crouching));
+    events.on('player:jump', () => audio.playJump());
+    events.on('player:land', (e) => {
+      audio.playLand(e.hard);
+      if (e.hard) camCtrl.addShake(0.22);
+    });
+    events.on('player:fell_abyss', () => {
+      const cp = checkpoints.getActive();
+      player.damage(35, 'fall');
+      if (!player.downed) player.teleport(cp.x, cp.y, cp.z, cp.yaw);
+    });
+    events.on('player:damaged', (e) => {
+      ui.updateHealth(e.health);
+      camCtrl.addShake(0.18);
+    });
+    events.on('player:healed', (e) => ui.updateHealth(e.health));
+    events.on('player:downed', () => {
+      ui.updateDowned(true);
+      // In solo mode respawn cleanly at last checkpoint after 2.6s
+      if (!transport.connected) {
+        setTimeout(() => {
+          if (player.downed && !transport.connected && mode === 'playing') {
+            const cp = checkpoints.getActive();
+            player.teleport(cp.x, cp.y, cp.z, cp.yaw);
+            player.revive(1.0);
+            ui.updateDowned(false);
+            ui.updateHealth(player.health);
+          }
+        }, 2600);
+      }
+    });
+    events.on('player:revived', (e) => {
+      ui.updateDowned(false);
+      ui.updateHealth(e.health);
+    });
+    events.on('quest:updated', (e) => ui.updateObjective(e.currentObjectiveKey));
+    events.on('checkpoint:reached', () => ui.showToast(loc.t('hud.checkpoint'), 2.4));
+    events.on('story:subtitle', (sub) => ui.setSubtitle(sub, story.openingActive));
+    events.on('story:opening_end', () => {
+      openingCamActive = false;
+      camCtrl.setCinematicOverride(null);
+      ui.setSubtitle(null, false);
+    });
+    events.on('net:status', (info) => ui.updateNetStatus(info));
+
+    // Co-op host sends authoritative snapshot on peer join
+    events.on('net:peer_connected', async () => {
+      const otherId = settings.protagonist === 'mara' ? 'adam' : 'mara';
+      if (!remoteRig) {
+        remoteRig = await createCharacterRig(assets, otherId);
+        scene.add(remoteRig.root, remoteRig.contactShadow);
+      }
+      if (transport.isHost) {
+        transport.sendSnapshot({
+          worldState: world.state,
+          questFlags: quests.serialize(),
+          checkpointId: checkpoints.activeId
+        });
+      }
+    });
+
+    events.on('net:peer_disconnected', () => {
+      if (remoteRig) {
+        scene.remove(remoteRig.root, remoteRig.contactShadow);
+        remoteRig.dispose();
+        remoteRig = null;
+      }
+    });
+
+    events.on('net:snapshot', (snap) => {
+      if (transport.isHost || !snap) return;
+      if (snap.worldState) Object.assign(world.state, snap.worldState);
+      if (snap.questFlags) quests.restore(snap.questFlags);
+      if (snap.checkpointId) checkpoints.restore(snap.checkpointId);
+      world.syncVisualState();
+    });
+
+    events.on('net:event', (ev) => {
+      if (ev.name === 'bridge_lowered') {
+        world.state.counterweightLoaded = true;
+        world.state.bridgeLowered = true;
+        quests.setFlag('bridgeLowered', true);
+        world.syncVisualState();
+        audio.playWoodCreak();
+      } else if (ev.name === 'counterweight_taken') {
+        world.state.counterweightCollected = true;
+        world.syncVisualState();
+      } else if (ev.name === 'clue_read' && ev.data?.id) {
+        if (ev.data.id === 'clue_ward_memo') {
+          world.state.clue1Read = true;
+          quests.setFlag('campLogRead', true);
+          inventory.addClue('clue_ward_memo', 'clue.ward_memo.title', 'clue.ward_memo.text');
+        } else if (ev.data.id === 'clue_water_marks') {
+          world.state.clue2Read = true;
+          inventory.addClue('clue_water_marks', 'clue.water_marks.title', 'clue.water_marks.text');
+        } else if (ev.data.id === 'clue_ward_audio') {
+          world.state.clue3Read = true;
+          inventory.addClue('clue_ward_audio', 'clue.ward_audio.title', 'clue.ward_audio.text');
+        }
+        world.syncVisualState();
+      } else if (ev.name === 'revive') {
+        if (player.downed) player.revive(0.75);
+      }
+    });
+
+    function broadcastEvent(name, data) {
+      transport.sendEvent(name, data);
+    }
+
+    function saveNow() {
+      saveStore.saveCampaign({
+        protagonist: settings.protagonist,
+        checkpointId: checkpoints.activeId,
+        player: { x: player.pos.x, y: player.pos.y, z: player.pos.z, yaw: player.yaw, health: player.health },
+        questFlags: quests.serialize(),
+        worldState: { ...world.state },
+        inventory: inventory.serialize(),
+        playSeconds
+      });
+    }
+
+    function resumePlay() {
+      ui.closeModals();
+      mode = 'playing';
+      loop.setPaused(false);
+      inputRouter.setGameplayActive(true);
+    }
+
+    function startGame(loadFromSave) {
+      audio.unlock();
+      if (loadFromSave) {
+        const saved = saveStore.loadCampaign();
+        if (saved) {
+          playSeconds = saved.playSeconds || 0;
+          Object.assign(world.state, saved.worldState || {});
+          quests.restore(saved.questFlags);
+          inventory.restore(saved.inventory);
+          checkpoints.restore(saved.checkpointId);
+          world.syncVisualState();
+          player.teleport(saved.player.x, saved.player.y, saved.player.z, saved.player.yaw);
+          player.health = saved.player.health || CONFIG.player.maxHealth;
+          openingCamActive = false;
+          camCtrl.snapBehind(player.pos, saved.player.yaw - Math.PI);
+          ui.updateHealth(player.health);
+          ui.updateObjective(quests.getCurrentObjectiveKey());
+          mode = 'playing';
+          ui.showHUD();
+          inputRouter.setGameplayActive(true);
+          return;
+        }
+      }
+
+      // Fresh Chapter 1 run
+      playSeconds = 0;
+      Object.assign(world.state, {
+        clue1Read: false, clue2Read: false, clue3Read: false,
+        counterweightCollected: false, counterweightLoaded: false,
+        bridgeLowered: false, bridgeAnim: 0,
+        rockslideTriggered: false, rockslideFinished: false, shelterReached: false
+      });
+      quests.reset();
+      inventory.resetDefaults();
+      checkpoints.reset();
+      world.syncVisualState();
+      player.teleport(START_POS.x, START_POS.y, START_POS.z, Math.PI);
+      player.revive(1.0);
+      openingCamActive = false;
+      camCtrl.snapBehind(player.pos, 0);
+      ui.updateHealth(player.health);
+      ui.updateObjective(quests.getCurrentObjectiveKey());
+      ui.showHUD();
+      mode = 'playing';
+      inputRouter.setGameplayActive(true);
+      story.startOpening();
+      saveNow();
+    }
+
+    // Resize & visibility lifecycle handling (mobile rotation + background resume)
+    const onResize = () => {
+      const { width, height } = rendererWrap.applySize();
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+    };
+    window.addEventListener('resize', onResize);
+    window.addEventListener('orientationchange', () => setTimeout(onResize, 120));
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        audio.suspend();
+        if (mode === 'playing') saveNow();
+      } else {
+        audio.resume();
+        loop.resetAccumulator();
+      }
+    });
+
+    // Main Fixed-Timestep Loop
+    loop = new FixedLoop({
+      onFixed(dt, simTime) {
+        if (mode !== 'playing') return;
+
+        playSeconds += dt;
+        const intent = inputRouter.sample(dt);
+
+        // Partner downed check for Smart Controls revive prompt
+        let partnerDowned = null;
+        if (replication.remoteState?.downed) {
+          const rs = replication.remoteState;
+          const dist = Math.hypot(rs.x - player.pos.x, rs.y - player.pos.y, rs.z - player.pos.z);
+          partnerDowned = {
+            dist,
+            pos: { x: rs.x, y: rs.y, z: rs.z },
+            onRevive: () => {
+              traversal.triggerInteract(0.8);
+              broadcastEvent('revive', {});
+            }
+          };
+        }
+
+        latestContext = interactions.resolve(
+          player.pos,
+          player.yaw,
+          { crouching: player.crouching, traversalMode: traversal.mode },
+          loc,
+          partnerDowned
+        );
+
+        // Execute Smart Controls Slot A / Slot B mapping cleanly
+        if (intent.slotAPressed) {
+          if (latestContext.slotA.kind === 'interact' && latestContext.slotA.target) {
+            latestContext.slotA.target.onInteract();
+          } else if (latestContext.slotA.kind === 'mantle' || latestContext.slotA.kind === 'jump') {
+            intent.jumpPressed = true;
+          }
+        }
+        if (intent.slotBPressed) {
+          if (latestContext.slotB.kind === 'jump') {
+            intent.jumpPressed = true;
+          } else if (latestContext.slotB.kind === 'crouch' || latestContext.slotB.kind === 'drop') {
+            intent.crouchPressed = true;
+          }
+        }
+
+        player.update(dt, intent, camCtrl.yaw);
+        combat.update(dt, player);
+        physics.step(dt);
+
+        // Quest area milestones
+        if (player.pos.z < -28.5 && !quests.flags.riverCrossed) {
+          quests.setFlag('riverCrossed', true);
+        }
+        if (player.pos.z < -48.0 && !quests.flags.gorgeReached) {
+          quests.setFlag('gorgeReached', true);
+        }
+        if (player.pos.z < -93.0 && !quests.flags.shelterReached) {
+          quests.setFlag('shelterReached', true);
+          world.state.shelterReached = true;
+          story.playLine('shelter_found', 'Mara Voss', 'dlg.shelter_found', 4.5);
+        }
+
+        checkpoints.checkTrigger(player.pos, () => saveNow());
+        story.update(dt);
+
+        // Co-op outbound state (~16 Hz)
+        replication.tickSend(dt, {
+          x: Number(player.pos.x.toFixed(3)),
+          y: Number(player.pos.y.toFixed(3)),
+          z: Number(player.pos.z.toFixed(3)),
+          yaw: Number(player.yaw.toFixed(3)),
+          speed: Number(player.getHorizontalSpeed().toFixed(2)),
+          crouch: player.crouching,
+          grounded: player.grounded,
+          downed: player.downed,
+          protagonist: settings.protagonist,
+          hp: Math.round(player.health)
+        });
+      },
+
+      onRender(dt, alpha, simTime) {
+        if (mode === 'menu') {
+          // Live atmospheric 3D menu orbit overlooking expedition camp
+          const angle = simTime * 0.14;
+          camCtrl.setCinematicOverride({
+            pos: new THREE.Vector3(Math.sin(angle) * 7.8 + 1.5, 4.1 + Math.sin(simTime * 0.25) * 0.35, 11.2 + Math.cos(angle) * 3.2),
+            target: new THREE.Vector3(0, 1.35, 0.8),
+            fov: 48
+          });
+          localRig.root.position.set(START_POS.x, START_POS.y, START_POS.z);
+          localRig.root.rotation.y = 0.25;
+          localRig.update(dt, { horizontalSpeed: 0, grounded: true, crouching: false, y: START_POS.y, groundY: START_POS.y });
+          camCtrl.update(dt, START_POS, { simTime });
+          world.update(dt, simTime, START_POS);
+          lighting.update(dt, START_POS, simTime);
+          renderer.render(scene, camera);
+          return;
+        }
+
+        // Only play gentle intro sweep while openingCamActive; clears immediately on player move/look
+        if (openingCamActive && story.openingActive) {
+          const t = Math.min(1, story.openingTimer / story.openingDuration);
+          camCtrl.setCinematicOverride({
+            pos: new THREE.Vector3(THREE.MathUtils.lerp(-5.5, 0.5, t), THREE.MathUtils.lerp(4.2, 2.3, t), THREE.MathUtils.lerp(12.2, 10.4, t)),
+            target: new THREE.Vector3(player.pos.x, player.pos.y + 1.45, player.pos.z),
+            fov: THREE.MathUtils.lerp(48, 54, t)
+          });
+        } else {
+          camCtrl.setCinematicOverride(null);
+        }
+
+        player.getInterpolated(alpha, interpPos);
+        localRig.root.position.set(interpPos.x, interpPos.y, interpPos.z);
+        localRig.root.rotation.y = player.yaw;
+        localRig.update(dt, {
+          horizontalSpeed: player.getHorizontalSpeed(),
+          crouching: player.crouching,
+          grounded: player.grounded,
+          mode: player.downed ? 'downed' : traversal.mode,
+          turnBank: player.turnBank,
+          y: interpPos.y,
+          groundY: player.groundY
+        });
+
+        // Interpolated remote co-op protagonist
+        const rs = replication.interpolateRemote(dt);
+        if (rs && remoteRig) {
+          remoteRig.root.position.set(rs.x, rs.y, rs.z);
+          remoteRig.root.rotation.y = rs.yaw;
+          remoteRig.update(dt, {
+            horizontalSpeed: rs.speed,
+            crouching: rs.crouch,
+            grounded: rs.grounded,
+            mode: rs.downed ? 'downed' : 'normal',
+            y: rs.y,
+            groundY: sampleValleyHeight(rs.x, rs.z)
+          });
+        }
+
+        camCtrl.update(dt, interpPos, { crouching: player.crouching, simTime });
+        activeSector = world.update(dt, simTime, interpPos);
+        lighting.update(dt, interpPos, simTime);
+        if (latestContext) ui.updateContext(latestContext);
+        ui.updateHealth(player.health);
+        ui.tick(dt);
+
+        adaptiveTimer += dt;
+        if (adaptiveTimer >= 2.0) {
+          adaptiveTimer = 0;
+          quality.updateAdaptive(loop.getAvgFrameMs());
+        }
+
+        renderer.render(scene, camera);
+      }
+    });
+
+    // Read-only runtime inspection hook for QA verification (never alters gameplay)
+    window.VELMORA_DEBUG = {
+      getState: () => ({
+        version: CONFIG.version,
+        physicsBackend: physics.backend,
+        mode,
+        activeSector,
+        protagonist: settings.protagonist,
+        pos: { x: +player.pos.x.toFixed(2), y: +player.pos.y.toFixed(2), z: +player.pos.z.toFixed(2) },
+        grounded: player.grounded,
+        crouching: player.crouching,
+        health: player.health,
+        avgFrameMs: +loop.getAvgFrameMs().toFixed(2),
+        questFlags: quests.serialize(),
+        worldState: { ...world.state },
+        checkpointId: checkpoints.activeId,
+        animState: localRig?.getAnimStateName?.() || null,
+        animClips: localRig?.availableClips?.length || 0,
+        assetsLoaded: assets.registry.length,
+        assetsFailed: assets.registry.filter((a) => a.status === 'failed').map((a) => a.url)
+      })
+    };
+
+    setProgress(100, 'Ready');
+    loadingOverlay?.classList.add('hidden');
+    ui.showMenu(saveStore.hasCampaignSave());
+    loop.start();
+  } catch (err) {
+    console.error('[VELMORA] Boot failure:', err);
+    loadingOverlay?.classList.add('hidden');
+    const errEl = document.getElementById('boot-error');
+    if (errEl) {
+      errEl.textContent = err?.message || 'Failed to initialize VELMORA.';
+      errEl.classList.remove('hidden');
+    }
+  }
+}
+
+boot();

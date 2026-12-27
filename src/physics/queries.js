@@ -1,0 +1,65 @@
+import { CONFIG } from '../core/config.js';
+
+export function hasHeadroomClearance(physics, pos, standingHeight = CONFIG.player.standingHeight) {
+  const startY = pos.y + 0.55;
+  const needDist = Math.max(0.4, standingHeight - 0.55);
+  const hit = physics.castRay(pos.x, startY, pos.z, 0, 1, 0, needDist + 0.08);
+  return !hit.hit;
+}
+
+export function findValidatedLedge(physics, pos, forwardX, forwardZ) {
+  const reach = CONFIG.player.ledgeReachDist;
+  const minH = CONFIG.player.ledgeMinHeight;
+  const maxH = CONFIG.player.ledgeMaxHeight;
+
+  // Check registered climbable ledge boxes first
+  for (const b of physics.staticBoxes) {
+    if (!b.active || !b.isLedge) continue;
+    const heightDiff = b.maxY - pos.y;
+    if (heightDiff < minH || heightDiff > maxH) continue;
+
+    // Nearest point on box XZ face
+    const cx = Math.max(b.minX, Math.min(pos.x, b.maxX));
+    const cz = Math.max(b.minZ, Math.min(pos.z, b.maxZ));
+    const dx = cx - pos.x;
+    const dz = cz - pos.z;
+    const dist = Math.hypot(dx, dz);
+    if (dist > reach || dist < 0.05) continue;
+
+    const nx = dx / dist;
+    const nz = dz / dist;
+    const facing = nx * forwardX + nz * forwardZ;
+    if (facing < 0.48) continue;
+
+    // Landing clearance probe on top of ledge
+    const landX = cx + nx * 0.65;
+    const landZ = cz + nz * 0.65;
+    const landY = b.maxY;
+    const headHit = physics.castRay(landX, landY + 0.25, landZ, 0, 1, 0, 1.55);
+    if (headHit.hit) continue;
+
+    return {
+      id: b.id,
+      grabX: cx - nx * 0.34,
+      grabY: b.maxY - 1.52,
+      grabZ: cz - nz * 0.34,
+      landX,
+      landY: landY + 0.02,
+      landZ,
+      facingYaw: Math.atan2(nx, nz)
+    };
+  }
+  return null;
+}
+
+export function sweepCameraDistance(physics, pivot, dirX, dirY, dirZ, desiredDist) {
+  const hit = physics.castRay(pivot.x, pivot.y, pivot.z, dirX, dirY, dirZ, desiredDist + 0.25);
+  if (!hit.hit) return desiredDist;
+  return Math.max(0.95, hit.distance - CONFIG.camera.collisionRadius);
+}
+
+export function probeGroundHeight(physics, x, z, maxY = 50) {
+  const hit = physics.castRay(x, maxY, z, 0, -1, 0, maxY + 40);
+  if (hit.hit) return hit.y;
+  return physics.heightSampler ? physics.heightSampler(x, z) : 0;
+}

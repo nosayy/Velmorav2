@@ -1,0 +1,143 @@
+import * as THREE from 'three';
+import { CONFIG } from '../core/config.js';
+import { sweepCameraDistance } from '../physics/queries.js';
+
+export class CameraController {
+  constructor(camera, physics) {
+    this.camera = camera;
+    this.physics = physics;
+
+    this.yaw = 0; // Looking down -Z
+    this.pitch = 0.20;
+    this.sensitivity = 1.0;
+    this.shakeEnabled = true;
+
+    this._curDist = CONFIG.camera.distance;
+    this._pivot = new THREE.Vector3();
+    this._lookTarget = new THREE.Vector3();
+    this._desiredPos = new THREE.Vector3();
+    this._shakeStrength = 0;
+    this._cinematicOverride = null; // { pos, target }
+  }
+
+  applyLook(dx, dy) {
+    const scale = 0.0038 * this.sensitivity;
+    this.yaw -= dx * scale;
+    this.pitch = Math.max(
+      CONFIG.camera.minPitch,
+      Math.min(CONFIG.camera.maxPitch, this.pitch + dy * scale)
+    );
+  }
+
+  addShake(amount) {
+    if (!this.shakeEnabled) return;
+    this._shakeStrength = Math.min(0.6, this._shakeStrength + amount);
+  }
+
+  setCinematicOverride(override) {
+    this._cinematicOverride = override;
+  }
+
+  snapBehind(targetPos, yaw = 0) {
+    this._cinematicOverride = null;
+    this.yaw = yaw;
+    this.pitch = 0.2;
+    this._curDist = CONFIG.camera.distance;
+    const rightX = Math.cos(this.yaw);
+    const rightZ = -Math.sin(this.yaw);
+    this._pivot.set(
+      targetPos.x + rightX * CONFIG.camera.shoulderOffset,
+      targetPos.y + CONFIG.camera.heightStanding,
+      targetPos.z + rightZ * CONFIG.camera.shoulderOffset
+    );
+    const cosP = Math.cos(this.pitch);
+    this.camera.position.set(
+      this._pivot.x + Math.sin(this.yaw) * cosP * this._curDist,
+      this._pivot.y + Math.sin(this.pitch) * this._curDist,
+      this._pivot.z + Math.cos(this.yaw) * cosP * this._curDist
+    );
+    this._lookTarget.set(
+      this._pivot.x - Math.sin(this.yaw) * 4.0,
+      this._pivot.y - Math.sin(this.pitch) * 1.4,
+      this._pivot.z - Math.cos(this.yaw) * 4.0
+    );
+    this.camera.fov = CONFIG.camera.fov;
+    this.camera.updateProjectionMatrix();
+    this.camera.lookAt(this._lookTarget);
+  }
+
+  update(dt, targetPos, { crouching = false, aimMode = false, simTime = 0 } = {}) {
+    if (this._cinematicOverride) {
+      const { pos, target, fov } = this._cinematicOverride;
+      this.camera.position.lerp(pos, Math.min(1, dt * 3.8));
+      this._lookTarget.lerp(target, Math.min(1, dt * 4.5));
+      if (fov && Math.abs(this.camera.fov - fov) > 0.2) {
+        this.camera.fov = THREE.MathUtils.lerp(this.camera.fov, fov, Math.min(1, dt * 4));
+        this.camera.updateProjectionMatrix();
+      }
+      this._applyShake(dt, simTime);
+      this.camera.lookAt(this._lookTarget);
+      return;
+    }
+
+    const targetFov = aimMode ? 44 : crouching ? 50 : CONFIG.camera.fov;
+    if (Math.abs(this.camera.fov - targetFov) > 0.15) {
+      this.camera.fov = THREE.MathUtils.lerp(this.camera.fov, targetFov, Math.min(1, dt * 7));
+      this.camera.updateProjectionMatrix();
+    }
+
+    const height = crouching ? CONFIG.camera.heightCrouching : CONFIG.camera.heightStanding;
+    const rightX = Math.cos(this.yaw);
+    const rightZ = -Math.sin(this.yaw);
+    const shoulder = CONFIG.camera.shoulderOffset;
+
+    this._pivot.set(
+      targetPos.x + rightX * shoulder,
+      targetPos.y + height,
+      targetPos.z + rightZ * shoulder
+    );
+
+    const cosP = Math.cos(this.pitch);
+    const dirX = Math.sin(this.yaw) * cosP;
+    const dirY = Math.sin(this.pitch);
+    const dirZ = Math.cos(this.yaw) * cosP;
+
+    const desiredDist = aimMode
+      ? CONFIG.camera.aimDistance
+      : crouching
+        ? CONFIG.camera.crouchDistance
+        : CONFIG.camera.distance;
+
+    const safeDist = sweepCameraDistance(this.physics, this._pivot, dirX, dirY, dirZ, desiredDist);
+    // Pull in fast to avoid wall clipping, recover smoothly
+    const distRate = safeDist < this._curDist ? 22 : 6.5;
+    this._curDist = THREE.MathUtils.lerp(this._curDist, safeDist, Math.min(1, dt * distRate));
+
+    this._desiredPos.set(
+      this._pivot.x + dirX * this._curDist,
+      this._pivot.y + dirY * this._curDist,
+      this._pivot.z + dirZ * this._curDist
+    );
+
+    this.camera.position.lerp(this._desiredPos, Math.min(1, dt * 16));
+    this._lookTarget.set(
+      this._pivot.x - Math.sin(this.yaw) * 4.0,
+      this._pivot.y - Math.sin(this.pitch) * 1.4,
+      this._pivot.z - Math.cos(this.yaw) * 4.0
+    );
+
+    this._applyShake(dt, simTime);
+    this.camera.lookAt(this._lookTarget);
+  }
+
+  _applyShake(dt, simTime) {
+    if (this._shakeStrength <= 0.002) {
+      this._shakeStrength = 0;
+      return;
+    }
+    const s = this._shakeStrength;
+    this.camera.position.x += Math.sin(simTime * 47.0) * s * 0.22;
+    this.camera.position.y += Math.cos(simTime * 53.0) * s * 0.16;
+    this._shakeStrength = Math.max(0, this._shakeStrength - dt * 1.8);
+  }
+}

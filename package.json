@@ -1,12 +1,12 @@
 {
-  "name": "solaris-obsidian-vault",
-  "version": "1.0.0",
+  "name": "velmora",
+  "version": "0.1.0",
   "private": true,
-  "description": "SOLARIS: The Obsidian Vault - static 3D action-adventure with 2-player PeerJS co-op",
+  "description": "VELMORA - original cinematic 3D action adventure (static ES modules, GitHub Pages compatible)",
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",
-    "build": "node --check server.js && node --check audio.js && node --check textures.js && node --check character.js && node --check world.js && node --check coop.js && node --check game.js",
-    "lint": "node --check server.js && node --check audio.js && node --check textures.js && node --check character.js && node --check world.js && node --check coop.js && node --check game.js"
+    "build": "node --check server.js && node -e \"const fs=require('fs'),p=require('path'),cp=require('child_process');function walk(d){for(const f of fs.readdirSync(d,{withFileTypes:true})){const full=p.join(d,f.name);if(f.isDirectory())walk(full);else if(f.name.endsWith('.js')){cp.execFileSync(process.execPath,['--check','--input-type=module'],{input:fs.readFileSync(full,'utf8')});}}}walk('src');console.log('All VELMORA ES modules passed syntax check.');\"",
+    "lint": "node --check server.js && node -e \"const fs=require('fs'),p=require('path'),cp=require('child_process');function walk(d){for(const f of fs.readdirSync(d,{withFileTypes:true})){const full=p.join(d,f.name);if(f.isDirectory())walk(full);else if(f.name.endsWith('.js')){cp.execFileSync(process.execPath,['--check','--input-type=module'],{input:fs.readFileSync(full,'utf8')});}}}walk('src');console.log('All VELMORA ES modules passed lint.');\""
   }
 }
