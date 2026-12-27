@@ -1,9 +1,9 @@
-export function installDebugPanel(readState) {
+export function installDebugPanel(readState,setOverlay=()=>{}) {
   const enabled = new URLSearchParams(location.search).get('debug') === '1';
   const host=document.createElement('div');
   host.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 76px);right:8px;z-index:2147483647;font:12px monospace;color:#e5f4e8;max-width:95vw;pointer-events:auto';
   const shadow=host.attachShadow({mode:'open'});
-  shadow.innerHTML='<style>button{background:#17251e;color:#fff;border:1px solid #799786;border-radius:6px;padding:9px;font:inherit;touch-action:manipulation}button[aria-pressed=true]{background:#d5b16b;color:#111}section{background:rgba(9,17,13,.97);padding:10px;width:min(420px,85vw);max-height:65vh;overflow:auto;touch-action:pan-y;overscroll-behavior:contain}pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0;user-select:text}header,nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}h3{margin:0 0 8px;color:#d5b16b}</style><button id="toggle">DEBUG</button><section hidden><h3>VELMORA QA ENGINE</h3><header><button id="copy">Kopírovať celý report</button><button id="export">JSON</button><button id="freeze">Pozastaviť výpis</button><button id="close">Zavrieť</button></header><nav></nav><pre></pre></section>';
+  shadow.innerHTML='<style>button{background:#17251e;color:#fff;border:1px solid #799786;border-radius:6px;padding:9px;font:inherit;touch-action:manipulation}button[aria-pressed=true]{background:#d5b16b;color:#111}section{background:rgba(9,17,13,.97);padding:10px;width:min(420px,85vw);max-height:65vh;overflow:auto;touch-action:pan-y;overscroll-behavior:contain}pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0;user-select:text}header,nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}h3{margin:0 0 8px;color:#d5b16b}</style><button id="toggle">DEBUG</button><section hidden><h3>VELMORA QA ENGINE</h3><header><button id="copy">Kopírovať celý report</button><button id="export">JSON</button><button id="freeze">Pozastaviť výpis</button><button id="overlay" aria-pressed="false">3D kolízie</button><button id="close">Zavrieť</button></header><nav></nav><pre></pre></section>';
   document.body.append(host);
   const panel=shadow.querySelector('section'),out=shadow.querySelector('pre'),nav=shadow.querySelector('nav');
   const pick=(s,keys)=>Object.fromEntries(keys.map(k=>[k,s[k]]));
@@ -24,6 +24,7 @@ export function installDebugPanel(readState) {
   function capture(){snapshot=readState();report=JSON.stringify(snapshot,null,2);return snapshot;}
   function refresh(){if(panel.hidden)return;try{const s=frozen&&snapshot?snapshot:capture();out.textContent=JSON.stringify(tabs[selected](s)??null,null,2);}catch(e){out.textContent=String(e);}}
   for(const name of Object.keys(tabs)){const b=document.createElement('button');b.textContent=name;b.setAttribute('aria-pressed',String(name===selected));b.onclick=()=>{selected=name;for(const t of nav.children)t.setAttribute('aria-pressed',String(t===b));refresh();};nav.append(b);}
+  let overlay=false;shadow.querySelector('#overlay').onclick=e=>{overlay=!overlay;setOverlay(overlay);e.target.setAttribute('aria-pressed',String(overlay));};
   const toggle=()=>{panel.hidden=!panel.hidden;refresh();};
   shadow.querySelector('#toggle').onclick=toggle;
   shadow.querySelector('#close').onclick=()=>{panel.hidden=true;};
