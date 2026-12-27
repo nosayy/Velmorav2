@@ -365,7 +365,7 @@ export class PhysicsWorld {
     qa.normal.x=n.GetX();qa.normal.y=n.GetY();qa.normal.z=n.GetZ();
     qa.slopeDegrees=Math.acos(Math.max(-1,Math.min(1,qa.normal.y)))*180/Math.PI;
     qa.idle=idle;
-    this.characterQA={groundState:grounded?'grounded':onSteep?'steep':'unsupported',normalY:n.GetY(),slopeDegrees:Math.acos(Math.max(-1,Math.min(1,n.GetY())))*180/Math.PI,requested:{x:vx,y:vy,z:vz},actual:{x:outVx,y:outVy,z:outVz},idle,dt};
+    qa.dt=dt;qa.normalY=qa.normal.y;
     return {
       x: p.GetX(),
       y: p.GetY(),
