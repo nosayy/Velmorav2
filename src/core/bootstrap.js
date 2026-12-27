@@ -1,5 +1,5 @@
 import { TestDriver } from '../qa/test-driver.js?v=025qa18';
-import { runSelfTests } from '../qa/self-tests.js?v=025qa16';
+import { runSelfTests } from '../qa/self-tests.js?v=025qa19';
 import * as THREE from 'three';
 import { CONFIG } from './config.js';
 import { EventBus } from './events.js?v=025qa';
@@ -824,6 +824,7 @@ async function boot() {
           movement:movementQA,
           selfTests:selfTestResults,
           testRun:{...qaRun,step:qaDriver?.index??null},
+          traversalQA:{insideLowPassage:traversal.isInsideLowPassage(player.pos),canStand:traversal.canStand(player.pos),registeredPassages:traversal.lowPassageZones.length},
           flightRecorder:{sampleHz:10,capacity:600,samples:flightSnapshot()},
           campaign:inspectCampaignQA(),
           velocity:{x:player.vel.x,y:player.vel.y,z:player.vel.z},
@@ -846,7 +847,7 @@ async function boot() {
           checks:{finitePosition:[player.pos.x,player.pos.y,player.pos.z].every(Number.isFinite),healthInRange:Number.isFinite(player.health)&&player.health>=0&&player.health<=100,joltActive:physics.backend==='jolt',bridgeFlagMatches:quests.flags.bridgeLowered===!!world.state.bridgeLowered,chapterPrerequisites:!quests.flags.chapter1Complete||quests.flags.shelterReached}
         },
         version: CONFIG.version,
-        build: '025-QA18',
+        build: '025-QA19',
         physicsBackend: physics.backend,
         qaOverlayEnabled:!!qaOverlay?.visible,
         physicsQA:{character:physics.characterQA||physics.qaCharacter||null,rayCount:physics.qaRayCount||0,recentRays:physics.qaRays||[],standingHeight:CONFIG.player.standingHeight,crouchHeight:CONFIG.player.crouchHeight,stepHeight:CONFIG.player.stepHeight},
