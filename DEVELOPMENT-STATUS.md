@@ -41,3 +41,6 @@ Local diagnostics, collision/ray overlays, movement warnings, campaign/save/netw
 
 ## QA16
 QA15 regression workflow run 52114430495 completed successfully. Added isolated deterministic input driver and two tests; not connected to live player or saves. New CI result pending.
+
+## QA17
+QA16 CI run 52114519183 succeeded. Opt-in ?qa=1 uses memory-backed SaveStore, disables host/join, starts fresh solo and injects deterministic movement. No live browser verification yet; normal campaign storage untouched by SaveStore in QA mode.
