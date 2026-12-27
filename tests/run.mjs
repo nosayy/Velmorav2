@@ -74,3 +74,10 @@ assert(JSON.stringify(restored.serialize())===JSON.stringify(graph.serialize()),
 restored.restore({ridge_crossing:'ridge'});assert(Object.keys(restored.serialize()).length===0,'restore rejects orphaned progress');
 let cycleRejected=false;try{new MissionGraph([{id:'a',requires:['b']},{id:'b',requires:['a']}]);}catch{cycleRejected=true;}
 assert(cycleRejected,'mission graph rejects cycles');
+
+const { ProtocolValidator } = await import('../src/net/protocol.js');
+const expandedProtocol=new ProtocolValidator();
+const expanded=expandedProtocol.validateIncoming({v:1,type:'state',seq:1,p:{x:120,y:0,z:-420}});
+assert(expanded?.p.x===120&&expanded?.p.z===-420,'expanded chapter network coordinates preserved');
+const outside=expandedProtocol.validateIncoming({v:1,type:'state',seq:2,p:{x:999,y:0,z:-999}});
+assert(outside?.p.x===160&&outside?.p.z===-440,'expanded chapter network bounds enforced');
