@@ -26,7 +26,7 @@ import { PeerTransport } from '../net/transport.js';
 import { CoopReplication } from '../net/replication.js';
 import { AudioEngine } from '../audio/engine.js';
 import { UIController } from '../ui/hud.js';
-import { installDebugPanel } from '../ui/debug.js?v=025qa6';
+import { installDebugPanel } from '../ui/debug.js?v=025qa9';
 
 const START_POS = { x: 0, y: sampleValleyHeight(0, 6.2), z: 6.2 };
 
@@ -770,11 +770,28 @@ async function boot() {
       return meshReport;
     }
     // Read-only runtime inspection hook for QA verification (never alters gameplay)
+    function inspectCampaignQA(){
+      const q=quests.flags,w=world.state,inv=inventory.serialize(),warnings=[];
+      const check=(ok,id)=>{if(!ok)warnings.push(id);return !!ok;};
+      const checks={
+        checkpointKnown:check(checkpoints.checkpoints.some(cp=>cp.id===checkpoints.activeId),'unknown_checkpoint'),
+        checkpointVisited:check(checkpoints.visited.has(checkpoints.activeId),'checkpoint_not_visited'),
+        inventoryQuantities:check(inv.items.every(it=>Number.isSafeInteger(it.qty)&&it.qty>0&&it.qty<=99),'invalid_inventory_quantity'),
+        inventoryIds:check(inv.items.every(it=>typeof it.id==='string'&&it.id.length>0),'invalid_inventory_id'),
+        bridgeRequiresWeight:check(!w.bridgeLowered||w.counterweightLoaded,'bridge_without_loaded_weight'),
+        bridgeMatchesQuest:check(!!w.bridgeLowered===q.bridgeLowered,'bridge_quest_mismatch'),
+        campLogMatches:check(!!w.clue1Read===q.campLogRead,'camp_log_mismatch'),
+        chapterRequiresShelter:check(!q.chapter1Complete||q.shelterReached,'chapter_without_shelter'),
+        objectiveSequence:check(!q.chapter1Complete||['campLogRead','riverCrossed','gorgeReached','bridgeLowered','shelterReached'].every(k=>q[k]),'chapter_missing_objectives')
+      };
+      return {checks,warnings,visited:[...checkpoints.visited],activeCheckpoint:checkpoints.getActive()?.id||null,sequenceGaps:['campLogRead','riverCrossed','gorgeReached','bridgeLowered','shelterReached'].filter((k,i,a)=>!q[k]&&a.slice(i+1).some(next=>q[next])),counterweight:{collected:!!w.counterweightCollected,loaded:!!w.counterweightLoaded,inInventory:inventory.hasItem('counterweight')}};
+    }
     window.VELMORA_DEBUG = {
       getState: () => ({
         gameplayQA:{
           actions:actionQA,
           movement:movementQA,
+          campaign:inspectCampaignQA(),
           velocity:{x:player.vel.x,y:player.vel.y,z:player.vel.z},
           jumpBuffer:player.jumpBufferTimer,
           coyoteTimer:player.coyoteTimer,
@@ -794,7 +811,7 @@ async function boot() {
           checks:{finitePosition:[player.pos.x,player.pos.y,player.pos.z].every(Number.isFinite),healthInRange:Number.isFinite(player.health)&&player.health>=0&&player.health<=100,joltActive:physics.backend==='jolt',bridgeFlagMatches:quests.flags.bridgeLowered===!!world.state.bridgeLowered,chapterPrerequisites:!quests.flags.chapter1Complete||quests.flags.shelterReached}
         },
         version: CONFIG.version,
-        build: '025-QA8',
+        build: '025-QA9',
         physicsBackend: physics.backend,
         qaOverlayEnabled:!!qaOverlay?.visible,
         physicsQA:{character:physics.characterQA||physics.qaCharacter||null,rayCount:physics.qaRayCount||0,recentRays:physics.qaRays||[],standingHeight:CONFIG.player.standingHeight,crouchHeight:CONFIG.player.crouchHeight,stepHeight:CONFIG.player.stepHeight},
