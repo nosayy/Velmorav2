@@ -186,6 +186,24 @@ export async function buildVelmoraWorld(scene, physics, assetManager, qualityMan
   ]);
 
   const practicalLights = [];
+  const propLods=[];
+  const distantRockGeo=new THREE.IcosahedronGeometry(1,2);
+  const distantLanternGeo=new THREE.CylinderGeometry(0.10,0.14,0.38,12);
+  const distantLanternMat=new THREE.MeshStandardMaterial({color:0x92734a,metalness:0.5,roughness:0.6});
+  const lodCenter=new THREE.Vector3();
+  function registerPropLod(parent,original,geometry,material,distance){
+    original.updateWorldMatrix(true,true);
+    const bounds=new THREE.Box3().setFromObject(original);
+    if(bounds.isEmpty())return;
+    const low=new THREE.Mesh(geometry,material);
+    low.name='distant_'+(original.name||geometry.type);
+    low.position.copy(parent.worldToLocal(bounds.getCenter(new THREE.Vector3())));
+    const size=bounds.getSize(new THREE.Vector3());
+    if(geometry===distantRockGeo)low.scale.copy(size.multiplyScalar(0.5));
+    else low.scale.set(size.x/0.28,size.y/0.38,size.z/0.28);
+    low.receiveShadow=true;low.visible=false;parent.add(low);
+    propLods.push({original,low,distance,far:false});
+  }
   const lanternShadowGeo = new THREE.CylinderGeometry(0.10,0.14,0.38,8);
   const lanternShadowMat = new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false});
   function placeLantern(parent, x, y, z, intensity = 3.2) {
@@ -195,6 +213,7 @@ export async function buildVelmoraWorld(scene, physics, assetManager, qualityMan
       l.position.set(x, y, z);
       l.traverse((c) => { if (c.isMesh) { c.castShadow = false; c.receiveShadow = true; } });
       parent.add(l);
+      registerPropLod(parent,l,distantLanternGeo,distantLanternMat,22);
       // Small prop shadow proxy: retain original textured model in color pass.
       const proxy = new THREE.Mesh(lanternShadowGeo,lanternShadowMat);
       proxy.name='lantern_shadow_proxy';
@@ -237,6 +256,7 @@ export async function buildVelmoraWorld(scene, physics, assetManager, qualityMan
       b.rotation.y = rotY;
       b.traverse((c) => { if (c.isMesh) { c.castShadow = false; c.receiveShadow = true; } });
       parent.add(b);
+      registerPropLod(parent,b,distantRockGeo,rockMat,32);
       b.updateWorldMatrix(true,true);
       const bounds=new THREE.Box3().setFromObject(b);
       if(!bounds.isEmpty()){
@@ -874,6 +894,13 @@ export async function buildVelmoraWorld(scene, physics, assetManager, qualityMan
   ];
 
   function update(dt, simTime, playerPos) {
+    for(const entry of propLods){
+      entry.low.getWorldPosition(lodCenter);
+      const distance=Math.hypot(lodCenter.x-playerPos.x,lodCenter.y-playerPos.y,lodCenter.z-playerPos.z);
+      const threshold=entry.distance*(entry.far?0.85:1.15);
+      const far=distance>threshold;
+      if(far!==entry.far){entry.far=far;entry.original.visible=!far;entry.low.visible=far;}
+    }
     rippleMap.offset.set((simTime*0.075)%1,(simTime*0.012)%1);
     // Animate warm practical lanterns subtly
     for (const p of practicalLights) {
@@ -970,6 +997,7 @@ export async function buildVelmoraWorld(scene, physics, assetManager, qualityMan
     syncVisualState,
     update,
     dispose() {
+      distantRockGeo.dispose();distantLanternGeo.dispose();distantLanternMat.dispose();
       terrainGeo.dispose();
       groundMat.dispose();
       rockMat.dispose();
