@@ -36,14 +36,16 @@ export function findValidatedLedge(physics, pos, forwardX, forwardZ) {
     const landX = cx + nx * 0.65;
     const landZ = cz + nz * 0.65;
     const landY = b.maxY;
-    const headHit = physics.castRay(landX, landY + 0.25, landZ, 0, 1, 0, 1.55);
-    if (headHit.hit) continue;
+    const margin = CONFIG.player.radius + 0.03;
+    if (landX < b.minX + margin || landX > b.maxX - margin ||
+        landZ < b.minZ + margin || landZ > b.maxZ - margin) continue;
+    if (!hasHeadroomClearance(physics, { x: landX, y: landY + 0.02, z: landZ })) continue;
 
     return {
       id: b.id,
-      grabX: cx - nx * 0.34,
+      grabX: cx - nx * (CONFIG.player.radius + 0.03),
       grabY: b.maxY - 1.52,
-      grabZ: cz - nz * 0.34,
+      grabZ: cz - nz * (CONFIG.player.radius + 0.03),
       landX,
       landY: landY + 0.02,
       landZ,
@@ -56,7 +58,7 @@ export function findValidatedLedge(physics, pos, forwardX, forwardZ) {
 export function sweepCameraDistance(physics, pivot, dirX, dirY, dirZ, desiredDist) {
   const hit = physics.castRay(pivot.x, pivot.y, pivot.z, dirX, dirY, dirZ, desiredDist + 0.25);
   if (!hit.hit) return desiredDist;
-  return Math.max(0.95, hit.distance - CONFIG.camera.collisionRadius);
+  return Math.max(0.05, Math.min(desiredDist, hit.distance - CONFIG.camera.collisionRadius));
 }
 
 export function probeGroundHeight(physics, x, z, maxY = 50) {
