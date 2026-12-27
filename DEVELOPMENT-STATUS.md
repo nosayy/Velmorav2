@@ -38,3 +38,6 @@ Commit 3fbf6090734c0d381baf51908883fe90909d8422: add 48 instanced decorative roc
 
 ## QA builds 025-QA1–QA15
 Local diagnostics, collision/ray overlays, movement warnings, campaign/save/network checks, 600-sample flight recorder and 19 isolated subsystem tests added. QA15 adds Node runner and GitHub Actions syntax/regression workflow (740d3fc016e016409b13e1209875c5d97438a318). CI result and mobile/two-client acceptance pending. No new chapters. Known limitations: no swept capsule acceptance, RTT unavailable, no full save recovery or automated browser playthrough.
+
+## QA16
+QA15 regression workflow run 52114430495 completed successfully. Added isolated deterministic input driver and two tests; not connected to live player or saves. New CI result pending.
