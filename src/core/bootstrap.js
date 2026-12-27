@@ -8,7 +8,7 @@ import { createGpuTimer } from '../render/gpu-timer.js';
 import { setupLighting } from '../render/lighting.js?v=019';
 import { AssetManager } from '../render/assets.js';
 import { PhysicsWorld } from '../physics/world.js';
-import { createCharacterRig } from '../player/animation.js';
+import { createCharacterRig } from '../player/animation.js?v=025qa4';
 import { TraversalSystem } from '../player/traversal.js';
 import { PlayerController } from '../player/controller.js';
 import { CameraController } from '../camera/controller.js';
@@ -26,7 +26,7 @@ import { PeerTransport } from '../net/transport.js';
 import { CoopReplication } from '../net/replication.js';
 import { AudioEngine } from '../audio/engine.js';
 import { UIController } from '../ui/hud.js';
-import { installDebugPanel } from '../ui/debug.js?v=025qa3';
+import { installDebugPanel } from '../ui/debug.js?v=025qa4';
 
 const START_POS = { x: 0, y: sampleValleyHeight(0, 6.2), z: 6.2 };
 
@@ -783,7 +783,7 @@ async function boot() {
     window.VELMORA_DEBUG = {
       getState: () => ({
         version: CONFIG.version,
-        build: '025-QA3',
+        build: '025-QA4',
         physicsBackend: physics.backend,
         mode,
         activeSector,
@@ -811,6 +811,7 @@ async function boot() {
         questFlags: quests.serialize(),
         worldState: { ...world.state },
         checkpointId: checkpoints.activeId,
+        animationQA:{local:localRig?.getAnimationQA?.()||null,remote:remoteRig?.getAnimationQA?.()||null},
         animState: localRig?.getAnimStateName?.() || null,
         animClips: localRig?.availableClips?.length || 0,
         assetsLoaded: assets.registry.length,
