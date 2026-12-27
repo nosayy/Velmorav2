@@ -9,7 +9,7 @@ const NUM_BP_LAYERS = 2;
 
 export class PhysicsWorld {
   constructor() {
-    this.backend = 'uninitialized'; // 'jolt' | 'fallback'
+    this.backend = 'uninitialized'; // 'jolt' | 'failed'
     this.jolt = null;
     this.joltInterface = null;
     this.physicsSystem = null;
@@ -96,9 +96,9 @@ export class PhysicsWorld {
       console.info('[Physics] Jolt WASM 0.29.0 initialized as single authoritative physics engine.');
       return this.backend;
     } catch (err) {
-      this.backend = 'fallback';
-      console.warn('[Physics] Jolt WASM unavailable, switching to single deterministic capsule authority:', err?.message || err);
-      return this.backend;
+      this.backend = 'failed';
+      console.error('[Physics] Jolt WASM initialization failed:', err);
+      throw new Error('Jolt WASM initialization failed. Reload the page to retry. / Inicializácia fyziky zlyhala. Obnov stránku.', { cause: err });
     }
   }
 
