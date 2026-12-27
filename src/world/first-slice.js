@@ -24,5 +24,15 @@ export function buildFirstSlice(scene,physics){
   box('station_east_wall',46,-134,.5,3,8,0x858984);
   box('station_platform',35,-134,12,.45,4,0x858984,0,true);
   box('station_latch_pedestal',46,-130,.8,1,.8,0x5c6669);
-  return group;
+  // Visible rescue placeholder; not the final animated NPC.
+  const technician=new THREE.Group();technician.name='station_technician_placeholder';
+  const suit=new THREE.MeshStandardMaterial({color:0xc38d42});
+  const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.23,.48,4,8),suit);
+  torso.position.y=.48;torso.rotation.z=.35;technician.add(torso);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.16,12,8),new THREE.MeshStandardMaterial({color:0xbba18a}));
+  head.position.set(-.15,.98,0);technician.add(head);
+  technician.position.set(35,sampleChapterHeight(35,-134)+.45,-134);group.add(technician);
+  const water=new THREE.Mesh(new THREE.PlaneGeometry(19,6),new THREE.MeshStandardMaterial({color:0x416d80,transparent:true,opacity:.65,roughness:.35,depthWrite:false}));
+  water.name='station_water_visual';water.rotation.x=-Math.PI/2;water.position.set(35,sampleChapterHeight(35,-130)+.25,-130);group.add(water);
+  return {group,technician,water};
 }
