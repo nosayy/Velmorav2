@@ -1,0 +1,11 @@
+# Audit 09 — integration and remaining subsystems (2026-12-27)
+Continuation of AUDIT-2026-12-27.md. Static review only; bootstrap inspected through selected integration excerpts, not exhaustive.
+- src/core/bootstrap.js (42,982 characters): central composition root owns boot, menus, save/restore, networking, fixed/render callbacks, QA, shader warmup. Existing separation into modules is useful, but new NPC, sector lifecycle and mission logic should live in dedicated systems rather than expanding bootstrap. Save restore uses checkpoint spawn and prerequisite flags. Flight recorder retains 600 samples at 10 Hz. Verify host authority and lifecycle in full review.
+- src/input/keyboard.js: global keydown handler queues actions without checking enabled; prevents Tab/Space/arrows globally. Disable/blur clears held keys but not queued actions. Scope input to gameplay and modal focus; reset all intent on transition.
+- src/input/gamepad.js: deadzone and edge detection implemented; previous button state persists across disconnect, no explicit reset or remapping. Verify nonstandard mappings and reconnect.
+- src/render/lighting.js: HDRI PMREM, rain particles, fog, directional shadow focus, weather intensity control. Shadow update can exceed nominal 30 Hz when movement condition triggers; measure before tuning. Fixed shaft coordinates and player-centered rain need sector/indoor awareness. Full dynamic time-of-day not implemented here. Preserve atmospheric quality.
+- src/ui/trail.js: six fixed landmarks and linear north-south route, coordinate clamping and hardcoded goal positions. Cannot represent expanded branching geography. Replace with shared authored landmark/route data, discovery state, elevation and optional navigation assistance.
+## Acceptance additions
+Test input cancellation, modal focus, controller disconnect/reconnect, indoor weather, sector transitions, discovered map accuracy and alternate routes. No protagonist rig changes. No runtime test or gameplay change in this block.
+## Next
+Complete world geometry and remaining asset/animation inspection; research comparable adventures; persist mechanics matrix and detailed redesign before implementation. Existing audit remains partial.
