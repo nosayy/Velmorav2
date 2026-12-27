@@ -24,3 +24,7 @@ Commit ac40c3a47ca76b199e8d41a1529c98d40cad1d38: replace rain points with slante
 
 ## Camp shelter iteration
 Commit a90f416d838eb656f9a94c8e5d472176f48f01a9: replace pyramid tent with closed A-frame canvas mesh and seams; align collider vertically to sampled terrain. Shelter remains non-enterable with conservative box collision; visual and gameplay tests pending. No new assets.
+
+## Camp equipment and hearth
+Commit 9c1d0b158a028c1ba5813c81a69581d50e2b9d96: detailed table and radio, original conservative table collider retained.
+Commit b9c787d689102ef201d8ea59db28ce7ce83b2e92: irregular stone hearth, charred logs, animated procedural flame sprites; existing embers and practical light retained. Smoke not implemented. Runtime visuals and performance pending.
