@@ -1,0 +1,46 @@
+name: UnoRouter pilot
+on:
+  push:
+    branches: [ai/gemini-pilot]
+    paths: ['.github/workflows/unorouter-pilot.yml']
+  workflow_dispatch:
+permissions: {}
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Test free model with synthetic prompt
+        env:
+          UNOROUTER_API_KEY: ${{ secrets.UNOROUTER_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import os,json,urllib.request,urllib.error
+          key=os.environ.get("UNOROUTER_API_KEY")
+          if not key: raise SystemExit("Missing API key")
+          def request(path,body=None):
+              req=urllib.request.Request("https://api.unorouter.com/v1/"+path,headers={"Authorization":"Bearer "+key,"Content-Type":"application/json"},data=json.dumps(body).encode() if body else None)
+              with urllib.request.urlopen(req,timeout=60) as r: return json.load(r)
+          models={m["id"] for m in request("models")["data"]}
+          candidates=[m for m in ["gpt-oss-120b:free","qwen4-35b-a3b:free","lfm-3-1.7b:free","deepseek-chat:free"] if m in models][:3]
+          print("Free catalog count:",sum(m.endswith(":free") for m in models))
+          for model in candidates:
+              assert model.endswith(":free")
+              print("Testing:",model,flush=True)
+              try:
+                  result=request("chat/completions",{"model":model,"messages":[{"role":"user","content":"Return only JavaScript source for function clamp01(x) that clamps finite numbers to [0,1] and returns zero otherwise. No markdown."}],"max_tokens":1024})
+              except urllib.error.HTTPError as e:
+                  print("HTTP",e.code,flush=True)
+                  if e.code not in (403,404,429,503): raise SystemExit("API error")
+                  continue
+              code=result["choices"][0]["message"].get("content") or ""
+              code=code.strip()
+              if code.startswith("```") and code.endswith("```"): code=code.split("\n",1)[1][:-3].strip()
+              if not code: continue
+              print("Generated source (not executed):",repr(code))
+              open("candidate.js","w").write(code)
+              break
+          else: raise SystemExit("No successful free model")
+          PY
+      - name: Syntax check only
+        run: node --check candidate.js
