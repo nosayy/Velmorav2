@@ -817,6 +817,7 @@ async function boot() {
       };
       return {checks,warnings,visited:[...checkpoints.visited],activeCheckpoint:checkpoints.getActive()?.id||null,sequenceGaps:['campLogRead','riverCrossed','gorgeReached','bridgeLowered','shelterReached'].filter((k,i,a)=>!q[k]&&a.slice(i+1).some(next=>q[next])),counterweight:{collected:!!w.counterweightCollected,loaded:!!w.counterweightLoaded,inInventory:inventory.hasItem('counterweight')}};
     }
+    const shaderWarmup={status:'pending',durationMs:0,error:null};
     const selfTestResults=runSelfTests();
     window.VELMORA_DEBUG = {
       getState: () => ({
@@ -848,7 +849,8 @@ async function boot() {
           checks:{finitePosition:[player.pos.x,player.pos.y,player.pos.z].every(Number.isFinite),healthInRange:Number.isFinite(player.health)&&player.health>=0&&player.health<=100,joltActive:physics.backend==='jolt',bridgeFlagMatches:quests.flags.bridgeLowered===!!world.state.bridgeLowered,chapterPrerequisites:!quests.flags.chapter1Complete||quests.flags.shelterReached}
         },
         version: CONFIG.version,
-        build: '025-QA20',
+        build: '026',
+        shaderWarmup:{...shaderWarmup},
         physicsBackend: physics.backend,
         qaOverlayEnabled:!!qaOverlay?.visible,
         physicsQA:{character:physics.qaCharacter||null,rayCount:physics.qaRayCount||0,recentRays:physics.qaRays||[],standingHeight:CONFIG.player.standingHeight,crouchHeight:CONFIG.player.crouchHeight,stepHeight:CONFIG.player.stepHeight},
@@ -902,6 +904,25 @@ async function boot() {
       if(on&&!qaRayLines){const g=new THREE.BufferGeometry();for(const name of ['position','color'])g.setAttribute(name,new THREE.BufferAttribute(new Float32Array(96*2*3),3).setUsage(THREE.DynamicDrawUsage));g.setDrawRange(0,0);qaRayLines=new THREE.LineSegments(g,new THREE.LineBasicMaterial({vertexColors:true,depthTest:false,depthWrite:false}));qaRayLines.frustumCulled=false;qaRayLines.renderOrder=1000;scene.add(qaRayLines);}
       if(qaRayLines)qaRayLines.visible=!!on;
       if(!on)physics.qaRays=[];
+    }
+    setProgress(94, loc.locale === 'sk' ? 'Príprava grafických shaderov...' : 'Preparing graphics shaders...');
+    const warmupStarted=performance.now();
+    let warmupTimer;
+    try {
+      if(typeof renderer.compileAsync==='function'){
+        await Promise.race([
+          renderer.compileAsync(scene,camera),
+          new Promise((_,reject)=>{warmupTimer=setTimeout(()=>reject(new Error('Shader warmup timeout')),8000);})
+        ]);
+        shaderWarmup.status='compiled';
+      }else shaderWarmup.status='unsupported';
+    }catch(error){
+      shaderWarmup.status='incomplete';
+      shaderWarmup.error=String(error?.message||error);
+      console.warn('[VELMORA] Shader warmup incomplete',error);
+    }finally{
+      clearTimeout(warmupTimer);
+      shaderWarmup.durationMs=Math.round(performance.now()-warmupStarted);
     }
     installDebugPanel(window.VELMORA_DEBUG.getState,toggleQAOverlay);
 
