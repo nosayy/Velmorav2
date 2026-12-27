@@ -1,0 +1,31 @@
+<!doctype html><html lang="sk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VELMORA – Terrain Lab</title><style>body{margin:0;background:#17221b;color:white;font:14px system-ui}canvas{display:block;touch-action:none}aside{position:fixed;top:8px;left:8px;background:#17221bdd;padding:12px;border-radius:8px;max-width:85vw}select{max-width:100%;padding:8px}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","jolt-physics":"https://cdn.jsdelivr.net/npm/jolt-physics@0.29.0/dist/jolt-physics.wasm-compat.js"}}</script>
+<aside><strong>VELMORA / Terrain Lab</strong><p id="status">Načítavam Jolt…</p><select id="sector"><option value="">Celá mapa</option></select><p>Potiahnutím otáčaj kameru. Výber lokality približuje terén.</p></aside>
+<script type="module">
+import * as THREE from 'three';
+import {PhysicsWorld} from './src/physics/world.js';
+import {createChapterTerrain} from './src/world/terrain-mesh.js';
+import {CHAPTER_ONE_LAYOUT} from './src/world/chapter-layout.js';
+import {sampleChapterHeight} from './src/world/terrain.js';
+const status=document.querySelector('#status'),select=document.querySelector('#sector');
+try{
+const physics=new PhysicsWorld();await physics.init();
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9caeaa);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));document.body.append(renderer.domElement);
+const camera=new THREE.PerspectiveCamera(55,1,.1,1200);
+scene.add(new THREE.HemisphereLight(0xffffff,0x40513b,2));
+const sun=new THREE.DirectionalLight(0xffffff,2);sun.position.set(80,120,50);scene.add(sun);
+const terrain=createChapterTerrain(scene,physics);
+const markerGeo=new THREE.CylinderGeometry(2,2,5,12),markerMat=new THREE.MeshStandardMaterial({color:0xe9a64a});
+for(const s of CHAPTER_ONE_LAYOUT.sectors){const m=new THREE.Mesh(markerGeo,markerMat);m.position.set(s.x,sampleChapterHeight(s.x,s.z)+2.5,s.z);scene.add(m);select.add(new Option(s.id,s.id));}
+let target=new THREE.Vector3(0,0,-200),angle=.2,distance=520;
+function view(){camera.position.set(target.x+Math.sin(angle)*distance*.65,target.y+distance*.75,target.z+Math.cos(angle)*distance*.65);camera.lookAt(target);}
+select.onchange=()=>{const s=CHAPTER_ONE_LAYOUT.sectors.find(s=>s.id===select.value);target.set(s?.x??0,s?sampleChapterHeight(s.x,s.z):0,s?.z??-200);distance=s?85:520;view();};
+renderer.domElement.onpointerdown=e=>renderer.domElement.setPointerCapture(e.pointerId);
+renderer.domElement.onpointermove=e=>{if(e.buttons){angle-=e.movementX*.008;view();}};
+function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}addEventListener('resize',resize);resize();view();
+const hit=physics.castRay(0,50,0,0,-1,0,100);
+status.textContent='Terén: '+terrain.grid.indices.length/3+' trojuholníkov | Jolt ray: '+(hit.hit?'OK':'MISS');
+renderer.setAnimationLoop(()=>renderer.render(scene,camera));
+}catch(e){status.textContent='Chyba: '+e.message;console.error(e);}
+</script></html>
