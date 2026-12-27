@@ -15,3 +15,6 @@ Commit 05f67415de2dd034b5a2820513003ebd7c67e0ad: require landing footprint withi
 
 ## Camera stabilization
 Commit d819e7b6b762cfeb1a8e3dc15ca7039f70eab76b: immediate collision retraction, exponential distance recovery and stance height blending; remove secondary position lag that could cross walls; suppress shake when obstructed. Runtime framing and jitter checks pending; single ray is not a full camera volume sweep. No cinematic override changes.
+
+## Forest visual iteration
+Commit 8f30f95c9fa6bc5e1f7b76f4fd5b59d5f9b0deaa: replace two cone meshes per tree with irregular layered instanced fir geometry and per-instance color variation. Interim procedural asset, not final realistic vegetation. Tree distribution changes due to seeded color sampling; screenshot, performance and runtime checks pending. Lighting unchanged.
