@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "policy": {
+    "productionSourceAllowed": false,
+    "paidFallback": false,
+    "automaticMerge": false,
+    "defaultDeny": true,
+    "maxCallsPerTask": 3
+  },
+  "providers": [
+    {
+      "id": "gemini",
+      "role": "implementation",
+      "model": "gemini-3.1-flash-lite",
+      "evidence": "52150490558",
+      "status": "synthetic_functional_pass"
+    },
+    {
+      "id": "unorouter",
+      "role": "review",
+      "model": "gpt-oss-120b:free",
+      "evidence": "52150490558",
+      "status": "synthetic_review_pass"
+    },
+    {
+      "id": "openrouter",
+      "role": "optional_test_design",
+      "model": "liquid/lfm-3-1.7b:free",
+      "evidence": "52150490558",
+      "status": "team_review_failed"
+    },
+    {
+      "id": "requesty",
+      "role": "reserve",
+      "status": "synthetic_generation_pass",
+      "evidence": "52146156188"
+    },
+    {
+      "id": "cloudflare",
+      "role": "reserve",
+      "status": "synthetic_generation_pass",
+      "evidence": "52148987406"
+    },
+    {
+      "id": "mistral",
+      "role": "reserve",
+      "status": "catalog_only",
+      "evidence": "52149350733"
+    },
+    {
+      "id": "pollinations",
+      "role": "reserve",
+      "status": "public_catalog_only",
+      "evidence": "52149828305"
+    }
+  ]
+}
