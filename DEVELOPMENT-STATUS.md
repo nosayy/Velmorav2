@@ -12,3 +12,6 @@ Headroom checks now sample center plus eight perimeter rays; crouched jump requi
 
 ## Ledge and camera query corrections
 Commit 05f67415de2dd034b5a2820513003ebd7c67e0ad: require landing footprint within registered ledge, reuse headroom probes, offset grab by capsule radius plus clearance, permit camera collision distance below former 0.95m floor. Conservative box-based checks may reject narrow ledges; full swept capsule and camera runtime tests still pending.
+
+## Camera stabilization
+Commit d819e7b6b762cfeb1a8e3dc15ca7039f70eab76b: immediate collision retraction, exponential distance recovery and stance height blending; remove secondary position lag that could cross walls; suppress shake when obstructed. Runtime framing and jitter checks pending; single ray is not a full camera volume sweep. No cinematic override changes.
