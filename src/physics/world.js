@@ -409,6 +409,7 @@ export class PhysicsWorld {
       );
       const hadHit = this.rayCollector.HadHit();
       const frac = hadHit ? this.rayCollector.mHit.mFraction : 1;
+      if(this.qaCaptureRays){const rows=this.qaRays||(this.qaRays=[]);rows.push({from:[ox,oy,oz],to:[ox+ndx*frac,oy+ndy*frac,oz+ndz*frac],hit:hadHit,at:performance.now()});if(rows.length>96)rows.shift();}
       Jolt.destroy(ray);
       Jolt.destroy(dir);
       Jolt.destroy(origin);
