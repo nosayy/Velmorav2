@@ -420,7 +420,7 @@ async function boot() {
     }
 
     function saveNow() {
-      if(transport.status!=='solo'&&!transport.isHost)return;
+      if(transport.status!=='solo'&&!transport.isHost)return false;
       const saved=saveStore.saveCampaign({
         protagonist: settings.protagonist,
         checkpointId: checkpoints.activeId,
@@ -431,6 +431,7 @@ async function boot() {
         playSeconds
       });
       if(!saved)ui.showToast(loc.t("hud.save_failed"));
+      return saved;
     }
 
     function resumePlay() {
