@@ -16,6 +16,7 @@ export function installDebugPanel(readState,setOverlay=()=>{}) {
     'Príbeh':s=>({...pick(s,['questFlags','checkpointId','playSeconds']),campaign:s.gameplayQA?.campaign,objective:s.gameplayQA?.objective,inventory:s.gameplayQA?.inventory,saveExists:s.gameplayQA?.saveExists,saveQA:s.gameplayQA?.saveQA}),
     'CO-OP':s=>s.gameplayQA?.network,
     'Výkon':s=>pick(s,['avgFrameMs','fpsEstimate','quality','adaptiveScale','timing','benchmark','gpu','viewport','render','jsHeapMB','softwareRenderer']),
+    'Testy':s=>s.gameplayQA?.selfTests,
     'Kontroly':s=>({checks:s.gameplayQA?.checks,note:'Kontroly stavu, nie automatické funkčné testy.'}),
     'Záznam':s=>pick(s.gameplayQA||{},['eventCounts','recentEvents','listenerErrors','runtimeErrors','flightRecorder']),
     'Všetko':s=>s
