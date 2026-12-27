@@ -80,3 +80,6 @@ Adaptive resolution recovery requires five consecutive fast samples (approximate
 
 ## BUILD 036
 BUILD 035 CI run 52117068774 succeeded. Added three isolated tests for adaptive recovery, invalid timing and sector hysteresis. Compact report includes adaptive changes, streaming, contact transitions, measured/physics speed and CPU timing. Device benchmark pending: repeat Extreme camp-to-bridge route for at least 60 seconds; export full JSON. No runtime or deployment acceptance claimed.
+
+## BUILD 037
+Retain ten worst frame intervals for the session alongside twenty recent long frames; record sector, resolution scale, adaptive change count and renderer counters at detection. Report average FPS directly from benchmark window. No movement, animation or simulation changes. Worst-frame list is session-wide, not restricted to rolling benchmark window. Runtime and CI pending.
