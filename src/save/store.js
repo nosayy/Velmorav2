@@ -1,3 +1,4 @@
+import { FirstSliceProgress } from '../game/first-slice-progress.js';
 import { CONFIG } from '../core/config.js';
 
 const DEFAULT_SETTINGS = Object.freeze({
@@ -132,6 +133,25 @@ export class SaveStore {
     } catch {
       return null;
     }
+  }
+
+  // Separate preview slot protects the existing campaign from unfinished content.
+  saveFirstSlice(progress){
+    try{
+      const snapshot=progress.snapshot();
+      if(!new FirstSliceProgress().restore(snapshot))return false;
+      this.backend.setItem(CONFIG.saveStorageKey+'.first-slice',JSON.stringify({version:1,snapshot}));
+      return true;
+    }catch{return false;}
+  }
+
+  loadFirstSlice(){
+    try{
+      const doc=JSON.parse(this.backend.getItem(CONFIG.saveStorageKey+'.first-slice')||'null');
+      if(doc?.version!==1)return null;
+      const progress=new FirstSliceProgress();
+      return progress.restore(doc.snapshot)?progress:null;
+    }catch{return null;}
   }
 
   clearCampaign() {
