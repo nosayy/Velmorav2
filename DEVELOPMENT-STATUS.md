@@ -59,3 +59,6 @@ HDRI/PMREM readiness is awaited before shader precompile (bounded asynchronous 5
 
 ## BUILD 029
 Deterministic terrain vertex tint patches and fir vertex shading added without new meshes, triangles or collision changes. Existing procedural trees remain interim assets, not final realistic vegetation. Vertex color shader variant and visual impact require device testing. No measured performance claim.
+
+## BUILD 030
+Compact default debug view and clipboard summary; full JSON export retained. Visibility changes reset frame clock and exclude transition from benchmark. Device acceptance: compare same camp/river route on Extreme for 60 seconds, inspect shaderWarmup, p95/p99, errors and full JSON if needed. CI and deployment pending.
