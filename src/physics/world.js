@@ -358,6 +358,13 @@ export class PhysicsWorld {
       }
     }
 
+    const qa=this.qaCharacter||(this.qaCharacter={steps:0,requested:{},actual:{},normal:{}});
+    qa.steps++;qa.groundState=grounded?'grounded':onSteep?'steep':String(gs);
+    qa.requested.x=vx;qa.requested.y=vy;qa.requested.z=vz;
+    qa.actual.x=outVx;qa.actual.y=outVy;qa.actual.z=outVz;
+    qa.normal.x=n.GetX();qa.normal.y=n.GetY();qa.normal.z=n.GetZ();
+    qa.slopeDegrees=Math.acos(Math.max(-1,Math.min(1,qa.normal.y)))*180/Math.PI;
+    qa.idle=idle;
     return {
       x: p.GetX(),
       y: p.GetY(),
@@ -378,6 +385,7 @@ export class PhysicsWorld {
   }
 
   castRay(ox, oy, oz, dx, dy, dz, maxDist = 20) {
+    this.qaRayCount=(this.qaRayCount||0)+1;
     if (this.backend === 'jolt' && this.physicsSystem) {
       const Jolt = this.jolt;
       const len = Math.hypot(dx, dy, dz) || 1;
