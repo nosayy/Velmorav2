@@ -7,7 +7,7 @@ import { createRenderer } from '../render/renderer.js';
 import { createGpuTimer } from '../render/gpu-timer.js';
 import { setupLighting } from '../render/lighting.js?v=019';
 import { AssetManager } from '../render/assets.js';
-import { PhysicsWorld } from '../physics/world.js';
+import { PhysicsWorld } from '../physics/world.js?v=025qa5';
 import { createCharacterRig } from '../player/animation.js?v=025qa4';
 import { TraversalSystem } from '../player/traversal.js';
 import { PlayerController } from '../player/controller.js';
@@ -26,7 +26,7 @@ import { PeerTransport } from '../net/transport.js';
 import { CoopReplication } from '../net/replication.js';
 import { AudioEngine } from '../audio/engine.js';
 import { UIController } from '../ui/hud.js';
-import { installDebugPanel } from '../ui/debug.js?v=025qa4';
+import { installDebugPanel } from '../ui/debug.js?v=025qa5';
 
 const START_POS = { x: 0, y: sampleValleyHeight(0, 6.2), z: 6.2 };
 
@@ -783,8 +783,9 @@ async function boot() {
     window.VELMORA_DEBUG = {
       getState: () => ({
         version: CONFIG.version,
-        build: '025-QA4',
+        build: '025-QA5',
         physicsBackend: physics.backend,
+        physicsQA:{character:physics.qaCharacter||null,rayCount:physics.qaRayCount||0,standingHeight:CONFIG.player.standingHeight,crouchHeight:CONFIG.player.crouchHeight,stepHeight:CONFIG.player.stepHeight},
         mode,
         activeSector,
         protagonist: settings.protagonist,
