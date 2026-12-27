@@ -88,3 +88,12 @@ const corridors=buildSectorCorridors();
 assert(corridors.length===layout.links.length,'all chapter links have corridors');
 assert(corridors.every(c=>{const a=layout.sectors.find(s=>s.id===c.from),b=layout.sectors.find(s=>s.id===c.to);return c.points[0].x===a.x&&c.points[0].z===a.z&&c.points.at(-1).x===b.x&&c.points.at(-1).z===b.z&&c.width>0;}),'corridors connect sector centers');
 assert(validateChapterLayout({...layout,sectors:[...layout.sectors,{...layout.sectors[0],x:999}]}).length>=2,'invalid duplicate and out of bounds sector rejected');
+
+const {sampleChapterHeight,buildChapterTerrainGrid}=await import('../src/world/terrain.js');
+const grid=buildChapterTerrainGrid();
+assert(grid.positions.length===38801*3&&grid.indices.length===76800*3,'expanded terrain expected geometry size');
+assert(grid.positions.every(Number.isFinite)&&grid.indices.every(i=>i<grid.positions.length/3),'terrain finite vertices and valid indices');
+assert(grid.positions[0]===-160&&grid.positions[2]===-440&&grid.positions.at(-3)===160&&grid.positions.at(-1)===40,'terrain covers chapter bounds');
+const [ia,ib,ic]=grid.indices;const v=i=>grid.positions.slice(i*3,i*3+3);const va=v(ia),vb=v(ib),vc=v(ic);
+assert((vb[2]-va[2])*(vc[0]-va[0])-(vb[0]-va[0])*(vc[2]-va[2])>0,'terrain triangle winding faces upward');
+assert(layout.sectors.every(s=>Number.isFinite(sampleChapterHeight(s.x,s.z))),'sector elevations finite');
