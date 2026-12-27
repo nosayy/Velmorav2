@@ -81,3 +81,10 @@ const expanded=expandedProtocol.validateIncoming({v:1,type:'state',seq:1,p:{x:12
 assert(expanded?.p.x===120&&expanded?.p.z===-420,'expanded chapter network coordinates preserved');
 const outside=expandedProtocol.validateIncoming({v:1,type:'state',seq:2,p:{x:999,y:0,z:-999}});
 assert(outside?.p.x===160&&outside?.p.z===-440,'expanded chapter network bounds enforced');
+
+const {buildSectorCorridors,validateChapterLayout}=await import('../src/world/chapter-layout.js');
+assert(validateChapterLayout().length===0,'chapter footprints fit proposed bounds');
+const corridors=buildSectorCorridors();
+assert(corridors.length===layout.links.length,'all chapter links have corridors');
+assert(corridors.every(c=>{const a=layout.sectors.find(s=>s.id===c.from),b=layout.sectors.find(s=>s.id===c.to);return c.points[0].x===a.x&&c.points[0].z===a.z&&c.points.at(-1).x===b.x&&c.points.at(-1).z===b.z&&c.width>0;}),'corridors connect sector centers');
+assert(validateChapterLayout({...layout,sectors:[...layout.sectors,{...layout.sectors[0],x:999}]}).length>=2,'invalid duplicate and out of bounds sector rejected');
