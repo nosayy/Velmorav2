@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import { CONFIG } from './config.js';
 import { EventBus } from './events.js';
-import { FixedLoop } from './loop.js';
+import { FixedLoop } from './loop.js?v=019';
 import { QualityManager } from '../render/quality.js';
 import { createRenderer } from '../render/renderer.js';
 import { createGpuTimer } from '../render/gpu-timer.js';
-import { setupLighting } from '../render/lighting.js';
+import { setupLighting } from '../render/lighting.js?v=019';
 import { AssetManager } from '../render/assets.js';
 import { PhysicsWorld } from '../physics/world.js';
 import { createCharacterRig } from '../player/animation.js';
@@ -15,7 +15,7 @@ import { CameraController } from '../camera/controller.js';
 import { InputRouter } from '../input/router.js';
 import { WorldStreaming } from '../world/streaming.js';
 import { InteractionResolver } from '../world/interactions.js';
-import { buildVelmoraWorld, sampleValleyHeight } from '../world/entities.js';
+import { buildVelmoraWorld, sampleValleyHeight } from '../world/entities.js?v=019';
 import { Localization, StorySystem } from '../game/story.js';
 import { QuestSystem } from '../game/quests.js';
 import { InventorySystem } from '../game/inventory.js';
@@ -26,7 +26,7 @@ import { PeerTransport } from '../net/transport.js';
 import { CoopReplication } from '../net/replication.js';
 import { AudioEngine } from '../audio/engine.js';
 import { UIController } from '../ui/hud.js';
-import { installDebugPanel } from '../ui/debug.js';
+import { installDebugPanel } from '../ui/debug.js?v=019';
 
 const START_POS = { x: 0, y: sampleValleyHeight(0, 6.2), z: 6.2 };
 
@@ -748,6 +748,7 @@ async function boot() {
     window.VELMORA_DEBUG = {
       getState: () => ({
         version: CONFIG.version,
+        build: '019',
         physicsBackend: physics.backend,
         mode,
         activeSector,
