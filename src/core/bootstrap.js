@@ -724,6 +724,23 @@ async function boot() {
       }
     });
 
+    // Scene complexity inventory, not a GPU draw capture.
+    let meshReportTime=-Infinity, meshReport=[];
+    function inspectMeshes(){
+      const now=performance.now();
+      if(now-meshReportTime<2000)return meshReport;
+      meshReportTime=now;
+      const rows=[];
+      scene.traverseVisible(o=>{
+        if(!o.isMesh || !o.geometry)return;
+        const g=o.geometry;
+        const count=g.index?.count ?? g.attributes.position?.count ?? 0;
+        const instances=o.isInstancedMesh?o.count:1;
+        rows.push({name:o.name||o.parent?.name||g.type,triangles:Math.floor(count/3)*instances,instances,shadow:o.castShadow});
+      });
+      meshReport=rows.sort((a,b)=>b.triangles-a.triangles).slice(0,15);
+      return meshReport;
+    }
     // Read-only runtime inspection hook for QA verification (never alters gameplay)
     window.VELMORA_DEBUG = {
       getState: () => ({
@@ -740,6 +757,7 @@ async function boot() {
         fpsEstimate: Math.round(1000 / Math.max(0.01,loop.getAvgFrameMs())),
         quality: quality.presetKey,
         adaptiveScale: quality.adaptiveScale,
+        topSceneMeshes: inspectMeshes(),
         timing: {...loop.metrics},
         softwareRenderer: rendererWrap.isSoftwareGl,
         viewport: { width: canvas.width, height: canvas.height, pixelRatio: renderer.getPixelRatio() },
