@@ -97,3 +97,9 @@ assert(grid.positions[0]===-160&&grid.positions[2]===-440&&grid.positions.at(-3)
 const [ia,ib,ic]=grid.indices;const v=i=>grid.positions.slice(i*3,i*3+3);const va=v(ia),vb=v(ib),vc=v(ic);
 assert((vb[2]-va[2])*(vc[0]-va[0])-(vb[0]-va[0])*(vc[2]-va[2])>0,'terrain triangle winding faces upward');
 assert(layout.sectors.every(s=>Number.isFinite(sampleChapterHeight(s.x,s.z))),'sector elevations finite');
+
+const {projectLegacyChapterProgress}=await import('../src/game/mission-graph.js');
+assert(projectLegacyChapterProgress({}).available.join()==='distress','empty legacy progress starts at distress');
+const legacyProjection=projectLegacyChapterProgress({signalFound:true,evacuated:true,chapter1Complete:true});
+assert(legacyProjection.completed.distress==='radio'&&legacyProjection.available.join()==='forest_route','legacy radio progress projects without invented routes');
+assert(legacyProjection.legacyRescueRecorded&&legacyProjection.legacyChapterCompleted&&!legacyProjection.completed.rescue,'legacy completion preserved separately from new route choices');
