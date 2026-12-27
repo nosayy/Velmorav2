@@ -6,3 +6,6 @@ Commit b854bb7fd5cfa9a9c7eb105b64454327d016f011: preserve zero coordinates/yaw, 
 
 ## Jolt initialization gate
 Commit ac5c019b7887165ad4027f1d8c6f950141faa94f: failed Jolt initialization now throws to existing bootstrap error UI rather than entering fallback gameplay. Reload is the retry path. Legacy fallback code remains unreachable through normal initialization; removal and runtime tests pending. No changes to successful Jolt initialization, traversal or animation. Static inspection only.
+
+## Traversal partial stabilization
+Headroom checks now sample center plus eight perimeter rays; crouched jump requires successful standing capsule change. This is not a full capsule sweep. Runtime regression, slope tests, ledge/mantle sweep and animation verification remain pending.
