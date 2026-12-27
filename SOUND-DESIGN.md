@@ -1,0 +1,2 @@
+# Sound design
+Layer wind, water, wildlife, footsteps by surface, cloth, equipment, cave reverb and environmental mechanisms. Music follows exploration, discovery, tension and recovery; original or licensed tracks only. Spatial audio for hazards and clues, volume controls for music/effects/dialogue, subtitles for essential cues. Avoid repetitive synthetic arcade beeps. Browser audio starts after user gesture; handle suspend/resume. Record source and license for every audio asset.
