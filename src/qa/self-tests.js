@@ -1,3 +1,5 @@
+import { hasHeadroomClearance, findValidatedLedge, sweepCameraDistance } from '../physics/queries.js';
+import { TraversalSystem } from '../player/traversal.js';
 import { TestDriver } from './test-driver.js';
 import { SaveStore } from '../save/store.js?v=025qa14';
 import { ProtocolValidator } from '../net/protocol.js?v=025qa14';
@@ -33,5 +35,10 @@ export function runSelfTests(){
   test('event unsubscribe',()=>{const e=new EventBus();let n=0;const off=e.on('test',()=>n++);off();e.emit('test');assert(n===0);});
   test('driver deterministic sequence',()=>{const d=new TestDriver();const samples=Array.from({length:7},()=>d.sample(1));assert(samples[0].moveY===0&&samples[1].moveY===1&&samples[4].moveX===1&&d.done);});
   test('driver reset and idle after finish',()=>{const d=new TestDriver();for(let i=0;i<7;i++)d.sample(1);assert(d.sample(1).done);d.reset();assert(!d.sample(1).done);});
+  test('headroom clear nine probes',()=>{let n=0;assert(hasHeadroomClearance({castRay(){n++;return {hit:false};}},{x:0,y:0,z:0}));assert(n===9);});
+  test('headroom perimeter obstruction',()=>{let n=0;assert(!hasHeadroomClearance({castRay(){return {hit:++n===5};}},{x:0,y:0,z:0}));});
+  test('low passage prevents standing',()=>{const t=new TraversalSystem({castRay:()=>({hit:false})},events);t.registerLowPassage({minX:-1,maxX:1,minY:0,maxY:2,minZ:-1,maxZ:1});assert(!t.canStand({x:0,y:0,z:0}));assert(t.canStand({x:2,y:0,z:0}));});
+  test('ledge rejects obstructed landing',()=>{const b={active:true,isLedge:true,minX:-2,maxX:2,minZ:0.5,maxZ:3,maxY:1.6};const p={x:0,y:0,z:0};assert(findValidatedLedge({staticBoxes:[b],castRay:()=>({hit:false})},p,0,1));assert(!findValidatedLedge({staticBoxes:[b],castRay:()=>({hit:true})},p,0,1));});
+  test('camera retracts on obstruction',()=>assert(sweepCameraDistance({castRay:()=>({hit:true,distance:0.5})},{x:0,y:0,z:0},0,0,1,4)<0.5));
   return {total:results.length,passed:results.filter(x=>x.passed).length,results};
 }
