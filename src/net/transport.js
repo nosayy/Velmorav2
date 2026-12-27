@@ -1,5 +1,5 @@
 import { CONFIG } from '../core/config.js';
-import { ProtocolValidator } from './protocol.js';
+import { ProtocolValidator } from './protocol.js?v=025qa14';
 
 function randomCode() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
