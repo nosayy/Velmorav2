@@ -2,9 +2,14 @@
 
 **Aktualizácia 27. 12. 2026.** Platí pre nosayy/Velmorav2. Začni dokumentmi AGENTS.md, AUDIT.md a posledným záznamom v DEVELOPMENT-STATUS.md. Táto mapa určuje poradie práce, [plán kapitoly](CHAPTER-01.md) opisuje hrateľnosť a TESTING.md obsahuje overenie. Nové detaily deja sú pracovné návrhy. Stav „overené“ vždy platí iba pre uvedené prostredie.
 
+## Aktuálne poradie vývoja
+[IMPLEMENTATION-PLAN.md](IMPLEMENTATION-PLAN.md) nahrádza nižšie uvedené historické poradie siedmich blokov. [CHAPTER-01-REDESIGN.md](CHAPTER-01-REDESIGN.md) je pracovný návrh jednej mapy s ôsmimi lokalitami a cieľom 45 minút; celá kampaň má 8–12 hodín. Pred implementáciou dokonči Gate 0, audit a východiskové testy. Nové rozmery a časy nie sú overené hraním.
+
 ## Čo už vieme
 
 Build 042 na hlavnej vetve (6291b65) má hrateľný začiatok a koniec. Prešlo 42 izolovaných testov a dve riadené trasy v Chromiu s fyzikou Jolt. Hráč sa v pôvodnom teréne 96 × 152 m presunie zo z = 6,2 k východu pri z = −106,6. Štyri mechanizmy sa ovládajú v samostatných paneloch. Štrnásť stavov úloh ešte nehovorí, koľko má hráč skutočných rozhodnutí. Zosuv je environmentálne riziko. V 042 chýbajú nepriateľské postavy, súboj, zmysluplný úkryt pred hliadkou aj odlákanie pozornosti.
+
+Historické poradie z buildu 042 (ponechané ako záznam, nie aktuálny postup):
 
 | Poradie | Hrateľný výsledok | Dôkaz potrebný na ďalší krok |
 |---|---|---|
