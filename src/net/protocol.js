@@ -1,4 +1,8 @@
 import { CONFIG } from '../core/config.js';
+import { CHAPTER_ONE_LAYOUT } from '../world/chapter-layout.js';
+
+// Keep legacy coordinates valid while supporting the proposed chapter blockout.
+const bounds = CHAPTER_ONE_LAYOUT.bounds;
 
 const ALLOWED_TYPES = new Set(['state', 'event', 'snapshot', 'ping', 'pong']);
 
@@ -49,9 +53,9 @@ export class ProtocolValidator {
         type: 'state',
         seq,
         p: {
-          x: clampNum(p.x, -80, 80, 0),
+          x: clampNum(p.x, bounds.minX, bounds.maxX, 0),
           y: clampNum(p.y, -40, 60, 0),
-          z: clampNum(p.z, -160, 50, 0),
+          z: clampNum(p.z, bounds.minZ, Math.max(50,bounds.maxZ), 0),
           yaw: clampNum(p.yaw, -Math.PI * 4, Math.PI * 4, 0),
           speed: clampNum(p.speed, 0, 12, 0),
           crouch: !!p.crouch,
