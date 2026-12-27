@@ -77,3 +77,6 @@ Sector visibility hysteresis retains active groups for 8m beyond existing 42m ac
 
 ## BUILD 035
 Adaptive resolution recovery requires five consecutive fast samples (approximately 10 simulation seconds at existing 2 s cadence), threshold 16.9 ms to allow recovery at 60 Hz. Downscale unchanged. Debug counts adaptive changes. This targets resize oscillation only; long stall root cause and actual improvement unverified.
+
+## BUILD 036
+BUILD 035 CI run 52117068774 succeeded. Added three isolated tests for adaptive recovery, invalid timing and sector hysteresis. Compact report includes adaptive changes, streaming, contact transitions, measured/physics speed and CPU timing. Device benchmark pending: repeat Extreme camp-to-bridge route for at least 60 seconds; export full JSON. No runtime or deployment acceptance claimed.
