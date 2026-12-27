@@ -34,3 +34,6 @@ Next coherent delivery: integrate a playable camp–forest–flood-station greyb
 
 ## 045 checkpoint
 Partial blocks 03/04/07/08 integrated in the opt-in A–D path. Independent technician and two guarded sawmill routes now run in the same Jolt terrain and persist through the existing preview save. See DEVELOPMENT-STATUS.md and TESTING.md. Do not mark the chapter or combat complete. Remaining dependencies include robust navigation, optional defense, reusable rope, physical water and ladder mechanics, art, co-op and release/device acceptance.
+
+## 046 checkpoint
+Blocks 08/09 progressed: static authored obstacle detour, last-known position and limited pursuit, optional telegraphed deflection/retreat, damage and checkpoint recovery verified in Jolt and both browser routes. Added safe approach persistence and two localized quarry evidence variants. Partial defense, no final dodge/animation/weapon system or co-op. Next dependency: block 06 reusable rope with safe attach, motion/clearance and release, then block 10 ridge/quarry (E), not chapter 2. No final release gate closed.

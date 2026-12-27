@@ -1,7 +1,7 @@
 import {firAssets} from './firs.js';
 import * as THREE from 'three';
-import {FIRST_SLICE_ANCHORS} from './chapter-layout.js?v=045';
-import {sampleChapterHeight} from './terrain.js?v=045';
+import {FIRST_SLICE_ANCHORS} from './chapter-layout.js?v=046';
+import {sampleChapterHeight} from './terrain.js?v=046';
 
 export function buildFirstSlice(scene,physics,traversal){
   const group=new THREE.Group();group.name='ch01_first_slice';scene.add(group);
@@ -141,7 +141,7 @@ export function registerFirstSliceInteractions(resolver,progress,{getPlayerPosit
     return resolver.register({id:anchor.id,pos,radius:2.5,labelKey:'slice.'+anchor.id,priority:2,
       isAvailable:available,
       onInteract:()=>{
-        if(available()&&progress.interact(anchor.id,getPlayerPosition(),{lineOfSight:true}))onProgress();
+        if(available()&&progress.interact(anchor.id,getPlayerPosition(),{lineOfSight:true}))onProgress(anchor);
       }
     });
   });

@@ -110,6 +110,7 @@ async function chapter(browser,avatar) {
     const ids=[npc,...world.encounter.guards.map(g=>g.actor)].map(a=>a.body.GetInnerBodyID().GetIndexAndSequenceNumber());
     if(new Set(ids).size!==3)throw Error('NPCs share bodies');
     walk(20,-125);walk(20,-142);walk(-6,-158);walk(-43,-174);
+    if(!world.progress.millApproach)throw Error('Missing safe approach checkpoint');
     // Both routes are traversed without position overrides.
     if(avatar==='mara'){
       walk(-33,-180);walk(-33,-186.5);use('mill_noise');
@@ -131,10 +132,12 @@ async function chapter(browser,avatar) {
   await page.waitForFunction(()=>window.runQA);
   await page.evaluate(()=>document.querySelector('#btn-continue').click());
   assert.equal(await page.evaluate(()=>runQA.world.progress.graph.completed.get('rescue')),'safe_bank');
+  assert.equal(await page.evaluate(()=>runQA.world.progress.millApproach),true);
   assert.equal(await page.evaluate(()=>runQA.world.progress.graph.completed.get('sawmill_evidence')),avatar==='mara'?'exterior_cache':'office');
   assert.equal(await page.evaluate(()=>localStorage.getItem('velmora_campaign_save_v1')),'legacy-sentinel');
   console.log(avatar,await page.evaluate(require('./traversal-checks.cjs')));
   console.log(avatar,await page.evaluate(require('./npc-checks.cjs')));
+  console.log(avatar,await page.evaluate(require('./defense-checks.cjs')));
   assert.deepEqual(errors,[]);
   await page.close();
 }

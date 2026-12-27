@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {sampleChapterHeight as height} from './terrain.js?v=045';
+import {sampleChapterHeight as height} from './terrain.js?v=046';
 
 export const MILL_ENTRY={x:-43,z:-174};
 export const MILL_CACHE={x:-68,z:-192};
@@ -12,13 +12,13 @@ export const MILL_PATROLS=[
 
 export function buildSawmill(scene,physics){
   const group=new THREE.Group();group.name='ch01_sawmill';scene.add(group);
-  const materials=new Map();
+  const materials=new Map(),obstacles=[];
   function box(id,x,z,w,h,d,color,offset=0,solid=true){
     if(!materials.has(color))materials.set(color,new THREE.MeshStandardMaterial({color,roughness:.92}));
     const y=height(x,z)+offset+h/2;
     const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),materials.get(color));
     mesh.name='mill_'+id;mesh.position.set(x,y,z);mesh.receiveShadow=true;group.add(mesh);
-    if(solid)physics.addStaticBox({id:mesh.name,cx:x,cy:y,cz:z,hx:w/2,hy:h/2,hz:d/2});
+    if(solid){physics.addStaticBox({id:mesh.name,cx:x,cy:y,cz:z,hx:w/2,hy:h/2,hz:d/2});if(offset<1.8)obstacles.push({x,z,w,d});}
     return mesh;
   }
   // Walkable office, entrance on south, windowed front and separate open-sided mill.
@@ -63,9 +63,10 @@ export function buildSawmill(scene,physics){
       const leg=new THREE.Mesh(new THREE.BoxGeometry(.18,.65,.2),bodyMat);
       leg.position.set(x,.35,0);root.add(leg);return leg;
     });
+    const arms=[-.34,.34].map(x=>{const arm=new THREE.Mesh(new THREE.BoxGeometry(.17,.55,.18),bodyMat);arm.position.set(x,1.02,0);root.add(arm);return arm;});
     const signal=new THREE.Mesh(new THREE.SphereGeometry(.09,8,6),new THREE.MeshBasicMaterial({color:0x9cbbb0}));
     signal.position.y=1.93;root.add(signal);group.add(root);
-    return {root,legs,signal};
+    return {root,legs,arms,signal};
   }
-  return {group,guards:MILL_PATROLS.map((_,i)=>guardVisual('mill_guard_'+i))};
+  return {group,obstacles,guards:MILL_PATROLS.map((_,i)=>guardVisual('mill_guard_'+i))};
 }

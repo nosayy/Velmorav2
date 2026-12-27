@@ -144,3 +144,24 @@ mind.reset();for(let i=0;i<10;i++)mind.update(.1,{...seen,distance:10,crouched:t
 assert(mind.state==='patrol','stealth reduces detection radius');
 assert(slice.interact('mill_cache',{x:-68,z:-192},{lineOfSight:true}),'sawmill evidence available after forest route');
 assert(store.saveFirstSlice(slice)&&store.loadFirstSlice()?.graph.completed.get('sawmill_evidence')==='exterior_cache','sawmill save round trip');
+
+const {MillNavigation}=await import('../src/game/mill-navigation.js');
+const {GuardDefense,GUARD_ATTACK}=await import('../src/game/guard-defense.js');
+const nav=new MillNavigation([{x:0,z:0,w:4,d:2}]);
+const a46={x:-4,z:0},b46={x:4,z:0},route46=nav.route(a46,b46);
+assert(route46.length>=3&&route46.at(-1)===b46,'patrol plans around solid cover');
+assert(route46.every((p,i)=>nav.clear(i?route46[i-1]:a46,p)),'every patrol segment clears inflated cover');
+assert(nav.free(nav.project({x:0,z:0})),'noise inside equipment projects outside');
+assert(nav.route(a46,{x:-4,z:4}).length===1,'direct patrol motion remains direct');
+let defense46=new GuardDefense();
+assert(!defense46.update(1/60,true)&&defense46.phase==='windup','attack starts with telegraph not damage');
+assert(defense46.defend(true)&&!defense46.defend(true)&&!defense46.update(1,true),'deflect interrupts windup once');
+defense46.reset();defense46.update(.01,true);
+assert(!defense46.update(GUARD_ATTACK.windup,false)&&defense46.phase==='recovery','retreat or occlusion cancels impact');
+defense46.reset();defense46.update(.01,true);
+assert(defense46.update(GUARD_ATTACK.windup,true)&&!defense46.update(.1,true),'valid attack hits once then recovers');
+assert(!new FirstSliceProgress().markMillApproach({x:-43,y:1,z:-174}),'approach checkpoint requires rescue');
+assert(!slice.markMillApproach({x:0,y:0,z:0}),'approach checkpoint requires actual location');
+assert(slice.markMillApproach({x:-43,y:1,z:-174})&&!slice.markMillApproach({x:-43,y:1,z:-174}),'safe approach checkpoint marked once');
+assert(store.saveFirstSlice(slice)&&store.loadFirstSlice()?.millApproach===true,'safe approach checkpoint persists');
+assert(!new FirstSliceProgress().restore({revision:0,missions:{},waterLevel:1,millApproach:true}),'invalid early checkpoint rejected');

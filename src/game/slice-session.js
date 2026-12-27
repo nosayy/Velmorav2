@@ -1,11 +1,11 @@
-import {buildSawmill,MILL_DISTRACTION} from '../world/sawmill.js';
-import {createSawmillEncounter} from './sawmill-encounter.js';
+import {buildSawmill,MILL_DISTRACTION} from '../world/sawmill.js?v=046';
+import {createSawmillEncounter} from './sawmill-encounter.js?v=046';
 import {NpcWorld} from '../physics/npc-world.js';
-import {FirstSliceProgress,atAnchorHeight} from './first-slice-progress.js?v=045';
-import {createChapterTerrain} from '../world/terrain-mesh.js?v=045';
-import {sampleChapterHeight} from '../world/terrain.js?v=045';
-import {buildFirstSlice,registerFirstSliceInteractions} from '../world/first-slice.js?v=045';
-import {FIRST_SLICE_ANCHORS} from '../world/chapter-layout.js?v=045';
+import {FirstSliceProgress,atAnchorHeight} from './first-slice-progress.js?v=046';
+import {createChapterTerrain} from '../world/terrain-mesh.js?v=046';
+import {sampleChapterHeight} from '../world/terrain.js?v=046';
+import {buildFirstSlice,registerFirstSliceInteractions} from '../world/first-slice.js?v=046';
+import {FIRST_SLICE_ANCHORS} from '../world/chapter-layout.js?v=046';
 
 export function createSliceSession({scene,physics,traversal,interactions,loc,audio,player,camera,ui,checkpoint,save}){
   createChapterTerrain(scene,physics);
@@ -35,10 +35,11 @@ export function createSliceSession({scene,physics,traversal,interactions,loc,aud
     const done=progress.graph.completed;
     const cp=checkpoint();
     cp.activeId=done.has('assist')&&!done.has('rescue')?'platform':
-      done.has('sawmill_evidence')&&done.has('rescue')?'mill':done.has('station_access')?'station':done.get('forest_route')||'camp';
+      (progress.millApproach||done.has('sawmill_evidence')&&done.has('rescue'))?'mill':done.has('station_access')?'station':done.get('forest_route')||'camp';
     cp.visited.add(cp.activeId);
     model.syncProgress(progress);
   }
+  function evidenceText(){const route=progress.graph.completed.get('sawmill_evidence');return route?loc.t('slice.evidence_'+route):'';}
   function guide(){
     const p=player().pos;
     const available=progress.graph.available();
@@ -46,6 +47,7 @@ export function createSliceSession({scene,physics,traversal,interactions,loc,aud
     const nearMill=p.z<-176;
     // Maintain rescue guidance until delivered, while permitting the forest shortcut.
     const targets=all.filter(a=>nearMill?a.sector==='ch01_sawmill':a.sector!=='ch01_sawmill'||progress.graph.completed.has('rescue'));
+    if(nearMill&&encounter?.guards.some(g=>encounter.canDefend(g,player())))return loc.t('slice.defend_hint');
     if(nearMill&&encounter?.threatened(p))return loc.t('slice.guard_alert');
     if(nearMill&&!targets.length&&!progress.graph.completed.has('rescue'))return loc.t('slice.return_station');
     if(!targets.length)return loc.t('slice.done');
@@ -69,16 +71,24 @@ export function createSliceSession({scene,physics,traversal,interactions,loc,aud
       const distance=Math.hypot(dx,dy,dz);
       return distance<2.6&&(distance<.05||!physics.castRay(p.x,p.y+1.42,p.z,dx,dy,dz,distance-.04).hit);
     },
-    onProgress(){
+    onProgress(anchor){
       refresh();
       ui().updateObjective(guide());
-      if(save())ui().showToast(loc.t('hud.checkpoint'));
+      const clue=anchor.mission==='sawmill_evidence'?evidenceText():'';
+      if(save())ui().showToast(clue||loc.t('hud.checkpoint'),clue?5:2.8);
     }
   });
   const machine={x:MILL_DISTRACTION.x,z:MILL_DISTRACTION.z,y:sampleChapterHeight(MILL_DISTRACTION.x,MILL_DISTRACTION.z)+1.4};
   interactions.register({id:'mill_noise',pos:machine,radius:2.6,priority:1,labelKey:'slice.mill_noise',
     isAvailable:()=>!!encounter&&!encounter.noisy&&player().grounded&&!player().downed&&Math.hypot(player().pos.x-machine.x,player().pos.z-machine.z)<2.5,
     onInteract(){encounter.disturb();audio.playGenerator();ui().showToast(loc.t('slice.noise_active'));}});
+  // Only an imminent, reachable attack can replace slot A; slot B stays jump.
+  for(let i=0;i<mill.guards.length;i++){
+    const point={x:0,y:0,z:0};
+    interactions.register({id:'mill_defend_'+i,pos:point,radius:2.6,priority:20,labelKey:'slice.defend',
+      isAvailable(){const g=encounter?.guards[i];if(!g||!encounter.canDefend(g,player()))return false;Object.assign(point,g.actor.pos);return true;},
+      onInteract(){if(encounter.defend(encounter.guards[i],player()))ui().showToast(loc.t('slice.defended'));}});
+  }
   model.syncProgress(progress);
   return {
     progress,checkpoints,state:{},guide,resetEscort,
@@ -92,7 +102,7 @@ export function createSliceSession({scene,physics,traversal,interactions,loc,aud
       camera().snapBehind(player().pos,0);
       ui().updateObjective(guide());
     },
-    journal(){document.getElementById('trail').textContent=loc.t('slice.note');},
+    journal(){document.getElementById('trail').textContent=[loc.t('slice.note'),evidenceText()].filter(Boolean).join(' · ');},
     fixed(dt){
       const p=player().pos,done=progress.graph.completed;
       const water=progress.waterLevel;
@@ -110,7 +120,15 @@ export function createSliceSession({scene,physics,traversal,interactions,loc,aud
       if(water!==progress.waterLevel)model.syncProgress(progress);
       if(water>0&&progress.waterLevel===0)save();
       elapsed+=dt;
-      if(elapsed>=.2){elapsed=0;ui().updateObjective(guide());}
+      if(elapsed>=.2){
+        elapsed=0;
+        if(player().grounded&&!player().downed&&progress.markMillApproach(p)){
+          refresh();
+          if(save())ui().showToast(loc.t('hud.checkpoint'));
+          else{progress.millApproach=false;refresh();}
+        }
+        ui().updateObjective(guide());
+      }
     },
     update(dt,time,p){return p.z<-166?'ch01_sawmill':p.z<-105?'ch01_flood_station':p.z<-20?'ch01_storm_forest':'ch01_camp';}
   };

@@ -1,14 +1,14 @@
 import {MissionGraph,CHAPTER_ONE_MISSIONS} from './mission-graph.js';
-import {FIRST_SLICE_ANCHORS} from '../world/chapter-layout.js?v=045';
+import {FIRST_SLICE_ANCHORS} from '../world/chapter-layout.js?v=046';
 
-import {sampleChapterHeight} from '../world/terrain.js?v=045';
+import {sampleChapterHeight} from '../world/terrain.js?v=046';
 
 export function atAnchorHeight(a,p){
   return !a.height||(Number.isFinite(p.y)&&Math.abs(p.y-sampleChapterHeight(a.x,a.z)-a.height)<=.15);
 }
 
 export class FirstSliceProgress {
-  constructor(){this.graph=new MissionGraph(CHAPTER_ONE_MISSIONS);this.waterLevel=1;this.revision=0;}
+  constructor(){this.graph=new MissionGraph(CHAPTER_ONE_MISSIONS);this.waterLevel=1;this.revision=0;this.millApproach=false;}
   interact(id,position,{lineOfSight=false,expectedRevision=this.revision}={}){
     const a=FIRST_SLICE_ANCHORS.find(x=>x.id===id);
     if(!a||!position||![position.x,position.z].every(Number.isFinite)||!lineOfSight||expectedRevision!==this.revision)return false;
@@ -16,6 +16,11 @@ export class FirstSliceProgress {
     if(a.mission==='assist'&&this.waterLevel>.25)return false;
     if(!this.graph.complete(a.mission,a.solution))return false;
     this.revision++;return true;
+  }
+  markMillApproach(p){
+    if(this.millApproach||!this.graph.completed.has('rescue')||!p||![p.x,p.y,p.z].every(Number.isFinite))return false;
+    if(Math.hypot(p.x+43,p.z+174)>2.5||Math.abs(p.y-sampleChapterHeight(p.x,p.z))>.6)return false;
+    this.millApproach=true;return true;
   }
   update(dt){
     if(!Number.isFinite(dt)||dt<=0)return;
@@ -32,7 +37,9 @@ export class FirstSliceProgress {
     if(!Number.isFinite(snapshot.waterLevel)||snapshot.waterLevel<0||snapshot.waterLevel>1)return false;
     if(!candidate.completed.has('station_access')&&snapshot.waterLevel!==1)return false;
     if(candidate.completed.has('assist')&&snapshot.waterLevel>.25)return false;
+    if(snapshot.millApproach!==undefined&&(typeof snapshot.millApproach!=='boolean'||snapshot.millApproach&&!candidate.completed.has('rescue')))return false;
+    this.millApproach=snapshot.millApproach===true;
     this.graph=candidate;this.revision=snapshot.revision;this.waterLevel=snapshot.waterLevel;return true;
   }
-  snapshot(){return {revision:this.revision,missions:this.graph.serialize(),waterLevel:this.waterLevel};}
+  snapshot(){return {revision:this.revision,missions:this.graph.serialize(),waterLevel:this.waterLevel,...(this.millApproach?{millApproach:true}:{})};}
 }
