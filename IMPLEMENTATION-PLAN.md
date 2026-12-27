@@ -1,0 +1,26 @@
+# Implementation plan — Chapter 01
+2026-12-27. Chapter 01 alone targets 45 minutes; eight chapters target 8–12 hours overall (working schedule 540 minutes). Eight locations in CHAPTER-01-REDESIGN.md are sectors of one chapter, not eight chapters. Dimensions and timings are proposals, not measured results.
+## Gate 0 — baseline
+Read AGENTS, audit records, GDD, roadmap and redesign. Finish outstanding source/asset review, verify licenses, run existing unit and browser tests and record baseline commit/results. Resolve blocking defects before expansion. Preserve protagonist rig/animation work. No new gameplay until design reconciled with existing docs.
+## Ordered implementation blocks
+| Block | Deliverable | Acceptance / dependency |
+|---|---|---|
+| 01 | Stable world IDs, mission graph, sector definitions, coordinate bounds | Existing chapter still playable; alternative prerequisites and invalid transitions tested |
+| 02 | Versioned save/checkpoint migration and host snapshot schemas | Old save recovery, branching checkpoints, bounded payloads, duplicate rejection; depends 01 |
+| 03 | Jolt swept traversal, camera clearance, independent NPC body support | 30/60/120 render-rate tests, ten repeats per obstacle, no wall penetration; depends 01 |
+| 04 | Eight-sector greybox, proposed 320x480m bounds, portals, elevation, route graph | Walk all mandatory and alternate routes, seam/collision checks, no empty padding; depends 01–03 |
+| 05 | Context input state machine, cancellation, hold semantics, map discovery | One joystick, camera drag, two slots, manual jump/stealth retained; touch/keyboard/gamepad tests |
+| 06 | Reusable rope anchors, climb/descent and equipment interactions | Safe attach/detach, blocked path recovery, solo/co-op ownership; depends 03–05 |
+| 07 | Flood station physical flow and visible rescue NPC | Two solutions, safe evacuation, reset, no unavoidable drowning; depends 06 |
+| 08 | Sawmill patrol navigation, sight/noise, cover, distraction | Independent NPC instances, bounded pursuit, last-known position, bypass; depends 03–05 |
+| 09 | Optional defense and combat | Telegraph, dodge, obstruction/range recheck, retreat, checkpoint recovery; depends 08 |
+| 10 | Ridge/quarry routes and bridge weight/brake/rope mechanics | Physical state and collision agree; solo anchor alternative; depends 06 |
+| 11 | Rockfall, shelter, underground water channels, narrative evidence | Readable warnings, optional recorder effect, safe reset and player-controlled exit |
+| 12 | Sector lifecycle, art, licensed assets, spatial sound and indoor weather | Profile each sector; no visual/collision mismatch or resource growth on repeated traversal |
+| 13 | End-to-end co-op and save integration | Real two-device connection, reconnect, authority, no duplicate rewards, solo save isolation |
+| 14 | Final chapter acceptance | Both protagonists, all routes, real Android performance and blind first-time playtests |
+## Cross-cutting requirements
+Every block: inspect current code and relevant research; write tests before or alongside changes; run existing regressions; record actual results, known defects and commit; no unverified completion claims. Maintain static GitHub Pages runtime, pinned CDN dependencies, no mandatory backend. Use Jolt only. Do not modify protagonist rig/animation without explicit approval.
+Performance: profile from block 04 onward, not only block 12. Target stable 60 FPS on POCO X7 Pro at suitable quality; 16.67 ms frame budget, track p95/p99, GPU timing if available, draws, triangles, memory and thermal behavior. Earlier suggested 150–220 draws and 250–400k visible triangles are provisional High targets, not hard guarantees. Sector unload must release owned resources without disposing shared assets. Distant AI lower-frequency updates, physics fixed 60 Hz. No paid assets or services without approval.
+## Release gates
+Unit tests and deterministic browser tests are necessary but not sufficient. Run normal real-time browser sessions, real touch device, actual WebRTC across devices, save/reload and alternate routes. Blind human tests measure active play, confusion, deaths and optional exploration. Proposed 35–55 min median main-route band, target 45; adjust meaningful content rather than timers or movement speed. No chapter 2 implementation before chapter 1 acceptance. Outstanding baseline audit/runtime/asset verification explicitly open.
