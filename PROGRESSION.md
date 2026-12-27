@@ -1,0 +1,2 @@
+# Progression
+Start with basic traversal and field kit; unlock rope equipment, climbing tools, lighting and repair tools through narrative discoveries. Skills improve efficiency and options rather than gating basic movement. Inventory has clear categories, inspectable clues and meaningful resource limits; avoid grind and arbitrary rarity inflation. Checkpoints save objective flags, equipment, inventory, discoveries and world changes. Optional hardcore and New Game+ are later features. No monetization decision approved.
