@@ -93,6 +93,10 @@ export class SaveStore {
 
     try {
       const raw=JSON.stringify(doc);
+      const previous=this.backend.getItem(CONFIG.saveStorageKey);
+      if(previous && !safeJsonParse(previous).ok) {
+        this.backend.setItem(CONFIG.saveStorageKey+'.corrupt-backup',previous);
+      }
       this.backend.setItem(CONFIG.saveStorageKey,raw);
       this.qa.writes++;this.qa.lastWrite={ok:true,at:Date.now(),readbackMatches:this.backend.getItem(CONFIG.saveStorageKey)===raw};
       return true;
@@ -110,7 +114,7 @@ export class SaveStore {
       const parsed = safeJsonParse(raw);
       if (!parsed.ok || !parsed.value || typeof parsed.value !== 'object') {
         console.warn('[SaveStore] Corrupt campaign save detected — recovering safely.');
-        this.backend.removeItem(CONFIG.saveStorageKey);
+        // Preserve the original until a replacement is explicitly saved.
         return null;
       }
       const d = parsed.value;
