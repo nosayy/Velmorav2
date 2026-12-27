@@ -1,3 +1,4 @@
+import { runSelfTests } from '../qa/self-tests.js?v=025qa13';
 import * as THREE from 'three';
 import { CONFIG } from './config.js';
 import { EventBus } from './events.js?v=025qa';
@@ -26,7 +27,7 @@ import { PeerTransport } from '../net/transport.js?v=025qa11';
 import { CoopReplication } from '../net/replication.js';
 import { AudioEngine } from '../audio/engine.js';
 import { UIController } from '../ui/hud.js';
-import { installDebugPanel } from '../ui/debug.js?v=025qa12';
+import { installDebugPanel } from '../ui/debug.js?v=025qa13';
 
 const START_POS = { x: 0, y: sampleValleyHeight(0, 6.2), z: 6.2 };
 
@@ -790,11 +791,13 @@ async function boot() {
       };
       return {checks,warnings,visited:[...checkpoints.visited],activeCheckpoint:checkpoints.getActive()?.id||null,sequenceGaps:['campLogRead','riverCrossed','gorgeReached','bridgeLowered','shelterReached'].filter((k,i,a)=>!q[k]&&a.slice(i+1).some(next=>q[next])),counterweight:{collected:!!w.counterweightCollected,loaded:!!w.counterweightLoaded,inInventory:inventory.hasItem('counterweight')}};
     }
+    const selfTestResults=runSelfTests();
     window.VELMORA_DEBUG = {
       getState: () => ({
         gameplayQA:{
           actions:actionQA,
           movement:movementQA,
+          selfTests:selfTestResults,
           flightRecorder:{sampleHz:10,capacity:600,samples:flightSnapshot()},
           campaign:inspectCampaignQA(),
           velocity:{x:player.vel.x,y:player.vel.y,z:player.vel.z},
@@ -817,7 +820,7 @@ async function boot() {
           checks:{finitePosition:[player.pos.x,player.pos.y,player.pos.z].every(Number.isFinite),healthInRange:Number.isFinite(player.health)&&player.health>=0&&player.health<=100,joltActive:physics.backend==='jolt',bridgeFlagMatches:quests.flags.bridgeLowered===!!world.state.bridgeLowered,chapterPrerequisites:!quests.flags.chapter1Complete||quests.flags.shelterReached}
         },
         version: CONFIG.version,
-        build: '025-QA12',
+        build: '025-QA13',
         physicsBackend: physics.backend,
         qaOverlayEnabled:!!qaOverlay?.visible,
         physicsQA:{character:physics.characterQA||physics.qaCharacter||null,rayCount:physics.qaRayCount||0,recentRays:physics.qaRays||[],standingHeight:CONFIG.player.standingHeight,crouchHeight:CONFIG.player.crouchHeight,stepHeight:CONFIG.player.stepHeight},
