@@ -41,7 +41,7 @@ export function setupLighting(scene, renderer, assetManager, qualityManager) {
   // Apply verified Poly Haven CC0 HDRI via PMREMGenerator for authentic PBR reflections
   let pmrem = null;
   let envRT = null;
-  assetManager.loadHDRI('./public/assets/hdri/mountain_sky_1k.hdr')
+  const environmentReady = assetManager.loadHDRI('./public/assets/hdri/mountain_sky_1k.hdr')
     .then((hdrTex) => {
       pmrem = new THREE.PMREMGenerator(renderer);
       pmrem.compileEquirectangularShader();
@@ -54,9 +54,11 @@ export function setupLighting(scene, renderer, assetManager, qualityManager) {
       scene.backgroundBlurriness = 0.08;
       scene.backgroundIntensity = 0.52;
       pmrem.dispose();
+      return 'ready';
     })
     .catch((err) => {
       console.warn('[Lighting] HDRI fallback to solid sky color:', err.message);
+      return 'fallback';
     });
 
   // Grounded atmospheric drizzle / mist particles
@@ -145,6 +147,7 @@ export function setupLighting(scene, renderer, assetManager, qualityManager) {
   });
 
   return {
+    environmentReady,
     sun,
     hemi,
     rim,
@@ -153,7 +156,7 @@ export function setupLighting(scene, renderer, assetManager, qualityManager) {
       // Keep directional shadow frustum centered around active protagonist
       shadowElapsed += dt;
       const moved = !lastShadowFocus || Math.hypot(focusPos.x-lastShadowFocus.x,focusPos.y-lastShadowFocus.y,focusPos.z-lastShadowFocus.z)>0.75;
-      if (!lastShadowFocus || shadowElapsed >= 1/30 || moved) {
+      if (sun.castShadow && (!lastShadowFocus || shadowElapsed >= 1/30 || moved)) {
         sun.position.set(focusPos.x + 34, focusPos.y + 30, focusPos.z + 18);
         sun.target.position.set(focusPos.x, focusPos.y, focusPos.z - 4);
         sun.target.updateMatrixWorld();
