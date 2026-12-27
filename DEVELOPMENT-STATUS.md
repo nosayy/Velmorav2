@@ -21,3 +21,6 @@ Commit 8f30f95c9fa6bc5e1f7b76f4fd5b59d5f9b0deaa: replace two cone meshes per tre
 
 ## Weather iteration
 Commit ac40c3a47ca76b199e8d41a1529c98d40cad1d38: replace rain points with slanted line segments, dynamic buffer and live preset draw counts, preserve weather fog multiplier on quality changes, allow zero rain opacity. Runtime visuals and FPS pending; no deployment verification.
+
+## Camp shelter iteration
+Commit a90f416d838eb656f9a94c8e5d472176f48f01a9: replace pyramid tent with closed A-frame canvas mesh and seams; align collider vertically to sampled terrain. Shelter remains non-enterable with conservative box collision; visual and gameplay tests pending. No new assets.
