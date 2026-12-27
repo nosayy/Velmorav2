@@ -3,8 +3,9 @@ import { CONFIG } from '../core/config.js';
 export function hasHeadroomClearance(physics, pos, standingHeight = CONFIG.player.standingHeight) {
   const startY = pos.y + 0.55;
   const needDist = Math.max(0.4, standingHeight - 0.55);
-  const hit = physics.castRay(pos.x, startY, pos.z, 0, 1, 0, needDist + 0.08);
-  return !hit.hit;
+  const r = CONFIG.player.radius * 0.85;
+  const offsets = [[0, 0], ...Array.from({ length: 8 }, (_, i) => [Math.cos(i * Math.PI / 4) * r, Math.sin(i * Math.PI / 4) * r])];
+  return offsets.every(([x, z]) => !physics.castRay(pos.x + x, startY, pos.z + z, 0, 1, 0, needDist + 0.08).hit);
 }
 
 export function findValidatedLedge(physics, pos, forwardX, forwardZ) {
