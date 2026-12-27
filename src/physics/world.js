@@ -149,7 +149,8 @@ export class PhysicsWorld {
       Jolt.EMotionType_Static,
       LAYER_NON_MOVING
     );
-    const bodyId = this.bodyInterface.CreateAndAddBody(bcs, Jolt.EActivation_DontActivate);
+    const created = this.bodyInterface.CreateAndAddBody(bcs, Jolt.EActivation_DontActivate);
+    const bodyId = new Jolt.BodyID(created.GetIndexAndSequenceNumber());
     Jolt.destroy(bcs);
     Jolt.destroy(shapeSettings);
     Jolt.destroy(triList);
