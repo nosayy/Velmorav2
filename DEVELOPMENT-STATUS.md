@@ -7,8 +7,8 @@
 - Zachovať spoločné technické systémy používané katakombovým runtime.
 - Starú kampaň, staré prostredia a staré quest/progression systémy odstrániť po kontrole závislostí.
 
-## Aktuálne zmeny v runtime
-- `index.html` presmeruje na `temple.html?hero=mara`.
+## Hlavné menu — nová implementácia\n- `index.html` teraz vstupuje cez `temple.html?menu=1`; herný runtime zobrazuje Maru v katakombovej scéne ako živé 3D pozadie.\n- Nové menu má samostatné HTML/CSS/JS, podmenu Uložené pozície, Nastavenia a Kredity, responzívne rozloženie a klávesu Escape na návrat.\n- Nastavenia citlivosti kamery, kvality a otrasov sa ukladajú do lokálneho nastavenia; zvolená kvalita sa posiela do runtime.\n- Dve pozície majú oddelený checkpoint kľúč. „Nová hra“ vymaže checkpoint zvolenej pozície; „Pokračovať“ zachová jej stav.\n- Toto je prvá funkčná kostra menu; vizuálna QA v prehliadači a reálne zvukové/prechodové efekty ešte nie sú potvrdené.\n\n## Aktuálne zmeny v runtime
+- `index.html` vstupuje do nového menu cez `temple.html?menu=1`.
 - `temple.html` už nemá prepínače Prales/Vodopád/Klenba/Brána/Katakomby/Sova ani starú prezentačnú navigáciu.
 - `src/temple/main.js` už spúšťa iba herný runtime a nenačítava starú trasu, lesnú vegetáciu, tiesňavu, vodopád ani riečnu hmlu.
 - Odpojené moduly odstránené: `journey.js`, `ravine.js`, `grove.js`, `spring.js`, `haze.js`, `rosettes.js`.
