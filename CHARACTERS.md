@@ -20,6 +20,12 @@ The current expedition rig receives a small 10 mm bind-space outward contour adj
 
 ### Mara · sleeveless redesign and secondary motion · build 062
 - Runtime tailoring changes the upper garment to a sleeveless jade field top with exposed shoulder/upper-arm area and narrow harness-compatible straps. The shader change affects Mara only.
-- The fitted chest contour is increased from 10 mm to 24 mm at runtime. The Blender source contour is increased from 42 mm to 60 mm, with SupportUp/SupportDown morphs widened from 16 mm to 32 mm.
+- The fitted chest contour is increased from 10 mm to 24 mm at runtime. The Blender source contour is increased from 70 mm to 70 mm, with SupportUp/SupportDown morphs widened from 16 mm to 32 mm.
 - The runtime spring now combines Spine2 acceleration, gait phase (walk/jog/sprint/wade/stealth), airborne vertical speed and landing impulse. The spring remains bounded to 32 mm and is integrated in substeps no larger than 1/180 s. No extra bones, physics bodies, collision changes or changes to Adam are introduced.
 - The current committed expedition GLB has not been regenerated in this environment because Blender is unavailable. Runtime changes use the existing exported support morph targets with a higher bounded influence; the Blender source changes take effect on the next asset regeneration. Verify the sleeveless cut and chest silhouette on the Android build before treating the art pass as final.
+
+
+### Mara · full-rib breathing · build 062
+Mara now has a continuous, low-amplitude inhale/exhale cycle (about 3.35 seconds) while idle, moving or aiming. Runtime gently layers the breath across Spine1 and Spine2 and drives BreathIn/BreathOut morph targets when present. The Blender source now authors those two whole-rib-cage shape keys, alongside the fuller adult chest contour. The current GLB must be regenerated for the morph-target portion to become available; bone-based breathing is active in the runtime now.
+
+The archer-pose main-menu presentation (bow raised toward an off-screen threat, breathing loop) is recorded as a later presentation task. It is intentionally not being implemented yet: enemy art and combat presentation are not ready, and the menu should not imply enemies already exist.
