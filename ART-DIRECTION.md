@@ -1,2 +1,16 @@
-# Art direction
-Grounded cinematic realism: muted forest greens, slate rock, warm practical lights, weathered stone and restrained ancient metallic accents. Consistent human scale, believable silhouettes, PBR materials, atmospheric depth, contact shadows and restrained postprocessing. Characters require skeletal animation and original clothing silhouettes. UI minimal, contextual, readable on landscape mobile; no arcade timer or permanent clutter. Reference comparable games for composition and pacing, not copied assets. Review actual gameplay screenshots at each milestone; compare against approved visual goals. Avoid claiming AAA fidelity.
+# Vizuálny smer — Katakomby
+
+## Cieľ
+Filmový, realistický 3D vzhľad starobylého podzemného komplexu. Vizuálny jazyk musí byť jednotný naprieč hlavnou miestnosťou, bránou, vodnou časťou a ďalšími katakombovými priestormi.
+
+## Prostredie
+- Opracovaný a zvetraný kameň, klenby, stĺpy, schody a reliéfy.
+- Tlmená podzemná paleta, teplé plamene a kontrolované akcenty starobylého kovu.
+- Podzemná voda, odrazy, hmla a atmosférická hĺbka s ohľadom na výkon.
+- Čitateľné interaktívne prvky: pečať, ručičky, brána a bezpečné miesta pri vlnách.
+
+## Postavy
+Zachovať súčasné modely a identitu Mary a Adama. Úpravy odevu a animácií robiť bez poškodenia tváre, vlasov, rigu a pohybových klipov.
+
+## Mobil
+Kompozícia, kontrast, UI a efekty musia zostať čitateľné v landscape režime na Android zariadeniach. Každý vizuálny míľnik kontrolovať na skutočnom hernom zábere.
