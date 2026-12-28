@@ -73,7 +73,7 @@ for hero in ('mara','adam'):
     def pouch(x,y,z,w,d,h,col,bone='Spine2'):
         loft(x,y,[(z+h*a,w*b,d*b) for a,b in [(-1,.74),(-.86,.97),(-.52,1),(.67,.99),(.91,.91),(1,.67)]],col,bone)
     hide=(.075,.034,.02);gold=(.62,.31,.08);slate=(.021,.038,.045)
-    main=(.027,.121,.113) if female else (.23,.085,.029)
+    main=(.025,.235,.195) if female else (.23,.085,.029)
     h=1.255 if female else 1.283
     if female:
         # A separate, fitted 3D tank-top shell. It sits just outside the torso
@@ -84,13 +84,13 @@ for hero in ('mara','adam'):
             (1.255,.171,.136),(1.31,.157,.124),(1.345,.132,.103)
         ],main,'Spine2',power=.82,n=24)
         jade_edge=(.012,.067,.061)
-        loft(0,0.0,[(1.055,.134,.108),(1.067,.135,.109)],jade_edge,'Spine2',power=.82,n=24)
+        loft(0,-.042,[(1.045,.141,.121),(1.062,.142,.122)],jade_edge,'Spine2',power=.82,n=32)
         # Two raised shoulder straps give the top a real sleeveless tank profile.
         for side in (-1,1):
-            loft(side*.108,-.004,[
-                (1.305,.016,.018),(1.345,.017,.018),
-                (1.405,.018,.018),(1.465,.019,.018)
-            ],main,'Spine2',power=1,n=12)
+            loft(side*.108,-.046,[
+                (1.295,.018,.021),(1.345,.019,.021),
+                (1.405,.020,.021),(1.465,.021,.021)
+            ],main,'Spine2',power=1,n=16)
     depth=.208 if female else .204
     width=.143 if female else .169
     pouch(0,depth,h,width,.091,.195,main)
