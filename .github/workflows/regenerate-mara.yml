@@ -68,8 +68,13 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Preserve the freshly exported binary, then apply it on top of the
+          # latest main. Never rebase a binary GLB commit over another GLB commit.
+          cp public/assets/models/characters/mara-expedition.glb /tmp/mara-expedition.glb
+          git fetch origin main
+          git reset --hard origin/main
+          cp /tmp/mara-expedition.glb public/assets/models/characters/mara-expedition.glb
           git add public/assets/models/characters/mara-expedition.glb
           if git diff --cached --quiet; then echo "Mara model is unchanged"; exit 0; fi
           git commit -m "art(mara): regenerate expedition model with breathing morphs"
-          git pull --rebase origin main
-          git push
+          git push origin HEAD:main
