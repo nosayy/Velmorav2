@@ -17,7 +17,17 @@ function tailor(m,female){
   m.vertexColors=false;
   m.customProgramCacheKey=()=>female?'wayfinder':'surveyor';
   m.onBeforeCompile=s=>{
-    s.vertexShader='varying vec3 cut;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n cut=position;');
+    const chestFit=female?`
+      // Small bind-space contour refinement for Mara's fitted field jacket.
+      // Keep it on the skinned mesh: it follows the existing rig and adds no bones.
+      float chestFit = exp(-pow((abs(position.x)-0.073)/0.078,2.0)
+                         -pow((position.y-1.272)/0.094,2.0))
+                       *clamp((position.z-0.008)/0.055,0.0,1.0);
+      transformed += objectNormal * (0.010 * chestFit);
+    `:'';
+  s.vertexShader='varying vec3 cut;\n'+s.vertexShader
+    .replace('#include <begin_vertex>','#include <begin_vertex>\n cut=position;')
+    .replace('#include <skinning_vertex>', '#include <skinning_vertex>\n'+chestFit);
     s.fragmentShader='varying vec3 cut;\n'+s.fragmentShader.replace('#include <map_fragment>',`
       #include <map_fragment>
       float x=abs(cut.x),h=cut.y,z=cut.z;
