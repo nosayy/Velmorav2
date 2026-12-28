@@ -1,17 +1,34 @@
-# VELMORA — Game design baseline
+# VELMORA — herný dizajn: Katakomby
 
-**Nová kampaň, rozhodnutie z 28. 12. 2026**. Zabudnutý prales → Zatopené katakomby → Svätyňa súkolia → Komnata pokladu a útek. Vstupný reliéf Brána zatmenia spája slnečný motív so zrkadlami v tretej kapitole. Hráč si ponechá výber protagonistu. Samostatný vizuálny náhľad 058 ešte nemá herný postup. Staré scenáre a pozície expedície zostávajú oddelené.
+**Aktuálny záväzný smer · 29. 12. 2026**
 
-AGENTS.md is mandatory. Original cinematic third-person action adventure, not SOLARIS arcade. Target 8–12h campaign, solo and two-player online co-op, two selectable protagonists, science/mysticism/survival, connected natural locations, occasional combat, balanced survival, environmental puzzles and story. No timer-driven victory or collectible-only progression.
-## Experience
-Explore -> observe environmental clues -> choose route -> traverse or solve meaningful obstacle -> discover narrative consequence -> checkpoint -> continue. Alternate quiet discovery, tension, traversal and recovery. No repetitive filler.
-## First chapter (proposed, not final story canon)
-An expedition reaches an isolated mountain valley after an incident. Opening establishes character motivation and a tangible objective; player explores forest and abandoned expedition site, crosses a damaged route, discovers clues, solves a physically grounded obstacle, survives a hazardous sequence and reaches a new area. Target 45 minutes of meaningful first-time play, measured rather than padded. Include optional exploration and safe checkpoints. End with narrative continuation, not victory/replay screen.
-## Art direction
-Grounded human proportions, weathered materials, irregular terrain, natural silhouettes, restrained UI, coherent scale, lighting and sound. Original licensed assets only. Reference Tomb Raider 2013 for camera, traversal and pacing, not copyrighted content.
-## Progression
-Persistent objectives, inventory, equipment and unlocks. Optional exploration rewards should not block main path. Checkpoints restore coherent world state. No arbitrary collectible gates.
-## Open decisions
-Character names, exact story, chapter count, map size, combat weapons, monetization and final asset selection remain unapproved. Document proposals; do not silently make them canon.
-## Current chapter redesign
-See CHAPTER-01-REDESIGN.md for the proposed eight sectors of one map, and IMPLEMENTATION-PLAN.md for gates. The 45-minute target applies only to chapter 1; the full campaign remains 8–12 hours. Eight campaign chapters and 540-minute working schedule remain planning values. Map dimensions, encounter counts and exact narrative details remain proposals. No artificial duration padding.
+## Základ hry
+VELMORA je 3D dobrodružná hra z pohľadu tretej osoby. Aktuálnym a jediným herným prostredím sú **katakomby**. Hra sa začína v hlavnej katakombovej miestnosti. Staré prostredia a stará kampaň nie sú súčasťou nového smerovania.
+
+## Postavy
+- **Mara Voss** – zachovať existujúci model, tvár, vlasy, výstroj, rig a animácie.
+- **Adam** – zachovať existujúci model, identitu, rig a animácie.
+- Výber postavy a podpora oboch postáv sa majú zachovať tam, kde ich aktuálny katakombový runtime podporuje. Nevykonávať svojvoľný redizajn Adama.
+
+## Katakomby — aktuálny herný obsah
+- Hlavná komnata a kamenná architektúra katakomb.
+- Brána zatmenia a mechanizmus pečate.
+- Dve ručičky / slnečný a mesačný prvok, ktorých nastavenie súvisí s otvorením brány.
+- Podzemná voda a nebezpečné vlny: oranžová vlna vyžaduje prikrčenie, modrá preskočenie.
+- Oko sovy ako existujúci cieľ/artefakt.
+- Kontrolný bod, zdravie, pauza, opakovanie a dotykové ovládanie.
+
+Tento zoznam opisuje existujúci prototyp, nie potvrdenie, že všetky prvky už majú finálne spracovanie.
+
+## Ovládanie a technika
+Zachovať Jolt fyziku, pohyb, kameru, skok, prikrčenie, dotykový joystick a kontextové tlačidlá. Zachovať použiteľné ukladanie a nastavenia po oddelení od starej kampane.
+
+## Rozsah
+Žiadne staré lesné, riečne, táborové, pílové, lomové ani tiesňavové prostredia. Žiadne staré kapitoly, stará trasa, staré questy ani progresia starej expedície.
+
+## Princípy vývoja
+1. Najprv stabilná a plne prístupná katakombová herná slučka.
+2. Zachovať existujúce postavy a mechaniky.
+3. Každú zmenu overiť v prehliadači a na Android zariadení, keď je to možné.
+4. Neoznačovať prototyp za hotový bez reálneho testu.
+5. Nový príbeh a ďalšie miestnosti navrhovať až ako rozšírenie katakombového základu, nie návrat k starej kampani.
