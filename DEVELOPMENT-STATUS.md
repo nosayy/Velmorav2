@@ -290,3 +290,10 @@ Major rendering pass targeting the biggest visual gaps without modifying Jolt co
 - Workflow instructions streamlined in 24e32fb; existing chapter and station browser suites wired into CI in f3c5489; pinned Playwright container in d1a65c7.
 - Run 52274825301 failed with zero jobs returned by jobs endpoint; root cause not established. Pages run 52274823747 succeeded. No new browser gameplay pass or visual acceptance claimed.
 - Next: inspect workflow validation annotations or run the existing suites in a separate available browser environment. Do not repeat speculative runner configuration changes. Gate 0 remains open. Build 057 gameplay unchanged.
+
+
+## 2026-12-28 — Chapter 1 industrial and forest asset integration
+- Imported five 1K CC0 PBR sets (20 JPEG maps) and three glTF kits: modular industrial pipes, wooden crate, tree stump. Import jobs 52276366637, 52276752236 and 52277010639 succeeded.
+- Shared palette loads industrial materials and models on non-low tiers; procedural fallbacks retained. Station platform and sawmill paths use tiled UVs. Station has three decorative pipe joints; camp supply crate has a model fallback; forest has two stump props.
+- Source commits: 418f3165, 21d2024f, d6e91f88, 075aecb4, a793732d, 75c69e1f, 4cc96951, 0321fc23. Fir branch variation: f78880aa.
+- No gameplay or collision changes intended. Browser rendering, placement, GPU memory and device FPS remain unverified. Regression workflow remains failing; no release gate passed by this block.
