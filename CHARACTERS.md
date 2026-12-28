@@ -33,3 +33,9 @@ The archer-pose main-menu presentation (bow raised toward an off-screen threat, 
 
 ### Mara · visual refinement follow-up · build 062
 The player-facing menu now presents **Brána zatmenia** as the single new-campaign entry; the duplicate legacy “Hlavná kampaň” start button was removed. The chapter label identifies Brána zatmenia as the main campaign. Mara's runtime face material receives a restrained warm skin correction while retaining the original face texture and identity. The fitted jade top's V opening is lowered and widened slightly, and the runtime chest contour is increased from 24 mm to 34 mm. This remains a shader-based garment treatment, not a separately modelled tank-top mesh. The Blender GLB has not been regenerated; final garment fit, face appearance and silhouette still require visual review in the browser and on Android. Adam's materials and rig are unchanged.
+
+
+### Mara Voss · fitted jade tank-top and breathing export · 2026-12-29
+- Mara's expedition GLB now includes a distinct skinned mesh node named `Wayfinder • Jade Tank Top`, with a fitted torso shell, hem edge and two shoulder straps. It follows the existing `Bip01 Spine2` rig and adds no bones or physics bodies.
+- The body mesh retains four named morph targets: `SupportUp`, `SupportDown`, `BreathIn`, and `BreathOut`. Runtime resolves targets by name rather than relying on numeric index order. Breathing remains independent of locomotion and aiming state.
+- Export: Blender 4.3.2, workflow run `52405126432`, model commit `c0ebc26a0d95220c8fb1f6b0d8a3bab19ae6b351`. Visual fit/clip review is still required on the live game and Android.
