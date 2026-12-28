@@ -1,15 +1,24 @@
+import {SaveStore} from '../save/store.js';
 const root=document.querySelector('#main-menu');
 if(root){
+ const store=new SaveStore(),settings=store.loadSettings();
  const panels=[...root.querySelectorAll('[data-panel]')];
  const open=name=>{panels.forEach(p=>p.hidden=p.dataset.panel!==name);root.classList.toggle('subview',!!name)};
  root.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>open(b.dataset.open)));
  root.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>open('')));
- const start=()=>{const slot=localStorage.getItem('velmora.active-slot')||'1';location.href='./temple.html?hero=mara&slot='+slot};
+ const activeSlot=()=>localStorage.getItem('velmora.active-slot')||'1';
+ const start=()=>{location.href='./temple.html?hero=mara&slot='+activeSlot()};
  root.querySelectorAll('[data-start]').forEach(b=>b.addEventListener('click',start));
- root.querySelectorAll('[data-slot]').forEach(b=>b.addEventListener('click',()=>{localStorage.setItem('velmora.active-slot',b.dataset.slot);root.querySelectorAll('[data-slot]').forEach(x=>x.classList.toggle('selected',x===b))}));
- const selected=localStorage.getItem('velmora.active-slot')||'1';
- root.querySelectorAll('[data-slot]').forEach(b=>b.classList.toggle('selected',b.dataset.slot===selected));
- let progress=false;try{progress=localStorage.getItem('velmora.eclipse.1.mara')==='open'}catch{}
- const cont=document.querySelector('#menu-continue');if(cont){cont.disabled=!progress;cont.title=progress?'Pokračovať v katakombách':'Zatiaľ nemáš uložený postup'}
+ root.querySelectorAll('[data-slot]').forEach(b=>b.addEventListener('click',()=>{localStorage.setItem('velmora.active-slot',b.dataset.slot);root.querySelectorAll('[data-slot]').forEach(x=>x.classList.toggle('selected',x===b));refreshContinue()}));
+ const refreshContinue=()=>{let found=false;try{found=localStorage.getItem('velmora.eclipse.'+activeSlot()+'.mara')==='open'}catch{}const b=document.querySelector('#menu-continue');if(b){b.disabled=!found;b.title=found?'Pokračovať v katakombách':'V tejto pozícii zatiaľ nie je postup'}};
+ root.querySelectorAll('[data-slot]').forEach(b=>b.classList.toggle('selected',b.dataset.slot===activeSlot()));
+ const sensitivity=document.querySelector('#setting-sensitivity'),quality=document.querySelector('#setting-quality'),shake=document.querySelector('#setting-shake');
+ if(sensitivity)sensitivity.value=settings.sensitivity;
+ if(quality)quality.value=settings.quality||'high';
+ if(shake)shake.checked=!!settings.cameraShake;
+ const persist=()=>{settings.sensitivity=Number(sensitivity.value);settings.quality=quality.value;settings.cameraShake=shake.checked;store.saveSettings(settings)};
+ [sensitivity,quality,shake].forEach(el=>el?.addEventListener('input',persist));
+ [sensitivity,quality,shake].forEach(el=>el?.addEventListener('change',persist));
+ refreshContinue();
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&root.classList.contains('subview'))open('')});
 }
