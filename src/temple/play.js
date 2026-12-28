@@ -34,8 +34,8 @@ function createMenuBow(){
 }
 export async function createGame({scene,renderer,canvas,camera,physics,door,params}){
   const settings=new SaveStore().loadSettings();
-  const hero=(params.get('hero')||settings.protagonist)==='adam'?'adam':'mara';
-  const menuMode=params.has('menu')&&hero==='mara';
+  const menuMode=params.has('menu');
+  const hero=menuMode?'mara':(params.get('hero')||settings.protagonist)==='adam'?'adam':'mara';
   const assets=new AssetManager(renderer,2);
   const rig=await createCharacterRig(assets,hero);
   const key='velmora.eclipse.1.'+hero;
