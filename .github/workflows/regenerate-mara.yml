@@ -21,12 +21,9 @@ jobs:
       - name: Install model pipeline dependency
         run: npm install --no-save --package-lock=false three@0.170.0
       - name: Install Blender 4.3.2
-        shell: bash
-        run: |
-          curl -fL --retry 3 https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz -o /tmp/blender.tar.xz
-          tar -xJf /tmp/blender.tar.xz -C /tmp
-          echo "/tmp/blender-4.3.2-linux-x64" >> "$GITHUB_PATH"
-          /tmp/blender-4.3.2-linux-x64/blender --version
+        uses: bradyajohnston/setup-blender@v5
+        with:
+          version: '4.3.2'
       - name: Unpack source avatars and export expedition meshes
         run: |
           node tools/unpack-heroes.mjs
