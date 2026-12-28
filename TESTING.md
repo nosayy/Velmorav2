@@ -212,3 +212,11 @@ GitHub Actions run [52355798124](https://github.com/nosayy/Velmorav2/actions/run
 - `temple-play-browser.cjs`: Mara and Adam both completed the scripted touch/jump/seal/gate/failure/recovery/tide/relic/replay path with no captured console or page errors.
 - Environment limitation: GitHub Actions Playwright/Chromium is an automated browser test, not a physical Android device test. It does not establish sustained mobile FPS or thermal behavior.
 - Gate 0 remains open until the outstanding first-chapter runtime, provenance/license and real-device acceptance evidence is recorded.
+
+## Gate 0 continuation · zero-transform save regression · 2026-12-28
+
+- Commit under test: `db5901f3ea3eafaa39fcf64f6c2bb57a2fc79780`.
+- GitHub Actions run [52397055163](https://github.com/nosayy/Velmorav2/actions/runs/52397055163): `npm run build` PASS; `tests/run.mjs` 246 PASS / 0 FAIL.
+- New assertions cover save/load round trips for player transforms with all-zero coordinates/yaw and with non-zero coordinates/yaw.
+- Browser chapter job PASS. Browser station, temple High/Low and temple-play jobs were still running at the time of this record; do not mark them passed until the run completes.
+- Owner-reported Android behavior: smooth overall with occasional minor stutters. No numeric FPS, p95/p99 frame time, thermal or memory measurement was supplied.
