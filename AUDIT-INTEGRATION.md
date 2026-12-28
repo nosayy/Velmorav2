@@ -9,3 +9,11 @@ Continuation of AUDIT-2026-12-27.md. Static review only; bootstrap inspected thr
 Test input cancellation, modal focus, controller disconnect/reconnect, indoor weather, sector transitions, discovered map accuracy and alternate routes. No protagonist rig changes. No runtime test or gameplay change in this block.
 ## Next
 Complete world geometry and remaining asset/animation inspection; research comparable adventures; persist mechanics matrix and detailed redesign before implementation. Existing audit remains partial.
+
+## Follow-up verification · 2026-12-28
+
+- Keyboard action queues are now cleared on disable and blur via `_resetIntent()`; the old inactive-key queue finding is resolved.
+- Touch `touchcancel`, blur, orientation change and hidden controls clear joystick, look pointer and both queued contextual actions; the old queued-touch-action finding is resolved.
+- Gamepad input resets when no connected pad is found and initializes button edges on a newly detected pad; disconnect/reconnect edge-state finding is resolved in current source.
+- Regression suite now covers these cases and the Jolt-only character creation guard. Latest run [52397392916](https://github.com/nosayy/Velmorav2/actions/runs/52397392916) has 247 PASS / 0 FAIL in the completed regression job. Browser jobs were still in progress at note time.
+- Remaining integration work: strict network event/snapshot schemas and real co-op authority/reconnect; dynamic weather/sector awareness; data-driven discovered map; real-time device and human acceptance. No new gameplay was added in this audit pass.
