@@ -79,10 +79,10 @@ for hero in ('mara','adam'):
         # A separate, fitted 3D tank-top shell. It sits just outside the torso
         # and follows the existing Spine2 rig; the body shader is no longer
         # responsible for creating the garment silhouette by colour alone.
-        loft(0,0.0,[
-            (1.055,.132,.105),(1.09,.148,.116),(1.18,.159,.128),
-            (1.255,.171,.136),(1.31,.157,.124),(1.345,.132,.103)
-        ],main,'Spine2',power=.82,n=24)
+        loft(0,-.042,[
+            (1.045,.139,.118),(1.09,.154,.132),(1.18,.166,.146),
+            (1.255,.178,.153),(1.31,.164,.141),(1.345,.139,.118)
+        ],main,'Spine2',power=.82,n=32)
         jade_edge=(.012,.067,.061)
         loft(0,-.042,[(1.045,.141,.121),(1.062,.142,.122)],jade_edge,'Spine2',power=.82,n=32)
         # Two raised shoulder straps give the top a real sleeveless tank profile.
