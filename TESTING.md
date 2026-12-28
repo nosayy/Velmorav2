@@ -189,3 +189,7 @@ No numbers below are pre-filled; record actual readings from the live Debug pane
 
 
 
+
+## 059 • River sequence
+
+Use the same temple-browser.cjs command as in 058. The temple CI job runs both High and Low. Inspect the Prales, Vodopad, Klenba, Brana059 and Mobil059 screenshots for each. Check the collision survey, four stops, reversed movement during a transit, camera input, return-trip renderer counts, render budgets and spacing of portrait navigation. The browser test controls frame timestamps for repeatability. Do not infer frame rate from its duration. Query parameters `view=forest`, `view=falls`, `view=vault` and `view=gate` open the four views. Use `quality=low` or `quality=high` to choose a profile.

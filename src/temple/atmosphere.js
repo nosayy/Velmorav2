@@ -25,14 +25,21 @@ export function atmosphere(scene,renderer,low){
   }
   halo(0,5.37,-.98,3.8,0xff963c,.74);
   const shaftGeometry=new T.PlaneGeometry(1,1);
+  let shaft;
   for(let i=0;i<9;i++){
-    const shaft=new T.Mesh(shaftGeometry,new T.ShaderMaterial({
+    shaft=new T.Mesh(shaftGeometry,new T.ShaderMaterial({
       transparent:true,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,
       vertexShader:`varying vec2 v;void main(){v=uv;vec3 p=position;p.x*=1.6-uv.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
       fragmentShader:`varying vec2 v;void main(){float a=pow(max(0.,sin(v.x*3.14159)),1.6)*smoothstep(0.,.68,v.y)*(1.-smoothstep(.85,1.,v.y));gl_FragColor=vec4(1.,.84,.49,.115*a);}`
     }));
     shaft.position.set(-4+i*.92,6,1+rand()*4);shaft.scale.set(.32+rand()*1.9,17,1);shaft.rotation.z=-.49;scene.add(shaft);
   }
+  for(let i=0;i<8;i++){
+    const ray=shaft.clone();
+    ray.position.set(-5.3+i*1.06,6.6,29+rand()*5);ray.scale.x=.54+rand()*1.74;
+    ray.rotation.z=-.42;scene.add(ray);
+  }
+  const glimmer=halo(-3.9,8.35,31,5.2,0xffd998,.41);
   const flames=[];
   for(const sign of [-1,1]){
     const x=sign*2.58,y=1.53,z=4.23;
@@ -62,6 +69,7 @@ export function atmosphere(scene,renderer,low){
         1.65+age*(1.22+speed*.6),4.23+radius*Math.sin(angle+age*2));
     }
     xyz.needsUpdate=true;
+    glimmer.material.opacity=.39+.041*Math.sin(t*.85);
     flecks.position.set(.56*Math.sin(t*.38),.45*Math.sin(t*.56),0);
     flames.forEach(({lamp,fire},i)=>{
       const f=.5+.24*Math.sin(t*13+i)+.2*Math.sin(t*23+3*i);

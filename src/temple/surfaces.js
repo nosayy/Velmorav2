@@ -33,5 +33,19 @@ export async function surfaces(){
     {metalness:.84,bumpScale:.025,roughness:.83,emissive:0x421700});
   const seal={gold:bronze,obsidian:mat(stone,0x384849),jade:mat(moss,0x4c9586),
     ember:mat(stone,0xffce81,{emissive:0xff9a28,emissiveIntensity:3.5})};
-  return {rock,carved,soil,seal,steps};
+  // Longitudinal ridges break up the bark at the base of each buttress root.
+  const barkData=new Uint8Array(128*256*4);
+  for(let j=0;j<256;j++)for(let i=0;i<128;i++){
+    const u=i*Math.PI/64,v=j*Math.PI/128;
+    const rib=Math.sin(11*u+1.6*Math.sin(v+u*2)+Math.cos(v*3+u*4));
+    const fine=Math.cos(27*u+Math.sin(7*v)+rib*2);
+    const value=52+17*rib+12*fine+rand()*28;
+    barkData.set([value*1.22,value*.9,value*.6,255],(j*128+i)*4);
+  }
+  const grain=new T.DataTexture(barkData,128,256);
+  grain.wrapS=grain.wrapT=T.RepeatWrapping;
+  grain.minFilter=T.LinearMipmapLinearFilter;grain.magFilter=T.LinearFilter;
+  grain.generateMipmaps=true;grain.needsUpdate=true;
+  const bark=mat({map:grain,bumpMap:grain,roughnessMap:stone.roughnessMap},0x897359,{bumpScale:.14});
+  return {rock,carved,soil,seal,steps,bark};
 }

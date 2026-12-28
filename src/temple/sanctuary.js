@@ -1,52 +1,17 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {rng} from './surfaces.js';
+import {masonry} from './stone.js';
 const {sin,cos,PI}=Math,TAU=2*PI;
 export function bed(x,z){
   return -.89+.12*sin(2*x+z)+.12*cos(x-z*1.7)+.09*sin(z*3)
     +Math.max(0,Math.abs(x)-4.5)*.51+Math.max(0,1.3-z)*.72;
 }
 export async function sanctuary(world,m,low){
-  const random=rng(521);
-  function surface(cols,rows,sample,material=m.carved){
-    const p=[],uv=[],colors=[],indices=[];
-    for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
-      const n=p.length/3;
-      const [x,y,z,u,v,c=1]=sample(i,j,i/cols,j/rows);
-      p.push(x,y,z);uv.push(u,v);
-      const damp=Math.min(1,Math.max(.4,.55+y*.55));
-      const moss=Math.min(1,Math.max(0,sin(x*2+z)*.33+cos(y*6+z*2)*.24+.12));
-      colors.push(c*damp*(1-moss*.42),c*damp*(1-moss*.08),c*damp*(1-moss*.38));
-      if(i&&j)indices.push(n-cols-2,n-cols-1,n,n-cols-2,n,n-1);
-    }
-    const g=new T.BufferGeometry();
-    for(const [key,a,d] of [['position',p,3],['uv',uv,2],['color',colors,3]])g.setAttribute(key,new T.Float32BufferAttribute(a,d));
-    g.setIndex(indices);g.computeVertexNormals();
-    world.add(g,material);
-  }
+  const {surface,strata,random}=masonry(world,m,low,521);
   surface(54,48,(i,j,s,t)=>{
     const x=(s-.5)*36,z=22-t*38;
     return [x,bed(x,z),z,x*.3,z*.3,.8+.2*sin(x+z)];
   },m.soil);
-  // Weathered closed profiles. Horizontal slices pinch into ledges along strata.
-  function strata(x,y,z,rx,h,rz,style='cliff'){
-    const cliff=style==='cliff',column=style==='shaft';
-    const small=rx<1.1;
-    const far=low&&(z < -5||Math.abs(x)>8);
-    const rings=cliff?(small?6:far?6:low?7:10):column?7:5;
-    const sides=cliff?(small?9:far?8:low?10:13):column?24:12;
-    const phase=random()*TAU;
-    surface(sides,rings,(i,j,s,t)=>{
-      const a=s*TAU;
-      let r=cliff?1+.13*sin(3*a+phase)+.1*cos(5*a+2)+.055*sin(j*2.7+phase)+.065*cos(6*a+j*.9):column?.96+.047*cos(a*12)+.02*sin(a*3+phase+j):1+.045*cos(a*4+phase);
-      if(j===0||j===rings)r=.001;
-      else if(j===1||j===rings-1)r*=cliff?.82:.94;
-      const Y=cliff ? .5-.5*cos(PI*t):[0,.09,...Array.from({length:rings-3},(_,k)=>.19+.62*k/(rings-4)),.91,1][j];
-      const wear=cliff ? (.055*h*sin(a+phase)+.1*cos(3*a+j))*sin(t*PI) : .015*sin(3*a+phase)*sin(t*PI);
-      if(cliff)r*=Math.pow(sin(PI*t),.17);
-      return [x+rx*r*sin(a)+(cliff?.25*t*sin(phase):0),y+Y*h+wear,z+rz*r*cos(a),s*(rx+rz)*1.3,Y*h*.34,.67+.27*Y+.07*sin(5*a+phase)];
-    },cliff?m.rock:m.carved);
-  }
   for(const side of [-1,1]){
     for(let j=0;j<15;j++){
       const z=16-j*2.3,x=side*(8.4+random()*2);

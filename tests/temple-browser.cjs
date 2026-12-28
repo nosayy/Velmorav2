@@ -31,23 +31,57 @@ const path=require('node:path');
  assert.deepEqual(errors,[]);
  assert.equal(first.physics,'jolt');
  const shot=async name=>page.screenshot({path:(process.env.CAPTURE_DIR||'/tmp')+'/'+name+'.png'});
- await shot('Brana');
+ const budget=pass=>{
+   assert(pass.calls<=(process.env.LOW?80:120),JSON.stringify(pass));
+   assert(pass.triangles<=(process.env.LOW?100000:200000),JSON.stringify(pass));
+ };
+ budget(first.preparation);budget(first.render);
+ assert.equal(first.survey.samples,121);
+ assert.deepEqual(first.survey.blocked,[]);
+ assert(first.survey.roof.hit&&first.survey.roof.y>2.6);
+ assert(first.survey.bank.hit&&first.survey.bank.y>0);
+ assert(first.survey.spring.hit&&first.survey.spring.x< -1.5);
+ assert.equal(first.view,'forest');
+ await shot('Prales');
+ let time=0;
+ const step=async dt=>{
+   await advance(time+=dt);
+   const v=await state();
+   console.log(v.view,v.station,v.render,v.memory);
+   budget(v.render);return v;
+ };
+ async function go(name,index,dt){
+   await page.tap('[data-view='+name+']');
+   const v=await step(dt);
+   assert.equal(v.view,name);assert.equal(v.station,index);
+   assert.equal(await page.locator('[aria-pressed=true]').getAttribute('data-view'),name);
+   return v;
+ }
+ await go('falls',1,2900);await shot('Vodopad');
+ await go('vault',2,2900);await shot('Klenba');
+ const gate=await go('gate',3,2900);await shot('Brana059');
  await page.mouse.move(600,280);await page.mouse.down();await page.mouse.move(484,360);await page.mouse.up();
  await page.tap('#near');
- await advance(100);await advance(200);await advance(300);
- assert((await state()).az>.18&&(await state()).range<12.8);
- await shot('Schody');
- const moving=await state();
- console.log('moving',moving);
- for(const pass of [first.preparation,first.render,moving.render]){
-   assert(pass.calls<=(process.env.LOW?80:120));
-   assert(pass.triangles<=(process.env.LOW?100000:200000));
- }
- assert.deepEqual(moving.memory,first.memory);
+ await step(100);await step(100);
+ const moving=await step(100);
+ assert(moving.az>.18&&moving.range<12.8);
+ assert.deepEqual(moving.memory,gate.memory);
+ // Change direction during a transit, then complete a full return trip.
+ await page.tap('[data-view=forest]');
+ const middle=await step(3025);
+ assert(middle.station>1&&middle.station<2);
+ await go('vault',2,3000);
+ await go('forest',0,4800);
+ await page.tap('#far');
+ await step(100);await step(100);
+ const returned=await go('gate',3,6400);
+ assert.deepEqual(returned.memory,gate.memory);
  assert(Math.abs(first.probes[0].y-.523)<.02 && Math.abs(first.probes[1].y-1.943)<.02);
  assert(Math.abs(first.probes[2].z+1.04)<.02 && Math.abs(first.probes[3].y+1.04)<.02);
  await page.setViewportSize({width:412,height:850});await page.waitForFunction(()=>document.querySelector('canvas').width<700);
- await advance(400);await shot('Mobil');
+ await step(100);await shot('Mobil059');
+ const gap=await page.evaluate(()=>document.querySelector('.stops').getBoundingClientRect().left-document.querySelector('a').getBoundingClientRect().right);
+ assert(gap>0);
  assert.equal(first.probes.every(q=>q.hit),true);assert(first.probes[0].y<first.probes[1].y);
  assert.deepEqual(errors,[]);
  }finally{await browser.close()}

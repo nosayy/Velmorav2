@@ -4,7 +4,7 @@ export function pool(scene,renderer,low,bedMap){
   const target=new T.WebGLRenderTarget(low?320:640,low?192:384);
   const mirror=new T.PerspectiveCamera(),look=new T.Vector3(),matrix=new T.Matrix4();
   const clock={value:0};
-  const geo=new T.PlaneGeometry(15,18,low?24:48,low?28:54).rotateX(-Math.PI/2).translate(0,0,9);
+  const geo=new T.PlaneGeometry(15,49,low?22:40,low?48:100).rotateX(-Math.PI/2).translate(0,0,24.5);
   const p=geo.attributes.position,depth=[];
   for(let i=0;i<p.count;i++){
     const x=p.getX(i),z=p.getZ(i);
@@ -45,11 +45,21 @@ export function pool(scene,renderer,low,bedMap){
       float caustic=pow(1.-min(1.,abs(ripple)),9.);
       vec3 floorLight=texture2D(bedMap,bottom*.3).rgb*(.45+caustic*1.9);
       c+=floorLight*vec3(.21,.56,.45)*exp(-depth*.73);
-      c=mix(c,reflected,.25+.56*fres);
+      float distanceFade=smoothstep(8.,23.,length(cameraPosition-wp));
+      c=mix(c,reflected,(.25+.56*fres)*(1.-.91*distanceFade));
+      c=mix(c,vec3(.032,.16,.154),.43*distanceFade);
       float edge=min(depth, length(max(vec2(abs(p.x)-2.87,p.y-6.92),0.)));
       float foam=(1.-smoothstep(.015,.23,edge+.09*h))*smoothstep(-.4,.36,h);
+      vec2 spray=p-vec2(-3.28,32.2);
+      float impact=length(vec2(spray.x+.34*spray.y,spray.y*.36));
+      float wash=1.-smoothstep(.22,1.43,impact+.39*h);
+      float rings=.5+.5*cos(24.*impact-clock*6.3+2.*h);
+      c+=vec3(.44,.65,.62)*(wash*(.95+.56*h)+.19*rings*exp(-impact));
+      float shade=smoothstep(16.,20.,p.y)*(1.-smoothstep(24.,29.,p.y));
+      float rippleLight=.5+.5*cos(p.x*3.+p.y*2.6+sin(p.y*6.));
+      c*=mix(1.,.36+.2*rippleLight,shade);
       float glint=pow(max(0.,1.-abs(n.y-.20)*7.),6.);
-      c+=vec3(.45,.63,.54)*foam+vec3(.16,.2,.17)*glint;
+      c+=vec3(.45,.63,.54)*foam+vec3(.14,.18,.16)*glint*(1.-shade);
       gl_FragColor=vec4(c,.62+min(depth*.21,.22)+.12*fres);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -62,7 +72,7 @@ export function pool(scene,renderer,low,bedMap){
     clock.value=t;
     camera.updateMatrixWorld();
     if(initialized&&saved.equals(camera.matrixWorld))return;
-    mirror.copy(camera);mirror.position.y=-camera.position.y;
+    mirror.copy(camera);mirror.layers.set(1);mirror.position.y=-camera.position.y;
     camera.getWorldDirection(look);look.y*=-1;
     mirror.lookAt(look.add(mirror.position));mirror.updateMatrixWorld();
     matrix.multiplyMatrices(mirror.projectionMatrix,mirror.matrixWorldInverse);

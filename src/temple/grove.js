@@ -20,7 +20,7 @@ function frondTexture(){
   const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;
   return tex;
 }
-export function grove(scene,materials,low){
+export function grove(scene,materials,low,plant){
   const rand=rng(983),roots=[],time={value:0};
   const leafMap=frondTexture();
   const foliage=new T.MeshStandardMaterial({map:leafMap,alphaTest:.32,side:T.DoubleSide,roughness:.88,color:0x98b49b,emissive:0x031309,emissiveIntensity:.42,
@@ -54,6 +54,8 @@ export function grove(scene,materials,low){
     const g=new T.TubeGeometry(curve,points.length===3?(low?3:4):(low?6:9),radius,low?3:4,false);
     roots.push(g);
   }
+  if(plant)plant({cluster,vine});
+  else {
   for(const s of [-1,1]){
     for(let i=0;i<(low?26:42);i++){
       const z=rand()*17-1,x=s*(5.2+rand()*1.7);
@@ -98,7 +100,8 @@ export function grove(scene,materials,low){
     vine([[x*1.1,8.2,-4],[x-.4,10,-3.3],[x,y,-2.85]],.096);
     cluster(x,y,-2.85,1.9+rand()*.7,low?5:9,true);
   }
-  const bark=materials.rock.clone();bark.vertexColors=false;bark.color.setHex(0x584632);
+  }
+  const bark=materials.bark;
   const wood=new T.Mesh(mergeGeometries(roots),bark);wood.receiveShadow=true;scene.add(wood);
   roots.forEach(g=>g.dispose());
   const leaves=new T.InstancedMesh(leaf,foliage,sites.length);

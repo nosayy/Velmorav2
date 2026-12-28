@@ -11,3 +11,8 @@ Simulation fixed timestep with bounded catch-up; render interpolation independen
 Versioned saves with checkpoint ID, quest flags, inventory, world changes and player state; validate and recover corrupt saves. Host validates shared world events; snapshots and sequence IDs, duplicate rejection, reconnect resync, interpolation, bounded message sizes and rates. Do not promise connectivity without TURN tests.
 ## Deployment
 Validate clean load on project subpath, CDN/WASM MIME/CORS, WebGL capability, offline/error messaging, mobile lifecycle. Record dependency versions and asset licenses. No secrets in client code.
+## 059 • Connected river
+
+The same temple.html document owns the full river. journey.js drives two Catmull–Rom curves for position and target. The last part of the track adds an offset constrained by a Jolt sphere cast. A new selection retargets from the current point. Reduced motion skips the transit. The original state of the expedition remains outside this preview.
+
+stone.js shares surface grids and rock profiles between sanctuary.js and ravine.js. The two beds share their seam at z = 22 m. world.js submits merged triangles to the existing PhysicsWorld. The render groups are culled independently of physics. spring.js models water curtains, droplets and spray, rosettes.js adds wind-driven vegetation, and haze.js integrates exponential height fog along the view ray of standard materials. The mirror uses a reduced selection of geometry on camera layer 1.

@@ -45,6 +45,10 @@ jobs:
           curl -fsS http://127.0.0.1:8113/ >/dev/null
           set -o pipefail
           CAPTURE_DIR="$PWD/qa-artifacts" VELMORA_TEST_DEPS="$PWD/node_modules" node tests/${{ matrix.suite }}-browser.cjs 2>&1 | tee qa-artifacts/gameplay.log
+          if [[ "${{ matrix.suite }}" == temple ]]; then
+            mkdir -p qa-artifacts/low
+            LOW=1 CAPTURE_DIR="$PWD/qa-artifacts/low" VELMORA_TEST_DEPS="$PWD/node_modules" node tests/temple-browser.cjs 2>&1 | tee qa-artifacts/low/gameplay.log
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:

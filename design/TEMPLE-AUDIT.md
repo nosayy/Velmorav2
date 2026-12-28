@@ -45,3 +45,18 @@ Návrh ďalších rozhraní podľa požadovaného poradia, oddelený od implemen
 | Pohyb kamery vrátane odrazu | 51 | 148 660 | 98 240 |
 
 4. **Pripravenosť.** Vizuálny náhľad je pripravený na prezeranie. Fáza 2 ostáva otvorená. Pred fázou 3 overiť prechody prostredí, rozdiely detailov medzi profilmi, odrazy, okraje vody, tiene pohyblivých objektov a výkon na Androide.
+
+## Fáza 2 • druhý kontrolný bod 059
+
+1. **Dokončený celok.** Prales, Strieborný vodopád, Kamenná klenba a Brána zatmenia sú v jednej scéne. Kamera sleduje rieku, umožňuje meniť smer počas presunu, priblíženie aj otočenie. Voda pokrýva 49 m. Skalná klenba, dno, pobrežie, kmene a veľké korene používajú Jolt. Päť prúdov vodopádu dopĺňajú kvapky, vodná triešť, pena a kruhy na hladine. Vegetácia má ďalší tvar listov, vietor a procedurálne povrchy. Výšková hmla vychádza z optickej hĺbky pozdĺž lúča.
+2. **Kritika.** Prúdy sú animované plochy bez simulácie objemu kvapaliny. Priesvitné vrstvy sa v niektorých smeroch prekrývajú. V odraze chýba jemné lístie a časť vzdialenej geometrie. Tieň korún je aproximovaný vzorom osvetlenia. Vzdialené porasty sa môžu pri prechode zmeniť skokovo. Náhľad neobsahuje pohyb postavy, plávanie ani príbehové úlohy.
+3. **Kontrola.** V oboch profiloch Jolt našiel podklad v 121 vzorkách predvolenej trasy. Na 120 úsekoch prešiel guľový test aj päť lúčov na úsek. Samostatné lúče zistili strop vo výške približne 4,24 m, pravý breh pri z = 40 a skalnú stenu za vodopádom. Overenie trasy kamery nenahrádza test hráčskej kapsuly.
+
+| Pohľad v Chromiu 1152 × 648 | High, trojuholníky | Low, trojuholníky |
+| --- | ---: | ---: |
+| Prales po príprave | 120 562 | 71 896 |
+| Vodopád vrátane odrazu | 158 228 | 95 052 |
+| Klenba vrátane odrazu | 134 558 | 85 756 |
+| Brána vrátane odrazu | 108 456 | 65 998 |
+
+4. **Pripravenosť.** Na kontrolu je pripravená spojená trasa. Fáza 2 zostáva otvorená. Ďalšia práca zahŕňa prechody detailov, tiene korún, vplyv pohybu na odrazy a meranie času snímok a pamäte na Androide.

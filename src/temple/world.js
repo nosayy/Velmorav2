@@ -10,12 +10,12 @@ export async function createWorld(scene){
     if(!batches.has(material))batches.set(material,[]);
     batches.get(material).push(geometry);
   }
-  function finish(){
+  function finish(parent=scene,shadow=true){
     for(const [mat,parts] of batches){
       const geometry=mergeGeometries(parts);
       const mesh=new T.Mesh(geometry,mat);
-      mesh.castShadow=mesh.receiveShadow=true;
-      scene.add(mesh);
+      mesh.castShadow=shadow;mesh.receiveShadow=true;
+      parent.add(mesh);
       const id=physics.addTerrainMesh(geometry,'sanctuary');
       if(!id)throw Error('Missing Jolt temple surface');
       // addTerrainMesh returns a copy. The body itself belongs to the Jolt world.
