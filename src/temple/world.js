@@ -19,7 +19,7 @@ export async function createWorld(scene){
       const id=physics.addTerrainMesh(geometry,'sanctuary');
       if(!id)throw Error('Missing Jolt temple surface');
       // addTerrainMesh returns a copy. The body itself belongs to the Jolt world.
-      if(handles)handles.push(id);else physics.jolt.destroy(id);
+      if(handles)handles.push(id);
       for(const g of parts)g.dispose();
     }
     batches.clear();
