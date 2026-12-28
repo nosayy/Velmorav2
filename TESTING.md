@@ -220,3 +220,13 @@ GitHub Actions run [52355798124](https://github.com/nosayy/Velmorav2/actions/run
 - New assertions cover save/load round trips for player transforms with all-zero coordinates/yaw and with non-zero coordinates/yaw.
 - Browser chapter job PASS. Browser station, temple High/Low and temple-play jobs were still running at the time of this record; do not mark them passed until the run completes.
 - Owner-reported Android behavior: smooth overall with occasional minor stutters. No numeric FPS, p95/p99 frame time, thermal or memory measurement was supplied.
+
+## Gate 0 follow-up · Jolt-only character guard · 2026-12-28
+
+Commit `f0c45f0a216764dd117c9061488197eef445be45`; GitHub Actions [run 52397392916](https://github.com/nosayy/Velmorav2/actions/runs/52397392916):
+- `npm run build`: PASS.
+- `tests/run.mjs`: 247 PASS / 0 FAIL, including the new assertion that character creation refuses an uninitialized non-Jolt backend.
+- Browser chapter: PASS for Mara and Adam.
+- Browser station: PASS for Mara and Adam.
+- Browser temple-play: PASS for both heroes, including touch movement, jumps, seal interaction, checkpoint, failure/recovery, tide dodges and relic.
+- Browser temple visual High/Low route: still running at the time of this record.
