@@ -1,6 +1,9 @@
 name: Regenerate Mara expedition model
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/regenerate-mara.yml'
 permissions:
   contents: write
 jobs:
