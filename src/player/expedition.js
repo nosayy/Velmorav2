@@ -3,7 +3,7 @@ import * as T from 'three';
 export async function expeditionAssets(assets,id){
   const base='./public/assets/models/characters/'+id;
   return Promise.all([
-    assets.loadGLTF(base+'-expedition.glb',{license:'Velmora + MIT Rocketbox derivative',role:'expedition'}),
+    assets.loadGLTF(base+'-expedition.glb?v=062mara4',{license:'Velmora + MIT Rocketbox derivative',role:'expedition'}),
     fetch(base+'-motion.json').then(r=>{
       if(!r.ok)throw Error('Missing motion library '+id);
       return r.json();
