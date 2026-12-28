@@ -1,3 +1,5 @@
+> **HISTORICKÝ ZÁZNAM — NIE JE AKTUÁLNY PLÁN HRY.** Tento dokument opisuje starý stav VELMORY a predchádzajúcu expedičnú kampaň. Aktuálny smer od 29. 12. 2026 je výhradne katakombový: zachovať katakomby, Maru, Adama a existujúce katakombové mechaniky. Staré odporúčania o lese, tábore, rieke, píle, lome, tiesňave, kapitolách a starej kampani sa už nevykonávajú. Historické výsledky testov platia iba pre uvedené staršie commity.
+
 # Audit 09 — integration and remaining subsystems (2026-12-27)
 Continuation of AUDIT-2026-12-27.md. Static review only; bootstrap inspected through selected integration excerpts, not exhaustive.
 - src/core/bootstrap.js (42,982 characters): central composition root owns boot, menus, save/restore, networking, fixed/render callbacks, QA, shader warmup. Existing separation into modules is useful, but new NPC, sector lifecycle and mission logic should live in dedicated systems rather than expanding bootstrap. Save restore uses checkpoint spawn and prerequisite flags. Flight recorder retains 600 samples at 10 Hz. Verify host authority and lifecycle in full review.
