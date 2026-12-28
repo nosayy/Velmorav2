@@ -21,7 +21,7 @@ async function chapter(browser,avatar) {
   }
   await page.route('**/src/core/bootstrap.js*',async request=>{
     const response=await request.fetch();
-    const body=(await response.text()).replace('loop.start();','window.runQA={loop,player,inputRouter,world,physics};');
+    const body=(await response.text()).replace('loop.start();','window.runQA={loop,player,inputRouter,world,physics,rig:localRig};');
     await request.fulfill({response,body});
   });
   await page.goto((process.env.VELMORA_TEST_URL||'http://127.0.0.1:8113/')+'?qa=1');
@@ -58,6 +58,10 @@ async function chapter(browser,avatar) {
       if(new Set(ids).size!==ids.length)throw Error('Shared Jolt IDs');
     }
     tick(15);checkIDs();
+    const breathStart=runQA.rig.getAnimationQA().expedition.breathing;
+    tick(90);
+    const breathLater=runQA.rig.getAnimationQA().expedition.breathing;
+    if(!breathStart||!breathLater||Math.abs(breathStart.inhale-breathLater.inhale)<.12)throw Error('Mara breathing cycle is not advancing');
     walk(3.2,3.7);use('memo');use('radio');
     Object.assign(runQA,{walk,click,tick,use,solve,state,checkIDs});
   });
