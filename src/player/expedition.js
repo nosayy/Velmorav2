@@ -34,7 +34,7 @@ function tailor(m,female){
       float weave=clamp(dot(diffuseColor.rgb,vec3(.3,.58,.12))*${female?'18.':'4.5'},.38,1.8);
       vec3 leather=vec3(.062,.029,.017);
       vec3 brass=vec3(.56,.27,.078);
-      vec3 coat=${female?'vec3(.022,.137,.126)':'vec3(.31,.094,.029)'};
+      vec3 coat=${female?'vec3(.018,.19,.16)':'vec3(.31,.094,.029)'};
       vec3 trousers=vec3(.052,.062,.054);
       vec3 panel=h<.35?leather:h<${female?'.975':'.865'}?trousers:coat;
       if(h>.965&&h<1.035&&x<.24&&${female?'true':'false'})panel=abs(h-1.)<.003?brass:leather;
@@ -50,6 +50,10 @@ function tailor(m,female){
         if(abs(opening)<.012)panel=brass;
         if(opening>.012)panel=${female?'vec3(.53,.277,.163)*(.81+.19*smoothstep(.0,.13,opening))/weave':'trousers'};
       }
+      // Mara's sleeveless field top: expose the shoulder/upper-arm area
+      // while retaining narrow jade shoulder straps and the existing harness.
+      if(h>1.19&&h<1.465&&x>.168&&x<.292)
+        panel=vec3(.53,.277,.163)*(.81+.19*smoothstep(.0,.13,h-1.19))/weave;
       if(h<1.466 || x>.112)diffuseColor.rgb=panel*weave;
     `);
   };
