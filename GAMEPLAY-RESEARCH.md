@@ -33,3 +33,6 @@ Reuse earlier Guardian of Light physical alternate puzzle research and Tomb Raid
 
 ## 051
 Follow-up to 050 and the cover/stealth research in COMBAT.md. Preserve distraction on impact and allow repositioning between shots. Two-hit incapacitation and the short stagger are provisional tuning choices. Test mobile tracking of moving targets before final balancing.
+
+## 052
+[Uncharted 4 melee introduction](https://www.gamepressure.com/uncharted4/uncharted-4-chapter-2-infernal-place-walkthrough/z489b1) and the existing defense and stealth research inform a staged counter opportunity at the mill. Use movement intent to choose a physical retreat during the telegraph, and offer a strike after deflection. Mobile timing and readability need playtesting.

@@ -52,3 +52,6 @@ Optional ranged prototype integrated across camp and sawmill. Next, evaluate tou
 
 ## 051 checkpoint
 Ranged combat now has travel time, gravity, persistent guard damage and collision cleanup. Follow up with mobile aim and animation coordination, combat feedback and playtesting across routes. Preserve optional stealth and original campaign.
+
+## 052 checkpoint
+Sawmill close combat, alert sharing and unarmed save support implemented. Follow up with dedicated animation clips and physical phone controls and balance testing. No new chapter or change to the original campaign.

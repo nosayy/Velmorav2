@@ -248,3 +248,24 @@ assert(store.saveFirstSlice(patrol51)&&store.loadFirstSlice().guardHP.join()==='
 for(const guardHP of [[1],[-1,0],[1,3],[.5,0],null,['1',0]]){
   assert(!patrol51.restore({...patrol51.snapshot(),guardHP})&&patrol51.guardHP.join()==='1,0','invalid guard health rejected atomically '+JSON.stringify(guardHP));
 }
+const {CloseCombat}=await import('../src/game/close-combat.js');
+const melee52=new CloseCombat();
+let hits52=0;
+assert(melee52.startStrike(1)&&!melee52.startStrike(2),'one pending strike per recovery');
+melee52.tick(.1,true,()=>hits52++);
+assert(hits52===0,'no instant melee damage');
+melee52.tick(.1,true,id=>hits52+=id);
+melee52.tick(.7,true,()=>hits52++);
+assert(hits52===1,'strike resolves exactly once on original target');
+melee52.startStrike(1);melee52.tick(.2,false,()=>hits52++);
+assert(hits52===1,'invalid player state cancels strike');
+melee52.reset();
+assert(!melee52.startDodge({moveX:0,moveY:0},0),'stationary defense does not dodge');
+assert(melee52.startDodge({moveX:1,moveY:0},0)&&!melee52.startStrike(1),'dodge recovery blocks simultaneous strike');
+const move52={};
+melee52.steer(.1,move52,Math.PI/2);
+assert(Math.abs(move52.moveX)<1e-6&&move52.moveY===-1&&move52.sprint,'dodge preserves world direction while camera rotates');
+melee52.reset();
+assert(!melee52.dodge&&!melee52.pending&&!melee52.cooldown,'reset clears transient combat');
+const bare52=new FirstSliceProgress();bare52.guardHP=[0,2];
+assert(store.saveFirstSlice(bare52)&&store.loadFirstSlice().guardHP[0]===0&&store.loadFirstSlice().arrows===null,'unarmed patrol progress survives save');

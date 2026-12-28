@@ -12,7 +12,7 @@ import { createRenderer } from '../render/renderer.js';
 import { createGpuTimer } from '../render/gpu-timer.js';
 import { setupLighting } from '../render/lighting.js?v=042';
 import { AssetManager } from '../render/assets.js?v=038';
-import { PhysicsWorld } from '../physics/world.js?v=051';
+import { PhysicsWorld } from '../physics/world.js?v=052';
 import { createCharacterRig } from '../player/animation.js?v=025qa5';
 import { TraversalSystem } from '../player/traversal.js?v=049';
 import { PlayerController } from '../player/controller.js?v=049';
@@ -21,19 +21,19 @@ import { InputRouter } from '../input/router.js';
 import { WorldStreaming } from '../world/streaming.js?v=034';
 import { InteractionResolver } from '../world/interactions.js?v=049';
 import { buildVelmoraWorld, sampleValleyHeight } from '../world/entities.js?v=043';
-import { Localization, StorySystem } from '../game/story.js?v=051';
+import { Localization, StorySystem } from '../game/story.js?v=052';
 import { QuestSystem } from '../game/quests.js?v=042';
 import { InventorySystem } from '../game/inventory.js';
 import { CheckpointSystem } from '../game/checkpoints.js?v=042';
 import { CombatHazardSystem } from '../game/combat.js';
-import { SaveStore } from '../save/store.js?v=051';
+import { SaveStore } from '../save/store.js?v=052';
 import { PeerTransport } from '../net/transport.js?v=042';
 import { CoopReplication } from '../net/replication.js';
 import { AudioEngine } from '../audio/engine.js?v=049';
 import { UIController } from '../ui/hud.js?v=049';
 import { installDebugPanel } from '../ui/debug.js?v=042';
 
-import {createSliceSession} from '../game/slice-session.js?v=051';
+import {createSliceSession} from '../game/slice-session.js?v=052';
 const preview=new URLSearchParams(location.search).get('chapter')==='station';
 const START_POS = preview ? {x:0,y:.15,z:0} : { x: 0, y: sampleValleyHeight(0, 6.2), z: 6.2 };
 
@@ -314,7 +314,7 @@ async function boot() {
       }
     });
     document.getElementById('btn-ch1-explore').onclick=()=>resumePlay();
-    if(preview)document.getElementById('build-label').textContent='VELMORA · 051 · TEST A–H';
+    if(preview)document.getElementById('build-label').textContent='VELMORA · 052 · TEST A–H';
     const switcher=document.getElementById('btn-slice');
     switcher.dataset.i18n=preview?'slice.back':'slice.menu';
     switcher.onclick=()=>{
@@ -615,7 +615,13 @@ async function boot() {
           partnerDowned
         );
 
-        if(preview)world.bow.controls(dt,latestContext,intent,world.encounter,traversal.mode);
+        if(preview){
+          world.encounter.controls(dt,latestContext,intent,player,camCtrl.yaw,traversal.mode,loc,result=>{
+            if(result!=='miss')camCtrl.addShake(.12);
+            ui.showToast(loc.t(result==='down'?'bow.down':'melee.'+result),1.25);
+          });
+          world.bow.controls(dt,latestContext,intent,world.encounter,traversal.mode);
+        }
         const before={grounded:player.grounded,crouching:player.crouching,traversal:traversal.mode};
         for(const [key,pressed,slot] of [['slotA',intent.slotAPressed,latestContext.slotA],['slotB',intent.slotBPressed,latestContext.slotB]]){
           if(pressed){actionQA.requests[key]++;recordAction({type:'slot',key,kind:slot?.kind,target:slot?.target?.id||null});}

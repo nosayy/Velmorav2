@@ -1,4 +1,4 @@
-import { FirstSliceProgress } from '../game/first-slice-progress.js?v=051';
+import { FirstSliceProgress } from '../game/first-slice-progress.js?v=052';
 import { CONFIG } from '../core/config.js';
 
 const DEFAULT_SETTINGS = Object.freeze({

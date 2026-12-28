@@ -166,3 +166,6 @@ Base 29688f7. Optional field bow and target practice in the A–H solo preview. 
 
 ## 2026-12-28 · Build 051 · arrow flight and guard health
 Base 44512cc, regression 52253660681 passed. Solo preview A–H now simulates arrow flight and gravity with per-step Jolt rays. Two hits incapacitate a sawmill guard. Health persists separately for both guards. A new run restores their bodies. Checkpoint reset clears pending arrows and transient reactions. Ammunition is saved at release, damage at impact, so reloading in flight consumes the arrow. Old saves start with both guards healthy. Tracer and fall visuals are temporary. Hand animation, real phone feel, balance and co-op authority remain open.
+
+## Build 052 · Close combat and alert sharing
+Base d58a06e, regression 52254209817 passed. Added contextual unarmed strikes, directional dodge during windup, short guard recoil, camera and localized hit feedback, and nearby partner investigation. Bow and melee share persistent incapacitation. Removed the previous requirement that damage implies bow ownership. See COMBAT.md and TESTING.md. The dodge uses normal sprint movement, and melee has no dedicated protagonist animation yet. Existing rig and locomotion preserved. Solo preview only.

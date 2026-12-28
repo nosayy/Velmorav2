@@ -51,7 +51,6 @@ export class FirstSliceProgress {
     if(snapshot.arrows!==undefined&&(!Number.isInteger(snapshot.arrows)||snapshot.arrows<0||snapshot.arrows>8))return false;
     const hp=snapshot.guardHP===undefined?[2,2]:snapshot.guardHP;
     if(!Array.isArray(hp)||hp.length!==2||![hp[0],hp[1]].every(n=>Number.isInteger(n)&&n>=0&&n<=2))return false;
-    if(hp.some(n=>n<2)&&snapshot.arrows===undefined)return false;
     this.guardHP=hp.slice();
     this.arrows=snapshot.arrows??null;
     this.recorder=snapshot.recorder===true;this.shelterReady=this.intakeReady=false;

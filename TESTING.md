@@ -57,3 +57,6 @@ Local syntax build and 162 checks passed including old saves, empty/full quiver 
 
 ## Build 051
 Syntax build and 173 Node checks passed (162 baseline). Added gravity, path limit, short obstacle, old snapshot, malformed health and round-trip checks. Local Chromium 131 with pinned dependencies passed both station-browser and chapter-browser for Mara and Adam. Scripted bow fixture after A–H confirms delayed impact, stagger, cooldown, cover, recovery, checkpoint health, second hit, clear Jolt ray after removal, reload with five arrows and one inactive guard, then new run with two active guards. These fixtures aim the camera programmatically. Physical device and multiplayer tests remain open.
+
+## Build 052
+Node syntax build and 182 checks passed (173 baseline). Both Chromium suites passed with local pinned dependencies, both avatars and both campaigns. Post-route melee-checks.cjs uses controlled positions and synthetic inputs with Jolt. Adam drew a second guard to investigate, dodged beyond reach without damage, deflected, had a delayed strike blocked by a newly introduced wall, then incapacitated a guard unarmed. Reload preserved zero and two guard health points without bow ownership. Prior ranged fixture and 120 ascent repeats passed. No real-device or visual animation acceptance.

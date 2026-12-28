@@ -262,6 +262,11 @@ async function chapter(browser,avatar) {
     await setup(false);
     assert.deepEqual(await page.evaluate(()=>runQA.world.encounter.guards.map(g=>[g.hp,!!g.actor.body])),[[2,true],[2,true]]);
   }
+  if(avatar==='adam'){
+    console.log(avatar,await page.evaluate(require('./melee-checks.cjs')));
+    await page.reload();await page.waitForFunction(()=>window.runQA);await setup(true);
+    assert.deepEqual(await page.evaluate(()=>[runQA.world.progress.arrows,...runQA.world.progress.guardHP]),[null,0,2]);
+  }
   assert.deepEqual(errors,[]);
   await page.close();
 }
