@@ -1,9 +1,15 @@
-# Gemini project instructions
+# Pokyny pre AI nástroje — VELMORA
 
-@./AGENTS.md
+`AGENTS.md` je záväzný a nadradený dokument. Pred prácou ho prečítaj celý.
 
-Before doing any work, explicitly read AGENTS.md in full. It is the authoritative project specification. If your environment does not support imports, open the file manually. Audit all existing source and documentation, then implement the next coherent roadmap block. Do not produce another arcade game or merely recolor SOLARIS. Update documentation and report verified tests, commits and blockers. Never claim completion without evidence.
+## Aktuálny smer
+Jediným aktuálnym herným prostredím sú katakomby. Hra sa začína v hlavnej miestnosti katakomb. Zachovať existujúce katakomby, Maru, Adama a mechaniky, ktoré už v katakombách fungujú. Starú kampaň, staré prostredia a staré quest systémy nepovažovať za plán.
 
-
-## Current mandatory stabilization gate
-Read AUDIT.md and DEVELOPMENT-STATUS.md before any change. Resolve documented P0 issues first; preserve existing Rocketbox rig/animation pipeline and Jolt. No new chapters until first slice runtime acceptance. Update status with evidence, not assumptions. Read all design documents as relevant; never overwrite newer owner changes. Do not silently fall back from Jolt in release.
+## Práca
+- Pokračovať v už schválenom rozsahu bez opakovaného pýtania na povolenie.
+- Pred odstránením zdrojového súboru skontrolovať všetky importy a testy.
+- Zachovať zdieľané systémy používané katakombovým runtime.
+- Každú koherentnú zmenu commitnúť.
+- Aktualizovať dokumentáciu podľa skutočného stavu.
+- Spustiť relevantné testy a uvádzať ich výsledok pravdivo.
+- Nezamieňať historické audity za aktívny plán.
