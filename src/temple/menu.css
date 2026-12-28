@@ -21,3 +21,7 @@
 #main-menu .slot-note{font:10px system-ui;color:#aab8b2;margin:5px 0 16px}
 @media(max-width:700px){#main-menu{align-items:flex-end;background:linear-gradient(0deg,rgba(1,9,12,.97),rgba(2,12,15,.84) 52%,rgba(3,14,17,.05))}#main-menu .menu-shell{width:100%;padding:20px max(24px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-bottom))}#main-menu h1{font-size:clamp(38px,10vw,62px);margin:7px 0}#main-menu .subtitle{margin-bottom:12px;font-size:9px}#main-menu .rule{margin-bottom:8px}#main-menu .menu-actions{gap:1px;max-width:360px}#main-menu button{min-height:42px;font-size:13px}#main-menu .menu-foot{margin-top:10px}}
 @media(max-height:430px) and (orientation:landscape){#main-menu .menu-shell{padding-top:8px;padding-bottom:6px}#main-menu h1{font-size:42px;margin:4px 0}#main-menu .subtitle{margin:0 0 8px}#main-menu button{min-height:34px}#main-menu .menu-foot{margin-top:5px}}
+#main-menu .setting-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 12px;color:#d9d8cd;font:12px system-ui;letter-spacing:.04em;border-bottom:1px solid #d9b77d2b}
+#main-menu .setting-row input[type=range]{width:46%;accent-color:#d9b77d}
+#main-menu .setting-row select{max-width:48%;background:#102326;color:#f4ead5;border:1px solid #9d825a;padding:8px}
+#main-menu .setting-row input[type=checkbox]{accent-color:#d9b77d}
