@@ -270,7 +270,7 @@ export function firAssets({ isLow = false } = {}) {
   for (let ti = 0; ti < tiers.length; ti++) {
     const tier = tiers[ti];
     const hNorm = ti / Math.max(1, tiers.length - 1);
-    const yawOffset = ti * 1.13;
+    const yawOffset = ti * 1.13 + (rand() - 0.5) * 0.45;
     for (let bi = 0; bi < tier.count; bi++) {
       const a = yawOffset + (bi / tier.count) * Math.PI * 2 + (rand() - 0.5) * 0.32;
       const cosA = Math.cos(a);
@@ -278,9 +278,9 @@ export function firAssets({ isLow = false } = {}) {
       const sideX = -sinA;
       const sideZ = cosA;
 
-      const len = tier.len * (0.86 + rand() * 0.28);
-      const halfW = tier.w * 0.5 * (0.88 + rand() * 0.24);
-      const yBase = tier.y + (rand() - 0.5) * 0.34;
+      const len = tier.len * (0.72 + rand() * 0.48);
+      const halfW = tier.w * 0.5 * (0.78 + rand() * 0.44);
+      const yBase = tier.y + (rand() - 0.5) * 0.52;
       const droop = tier.droop + (rand() - 0.5) * 0.14;
       const vCurl = 0.22 + (1 - hNorm) * 0.18;
 
