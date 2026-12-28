@@ -23,7 +23,7 @@ function tailor(m,female){
       float chestFit = exp(-pow((abs(position.x)-0.073)/0.082,2.0)
                          -pow((position.y-1.272)/0.098,2.0))
                        *clamp((position.z-0.008)/0.055,0.0,1.0);
-      transformed += objectNormal * (0.024 * chestFit);
+      transformed += objectNormal * (0.034 * chestFit);
     `:'';
   s.vertexShader='varying vec3 cut;\n'+s.vertexShader
     .replace('#include <begin_vertex>','#include <begin_vertex>\n cut=position;')
@@ -45,8 +45,8 @@ function tailor(m,female){
       }
       if(x>.255&&abs(x-.302)<.033)panel=abs(x-.302)>.027?brass:vec3(.037,.053,.054);
       if(x>.394)panel=leather;
-      float opening=h-${female?'1.26':'1.38'}-x*2.15;
-      if(z>.004&&h>1.18&&x<.106){
+      float opening=h-${female?'1.225':'1.38'}-x*2.15;
+      if(z>.004&&h>1.16&&x<.128){
         if(abs(opening)<.012)panel=brass;
         if(opening>.012)panel=${female?'vec3(.53,.277,.163)*(.81+.19*smoothstep(.0,.13,opening))/weave':'trousers'};
       }
