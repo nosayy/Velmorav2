@@ -12,3 +12,7 @@ The Blender source pipeline is optional for contributors. Run from the repositor
 Mara's upper jacket has two support shapes. A damped spring uses vertical acceleration sampled from Spine2, integrating in substeps of at most 1/180 second with a 16 mm bound. It has no influence on capsule size or movement speed. Pose data in Blender is sampled at 30 Hz. Gameplay evaluates the live skeleton.
 
 Movement, jump and landing, rope, ledge, mantle, dial, picking up the eye, injury, bow and close combat use runtime layers. The dodge uses a compressed evasive stance. A full somersault is authored only in the Blender export. Swimming, diving, crawling, wall climbing, balancing, sliding, torch lighting, lever and pushing poses are authoring assets. They do not establish corresponding new playable systems. Existing walk and crouch capture remains the locomotion base. The clips need further contact and transition review on device.
+
+
+### Mara · runtime contour refinement
+The current expedition rig receives a small 10 mm bind-space outward contour adjustment on the fitted upper jacket, applied after skinning in `src/player/expedition.js`. It reuses the existing skeleton and does not change collision, capsule dimensions, locomotion or Adam. The existing `SupportUp` / `SupportDown` morph targets and damped Spine2 spring remain the secondary-motion system (16 mm maximum). This is a runtime shader fit layered over the current Blender export; it does not replace or overwrite the Blender source. Visual balance and motion still require a real-device review.
