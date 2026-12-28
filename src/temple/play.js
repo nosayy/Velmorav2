@@ -10,9 +10,32 @@ import {SaveStore} from '../save/store.js';
 
 const $=s=>document.querySelector(s);
 const fixed=1/60;
+function createMenuBow(){
+  const group=new T.Group();
+  const curve=new T.CatmullRomCurve3([
+    new T.Vector3(-.055,-.48,0),new T.Vector3(-.19,-.25,0),
+    new T.Vector3(-.205,0,0),new T.Vector3(-.19,.25,0),
+    new T.Vector3(-.055,.48,0)
+  ]);
+  const wood=new T.Mesh(new T.TubeGeometry(curve,28,.024,7,false),
+    new T.MeshStandardMaterial({color:0x9a6636,roughness:.72,metalness:.12}));
+  wood.castShadow=true;group.add(wood);
+  const string=new T.Line(new T.BufferGeometry().setFromPoints([
+    new T.Vector3(-.055,-.48,.018),new T.Vector3(.025,0,.018),new T.Vector3(-.055,.48,.018)
+  ]),new T.LineBasicMaterial({color:0xe9ddc2}));
+  group.add(string);
+  const shaft=new T.Mesh(new T.CylinderGeometry(.006,.006,.78,6),
+    new T.MeshStandardMaterial({color:0x5d4931,roughness:.8}));
+  shaft.rotation.x=Math.PI/2;shaft.position.set(.02,0,.31);group.add(shaft);
+  const tip=new T.Mesh(new T.ConeGeometry(.018,.075,6),
+    new T.MeshStandardMaterial({color:0xb8a17a,metalness:.65,roughness:.35}));
+  tip.rotation.x=Math.PI/2;tip.position.set(.02,0,.735);group.add(tip);
+  return group;
+}
 export async function createGame({scene,renderer,canvas,camera,physics,door,params}){
   const settings=new SaveStore().loadSettings();
   const hero=(params.get('hero')||settings.protagonist)==='adam'?'adam':'mara';
+  const menuMode=params.has('menu')&&hero==='mara';
   const assets=new AssetManager(renderer,2);
   const rig=await createCharacterRig(assets,hero);
   const key='velmora.eclipse.1.'+hero;
@@ -20,7 +43,7 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
   try{checkpoint=localStorage.getItem(key)==='open';}catch{}
   const events=new EventBus(),travel=new TraversalSystem(physics,events);
   function spawn(){
-    const z=checkpoint?-8:12;
+    const z=menuMode?7.4:checkpoint?-8:12;
     const floor=physics.castRay(0,3,z,0,-1,0,8);
     if(!floor.hit)throw Error('Chýba podlaha pri kontrolnom bode');
     return {x:0,y:floor.y+.035,z};
@@ -33,6 +56,8 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
   });
   const lamp=new T.PointLight(0xffbf73,2,3.8);
   scene.add(rig.root,rig.contactShadow,lamp);
+  const menuBow=menuMode?createMenuBow():null;
+  if(menuBow){const hand=rig.bones.Bip01_L_Hand||rig.bones.Bip01_R_Hand||rig.bones.Bip01_Spine2;hand.add(menuBow);menuBow.position.set(.015,.005,.045);menuBow.rotation.set(0,0,.08);}
   const wave=new T.Mesh(new T.CylinderGeometry(.062,.062,18,8).rotateZ(Math.PI/2),
     new T.MeshBasicMaterial({transparent:true,opacity:.91,blending:T.AdditiveBlending,depthWrite:false}));
   const gem=new T.Mesh(new T.OctahedronGeometry(.21),new T.MeshStandardMaterial({
@@ -154,9 +179,22 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
     container.classList.toggle('hit',hurt>0);
     $('progress').value=player.health;
   }
-  cam.snapBehind(p);wave.visible=false;pause(false);ui();container.hidden=false;
+  cam.snapBehind(p);wave.visible=false;pause(false);ui();
+  if(menuMode){
+    container.hidden=true;controls.setGameplayActive(false);player.yaw=0;
+    rig.root.position.copy(p);rig.root.rotation.y=0;
+    camera.position.set(0,2.08,14.4);camera.lookAt(0,1.08,7.4);
+  }else container.hidden=false;
   return {
     wake,advance(dt){
+      if(menuMode){
+        timer+=Math.min(.1,dt);
+        rig.root.position.copy(p);rig.root.rotation.y=0;
+        rig.update(Math.min(.1,dt),{horizontalSpeed:0,verticalSpeed:0,grounded:true,crouching:false,
+          aiming:true,bowDraw:1,mode:'normal',action:'draw',y:p.y,groundY:p.y});
+        camera.position.set(0,2.08,14.4);camera.lookAt(0,1.08,7.4);
+        return;
+      }
       if(paused)return;
       lag+=Math.min(.1,dt);
       while(lag>=fixed&&!paused){tick();lag-=fixed;}
