@@ -102,6 +102,7 @@ export class UIController {
   }
 
   showMenu(hasSave) {
+    document.body.classList.add('menu-live');
     this.elMenu.classList.remove('hidden');
     this.elHud.classList.add('hidden');
     this.closeModals();
@@ -109,6 +110,7 @@ export class UIController {
   }
 
   showHUD() {
+    document.body.classList.remove('menu-live');
     this.elMenu.classList.add('hidden');
     this.elHud.classList.remove('hidden');
     this.closeModals();
