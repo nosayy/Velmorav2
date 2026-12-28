@@ -1,4 +1,4 @@
-import {expeditionAssets,fitExpedition} from './expedition.js?v=062breath';
+import {expeditionAssets,fitExpedition} from './expedition.js?v=062mara2';
 import {createCrouchStride} from './crouch-stride.js?v=058';
 import * as THREE from 'three';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
@@ -256,8 +256,10 @@ export async function createCharacterRig(assetManager, protagonistId = 'mara') {
             cloned.roughness = Math.max(0.76, cloned.roughness ?? 0.85);
             cloned.metalness = 0.0;
           } else if (mName.includes('head')) {
-            cloned.roughness = Math.max(0.68, cloned.roughness ?? 0.78);
-            cloned.metalness = 0.02;
+            cloned.roughness = Math.max(0.62, cloned.roughness ?? 0.72);
+            cloned.metalness = 0.0;
+            // Subtle warm skin correction for Mara; retain the original face map and identity.
+            if (profile.id === 'mara') cloned.color.multiply(new THREE.Color(1.075, 1.015, 0.96));
           } else {
             cloned.roughness = Math.max(0.74, cloned.roughness ?? 0.84);
             cloned.metalness = Math.min(0.08, cloned.metalness ?? 0.02);
