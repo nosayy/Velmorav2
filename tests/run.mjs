@@ -8,7 +8,12 @@ if(result.total<19||result.passed!==result.total) process.exitCode=1;
 const { KeyboardMouseInput } = await import('../src/input/keyboard.js');
 const { TouchInput } = await import('../src/input/touch.js');
 const { GamepadInput } = await import('../src/input/gamepad.js');
+const { PhysicsWorld } = await import('../src/physics/world.js');
 const assert = (ok, name) => { console.log((ok?'PASS ':'FAIL ')+name); if(!ok) process.exitCode=1; };
+let refusedPhysicsFallback=false;
+try { new PhysicsWorld().createCharacter({x:0,y:0,z:0}); }
+catch (err) { refusedPhysicsFallback=err.message.includes('Jolt physics must be initialized'); }
+assert(refusedPhysicsFallback,'character creation refuses uninitialized non-Jolt physics');
 const listeners = new Map();
 globalThis.window = {addEventListener:(k,v)=>listeners.set(k,v),removeEventListener:k=>listeners.delete(k)};
 globalThis.document = {};
