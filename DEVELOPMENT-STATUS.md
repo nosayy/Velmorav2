@@ -336,3 +336,12 @@ Lokálne overenie prešlo v Chromiu cez Playwright vrátane chapter, station, te
 - This is automated CI evidence, not a physical Android run. The deterministic browser suite does not establish sustained 60 FPS, thermal stability, natural first-time play duration, or real two-device co-op.
 - Static review of the current temple implementation confirms that the crypt is one generated chamber; the playable trial still uses the existing seal and wave sequence. There is no integrated swim/dive system. The reflection water shader and its render-target pass are existing costs to account for when adding geometry.
 - Gate 0 remains OPEN: complete source/asset provenance review, first-chapter runtime acceptance, physical Android profiling and real co-op acceptance are not evidenced by this CI run. No gameplay changes are authorized by this checkpoint.
+
+## Gate 0 continuation · zero-transform save regression (2026-12-28)
+
+- Current HEAD before this note: `db5901f3ea3eafaa39fcf64f6c2bb57a2fc79780`.
+- Added save/load assertions for both all-zero and non-zero player transforms in `tests/run.mjs`. This protects valid zero coordinates and yaw from being replaced by fallback values.
+- GitHub Actions run [52397055163](https://github.com/nosayy/Velmorav2/actions/runs/52397055163): regression job completed successfully; `npm run build` passed and `tests/run.mjs` reported 246 PASS / 0 FAIL, including the new zero-transform round-trip assertion. Chapter browser job passed; station, temple and temple-play jobs were still running when this note was written.
+- Owner reports the current Android build is smooth with occasional minor stutters. Treat this as qualitative device feedback, not a measured FPS/frame-time benchmark.
+- Asset reconciliation remains open: the checked-in manifest and runtime source identify Poly Haven texture/prop sources and Microsoft Rocketbox-derived avatar/animation files. The owner's statement that generated work is theirs is recorded in `ASSET-AUDIT.md`; it does not erase the manifest's third-party source records. Preserve those records unless the shipped files are replaced and independently verified.
+- Gate 0 remains OPEN. Chapter 01 natural-play/runtime acceptance, real two-client co-op, and measured Android frame-time/thermal profiling remain outstanding. No catacomb gameplay expansion has been made.
