@@ -28,8 +28,8 @@ for hero in ('mara','adam'):
             hip=exp(-((abs(x)-.105)/.105)**2-((z-.925)/.145)**2)*min(1,max(0,(z-.79)/.075))*min(1,max(0,(1.075-z)/.075))
             back=min(1,max(0,(y+.012)/.060))
             glute=exp(-((abs(x)-.078)/.092)**2-((z-.905)/.125)**2)*back
-            p.x+=math.copysign(.012*hip,x)
-            p.y+=.038*glute
+            p.x+=math.copysign(.016*hip,x)
+            p.y+=.058*glute
             v.co=inv@p
             body.data.shape_keys.key_blocks[0].data[v.index].co=v.co
         for sign,key in [(1,'SupportUp'),(-1,'SupportDown')]:
@@ -75,6 +75,22 @@ for hero in ('mara','adam'):
     hide=(.075,.034,.02);gold=(.62,.31,.08);slate=(.021,.038,.045)
     main=(.027,.121,.113) if female else (.23,.085,.029)
     h=1.255 if female else 1.283
+    if female:
+        # A separate, fitted 3D tank-top shell. It sits just outside the torso
+        # and follows the existing Spine2 rig; the body shader is no longer
+        # responsible for creating the garment silhouette by colour alone.
+        loft(0,0.0,[
+            (1.055,.132,.105),(1.09,.148,.116),(1.18,.159,.128),
+            (1.255,.171,.136),(1.31,.157,.124),(1.345,.132,.103)
+        ],main,'Spine2',power=.82,n=24)
+        jade_edge=(.012,.067,.061)
+        loft(0,0.0,[(1.055,.134,.108),(1.067,.135,.109)],jade_edge,'Spine2',power=.82,n=24)
+        # Two raised shoulder straps give the top a real sleeveless tank profile.
+        for side in (-1,1):
+            loft(side*.108,-.004,[
+                (1.305,.016,.018),(1.345,.017,.018),
+                (1.405,.018,.018),(1.465,.019,.018)
+            ],main,'Spine2',power=1,n=12)
     depth=.208 if female else .204
     width=.143 if female else .169
     pouch(0,depth,h,width,.091,.195,main)
