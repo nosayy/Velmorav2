@@ -322,19 +322,6 @@ async function boot() {
     });
     document.getElementById('btn-ch1-explore').onclick=()=>resumePlay();
     if(preview)document.getElementById('build-label').textContent='VELMORA · 061 · TEST A–H';
-    const switcher=document.getElementById('btn-slice');
-    switcher.dataset.i18n=preview?'slice.back':'slice.menu';
-    switcher.onclick=()=>{
-      const url=new URL(location.href);
-      if(preview)url.searchParams.delete('chapter');
-      else url.searchParams.set('chapter','station');
-      location.assign(url);
-    };
-    if(preview){
-      document.querySelector('.coop-row').style.display='none';
-      document.querySelector('.nat-note').dataset.i18n='slice.note';
-      document.getElementById('btn-solo').dataset.i18n='slice.new';
-    }
     ui.syncSettings(settings);
     ui.applyLocalization();
 
