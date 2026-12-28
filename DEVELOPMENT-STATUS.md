@@ -297,3 +297,9 @@ Major rendering pass targeting the biggest visual gaps without modifying Jolt co
 - Shared palette loads industrial materials and models on non-low tiers; procedural fallbacks retained. Station platform and sawmill paths use tiled UVs. Station has three decorative pipe joints; camp supply crate has a model fallback; forest has two stump props.
 - Source commits: 418f3165, 21d2024f, d6e91f88, 075aecb4, a793732d, 75c69e1f, 4cc96951, 0321fc23. Fir branch variation: f78880aa.
 - No gameplay or collision changes intended. Browser rendering, placement, GPU memory and device FPS remain unverified. Regression workflow remains failing; no release gate passed by this block.
+
+## 2026-12-28 • Build 058 • Brána zatmenia
+
+- Základ f87516b a oprava CI e6ecacf. [Audit, architektúra, dôkazy a ďalší krok](design/TEMPLE-AUDIT.md). Zmena zadania na štyri kapitoly je zaznamenaná v GDD. Staré uložené pozície ostávajú oddelené. Menu spúšťa samostatnú scénu temple.html bez postavy a bez zápisu postupu.
+- V pôvodnej hre je zapojený rozpracovaný krok v podrepe s IK a zvislá kontrola kamery cez Jolt. Lokálne prešli chapter aj station v Chromiu. Na každom z dvoch rigov bolo v kontrolnej trase 305 vzoriek podrepu, kosti špičiek približne 1 až 8,5 cm nad základňou. Prešli skúšky prekážky mimo osi a nízkeho trámu. Kontrola syntaxe a 242 kontrol Node prešli.
+- Náhľad prešiel lokálnym testom temple v oboch profiloch. CI pridáva beh temple na High a snímky do artefaktu. Fáza 1 uzavretá, prvá scéna fázy 2 zverejniteľná. Pokračovať kontrolou vegetácie, vodných okrajov, svetla a ďalších prostredí vo fáze 2. Bez merania na POCO a bez prijatia celej fázy 2 nevyhlasovať cieľ 60 FPS ani pripravenosť na fázu 3.

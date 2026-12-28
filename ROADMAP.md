@@ -1,5 +1,8 @@
 # VELMORA · plán vývoja od buildu 042
 
+**Priorita 058**. Pre novú štvoricu kapitol platí [aktuálne poradie šiestich fáz](IMPLEMENTATION-PLAN.md). Fáza 1 je uzavretá, fáza 2 má prvú interaktívnu scénu v temple.html. Staršie záznamy nižšie opisujú expedíciu.
+
+
 **Aktualizácia 27. 12. 2026.** Platí pre nosayy/Velmorav2. Začni dokumentmi AGENTS.md, AUDIT.md a posledným záznamom v DEVELOPMENT-STATUS.md. Táto mapa určuje poradie práce, [plán kapitoly](CHAPTER-01.md) opisuje hrateľnosť a TESTING.md obsahuje overenie. Nové detaily deja sú pracovné návrhy. Stav „overené“ vždy platí iba pre uvedené prostredie.
 
 ## Aktuálne poradie vývoja

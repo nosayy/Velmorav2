@@ -1,0 +1,14 @@
+{
+  "model": "eclipse.glb",
+  "source": "tools/carve.py",
+  "origin": "Original VELMORA project design, generated in Blender 4.3.2",
+  "bytes": 242692,
+  "sha256": "6cd7f6676358087dc1eaf3bc96f81527577db1caf95ec9637048bd313a6b308d",
+  "runtimeMaterialSource": "src/temple/surfaces.js",
+  "textureSets": [
+    "rock_wall_04",
+    "mossy_rock",
+    "forest_ground_04"
+  ],
+  "textureInventory": "ASSET-CATALOG.md"
+}

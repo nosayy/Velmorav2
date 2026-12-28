@@ -13,7 +13,7 @@ export const ANIMATION_STATE_MATRIX = Object.freeze([
   { state: 'brake_turn', category: 'locomotion', clips: [], fallback: ['walk', 'idle'], note: 'Handled via turnBank tilt & blend rate; no native stop/pivot clip' },
   { state: 'strafe_back', category: 'locomotion', clips: [], fallback: ['walk', 'stroll'], note: 'No dedicated strafe/backpedal mocap clip' },
   { state: 'crouch_idle', category: 'stance', clips: ['crouch_idle'], fallback: ['idle_breathe'], note: 'Native Rocketbox crouch-idle mocap' },
-  { state: 'crouch_walk', category: 'stance', clips: [], fallback: ['crouch_idle', 'stroll'], note: 'Blended bent-knee crouch + stroll cycle' },
+  { state: 'crouch_walk', category: 'stance', clips: [], fallback: ['crouch_idle', 'stroll'], note: 'Distance-driven two-bone IK over crouch idle, no native crouch walk' },
   { state: 'crawl', category: 'stance', clips: [], fallback: [], note: 'Missing dedicated prone/crawl mocap clip' },
 
   // Air & traversal

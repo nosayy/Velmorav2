@@ -22,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [chapter, station]
+        suite: [chapter, station, temple]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -44,7 +44,7 @@ jobs:
           done
           curl -fsS http://127.0.0.1:8113/ >/dev/null
           set -o pipefail
-          VELMORA_TEST_DEPS="$PWD/node_modules" node tests/${{ matrix.suite }}-browser.cjs 2>&1 | tee qa-artifacts/gameplay.log
+          CAPTURE_DIR="$PWD/qa-artifacts" VELMORA_TEST_DEPS="$PWD/node_modules" node tests/${{ matrix.suite }}-browser.cjs 2>&1 | tee qa-artifacts/gameplay.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -1,7 +1,8 @@
+import {createCrouchStride} from './crouch-stride.js?v=058';
 import * as THREE from 'three';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { CONFIG, PROTAGONISTS } from '../core/config.js';
-import { auditAnimationCoverage } from './animation-audit.js';
+import { auditAnimationCoverage } from './animation-audit.js?v=058';
 
 const _retargetedClipCache = new Map();
 const _tmpVec = new THREE.Vector3();
@@ -492,6 +493,7 @@ export async function createCharacterRig(assetManager, protagonistId = 'mara') {
   let playingLookAround = false;
   let spineLeanSmoothed = 0;
   let packPitchSmoothed = 0;
+  const stride = createCrouchStride(root,bones);
   const naturalWalk = charAssets.naturalWalkSpeed || 1.1;
   const naturalStroll = charAssets.naturalStrollSpeed || 0.85;
 
@@ -617,13 +619,10 @@ export async function createCharacterRig(assetManager, protagonistId = 'mara') {
         idleVariantTimer = 0;
         playingLookAround = false;
         blendRate = 7.0;
-        if (speed > 0.25 && actions.crouch_idle && actions.stroll) {
-          // Real mocap crouch bent-knee blend combined with stroll leg cycle
-          const sScale = THREE.MathUtils.clamp(speed / naturalStroll, 0.72, 1.45);
-          setMix({ crouch_idle: 0.52, stroll: 0.48 }, { crouch_idle: 0.65, stroll: sScale });
-          targetSpineLean = 0.12;
-        } else if (actions.crouch_idle) {
-          setMix({ crouch_idle: 1 }, { crouch_idle: 1.0 });
+        if (actions.crouch_idle) {
+          setMix({ crouch_idle: 1 }, { crouch_idle: speed > .035 ? .65 : 1 });
+          targetPivotDip = (profile.id === "mara" ? .105 : .05) * Math.min(1,speed*3);
+          targetSpineLean = Math.min(.09,speed*.08);
         } else {
           setMix({ stroll: speed > 0.25 ? 1 : 0, idle_breathe: speed > 0.25 ? 0 : 1 }, { stroll: 0.9, idle_breathe: 1.0 });
           targetSpineLean = 0.22;
@@ -692,6 +691,8 @@ export async function createCharacterRig(assetManager, protagonistId = 'mara') {
           spine1Bone.quaternion.multiply(_tmpLeanQuat);
         }
       }
+
+      stride(safeDt,crouch && grounded && !aiming && mode==='normal' && !!actions.crouch_idle,speed);
 
       // Read spine world positions (getWorldPosition updates only ancestor chain, avoiding full 81-bone traverse).
       if (spine2Bone && spineBone) {

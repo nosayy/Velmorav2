@@ -1,4 +1,7 @@
 # Asset catalog — inventory and procurement
+
+**058 • temple**. [Separate art inventory](public/assets/temple/manifest.json) records the original eclipse relief, binary size and SHA-256. From the project root run `blender -b --factory-startup --python tools/carve.py` to rebuild it. Runtime uses the existing Poly Haven rock_wall_04, mossy_rock and forest_ground_04 texture sets below. Leaf and patina maps are generated locally. The earlier 48-file inventory is unchanged.
+
 2026-12-28 (verified locally via Node `crypto`). See `ASSET-AUDIT.md` and `public/assets/manifest.json` for exact local paths, source URLs, recorded hashes and sizes. **48/48 declared files match both exact byte lengths and exact MD5 checksums (`35,364,965` bytes, `0` missing, `0` mismatched).** All **28/28** `CONFIG.assets` URLs and **21/21** internal `.gltf` buffer/image URIs also returned HTTP `200 OK` on port 3000. Independent upstream licensing/author review and visual integrity checks remain open before public release.
 
 Three additional non-manifest files exist inside `public/assets/`: `manifest.json` itself and two uploaded project prompt text files under `public/assets/aistudio/` (not loaded by runtime).

@@ -45,27 +45,9 @@ export class CameraController {
     this.pitch = 0.2;
     this._curDist = CONFIG.camera.distance;
     this._curHeight = CONFIG.camera.heightStanding;
-    const rightX = Math.cos(this.yaw);
-    const rightZ = -Math.sin(this.yaw);
-    this._pivot.set(
-      targetPos.x + rightX * CONFIG.camera.shoulderOffset,
-      targetPos.y + CONFIG.camera.heightStanding,
-      targetPos.z + rightZ * CONFIG.camera.shoulderOffset
-    );
-    const cosP = Math.cos(this.pitch);
-    this.camera.position.set(
-      this._pivot.x + Math.sin(this.yaw) * cosP * this._curDist,
-      this._pivot.y + Math.sin(this.pitch) * this._curDist,
-      this._pivot.z + Math.cos(this.yaw) * cosP * this._curDist
-    );
-    this._lookTarget.set(
-      this._pivot.x - Math.sin(this.yaw) * 4.0,
-      this._pivot.y - Math.sin(this.pitch) * 1.4,
-      this._pivot.z - Math.cos(this.yaw) * 4.0
-    );
     this.camera.fov = CONFIG.camera.fov;
     this.camera.updateProjectionMatrix();
-    this.camera.lookAt(this._lookTarget);
+    this.update(0,targetPos);
   }
 
   update(dt, targetPos, { crouching = false, aimMode = false, simTime = 0 } = {}) {
@@ -94,6 +76,14 @@ export class CameraController {
     const rightX = Math.cos(this.yaw);
     const rightZ = -Math.sin(this.yaw);
     this._pivot.set(targetPos.x,targetPos.y+this._curHeight,targetPos.z);
+    // Sweep from inside the capsule before offsetting toward the shoulder.
+    // On the first crouch frame the smoothed pivot may still be inside a beam.
+    const baseHeight=CONFIG.player.crouchHeight-CONFIG.camera.collisionRadius;
+    if(this._curHeight>baseHeight){
+      this._pivot.y=targetPos.y+baseHeight;
+      this._curHeight=baseHeight+sweepCameraDistance(this.physics,this._pivot,0,1,0,this._curHeight-baseHeight);
+      this._pivot.y=targetPos.y+this._curHeight;
+    }
     const shoulder=sweepCameraDistance(this.physics,this._pivot,rightX,0,rightZ,CONFIG.camera.shoulderOffset);
 
     this._pivot.set(

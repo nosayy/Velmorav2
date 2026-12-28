@@ -74,7 +74,26 @@ module.exports=function traversalChecks(){
   physics.setStaticBoxActive(ledge.id,true);
   player.teleport(-9,-3.6,-48,Math.PI);
   for(let i=0;i<20;i++)tick();
-  for(let i=0;i<370;i++)tick({moveY:1,crouchPressed:i===0});
+  const rig=runQA.rig;
+  let minToe=Infinity,maxToe=-Infinity,minKnee=Infinity,maxHead=0,steps=0;
+  for(let i=0;i<370;i++){
+    tick({moveY:1,crouchPressed:i===0});
+    rig.root.position.copy(player.pos);
+    rig.root.rotation.y=player.yaw;
+    rig.update(1/60,{horizontalSpeed:player.getHorizontalSpeed(),grounded:player.grounded,crouching:player.crouching});
+    if(i<65||!player.grounded)continue;
+    rig.root.updateMatrixWorld(true);
+    const y=name=>rig.bones['Bip01_'+name].matrixWorld.elements[13]-player.pos.y;
+    maxHead=Math.max(maxHead,y('Head'));
+    for(const side of ['L_','R_']){
+      minKnee=Math.min(minKnee,y(side+'Calf'));
+      minToe=Math.min(minToe,y(side+'Toe0'));
+      maxToe=Math.max(maxToe,y(side+'Toe0'));
+    }
+    steps++;
+  }
+  const gait={minToe,maxToe,minKnee,maxHead,steps};
+  check(steps>240&&minToe>-.025&&maxToe>.06&&minKnee>.045&&maxHead<1.09,'Crouch gait '+JSON.stringify(gait));
   check(player.pos.z<-53&&player.crouching,'Manual stealth lost on exit');
   tick({crouchPressed:true});
   check(!player.crouching,'Cannot stand after stealth');
@@ -83,5 +102,11 @@ module.exports=function traversalChecks(){
   check(!physics.castRay(0,8,0,0,0,1,4).hit,'Camera fixture blocks centre ray');
   const distance=physics.sweeps.camera(pivot,0,0,1,4);
   check(distance>1&&distance<1.85,'Sphere missed offset camera obstacle');
-  return {repeats,distance};
+  physics.addStaticBox({id:'qa_low_camera',cx:0,cy:8.35,cz:0,hx:1,hy:.1,hz:1});
+  camCtrl.snapBehind({x:0,y:7,z:0});
+  check(camCtrl._pivot.y<=8.011,'Snap pivot entered low beam');
+  camCtrl.update(1/60,{x:0,y:7,z:0},{crouching:true});
+  check(camCtrl._pivot.y<=8.011,'Crouch pivot entered low beam');
+  physics.setStaticBoxActive('qa_low_camera',false);
+  return {repeats,distance,gait};
 };

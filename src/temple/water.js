@@ -1,0 +1,80 @@
+import * as T from 'three';
+import {bed} from './sanctuary.js';
+export function pool(scene,renderer,low,bedMap){
+  const target=new T.WebGLRenderTarget(low?320:640,low?192:384);
+  const mirror=new T.PerspectiveCamera(),look=new T.Vector3(),matrix=new T.Matrix4();
+  const clock={value:0};
+  const geo=new T.PlaneGeometry(15,18,low?24:48,low?28:54).rotateX(-Math.PI/2).translate(0,0,9);
+  const p=geo.attributes.position,depth=[];
+  for(let i=0;i<p.count;i++){
+    const x=p.getX(i),z=p.getZ(i);
+    depth.push(Math.max(0,-bed(x,z)));
+  }
+  geo.setAttribute('bedDepth',new T.Float32BufferAttribute(depth,1));
+  const mat=new T.ShaderMaterial({
+    transparent:true,depthWrite:false,
+    uniforms:{bedMap:{value:bedMap},mirrorTex:{value:target.texture},mirrorMatrix:{value:matrix},clock},
+    vertexShader:`
+    uniform mat4 mirrorMatrix;uniform float clock;attribute float bedDepth;
+    varying float depth;varying vec3 wp;varying vec4 proj;
+    void main(){
+      vec3 p=position;
+      depth=bedDepth;
+      p.y+=.018*sin(p.z*4.2+clock*1.7+p.x)+.013*sin(p.x*3.1-p.z*2.6+clock*2.);
+      wp=p;proj=mirrorMatrix*vec4(p,1.);
+      gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
+    }`,
+    fragmentShader:`
+    uniform sampler2D mirrorTex,bedMap;uniform float clock;
+    varying float depth;varying vec3 wp;varying vec4 proj;
+    float waves(vec2 p){
+      return sin(p.x*2.7+sin(p.y*6.4+clock)+p.y*7.+clock)*.42+
+        sin(p.x*6.9-p.y*12.3+clock*1.63)*.18+sin(p.y*21.+sin(p.x*7.9+clock)*2.-clock*1.8)*.16;
+    }
+    void main(){
+      vec2 p=wp.xz;
+      float h=waves(p);
+      vec2 n=vec2(waves(p+vec2(.04,0.))-h,waves(p+vec2(0.,.04))-h);
+      vec2 uv=proj.xy/proj.w*.5+.5+n*vec2(.05,.13);
+      vec3 reflected=texture2D(mirrorTex,clamp(uv,.002,.998)).rgb;
+      float fres=pow(1.-abs(normalize(cameraPosition-wp).y),3.);
+      vec3 c=mix(vec3(.037,.37,.31),vec3(.005,.066,.073),smoothstep(.0,1.24,depth));
+      vec3 ray=refract(normalize(wp-cameraPosition),normalize(vec3(-n.x*.34,1.,-n.y*.34)),.752);
+      vec2 bottom=p+ray.xz*(depth/max(.25,-ray.y));
+      float ripple=waves(bottom*.66)+waves(bottom.yx*.9);
+      float caustic=pow(1.-min(1.,abs(ripple)),9.);
+      vec3 floorLight=texture2D(bedMap,bottom*.3).rgb*(.45+caustic*1.9);
+      c+=floorLight*vec3(.21,.56,.45)*exp(-depth*.73);
+      c=mix(c,reflected,.25+.56*fres);
+      float edge=min(depth, length(max(vec2(abs(p.x)-2.87,p.y-6.92),0.)));
+      float foam=(1.-smoothstep(.015,.23,edge+.09*h))*smoothstep(-.4,.36,h);
+      float glint=pow(max(0.,1.-abs(n.y-.20)*7.),6.);
+      c+=vec3(.45,.63,.54)*foam+vec3(.16,.2,.17)*glint;
+      gl_FragColor=vec4(c,.62+min(depth*.21,.22)+.12*fres);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`
+  });
+  const water=new T.Mesh(geo,mat);scene.add(water);
+  const clip=new T.Plane(new T.Vector3(0,1,0),.03);
+  const saved=new T.Matrix4();let initialized=false;
+  function update(camera,t){
+    clock.value=t;
+    camera.updateMatrixWorld();
+    if(initialized&&saved.equals(camera.matrixWorld))return;
+    mirror.copy(camera);mirror.position.y=-camera.position.y;
+    camera.getWorldDirection(look);look.y*=-1;
+    mirror.lookAt(look.add(mirror.position));mirror.updateMatrixWorld();
+    matrix.multiplyMatrices(mirror.projectionMatrix,mirror.matrixWorldInverse);
+    const previous=renderer.clippingPlanes;
+    water.visible=false;
+    try{
+      renderer.clippingPlanes=[clip];
+      renderer.setRenderTarget(target);renderer.render(scene,mirror);
+      saved.copy(camera.matrixWorld);initialized=true;
+    }finally{
+      renderer.setRenderTarget(null);renderer.clippingPlanes=previous;water.visible=true;
+    }
+  }
+  return {update,resize(){initialized=false;},dispose(){target.dispose();}};
+}

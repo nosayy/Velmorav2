@@ -1,4 +1,7 @@
 # VELMORA — Game design baseline
+
+**Nová kampaň, rozhodnutie z 28. 12. 2026**. Zabudnutý prales → Zatopené katakomby → Svätyňa súkolia → Komnata pokladu a útek. Vstupný reliéf Brána zatmenia spája slnečný motív so zrkadlami v tretej kapitole. Hráč si ponechá výber protagonistu. Samostatný vizuálny náhľad 058 ešte nemá herný postup. Staré scenáre a pozície expedície zostávajú oddelené.
+
 AGENTS.md is mandatory. Original cinematic third-person action adventure, not SOLARIS arcade. Target 8–12h campaign, solo and two-player online co-op, two selectable protagonists, science/mysticism/survival, connected natural locations, occasional combat, balanced survival, environmental puzzles and story. No timer-driven victory or collectible-only progression.
 ## Experience
 Explore -> observe environmental clues -> choose route -> traverse or solve meaningful obstacle -> discover narrative consequence -> checkpoint -> continue. Alternate quiet discovery, tension, traversal and recovery. No repetitive filler.

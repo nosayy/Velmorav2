@@ -1,4 +1,7 @@
 # Implementation plan — Chapter 01
+
+**Aktuálne zadanie z 28. 12. 2026 pre novú kampaň**. Platí poradie audit → vizuálne jadro → postava, fyzika a kamera → interakcie, hádanky a AI → štyri kapitoly → zvuk, rozhranie, ukladanie a optimalizácia. Každú fázu uzatvára kontrola funkcií, nedostatkov, stability a pripravenosti. [Výsledok auditu a rozhrania](design/TEMPLE-AUDIT.md). Otvorená je fáza 2. Pôvodný plán nižšie patrí k existujúcej expedícii.
+
 2026-12-27. Chapter 01 alone targets 45 minutes; eight chapters target 8–12 hours overall (working schedule 540 minutes). Eight locations in CHAPTER-01-REDESIGN.md are sectors of one chapter, not eight chapters. Dimensions and timings are proposals, not measured results.
 ## Gate 0 — baseline
 Read AGENTS, audit records, GDD, roadmap and redesign. Finish outstanding source/asset review, verify licenses, run existing unit and browser tests and record baseline commit/results. Resolve blocking defects before expansion. Preserve protagonist rig/animation work. No new gameplay until design reconciled with existing docs.
@@ -57,7 +60,7 @@ Ranged combat now has travel time, gravity, persistent guard damage and collisio
 Sawmill close combat, alert sharing and unarmed save support implemented. Follow up with dedicated animation clips and physical phone controls and balance testing. No new chapter or change to the original campaign.
 
 ## 053 checkpoint
-Mechanics work in the solo preview covers alternate hydraulic solutions and variable bow draw. Google AI handles map and environment changes per owner direction. Coordinate integration through the existing anchor IDs. Still need blind playtests, physical device controls, difficulty tuning and measured chapter duration.
+Mechanics work in the solo preview covers alternate hydraulic solutions and variable bow draw. As of 058 the same developer handles gameplay, map, environment, animation and optimization. Coordinate integration through the existing anchor IDs. Still need blind playtests, physical device controls, difficulty tuning and measured chapter duration.
 
 ## 054 · Tactical choices
 Implemented a limited shared supply budget and selective delayed distraction in solo preview. Next evaluate stealth against the generator and bow with human players before adjusting timing and costs. Chapter duration remains unmeasured.

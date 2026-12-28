@@ -22,7 +22,7 @@ async function chapter(browser,avatar) {
   }
   await page.route('**/src/core/bootstrap.js*',async request=>{
     const response=await request.fetch();
-    const body=(await response.text()).replace('loop.start();','window.runQA={loop,player,inputRouter,world,physics,traversal,camCtrl};');
+    const body=(await response.text()).replace('loop.start();','window.runQA={get rig(){return localRig},loop,player,inputRouter,world,physics,traversal,camCtrl};');
     await request.fulfill({response,body});
   });
   await page.goto(process.env.VELMORA_TEST_URL||'http://127.0.0.1:8113/');

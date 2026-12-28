@@ -1,4 +1,7 @@
 # Acceptance gates — no false completion
+
+**058 • temple**. With the browser workflow dependencies installed and server.js on port 8113, run `VELMORA_TEST_DEPS="$PWD/node_modules" node tests/temple-browser.cjs`. Set LOW=1 for the reduced profile and CAPTURE_DIR for the three PNG captures. The suite manually advances the real render function with fixed timestamps. It checks shader errors, Jolt hits, pointer rotation, touch zoom, budgets, GPU object counts and portrait resize. The suite does not measure phone FPS. See [measurements](design/TEMPLE-AUDIT.md).
+
 All tests initially NOT RUN. Record date, commit, environment, steps, actual result and evidence. Static review is not runtime verification. Proposed numerical thresholds are engineering targets, adjust only with documented evidence.
 | Area | Required acceptance |
 |---|---|
