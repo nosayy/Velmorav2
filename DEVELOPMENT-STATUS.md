@@ -2,30 +2,32 @@
 
 ## Záväzné smerovanie
 - Jediné aktuálne herné prostredie: katakomby.
-- Štart hry: hlavná miestnosť katakomb.
+- Nová hra začína v hlavnej podzemnej komnate.
 - Zachovať existujúce katakomby, Maru, Adama a mechaniky katakomb.
-- Zachovať zdieľané technické systémy, ktoré katakombový runtime používa.
+- Zachovať spoločné technické systémy používané katakombovým runtime.
 - Starú kampaň, staré prostredia a staré quest/progression systémy odstrániť po kontrole závislostí.
 
-## Zmeny uložené v Git
-- `101371fbd039157126b4954ffbdedbdf1c03ee9b` — hlavný `index.html` presmeruje na `temple.html?hero=mara`.
-- `df379a183375153db4c5fe09709ac3b61596666f` — prvý zápis nového smerovania.
-- Dokumentácia aktualizovaná v následných commitoch: GDD, WORLD, CHAPTERS, CHAPTER-01, CHAPTER-01-REDESIGN, IMPLEMENTATION-PLAN, ROADMAP, STORY, ARCHITECTURE, ART-DIRECTION, ASSET-CATALOG, COMBAT, COOP-DESIGN, PROGRESSION, PUZZLES, TESTING a README.
+## Aktuálne zmeny v runtime
+- `index.html` presmeruje na `temple.html?hero=mara`.
+- `temple.html` už nemá prepínače Prales/Vodopád/Klenba/Brána/Katakomby/Sova ani starú prezentačnú navigáciu.
+- `src/temple/main.js` už spúšťa iba herný runtime a nenačítava starú trasu, lesnú vegetáciu, tiesňavu, vodopád ani riečnu hmlu.
+- Odpojené moduly odstránené: `journey.js`, `ravine.js`, `grove.js`, `spring.js`, `haze.js`, `rosettes.js`.
+- Spawn novej hry a checkpointu nastavený na z=-18 v hlavnej katakombovej komnate; komnata zostáva viditeľná aj pred otvorením brány.
+- `tests/temple-browser.cjs` nahradený smoke testom katakombového runtime a kontroly štartovacej pozície.
+- GitHub Actions browser matrix zúžená na aktuálnu katakombovú browser suite.
 
-## Aktuálny technický stav
-Katakombový runtime je v `temple.html` a `src/temple/`. Obsahuje samostatnú scénu, Jolt svet, postavu, kameru, ovládanie a prototyp mechaník Brány zatmenia, pečate, vodných vĺn a Oka sovy. Hlavný vstup je naň presmerovaný.
+## Dokumentácia
+Aktualizované aktívne dokumenty: README, GDD, WORLD, CHAPTERS, CHAPTER-01, CHAPTER-01-REDESIGN, IMPLEMENTATION-PLAN, ROADMAP, STORY, ARCHITECTURE, ART-DIRECTION, ASSET-CATALOG, CHAPTER-01-ASSET-CATALOG, COMBAT, COOP-DESIGN, PROGRESSION, PUZZLES, TESTING, DIALOGUES, MECHANICS-MATRIX, STABILIZATION-BACKLOG, GAMEPLAY-RESEARCH, AGENTS a GEMINI.
+Dátované audity a staré baseline záznamy sú označené ako historické, nie ako aktívny plán.
 
 ## Otvorené úlohy
-1. Overiť a upraviť spawn tak, aby hra začínala v hlavnej miestnosti katakomb.
-2. Odstrániť staré regionálne voľby z katakombového menu/prezentácie.
-3. Skontrolovať všetky importy starého bootstrapu a odpojiť nepoužívaný starý runtime.
-4. Odstrániť staré systémy kampane/questov/progresie, ktoré katakomby nepoužívajú.
-5. Zachovať spoločné systémy a oba existujúce modely postáv.
-6. Dokončiť revíziu zostávajúcich Markdown dokumentov.
-7. Spustiť regresné testy, skontrolovať GitHub Actions a otestovať Android landscape.
+1. Overiť v prehliadači, že spawn z=-18 má platnú podlahu, správnu kameru a prístup k pečati.
+2. Overiť celý priechod od štartu po Oko sovy.
+3. Overiť Mara aj Adam, checkpoint, pauzu a opakovanie.
+4. Overiť mobilné ovládanie na Androide v landscape režime.
+5. Preveriť a oddeliť zvyšné staré runtime moduly, testy, save a network závislosti.
+6. Dokončiť kontrolu všetkých Markdown súborov a starých odkazov.
+7. Spustiť regresné testy a overiť Pages deployment.
 
 ## Stav overenia
-Presmerovanie a dokumentačné commity sú uložené v GitHub. Automatické testy, browser QA, Android test a nasadenie najnovších zmien zatiaľ nie sú potvrdené. Neuvádzať ich ako úspešné.
-
-## Pravidlo pre historické dokumenty
-Dátované audity a záznamy sa zachovávajú ako história, nie ako aktívny plán. Ich staré odporúčania (napr. rozvoj údolia alebo starej kampane) už nie sú záväzné. Aktívne dokumenty musia odkazovať na tento katakombový smer.
+Kód a dokumentačné zmeny sú commitnuté v GitHub. Browser smoke test a automatická regresia pre najnovší commit sú v čase zápisu čakajúce na GitHub Actions. Android test nie je vykonaný. Neoznačovať spawn ani celú hrateľnú sekvenciu za overenú, kým testy neprebehnú.
