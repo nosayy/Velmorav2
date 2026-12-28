@@ -16,7 +16,7 @@ const assert=require('node:assert/strict');
       });
     }
     await page.goto((process.env.VELMORA_TEST_URL||'http://127.0.0.1:8113/')+'temple.html?menu=1&qa=1');
-    await page.waitForFunction(()=>window.playQA,{timeout:90000});
+    await page.waitForFunction(()=>window.playQA,null,{timeout:90000});
     const first=await page.evaluate(()=>window.playQA);
     await page.waitForTimeout(1100);
     const later=await page.evaluate(()=>window.playQA);
@@ -32,7 +32,7 @@ const assert=require('node:assert/strict');
     await page.waitForFunction(()=>{
       const frame=document.querySelector('#menu-backdrop');
       return document.body.classList.contains('menu-live')&&frame&&frame.contentDocument?.readyState==='complete';
-    },{timeout:90000});
+    },null,{timeout:90000});
     const menu=await page.evaluate(()=>{
       const frame=document.querySelector('#menu-backdrop');
       return {visible:getComputedStyle(frame).display!=='none',
