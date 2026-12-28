@@ -229,3 +229,22 @@ for(const arrows of [0,5,8]){
 for(const arrows of [-1,9,1.5,'5',null]){
   assert(!fieldGear.restore({...fieldGear.snapshot(),arrows})&&fieldGear.arrows===8,'invalid quiver rejected atomically: '+arrows);
 }
+const {launchArrow,stepArrow}=await import('../src/game/arrow-flight.js');
+const arrow51=launchArrow({x:0,y:2,z:0},{x:0,y:0,z:-1});
+let swept51=0;
+const clear51={castRay(x,y,z,dx,dy,dz,d,moving){
+  if(!moving||d>1)throw Error('Invalid arrow sweep');
+  swept51+=d;return {hit:false,distance:d};
+}};
+for(let i=0;i<60&&arrow51.remaining>0;i++)stepArrow(arrow51,1/60,clear51);
+assert(arrow51.pos.y<0&&arrow51.pos.z< -30,'arrow drops under simulation gravity');
+assert(Math.abs(swept51-35)<1e-6&&arrow51.remaining===0,'arrow range clamps final sweep');
+const stopped51=launchArrow({x:0,y:1,z:0},{x:1,y:0,z:0});
+assert(stepArrow(stopped51,1/60,{castRay:()=>({hit:true,distance:.2,bodyIndex:18})}).bodyIndex===18&&stopped51.pos.x<=.2,'thin obstruction stops projectile inside step');
+const patrol51=new FirstSliceProgress();
+assert(patrol51.restore({revision:0,missions:{},waterLevel:1,arrows:5})&&patrol51.guardHP.join()==='2,2','050 saves restore healthy patrols');
+patrol51.guardHP=[1,0];
+assert(store.saveFirstSlice(patrol51)&&store.loadFirstSlice().guardHP.join()==='1,0','guard states survive reload independently');
+for(const guardHP of [[1],[-1,0],[1,3],[.5,0],null,['1',0]]){
+  assert(!patrol51.restore({...patrol51.snapshot(),guardHP})&&patrol51.guardHP.join()==='1,0','invalid guard health rejected atomically '+JSON.stringify(guardHP));
+}

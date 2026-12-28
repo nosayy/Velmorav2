@@ -8,7 +8,7 @@ export function atAnchorHeight(a,p){
 }
 
 export class FirstSliceProgress {
-  constructor(){this.arrows=null;this.graph=new MissionGraph(CHAPTER_ONE_MISSIONS);this.waterLevel=1;this.revision=0;this.millApproach=false;this.ropeDescentReady=false;this.bridgeApproach=false;this.bridgeRouteReady=null;this.recorder=false;this.shelterReady=false;this.intakeReady=false;}
+  constructor(){this.guardHP=[2,2];this.arrows=null;this.graph=new MissionGraph(CHAPTER_ONE_MISSIONS);this.waterLevel=1;this.revision=0;this.millApproach=false;this.ropeDescentReady=false;this.bridgeApproach=false;this.bridgeRouteReady=null;this.recorder=false;this.shelterReady=false;this.intakeReady=false;}
   interact(id,position,{lineOfSight=false,expectedRevision=this.revision}={}){
     const a=FIRST_SLICE_ANCHORS.find(x=>x.id===id);
     if(!a||!position||![position.x,position.z].every(Number.isFinite)||!lineOfSight||expectedRevision!==this.revision)return false;
@@ -49,11 +49,15 @@ export class FirstSliceProgress {
     if(snapshot.bridgeApproach!==undefined&&(typeof snapshot.bridgeApproach!=='boolean'||snapshot.bridgeApproach&&!candidate.completed.has('ridge_crossing')))return false;
     if(snapshot.recorder!==undefined&&(typeof snapshot.recorder!=='boolean'||snapshot.recorder&&!candidate.completed.has('bridge_crossing')))return false;
     if(snapshot.arrows!==undefined&&(!Number.isInteger(snapshot.arrows)||snapshot.arrows<0||snapshot.arrows>8))return false;
+    const hp=snapshot.guardHP===undefined?[2,2]:snapshot.guardHP;
+    if(!Array.isArray(hp)||hp.length!==2||![hp[0],hp[1]].every(n=>Number.isInteger(n)&&n>=0&&n<=2))return false;
+    if(hp.some(n=>n<2)&&snapshot.arrows===undefined)return false;
+    this.guardHP=hp.slice();
     this.arrows=snapshot.arrows??null;
     this.recorder=snapshot.recorder===true;this.shelterReady=this.intakeReady=false;
     this.bridgeApproach=snapshot.bridgeApproach===true;this.bridgeRouteReady=null;
     this.millApproach=snapshot.millApproach===true;
     this.ropeDescentReady=false;this.graph=candidate;this.revision=snapshot.revision;this.waterLevel=snapshot.waterLevel;return true;
   }
-  snapshot(){return {...(this.arrows===null?{}:{arrows:this.arrows}),revision:this.revision,missions:this.graph.serialize(),waterLevel:this.waterLevel,...(this.millApproach?{millApproach:true}:{}),...(this.bridgeApproach?{bridgeApproach:true}:{}),...(this.recorder?{recorder:true}:{})};}
+  snapshot(){return {...(this.guardHP.some(n=>n<2)?{guardHP:this.guardHP.slice()}:{}),...(this.arrows===null?{}:{arrows:this.arrows}),revision:this.revision,missions:this.graph.serialize(),waterLevel:this.waterLevel,...(this.millApproach?{millApproach:true}:{}),...(this.bridgeApproach?{bridgeApproach:true}:{}),...(this.recorder?{recorder:true}:{})};}
 }

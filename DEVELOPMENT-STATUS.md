@@ -163,3 +163,6 @@ Base 773f11b; local baseline 145 checks. Added sectors G and H to the same 320 �
 
 ## 2026-12-28 · Build 050 · first ranged equipment
 Base 29688f7. Optional field bow and target practice in the A–H solo preview. Both protagonists retain the unarmed route. Two contextual slots, aim camera, real Jolt cover and guard hits, temporary stagger, impact investigation, eight saved arrows, camp resupply. See COMBAT.md for controls and limitations. Original campaign and protagonist animation files unchanged. No final animation, projectile flight, device performance or duration acceptance.
+
+## 2026-12-28 · Build 051 · arrow flight and guard health
+Base 44512cc, regression 52253660681 passed. Solo preview A–H now simulates arrow flight and gravity with per-step Jolt rays. Two hits incapacitate a sawmill guard. Health persists separately for both guards. A new run restores their bodies. Checkpoint reset clears pending arrows and transient reactions. Ammunition is saved at release, damage at impact, so reloading in flight consumes the arrow. Old saves start with both guards healthy. Tracer and fall visuals are temporary. Hand animation, real phone feel, balance and co-op authority remain open.

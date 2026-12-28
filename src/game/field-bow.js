@@ -1,3 +1,4 @@
+import {launchArrow,stepArrow} from './arrow-flight.js?v=051';
 import * as THREE from 'three';
 import {sampleChapterHeight} from '../world/terrain.js?v=049';
 
@@ -27,9 +28,9 @@ export function createFieldBow({scene,physics,player,camera,progress,interaction
   const start=new THREE.Vector3(),dir=new THREE.Vector3(),point=new THREE.Vector3();
   const trace=new THREE.Line(new THREE.BufferGeometry().setFromPoints([start,point]),new THREE.LineBasicMaterial({color:0xffdd94}));
   trace.frustumCulled=false;trace.visible=false;scene.add(trace);
-  let aiming=false,cooldown=0;
+  let aiming=false,cooldown=0,flight=null;
   function cancel(){aiming=false;held.visible=false;marker.classList.add('hidden');}
-  function reset(){cancel();cooldown=0;trace.visible=false;rack.visible=progress.arrows===null;}
+  function reset(){cancel();flight=null;cooldown=0;trace.visible=false;rack.visible=progress.arrows===null;}
   const ready=()=>progress.arrows===null&&player().grounded&&!player().downed&&Math.hypot(player().pos.x+3,player().pos.z+5)<2.2;
   interactions.register({id:'camp_bow',pos,radius:2.4,priority:3,labelKey:'bow.pick',isAvailable:ready,
     onInteract(){
@@ -49,7 +50,7 @@ export function createFieldBow({scene,physics,player,camera,progress,interaction
   function cast(origin,direction,length){
     return physics.castRay(origin.x,origin.y,origin.z,direction.x,direction.y,direction.z,length,true);
   }
-  function shoot(pl,encounter){
+  function shoot(pl){
     // Project the camera reticle onto the first Jolt body, then check the line from the archer.
     const cam=camera().camera;
     cam.getWorldDirection(dir);
@@ -59,20 +60,30 @@ export function createFieldBow({scene,physics,player,camera,progress,interaction
     const length=point.distanceTo(start);
     if(length<.1||point.clone().sub(start).dot(dir)<=0)return;
     dir.subVectors(point,start).normalize();
-    const impact=cast(start,dir,Math.min(35,length+.08));
+
     progress.arrows--;
     if(!save()){progress.arrows++;return;}
     cooldown=.85;
-    point.copy(start).addScaledVector(dir,impact.distance);
-    trace.geometry.setFromPoints([start,point]);trace.visible=true;
+    flight=launchArrow(start,dir);
+    if(!progress.arrows)cancel();
+  }
+  function advance(dt,encounter){
+    if(!flight)return;
+    start.copy(flight.pos);
+    const impact=stepArrow(flight,dt,physics);
+    point.copy(flight.pos);
+    trace.geometry.setFromPoints([start,point]);trace.visible=!impact;
+    if(!impact)return;
+    flight=null;
     const practice=impact.hit&&impact.bodyIndex===board.bodyId.GetIndexAndSequenceNumber();
     const hit=impact.hit&&!practice&&encounter.arrowImpact(impact.bodyIndex,point);
-    ui().showToast(loc.t(practice?'bow.practice':hit?'bow.hit':progress.arrows?'bow.miss':'bow.empty'),1.4);
+    if(hit==='unsaved')return;
+    ui().showToast(loc.t(practice?'bow.practice':hit==='down'?'bow.down':hit?'bow.hit':progress.arrows?'bow.miss':'bow.empty'),1.4);
     if(!progress.arrows)cancel();
   }
   function controls(dt,ctx,intent,encounter,mode){
     cooldown=Math.max(0,cooldown-dt);
-    trace.visible=cooldown>.72;
+    advance(dt,encounter);
     const pl=player();
     if(!progress.arrows||(!aiming&&Math.hypot(intent.moveX||0,intent.moveY||0)>.15)||!pl.crouching||!pl.crouchIntent||!pl.grounded||pl.downed||mode!=='normal'||ctx.activePrompt||intent.jumpPressed||intent.crouchPressed){
       cancel();return;
@@ -83,7 +94,7 @@ export function createFieldBow({scene,physics,player,camera,progress,interaction
     if(aiming){
       ctx.slotB={kind:'bow_cancel',label:loc.t('bow.cancel'),keyHint:'F'};
       if(intent.slotBPressed){cancel();return;}
-      if(intent.slotAPressed&&cooldown===0)shoot(pl,encounter);
+      if(intent.slotAPressed&&cooldown===0&&!flight)shoot(pl);
     }else if(intent.slotAPressed)aiming=true;
     marker.classList.toggle('hidden',!aiming);
     marker.style.opacity=cooldown>0?'.35':'1';
@@ -94,5 +105,5 @@ export function createFieldBow({scene,physics,player,camera,progress,interaction
       held.rotation.set(0,yaw,Math.PI/2,'YXZ');
     }
   }
-  return {controls,reset,cancel,get aiming(){return aiming;}};
+  return {controls,reset,cancel,get inFlight(){return !!flight;},get aiming(){return aiming;}};
 }

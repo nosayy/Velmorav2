@@ -49,3 +49,6 @@ Block 11 functional solo blockout: G warning, dynamic Jolt rockfall, alternative
 
 ## 050 checkpoint
 Optional ranged prototype integrated across camp and sawmill. Next, evaluate touch aiming and readability, coordinate hand poses and equipment with the animation pass, test resource balance and expand meaningful choices in Chapter 1. Existing sector presentation, co-op and duration gates remain open.
+
+## 051 checkpoint
+Ranged combat now has travel time, gravity, persistent guard damage and collision cleanup. Follow up with mobile aim and animation coordination, combat feedback and playtesting across routes. Preserve optional stealth and original campaign.

@@ -5,19 +5,24 @@ import {MILL_PATROLS,MILL_DISTRACTION} from '../world/sawmill.js?v=049';
 import {sampleChapterHeight} from '../world/terrain.js?v=049';
 
 function inYard(p){return p.x>-71&&p.x<-22&&p.z<-178&&p.z>-217;}
-export function createSawmillEncounter(npcs,model,physics){
+export function createSawmillEncounter(npcs,model,physics,progress={guardHP:[2,2]},save=()=>true){
   const navigation=new MillNavigation(model.obstacles);
   const guards=MILL_PATROLS.map((route,i)=>{
     const p=route[0];
     const actor=npcs.spawn('guard_'+i,{...p,y:sampleChapterHeight(p.x,p.z)+.1});
     actor.yaw=Math.atan2(route[1].x-p.x,route[1].z-p.z);
-    return {actor,route,index:1,mind:new GuardAwareness(),defense:new GuardDefense(),path:[],planTime:0,clock:0,blocked:0,phase:0,visual:model.guards[i]};
+    return {slot:i,actor,route,index:1,mind:new GuardAwareness(),defense:new GuardDefense(),path:[],planTime:0,clock:0,blocked:0,phase:0,visual:model.guards[i]};
   });
   let noiseTime=0,noisePoint=null,active=false;
   function reset(){
     noiseTime=0;noisePoint=null;
     for(const g of guards){
-      const p=g.route[0];npcs.reset(g.actor,{...p,y:sampleChapterHeight(p.x,p.z)+.1});
+      const p=g.route[0],spawn={...p,y:sampleChapterHeight(p.x,p.z)+.1};
+      g.hp=progress.guardHP[g.slot];g.fall=0;
+      g.visual.root.visible=g.hp>0;g.visual.root.rotation.x=0;g.visual.signal.visible=true;
+      if(!g.hp){npcs.despawn(g.actor);continue;}
+      if(!g.actor.body)g.actor=npcs.spawn('guard_'+g.slot,spawn);
+      else npcs.reset(g.actor,spawn);
       g.actor.yaw=Math.atan2(g.route[1].x-p.x,g.route[1].z-p.z);g.index=1;g.mind.reset();g.clock=0;g.blocked=0;g.defense.reset();g.path=[];g.planTime=0;
       render(g);
     }
@@ -36,7 +41,7 @@ export function createSawmillEncounter(npcs,model,physics){
   }
   function attackEligible(g,player){
     const p=player.pos,q=g.actor.pos;
-    return g.mind.state==='chase'&&inYard(p)&&!player.downed&&Math.abs(q.y-p.y)<.8&&Math.hypot(p.x-q.x,p.z-q.z)<1.9&&clear(q,p,1.15,player.crouching?.7:1.15);
+    return g.hp>0&&g.mind.state==='chase'&&inYard(p)&&!player.downed&&Math.abs(q.y-p.y)<.8&&Math.hypot(p.x-q.x,p.z-q.z)<1.9&&clear(q,p,1.15,player.crouching?.7:1.15);
   }
   function tick(dt,player){
     const p=player.pos;
@@ -44,6 +49,15 @@ export function createSawmillEncounter(npcs,model,physics){
     if(!near){if(active)reset();active=false;return;}
     active=true;noiseTime=Math.max(0,noiseTime-dt);
     for(const g of guards){
+      if(!g.hp){
+        if(g.fall>0){
+          g.fall=Math.max(0,g.fall-dt);
+          const t=1-g.fall/.48;
+          g.visual.root.rotation.x=-Math.PI*.5*t;
+          g.visual.root.position.y=g.actor.pos.y+.25*t;
+        }
+        continue;
+      }
       const a=g.actor,q=a.pos,d=Math.hypot(p.x-q.x,p.z-q.z);
       g.clock+=dt;
       if(g.clock>=.1){
@@ -63,7 +77,7 @@ export function createSawmillEncounter(npcs,model,physics){
       }
       const eligible=attackEligible(g,player);
       // A single visible attack prompt at a time; the other guard can approach.
-      const canStart=g.defense.phase!=='ready'||!guards.some(other=>other!==g&&other.defense.phase==='windup');
+      const canStart=g.defense.phase!=='ready'||!guards.some(other=>other!==g&&other.hp>0&&other.defense.phase==='windup');
       if(g.defense.update(dt,eligible&&canStart))player.damage(GUARD_ATTACK.damage,'sawmill_guard');
       const moving=g.defense.phase==='ready'&&!(d<1.25&&g.mind.state==='chase');
       if(!moving&&eligible)a.yaw=Math.atan2(p.x-q.x,p.z-q.z);
@@ -88,12 +102,20 @@ export function createSawmillEncounter(npcs,model,physics){
     arrowImpact(bodyIndex,point){
       if(!inYard(point))return false;
       noiseTime=1.5;noisePoint={x:point.x,z:point.z};
-      const g=guards.find(g=>g.actor.body.GetInnerBodyID().GetIndexAndSequenceNumber()===bodyIndex);
+      const g=guards.find(g=>g.hp>0&&g.actor.body.GetInnerBodyID().GetIndexAndSequenceNumber()===bodyIndex);
       if(!g)return false;
+      progress.guardHP[g.slot]=g.hp-1;
+      if(!save()){progress.guardHP[g.slot]=g.hp;return 'unsaved';}
+      g.hp--;
+      if(!g.hp){
+        g.mind.reset();g.defense.reset();g.fall=.48;g.visual.signal.visible=false;
+        npcs.despawn(g.actor);
+        return 'down';
+      }
       g.defense.phase='stagger';g.defense.remaining=4;
       g.mind.reset();g.planTime=0;
       return true;
     },
     disturb(){noiseTime=3;noisePoint=MILL_DISTRACTION;},get noisy(){return noiseTime>0;},
-    threatened(p){return guards.some(g=>g.mind.state==='chase'&&Math.hypot(g.actor.pos.x-p.x,g.actor.pos.z-p.z)<4&&clear(g.actor.pos,p));}};
+    threatened(p){return guards.some(g=>g.hp>0&&g.mind.state==='chase'&&Math.hypot(g.actor.pos.x-p.x,g.actor.pos.z-p.z)<4&&clear(g.actor.pos,p));}};
 }

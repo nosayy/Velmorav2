@@ -30,3 +30,6 @@ Reuse earlier Guardian of Light physical alternate puzzle research and Tomb Raid
 
 ## 050 · Optional ranged encounter
 [Horizon Zero Dawn's opening lesson](https://www.gamerguides.com/horizon-zero-dawn/guide/walkthrough/prologue/a-gift-from-the-past/follow-the-linear-pa) and [Tomb Raider's forest hunt](https://www.neoseeker.com/tomb-raider-2013/walkthrough/Coastal_Forest_Southern_Zone) introduce the bow early. [Rise's scouting encounter](https://www.tombraiders.net/stella/walks/TR10walk/details/siberian-wilderness-16.html) makes a missed shot useful for distraction. VELMORA uses a voluntary target board at camp and impact noise at the mill. Keep training off the critical path and leave both stealth approaches open.
+
+## 051
+Follow-up to 050 and the cover/stealth research in COMBAT.md. Preserve distraction on impact and allow repositioning between shots. Two-hit incapacitation and the short stagger are provisional tuning choices. Test mobile tracking of moving targets before final balancing.

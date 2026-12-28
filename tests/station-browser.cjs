@@ -84,6 +84,7 @@ async function chapter(browser,avatar) {
       runQA.camCtrl.camera.position.set(-3,runQA.player.pos.y+1,-7);
       runQA.camCtrl.camera.lookAt(target.cx,target.cy,target.cz);
       act('slotAPressed');
+      tick(10);
       if(world.progress.arrows!==7||!document.querySelector('#hud-toast').textContent.includes('Terč'))throw Error('Target practice failed '+document.querySelector('#hud-toast').textContent);
       act('slotBPressed');act('crouchPressed');
       walk(-3,-6.5);use('camp_arrows');walk(-1,-5);walk(0,-2);
@@ -256,7 +257,10 @@ async function chapter(browser,avatar) {
   if(avatar==='mara'){
     console.log(avatar,await page.evaluate(require('./bow-checks.cjs')));
     await page.reload();await page.waitForFunction(()=>window.runQA);await setup(true);
-    assert.equal(await page.evaluate(()=>runQA.world.progress.arrows),6);
+    assert.equal(await page.evaluate(()=>runQA.world.progress.arrows),5);
+    assert.deepEqual(await page.evaluate(()=>runQA.world.encounter.guards.map(g=>[g.hp,!!g.actor.body])),[[0,false],[2,true]]);
+    await setup(false);
+    assert.deepEqual(await page.evaluate(()=>runQA.world.encounter.guards.map(g=>[g.hp,!!g.actor.body])),[[2,true],[2,true]]);
   }
   assert.deepEqual(errors,[]);
   await page.close();

@@ -53,6 +53,12 @@ export class NpcWorld {
     actor.vy=actor.grounded?0:b.GetLinearVelocity().GetY();
     return actor;
   }
+  despawn(actor){
+    if(this.actors.get(actor.id)!==actor)return;
+    this.actors.delete(actor.id);
+    this.J.destroy(actor.body);
+    actor.body=null;
+  }
   dispose(){
     for(const a of this.actors.values())this.J.destroy(a.body);
     this.actors.clear();

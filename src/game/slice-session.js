@@ -1,11 +1,11 @@
-import {createFieldBow} from './field-bow.js?v=050';
+import {createFieldBow} from './field-bow.js?v=051';
 import {buildChapterEnd} from '../world/chapter-end.js?v=049';
 import {buildGorge} from '../world/gorge.js?v=049';
 import {buildQuarry,QUARRY_ROPE} from '../world/quarry.js?v=049';
 import {buildSawmill,MILL_DISTRACTION} from '../world/sawmill.js?v=049';
-import {createSawmillEncounter} from './sawmill-encounter.js?v=050';
-import {NpcWorld} from '../physics/npc-world.js';
-import {FirstSliceProgress,atAnchorHeight} from './first-slice-progress.js?v=050';
+import {createSawmillEncounter} from './sawmill-encounter.js?v=051';
+import {NpcWorld} from '../physics/npc-world.js?v=051';
+import {FirstSliceProgress,atAnchorHeight} from './first-slice-progress.js?v=051';
 import {createChapterTerrain} from '../world/terrain-mesh.js?v=049';
 import {sampleChapterHeight} from '../world/terrain.js?v=049';
 import {buildFirstSlice,registerFirstSliceInteractions} from '../world/first-slice.js?v=049';
@@ -40,7 +40,7 @@ export function createSliceSession({scene,physics,traversal,interactions,loc,aud
     if(!technician)technician=npcWorld.spawn('technician',point);
     else npcWorld.reset(technician,point);
     syncNpc();
-    if(!encounter)encounter=createSawmillEncounter(npcWorld,mill,physics);
+    if(!encounter)encounter=createSawmillEncounter(npcWorld,mill,physics,progress,save);
     else encounter.reset();
   }
   function refresh(){

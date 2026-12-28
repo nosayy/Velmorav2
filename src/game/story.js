@@ -11,7 +11,8 @@ const LOCALES = {
     'bow.aim':'Mieriť',
     'bow.fire':'Vystreliť',
     'bow.cancel':'Zrušiť',
-    'bow.hit':'Zásah · Hliadka je na chvíľu omráčená',
+    'bow.down':'Strážca vyradený',
+    'bow.hit':'Zásah · Strážca dočasne omráčený · 1/2',
     'bow.miss':'Bez zásahu hliadky',
     'bow.empty':'Šípy sa minuli',
 
@@ -204,7 +205,8 @@ const LOCALES = {
     'bow.aim':'Aim',
     'bow.fire':'Shoot',
     'bow.cancel':'Cancel',
-    'bow.hit':'Hit · Guard briefly stunned',
+    'bow.down':'Guard incapacitated',
+    'bow.hit':'Hit · Guard briefly stunned · 1/2',
     'bow.miss':'No guard hit',
     'bow.empty':'Out of arrows',
 

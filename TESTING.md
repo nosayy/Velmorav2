@@ -54,3 +54,6 @@ Base 773f11b; local baseline 145 checks. Node syntax build and 153 assertions (8
 
 ## Build 050
 Local syntax build and 162 checks passed including old saves, empty/full quiver persistence and invalid counts. Chromium 131, local pinned dependencies, deterministic station-browser.cjs and chapter-browser.cjs passed both avatars. Mara picks up the bow, hits a camp target, resupplies and completes A–H. Adam completes A–H unarmed. After route completion bow-checks.cjs positions actors and camera for a controlled Jolt test of cancel, guard hit, cooldown, physical cover and recovery. Reload retains six arrows. Camera directions in practice and shooting fixtures are scripted. No physical phone aiming, real-time combat feel, visual quality or multiplayer claim.
+
+## Build 051
+Syntax build and 173 Node checks passed (162 baseline). Added gravity, path limit, short obstacle, old snapshot, malformed health and round-trip checks. Local Chromium 131 with pinned dependencies passed both station-browser and chapter-browser for Mara and Adam. Scripted bow fixture after A–H confirms delayed impact, stagger, cooldown, cover, recovery, checkpoint health, second hit, clear Jolt ray after removal, reload with five arrows and one inactive guard, then new run with two active guards. These fixtures aim the camera programmatically. Physical device and multiplayer tests remain open.
