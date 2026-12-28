@@ -48,8 +48,10 @@ jobs:
           if not skins or max(len(s.get('joints',[])) for s in skins)<40: raise SystemExit('Mara rig joints missing')
           meshes=gltf.get('meshes',[])
           targets=max((len(p.get('targets',[])) for m in meshes for p in m.get('primitives',[])),default=0)
-          if targets<4: raise SystemExit(f'Expected SupportUp/Down and BreathIn/Out morph targets, found {targets}')
-          print(f'Validated {path}: {len(data)} bytes, {len(skins)} skin(s), {targets} morph targets')
+          names={name for m in meshes for name in m.get('extras',{}).get('targetNames',[])}
+          required={'SupportUp','SupportDown','BreathIn','BreathOut'}
+          if targets<4 or not required.issubset(names): raise SystemExit(f'Missing expected morphs: count={targets}, names={sorted(names)}')
+          print(f'Validated {path}: {len(data)} bytes, {len(skins)} skin(s), morphs={sorted(names)}')
           PY
       - name: Upload exported model for review
         uses: actions/upload-artifact@v4
