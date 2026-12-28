@@ -500,6 +500,10 @@ export function createSlicePalette(assetManager = null, { isLow = false } = {}) 
     metalness: 0.04
   });
 
+  const industrialFloor = new THREE.MeshStandardMaterial({ color: 0x777b76, roughness: 0.94, metalness: 0.02 });
+  const gravelFloor = new THREE.MeshStandardMaterial({ color: 0x716b60, roughness: 0.96, metalness: 0.01 });
+  disposables.push(industrialFloor, gravelFloor);
+
   const corrugated = new THREE.MeshStandardMaterial({
     color: corrugatedSet.map ? 0xffffff : 0x4c5455,
     map: corrugatedSet.map || null,
@@ -714,6 +718,8 @@ export function createSlicePalette(assetManager = null, { isLow = false } = {}) 
     const industrial = (id) => Object.fromEntries(['diff','nor','rough','ao'].map(k => [k, `./public/assets/textures/${id}_${k}.jpg`]));
     readyPromise = Promise.allSettled([
       ...(!isLow ? [
+        loadTexInto(industrialFloor, industrial('concrete_floor_01'), { normalScale: 0.7, aoIntensity: 0.65 }),
+        loadTexInto(gravelFloor, industrial('gravel_concrete_04'), { normalScale: 0.8, aoIntensity: 0.65 }),
         loadTexInto(concrete, industrial('concrete'), { normalScale: 0.8, aoIntensity: 0.65 }),
         loadTexInto(rustSteel, industrial('rusty_metal_04'), { normalScale: 0.75, aoIntensity: 0.65 }),
         loadTexInto(steel, industrial('rusty_metal_02'), { normalScale: 0.55, aoIntensity: 0.5 })
@@ -736,6 +742,8 @@ export function createSlicePalette(assetManager = null, { isLow = false } = {}) 
     rockMoss,
     cliff,
     concrete,
+    industrialFloor,
+    gravelFloor,
     corrugated,
     hazard,
     bark,
