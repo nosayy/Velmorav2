@@ -27,8 +27,25 @@ const assert=require('node:assert/strict');
     assert.ok(Math.abs(first.breathing.inhale-later.breathing.inhale)>.12,'Menu breathing phase did not advance');
     assert.deepEqual(errors,[]);
     const out=process.env.CAPTURE_DIR||'.';
+    await page.screenshot({path:path.join(out,'mara-gate-scene.png')});
+    await page.goto(process.env.VELMORA_TEST_URL||'http://127.0.0.1:8113/');
+    await page.waitForFunction(()=>{
+      const frame=document.querySelector('#menu-backdrop');
+      return document.body.classList.contains('menu-live')&&frame&&frame.contentDocument?.readyState==='complete';
+    },{timeout:90000});
+    const menu=await page.evaluate(()=>{
+      const frame=document.querySelector('#menu-backdrop');
+      return {visible:getComputedStyle(frame).display!=='none',
+        panel:!!document.querySelector('.menu-panel'),
+        title:document.querySelector('.brand-title')?.textContent?.trim(),
+        scene:frame.contentWindow?.location?.href};
+    });
+    assert.equal(menu.visible,true,'Live gate backdrop is not visible behind the menu');
+    assert.equal(menu.panel,true,'Main menu panel is missing');
+    assert.ok(menu.scene.includes('temple.html?menu=1'),'Main menu is not using the Eclipse Gate scene');
     await page.screenshot({path:path.join(out,'mara-gate-menu.png')});
+    assert.deepEqual(errors,[]);
     console.log({hero:first.hero,menuMode:first.menuMode,archerPose:first.archerPose,
-      breathingStart:first.breathing,breathingLater:later.breathing,errors});
+      breathingStart:first.breathing,breathingLater:later.breathing,menu,errors});
   }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
