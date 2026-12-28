@@ -13,7 +13,7 @@ import { createGpuTimer } from '../render/gpu-timer.js';
 import { setupLighting } from '../render/lighting.js?v=042';
 import { AssetManager } from '../render/assets.js?v=038';
 import { PhysicsWorld } from '../physics/world.js?v=052';
-import { createCharacterRig } from '../player/animation.js?v=062breath';
+import { createCharacterRig } from '../player/animation.js?v=062mara2';
 import { TraversalSystem } from '../player/traversal.js?v=049';
 import { PlayerController } from '../player/controller.js?v=049';
 import { CameraController } from '../camera/controller.js?v=058';
