@@ -1,2 +1,10 @@
-# Co-op design
-Two equivalent protagonists, solo-compatible campaign, no mandatory second-player gate. Host owns shared quest/puzzle/enemy state; clients interpolate remote movement and synchronize animation. Cooperative interactions include assistance, parallel puzzle tasks and revive. Reconnect restores authoritative checkpoint and inventory without duplicate rewards. Handle host departure explicitly; do not promise host migration until implemented and tested. Cinematics synchronize readiness and skip policy. Test two independent clients and real network conditions; disclose TURN/NAT limitations.
+# Kooperácia — otvorený návrh pre Katakomby
+
+Katakombový runtime je aktuálny základ. Kooperácia sa nesmie považovať za funkčnú len preto, že existuje starý sieťový kód.
+
+## Zachovať a preveriť
+- Identitu Mary a Adama.
+- Možnosť dvoch hráčov, ak sa dá bezpečne oddeliť od starej kampane.
+- Validáciu správ, autoritu fyziky, reconnect a synchronizáciu mechanizmov.
+
+Ak bude kooperácia implementovaná, obaja hráči musia vidieť rovnaký stav pečate, brány, vĺn a kontrolného bodu. Reálna hra dvoch zariadení, reconnect a autorita Jolt fyziky sú neoverené.
