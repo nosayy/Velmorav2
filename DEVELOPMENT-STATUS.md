@@ -363,3 +363,7 @@ Lokálne overenie prešlo v Chromiu cez Playwright vrátane chapter, station, te
 - Temple browser-only observed maxima: High 72 draw calls / 164,656 triangles; Low 70 draw calls / 99,024 triangles. Renderer stabilized at 46 geometries / 18 textures on the High route and 46 / 18 on the Low route. These are deterministic Chromium/SwiftShader scene-budget checks, not Android FPS measurements.
 - Jolt-only character creation guard and zero-transform save round trips are covered by regression tests.
 - Gate 0 remains OPEN for real Android frame-time/thermal capture, natural Chapter 01 playtime, actual two-device co-op/reconnect, and final asset-source reconciliation. Owner's smooth-with-occasional-stutters report remains qualitative.
+
+## Owner direction clarification · 2026-12-28
+
+The owner confirms that VELMORA is still in active development and that its current direction began with build 058. Earlier concepts and game elements were deliberately removed; they must not be restored or used as assumptions for new work. The current repository runtime and the owner's latest explicit decisions take precedence over historical audits and plans. Older records are reference-only until checked against the post-058 code. ChatGPT usage limits frequently interrupt work, so each coherent change must leave a concise, accurate handoff: commit, changed files, verified evidence, open issue and next action. This clarification does not claim the game is release-ready and does not authorize inventing unspecified design details.
