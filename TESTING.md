@@ -202,3 +202,13 @@ For device profiling, open `temple.html?view=gate&perf&quality=low` or change th
 
 ## 061 · Eclipse Gate
 Run `node tests/temple-play-browser.cjs` against a fresh local origin with the same dependencies as the chapter suite. This test takes over the frame clock in the intercepted test response only. CDP touch movement and action taps drive both avatars up the stairs. Keyboard movement carries them through the gate. Assert damage on missed waves, recovery by reload or retry, three dodges, full health, relic and replay. No pose or position teleport in test code. `?view=forest` keeps the six-view rendering checks independent. A real device and sustained mobile FPS remain separate acceptance checks.
+
+## CI baseline · Build 061 · 2026-12-28
+
+GitHub Actions run [52355798124](https://github.com/nosayy/Velmorav2/actions/runs/52355798124), commit `6f26f0a9f23130fe64549d0c5530596263d5e863`:
+- `npm run build`: PASS.
+- `tests/run.mjs`: 242 PASS assertions, 0 FAIL assertions; core self-tests 42/42.
+- Browser jobs: chapter, station, temple High/Low route suite, and temple-play all PASS.
+- `temple-play-browser.cjs`: Mara and Adam both completed the scripted touch/jump/seal/gate/failure/recovery/tide/relic/replay path with no captured console or page errors.
+- Environment limitation: GitHub Actions Playwright/Chromium is an automated browser test, not a physical Android device test. It does not establish sustained mobile FPS or thermal behavior.
+- Gate 0 remains open until the outstanding first-chapter runtime, provenance/license and real-device acceptance evidence is recorded.
