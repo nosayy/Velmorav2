@@ -1,4 +1,4 @@
-import {expeditionAssets,fitExpedition} from './expedition.js?v=062mara2';
+import {expeditionAssets,fitExpedition} from './expedition.js?v=062mara3';
 import {createCrouchStride} from './crouch-stride.js?v=058';
 import * as THREE from 'three';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
