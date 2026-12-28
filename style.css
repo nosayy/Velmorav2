@@ -677,3 +677,19 @@ body[data-sub-size="lg"] .sub-text { font-size: 1.2rem; }
   .menu-actions { gap: 6px; }
   .btn-primary, .btn-ghost { padding: 8px 11px; }
 }
+
+
+/* Build 063: single-protagonist menu identity, with more room for the scene. */
+.protagonist-note {
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+  margin:8px 0 14px;
+  padding:9px 0 12px;
+  border-bottom:1px solid var(--line-soft);
+}
+.protagonist-note strong { font-size:.88rem; letter-spacing:.16em; color:var(--accent); }
+.protagonist-note span { font-size:.72rem; color:var(--text-muted); letter-spacing:.08em; }
+@media (max-width:620px) and (orientation:portrait) {
+  .protagonist-note { margin:5px 0 10px; padding:6px 0 9px; }
+}
