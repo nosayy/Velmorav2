@@ -24,8 +24,8 @@ output{position:fixed;inset:40% 15% auto;text-align:center;line-height:2}
 </head>
 <body>
 <canvas aria-label="VELMORA — katakomby, pohľad a ovládanie postavy"></canvas>
-<link rel="stylesheet" href="./src/temple/play.css">
-<div id="trial" hidden>
+<link rel="stylesheet" href="./src/temple/play.css">\n<link rel="stylesheet" href="./src/temple/menu.css">
+<div id="main-menu"><div class="menu-shell"><div class="eyebrow">A dark fantasy adventure</div><h1>VELMORA</h1><div class="subtitle">Echoes beneath the stone</div><div class="rule"></div><nav class="menu-actions" aria-label="Hlavné menu"><button data-start>Nová hra</button><button id="menu-continue" data-start>Pokračovať</button><button data-open="saves">Uložené pozície</button><button data-open="settings">Nastavenia</button><button data-open="credits">Kredity</button></nav><section class="menu-panel" data-panel="saves" hidden><h2>Uložené pozície</h2><p>Vyber si jednu z dvoch pozícií.</p><button data-slot="1">Pozícia I · Prvý zostup</button><button data-slot="2">Pozícia II · Nová výprava</button><div class="slot-note">Výber pozície sa uloží v tomto zariadení.</div><button data-start>Začať hru</button><button data-back>Späť</button></section><section class="menu-panel" data-panel="settings" hidden><h2>Nastavenia</h2><p>Grafika a ovládanie sa dolaďujú pre mobil, klávesnicu a ovládač.</p><button data-back>Späť</button></section><section class="menu-panel" data-panel="credits" hidden><h2>Kredity</h2><p>VELMORA<br>Nezávislý fantasy herný projekt.</p><button data-back>Späť</button></section><div class="menu-foot">KATAKOMBY · PRESS TO DESCEND<br>Dotyk · Myš · Klávesnica</div></div></div>\n<div id="trial" hidden>
   <div id="mission"><small id="status"></small><div id="hint"></div><progress max="100" value="100" aria-label="Zdravie"></progress></div>
   <button id="pause" aria-label="Pauza">Ⅱ</button>
   <div id="seal" hidden><div class="face"><i></i><i></i></div><div id="rings"></div><small>Pohybom odídeš</small></div>
@@ -43,5 +43,5 @@ output{position:fixed;inset:40% 15% auto;text-align:center;line-height:2}
 <div id="meter" hidden></div>
 <output>VELMORA<br>Načítavam katakomby…</output>
 <script type="module" src="./src/temple/main.js?v=catacombs-1"></script>
-</body>
+<script type="module" src="./src/temple/menu.js"></script>\n</body>
 </html>
