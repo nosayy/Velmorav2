@@ -25,11 +25,12 @@ async function chapter(browser,avatar) {
     const body=(await response.text()).replace('loop.start();','window.runQA={get rig(){return localRig},loop,player,inputRouter,world,physics,traversal,camCtrl};');
     await request.fulfill({response,body});
   });
-  await page.goto(process.env.VELMORA_TEST_URL||'http://127.0.0.1:8113/');
+  await page.goto((process.env.VELMORA_TEST_URL||'http://127.0.0.1:8113/')+'?qa=1');
   await page.waitForFunction(()=>window.runQA,null,{timeout:90000});
   const stationURL=new URL(page.url());
   stationURL.searchParams.set('chapter','station');
-  await page.goto(stationURL);
+  stationURL.searchParams.set('qa','1');
+  await page.goto(stationURL.toString());
   await page.waitForFunction(()=>window.runQA,null,{timeout:90000});
   await page.evaluate(()=>localStorage.setItem('velmora_campaign_save_v1','legacy-sentinel'));
   const setup=load=>page.evaluate(load=>{
@@ -68,7 +69,7 @@ async function chapter(browser,avatar) {
       const ids=physics.staticBoxes.filter(b=>b.active).map(b=>b.bodyId.GetIndexAndSequenceNumber());
       if(new Set(ids).size!==ids.length)throw Error('Shared Jolt IDs');
     }
-    click(load?'#btn-continue':'#btn-solo');tick(15);checkIDs();
+    tick(15);checkIDs();
     Object.assign(runQA,{walk,climb,click,tick,use,state,checkIDs});
   },load);
   await setup(false);
