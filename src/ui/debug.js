@@ -32,6 +32,7 @@ export function installDebugPanel(readState,setOverlay=()=>{}) {
   for(const name of Object.keys(tabs)){const b=document.createElement('button');b.textContent=name;b.setAttribute('aria-pressed',String(name===selected));b.onclick=()=>{selected=name;for(const t of nav.children)t.setAttribute('aria-pressed',String(t===b));refresh();};nav.append(b);}
   let overlay=false;shadow.querySelector('#overlay').onclick=e=>{overlay=!overlay;setOverlay(overlay);e.target.setAttribute('aria-pressed',String(overlay));};
   const toggle=()=>{panel.hidden=!panel.hidden;refresh();};
+  shadow.querySelector('#toggle').hidden=!enabled;
   shadow.querySelector('#toggle').onclick=toggle;
   shadow.querySelector('#close').onclick=()=>{panel.hidden=true;};
   shadow.querySelector('#freeze').onclick=e=>{frozen=!frozen;e.target.textContent=frozen?'Obnoviť výpis':'Pozastaviť výpis';refresh();};
