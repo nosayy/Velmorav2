@@ -3,6 +3,15 @@
 ## Mission
 Repository: nosayy/Velmorav2. Replace the existing SOLARIS: The Obsidian Vault arcade concept with VELMORA, an original cinematic third-person action adventure. Reference Tomb Raider (2013), Rise of the Tomb Raider and Uncharted for pacing, traversal, camera and environmental storytelling, never copy protected characters, maps, assets or stories. Target campaign 8–12 hours; first milestone is a polished 45-minute first chapter (one map with multiple sectors), not a finished campaign. Quality before feature count.
 
+## Owner direction and continuity (highest priority)
+
+- VELMORA is an actively developing game, not a finished product waiting for release approval. The current creative/technical direction starts at build 058 and supersedes earlier concepts, mechanics, roadmaps and acceptance assumptions that belong to the previous direction.
+- Treat the current repository runtime and the owner's latest explicit decisions as the source of truth. Do not revive, re-create, recommend or keep discussing features/content the owner deliberately removed from the old direction.
+- Historical audit files, old build notes and older roadmap sections are reference-only. Before using one, verify that its subject still exists in the current build and is relevant to the post-058 direction. If not, mark it superseded rather than making it a blocker.
+- Continue development in coherent, verified steps. A release/production gate must not be misread as a blanket prohibition on all ongoing development; only enforce a gate when it is relevant to the current feature and still approved by the owner.
+- The owner may be interrupted by ChatGPT usage limits. After every coherent change, record the exact commit, changed files, verified test evidence, unresolved issue and next concrete action in DEVELOPMENT-STATUS.md so work can resume without repeating settled discussions or audits.
+- If a specific detail of the post-058 direction is not documented in current source or owner decisions, inspect the latest code and ask only one necessary clarification rather than filling the gap with an old plan.
+
 ## Working context
 Active runtime: index.html → src/core/bootstrap.js and modular src tree; root SOLARIS scripts are legacy. Existing GDD, ROADMAP, ARCHITECTURE, TESTING and asset license records remain authoritative. Read relevant records and source before edits; reuse existing research and decisions.
 
