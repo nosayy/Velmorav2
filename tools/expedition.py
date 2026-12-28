@@ -31,8 +31,8 @@ for hero in ('mara','adam'):
                 p=world@v.co
                 x,y,z=p
                 weight=exp(-((abs(x)-.067)/.079)**2-((z-1.267)/.087)**2)*min(1,max(0,(-y-.024)/.064))
-                p.z+=sign*.016*weight
-                p.y-=sign*.003*weight
+                p.z+=sign*.032*weight
+                p.y-=sign*.005*weight
                 v.co=inv@p
     # Tailored roll-top, pockets and webbing. Horizontal sections measured from the spine.
     verts=[];faces=[];colors=[];groups=[]
