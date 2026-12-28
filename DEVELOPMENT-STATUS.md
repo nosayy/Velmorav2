@@ -392,3 +392,12 @@ The owner confirms that VELMORA is still in active development and that its curr
 - Commits: `63c73d3763abd0f613622ef9a81b6b7ba09189e4`, `48a15daba61e6750febcf957a40485c95df115d8`, `106474c87758e95ceac26ec63ada029013c88623`, `aac5f3bf5757a32d5e476c09acd1b5218dfa5534`, `14e451a2af6cf235b0277b5aa57e71965f81652e`, `1058580e1d6d61dfb2215c4735ee551c7434b37f`.
 - Verification: GitHub Actions regression job for `106474c87758e95ceac26ec63ada029013c88623` passed `npm run build` and `tests/run.mjs`; browser gameplay jobs were still running at time of this note. Android device verification and Blender export regeneration remain open.
 - Next: complete browser CI; regenerate `mara-expedition.glb` using Blender 4.3.2 and the documented pipeline, then visually inspect Mara from front/side and test walk, jog, sprint, jump and landing on Android.
+
+
+## Mara breathing and proportion pass · build 062 · 2026-12-28
+- Continued the Mara-only visual pass. The intended body silhouette is a fuller, adult, athletic D-cup-inspired proportion, not a literal cup-size measurement; no explicit nudity or exposed chest. The Blender contour displacement is now 70 mm in the source generator (previously 60 mm), preserving the existing skeleton and body topology.
+- Added continuous breathing in `src/player/expedition.js`: approximately 3.35-second inhale/exhale, layered across Spine1 and Spine2 while idle, walking, running or aiming. When the regenerated GLB provides the targets, BreathIn/BreathOut morphs animate the whole rib cage; current runtime uses bone motion immediately and checks morph target availability before driving indices 2/3.
+- `tools/expedition.py` now authors BreathIn/BreathOut whole-rib-cage shape keys and increases the chest contour. No extra physics bodies or bones are added. Android performance and final deformation still need device review.
+- Future menu concept recorded only: Mara holding a bow at an off-screen threat while breathing. Not implemented because enemies and their visual presentation are not ready.
+- Commits for this continuation: `bb7f949adcffd3780bd4ef85a457ea7379dd1c11`, `48306a0c6d6f34eb34bab0e77a44ff181604d277` plus cache/documentation commits to follow.
+- Next: run regression/browser CI, regenerate and inspect the Blender GLB, then review Mara's breathing and gait on Android.
