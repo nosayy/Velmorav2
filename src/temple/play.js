@@ -55,7 +55,11 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
     onLook:(x,y)=>cam.applyLook(x,y),onPause:()=>{if(!ending)pause(!paused);}
   });
   const lamp=new T.PointLight(0xffbf73,2,3.8);
+  const menuFill=menuMode?new T.HemisphereLight(0xc9e7ed,0x443329,1.15):null;
+  const menuKey=menuMode?new T.DirectionalLight(0xffd8ad,1.35):null;
+  if(menuKey){menuKey.position.set(-3.5,5.5,5.0);menuKey.target.position.set(0,1.15,7.4);scene.add(menuKey,menuKey.target);}
   scene.add(rig.root,rig.contactShadow,lamp);
+  if(menuFill)scene.add(menuFill);
   const menuBow=menuMode?createMenuBow():null;
   if(menuBow){const hand=rig.bones.Bip01_L_Hand||rig.bones.Bip01_R_Hand||rig.bones.Bip01_Spine2;hand.add(menuBow);menuBow.position.set(.015,.005,.045);menuBow.rotation.set(0,0,.08);}
   const wave=new T.Mesh(new T.CylinderGeometry(.062,.062,18,8).rotateZ(Math.PI/2),
@@ -183,7 +187,7 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
   if(menuMode){
     container.hidden=true;controls.setGameplayActive(false);player.yaw=0;
     rig.root.position.copy(p);rig.root.rotation.y=0;
-    camera.position.set(0,2.02,12.2);camera.lookAt(0,1.08,7.4);
+    camera.position.set(0,1.92,11.65);camera.lookAt(0,.82,7.4);
   }else container.hidden=false;
   return {
     wake,advance(dt){
@@ -192,7 +196,7 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
         rig.root.position.copy(p);rig.root.rotation.y=0;
         rig.update(Math.min(.1,dt),{horizontalSpeed:0,verticalSpeed:0,grounded:true,crouching:false,
           aiming:false,bowDraw:0,mode:'normal',action:'rest',y:p.y,groundY:p.y});
-        camera.position.set(0,2.02,12.2);camera.lookAt(0,1.08,7.4);
+        camera.position.set(0,1.92,11.65);camera.lookAt(0,.82,7.4);
         return;
       }
       if(paused)return;
@@ -205,7 +209,7 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
       ...rig.getAnimationQA().expedition}),
     dispose(){
       document.removeEventListener('visibilitychange',lost);
-      controls.dispose();scene.remove(rig.root,rig.contactShadow);rig.dispose();assets.dispose();
+      controls.dispose();scene.remove(rig.root,rig.contactShadow);if(menuFill)scene.remove(menuFill);if(menuKey){scene.remove(menuKey,menuKey.target);}rig.dispose();assets.dispose();
     }
   };
 }
