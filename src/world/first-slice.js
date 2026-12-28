@@ -391,7 +391,8 @@ export function buildFirstSlice(scene, physics, traversal, art = null) {
   secStation.add(makeTiledBox(0.5, 3, 8, palette.concrete, { tile: 2.8, x: 24, y: sampleChapterHeight(24, -134) + 1.5, z: -134, castShadow: castMain }));
   box(secStation, 'station_east_wall', 46, -134, 0.5, 3, 8, palette.concrete, 0, false, { visible: false });
   secStation.add(makeTiledBox(0.5, 3, 8, palette.concrete, { tile: 2.8, x: 46, y: sampleChapterHeight(46, -134) + 1.5, z: -134, castShadow: castMain }));
-  box(secStation, 'station_platform', 35, -134, 20, 0.25, 4, palette.concrete, 0, true);
+  box(secStation, 'station_platform', 35, -134, 20, 0.25, 4, palette.concrete, 0, true, { visible: false });
+  secStation.add(makeTiledBox(20, 0.25, 4, palette.industrialFloor || palette.concrete, { tile: 2, x: 35, y: sampleChapterHeight(35, -134) + 0.125, z: -134, castShadow: false }));
   box(secStation, 'station_service_ledge', 46, -129, 4, 2.85, 3.8, palette.concrete, 0, true, { castShadow: true });
   box(secStation, 'station_latch_pedestal', 46, -130, 0.8, 1, 0.8, palette.steel, 2.85);
   attachRealGltf(palette, 'barrel', secStation, [
