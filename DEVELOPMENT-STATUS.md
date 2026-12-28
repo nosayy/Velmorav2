@@ -409,3 +409,10 @@ The owner confirms that VELMORA is still in active development and that its curr
 - Cache refresh commits: `439815b82f7f96af1b9d19b5eab2ec5e6ffd1072` and `9d4e4210100c3fecfda91926b12b71824fd774f4`. Character documentation: `de015bdd5af7688dc04cf337593fb369ebfed591`.
 - Important limitation: the current GLB was not regenerated; the editable Blender source still needs a Blender 4.3.2 export. The sleeveless/tank-top appearance is still shader-based rather than a separately modelled garment. Face warmth, neckline and silhouette need browser/Android visual inspection before acceptance. No claim of visual completion or device performance is made.
 - Verification: GitHub Actions regression workflow and browser jobs for these commits are pending at handoff. Next: check the latest workflow, then arrange the Blender export and inspect Mara from front/side in idle, walk, jog, sprint, jump and landing.
+
+
+## Mara Blender export automation · 2026-12-28
+- Added `.github/workflows/regenerate-mara.yml` (commits `f192d0938a70f40877c1c324153cb2a35eb5909a`, `e95752cc6a4eb0ffcd907679dc06dfa69ed35660`). It provisions Blender 4.3.2, unpacks the licensed avatar source, runs the existing expedition generator, validates the Mara GLB header/rig/morph-target count, uploads the GLB for review, and commits only `mara-expedition.glb`; Adam's exported asset is not staged.
+- The export workflow run `52402157906` is queued at handoff. No regenerated GLB or morph validation is claimed yet.
+- Regression workflow for source/docs commit `522c12645bb49a0f48a2a0a4089bbaaa3d95db13`: regression job passed; browser jobs were still running. Regression for workflow commit `e95752cc6a4eb0ffcd907679dc06dfa69ed35660` is queued.
+- Next: inspect export workflow output and artifact, confirm four Mara morph targets and rig integrity, then review the actual model visually before treating the clothing/shape pass as complete.
