@@ -263,14 +263,14 @@ export function buildSawmill(scene, physics, art = null) {
   group.add(makeContactShadow(palette, MILL_CACHE.x, cacheY, MILL_CACHE.z, 0.9, 0.7, 0.46));
 
   // Unblocking gravel/duckboard wear strip guiding sightlines Entry -> Cutting Hall -> Office
-  const trackMat = palette.mat(0x5a4c3b, 0.96, 0.02);
+  const trackMat = palette.gravelFloor || palette.mat(0x5a4c3b, 0.96, 0.02);
   for (const [x, z, w, d, ry] of [
     [-43, -179, 2.2, 5.5, 0],
     [-38, -188, 1.9, 6.2, -0.55],
     [-51, -198, 2.0, 6.0, 1.1],
     [-57, -197, 2.2, 4.2, 0]
   ]) {
-    const pad = makeScaledBox(w, 0.03, d, trackMat, { x, y: height(x, z) + 0.015, z });
+    const pad = makeTiledBox(w, 0.03, d, trackMat, { tile: 2, x, y: height(x, z) + 0.015, z });
     pad.rotation.y = ry;
     group.add(pad);
   }
