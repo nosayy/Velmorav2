@@ -230,3 +230,13 @@ Commit `f0c45f0a216764dd117c9061488197eef445be45`; GitHub Actions [run 523973929
 - Browser station: PASS for Mara and Adam.
 - Browser temple-play: PASS for both heroes, including touch movement, jumps, seal interaction, checkpoint, failure/recovery, tide dodges and relic.
 - Browser temple visual High/Low route: still running at the time of this record.
+
+## Full CI result · 2026-12-28 · Jolt-only character guard
+
+GitHub Actions [run 52397392916](https://github.com/nosayy/Velmorav2/actions/runs/52397392916), commit `f0c45f0a216764dd117c9061488197eef445be45`: **all five jobs passed**.
+- Regression: build PASS; 247 PASS / 0 FAIL.
+- Browser chapter: Mara and Adam PASS.
+- Browser station: Mara and Adam PASS.
+- Browser temple-play: both protagonists PASS.
+- Browser temple visual route: High and Low PASS.
+- Temple scene budget observed in deterministic Chromium/SwiftShader: High maximum 72 draw calls / 164,656 triangles; Low maximum 70 draw calls / 99,024 triangles. Both routes stabilized at 46 geometries / 18 textures. This does not measure phone FPS or thermal behavior.
