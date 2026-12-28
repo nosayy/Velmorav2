@@ -79,7 +79,6 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
   const needles=document.querySelectorAll('.face i');
   $('#switch').href='?hero='+(hero==='mara'?'adam':'mara');
   $('#switch').textContent=hero==='mara'?'Hrať za Adama':'Hrať za Maru';
-  $('body > a').hidden=true;
   canvas.setAttribute('aria-label','Brána zatmenia · ovládanie postavy');
   function pause(on){
     paused=on;shade.hidden=!on;
