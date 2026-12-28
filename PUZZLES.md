@@ -1,4 +1,12 @@
-# Puzzle design
-Teach a rule safely, demonstrate feedback, then combine it with a new constraint. Examples: repair bridge by securing a counterweight; redirect water using marked sluices; align observatory mirrors using environmental clues; balance pressure chambers before opening passage. Use physical state and readable feedback, not arbitrary colored key collection. Each puzzle defines initial state, legal interactions, solution, reset/recovery, hint escalation, checkpoint serialization and co-op synchronization. Solo can solve all puzzles without a second player; co-op offers parallel tasks. Test invalid order, repeated input, reload and reconnect.
-## Chapter one prototype decisions
-Reference observations from [Oceanhorn 2 Ootheca walkthrough](https://www.pocketgamer.com/oceanhorn-2/walkthrough-part-8/) on readable changes in water level and [Mountain Village exploration](https://www.neoseeker.com/tomb-raider-2013/walkthrough/Mountain_Village) on hidden evidence near landmarks. The original rescue connects a radio band to a time in the log, evacuation to a balanced hydraulic bypass and load-bearing anchor, and the winch to balanced torque. The optional river clue foreshadows the drain pattern. Every instrument supports reset, progressive hints and partial restoration. Interactions use the existing two-slot resolver.
+# Hádanky — Katakomby
+
+## Aktuálna hádanka
+Pečať pri Bráne zatmenia využíva dva ovládacie prvky / ručičky so slnečným a mesačným motívom. Ich nastavenie súvisí s otvorením brány.
+
+## Zásady návrhu
+- Mechanizmus má jasnú vizuálnu spätnú väzbu.
+- Hráč pochopí, čo možno otáčať a aký stav sa mení.
+- Reset a opakovanie nesmú zablokovať postup.
+- Nápovedy sú čitateľné aj na mobile.
+
+Ďalšie mechanizmy sa navrhujú ako súčasť katakomb. Staré riečne, lanové, mostové a expedičné prekážky sú vyradené.
