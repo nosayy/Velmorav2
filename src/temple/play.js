@@ -220,7 +220,6 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
           const a=menuDust.positions,ph=menuDust.phases;
           for(let i=0;i<ph.length;i++){
             a[i*3+1]=.25+((ph[i]*.37+t*(.035+(i%5)*.006))%2.9);
-            a[i*3]+=.0007*Math.sin(t*.5+ph[i]);
           }
           menuDust.geometry.attributes.position.needsUpdate=true;
           menuDust.points.rotation.y=.018*Math.sin(t*.12);
