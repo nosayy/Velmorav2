@@ -26,7 +26,15 @@ jobs:
                   data = json.load(response)
               entries = {}
               for key, suffix in [('diff','diff'),('nor_gl','nor'),('rough','rough'),('ao','ao')]:
-                  entry = data.get(key, {}).get('1k', {}).get('jpg')
+                  aliases = {'diff': ['diff','Diffuse','diffuse','albedo','Color'], 'nor_gl':['nor_gl','nor','Normal','normal','NormalGL'], 'rough':['rough','Rough','roughness','Roughness'], 'ao':['ao','AO','AmbientOcclusion']}
+                  normalized = {k.lower().replace('_',''):v for k,v in data.items()}
+                  entry = None
+                  for alias in aliases[key]:
+                      group = normalized.get(alias.lower().replace('_',''), {})
+                      if isinstance(group, dict):
+                          entry = group.get('1k', {}).get('jpg')
+                          if entry: break
+                  print(asset, key, 'available maps:', list(data), flush=True)
                   if not entry:
                       if key == 'ao': continue
                       raise RuntimeError(f'Missing {asset}/{key}')
