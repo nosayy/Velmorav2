@@ -1,3 +1,5 @@
+> **HISTORICKÝ ZÁZNAM — NIE JE AKTUÁLNY PLÁN HRY.** Tento dokument opisuje starý stav VELMORY a predchádzajúcu expedičnú kampaň. Aktuálny smer od 29. 12. 2026 je výhradne katakombový: zachovať katakomby, Maru, Adama a existujúce katakombové mechaniky. Staré odporúčania o lese, tábore, rieke, píle, lome, tiesňave, kapitolách a starej kampani sa už nevykonávajú. Historické výsledky testov platia iba pre uvedené staršie commity.
+
 # Independent static audit — 2026-12-27
 Baseline: main compared against 467ab3014543786eb586d44d1e74c867c480621b, one subsequent import commit. Scope: selected active source files, asset paths and diff inventory; no browser, device, CI or two-client runtime tests performed. No gameplay acceptance claimed.
 ## Confirmed progress
