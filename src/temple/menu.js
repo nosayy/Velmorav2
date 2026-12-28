@@ -1,22 +1,24 @@
-import {SaveStore} from '../save/store.js';
 const root=document.querySelector('#main-menu');
 if(root){
- const store=new SaveStore(),settings=store.loadSettings();
+ const settingsKey='velmora_settings_v1';
+ const defaults={sensitivity:1,quality:'high',cameraShake:true};
+ let settings={...defaults};
+ try{settings={...defaults,...JSON.parse(localStorage.getItem(settingsKey)||'{}')}}catch{}
  const panels=[...root.querySelectorAll('[data-panel]')];
  const open=name=>{panels.forEach(p=>p.hidden=p.dataset.panel!==name);root.classList.toggle('subview',!!name)};
  root.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>open(b.dataset.open)));
  root.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>open('')));
  const activeSlot=()=>localStorage.getItem('velmora.active-slot')||'1';
- const start=()=>{location.href='./temple.html?hero=mara&slot='+activeSlot()};
+ const start=()=>{location.href='./temple.html?hero=mara&slot='+activeSlot()+'&quality='+encodeURIComponent(settings.quality)};
  root.querySelectorAll('[data-start]').forEach(b=>b.addEventListener('click',start));
  root.querySelectorAll('[data-slot]').forEach(b=>b.addEventListener('click',()=>{localStorage.setItem('velmora.active-slot',b.dataset.slot);root.querySelectorAll('[data-slot]').forEach(x=>x.classList.toggle('selected',x===b));refreshContinue()}));
  const refreshContinue=()=>{let found=false;try{found=localStorage.getItem('velmora.eclipse.'+activeSlot()+'.mara')==='open'}catch{}const b=document.querySelector('#menu-continue');if(b){b.disabled=!found;b.title=found?'Pokračovať v katakombách':'V tejto pozícii zatiaľ nie je postup'}};
  root.querySelectorAll('[data-slot]').forEach(b=>b.classList.toggle('selected',b.dataset.slot===activeSlot()));
  const sensitivity=document.querySelector('#setting-sensitivity'),quality=document.querySelector('#setting-quality'),shake=document.querySelector('#setting-shake');
  if(sensitivity)sensitivity.value=settings.sensitivity;
- if(quality)quality.value=settings.quality||'high';
+ if(quality)quality.value=settings.quality;
  if(shake)shake.checked=!!settings.cameraShake;
- const persist=()=>{settings.sensitivity=Number(sensitivity.value);settings.quality=quality.value;settings.cameraShake=shake.checked;store.saveSettings(settings)};
+ const persist=()=>{settings.sensitivity=Number(sensitivity.value);settings.quality=quality.value;settings.cameraShake=shake.checked;try{localStorage.setItem(settingsKey,JSON.stringify(settings))}catch{}};
  [sensitivity,quality,shake].forEach(el=>el?.addEventListener('input',persist));
  [sensitivity,quality,shake].forEach(el=>el?.addEventListener('change',persist));
  refreshContinue();
