@@ -1,2 +1,18 @@
-# Story — working canon, subject to owner revision
-An isolated mountain expedition discovers an ancient system that regulates underground water and geological pressure. A modern research team activates part of it, causing a landslide and cutting communications. The protagonists investigate rather than hunt magical collectibles. Evidence reveals that the ancient inhabitants deliberately shut down the system to prevent cascading failures. The modern expedition leader concealed warnings to secure funding. The protagonists must stabilize the valley, rescue survivors and decide whether to preserve or permanently isolate the technology. Mystery is revealed through physical evidence, recordings and conversations, not exposition dumps. No supernatural explanation is confirmed until evidence supports it. Ending consequences affect the valley and surviving researchers; no arbitrary good/evil meter.
+# Príbeh VELMORY — katakombový základ
+
+## Aktuálny stav príbehu
+Nový príbeh sa musí budovať od katakomb. Starý príbeh horskej expedície, údolia, výskumnej stanice a záchrany členov výpravy už nie je platným základom hry.
+
+## Aktuálne príbehové kotvy v prostredí
+- Brána zatmenia.
+- Pečať a slnečný/mesačný mechanizmus.
+- Starobylé katakomby a reliéfy.
+- Oko sovy.
+
+Tieto prvky sú existujúcou témou a obsahom prostredia; ich úplný historický význam a príbehové vysvetlenie ešte nie sú definitívne stanovené.
+
+## Postavy
+Mara Voss a Adam zostávajú existujúcimi postavami. Zachovať ich identitu a modely. Nové motivácie, dialógy a vzťahy doplniť až po samostatnom návrhu.
+
+## Pravidlá rozprávania
+Príbeh odhaľovať cez prostredie, reliéfy, predmety a interakcie. Nepridávať staré expedičné udalosti ani tvrdiť, že existuje hotový príbeh, kým nie je implementovaný a schválený.
