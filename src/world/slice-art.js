@@ -686,7 +686,7 @@ export function createSlicePalette(assetManager = null, { isLow = false } = {}) 
   );
 
   // Hydrate shared PBR texture sets asynchronously when running in browser with AssetManager.
-  const models = { boulder: null, barrel: null, fern: null, lantern: null, deadLog: null, pipes: null };
+  const models = { boulder: null, barrel: null, fern: null, lantern: null, deadLog: null, pipes: null, crate: null, stump: null };
   let readyPromise = Promise.resolve();
 
   if (assetManager) {
@@ -730,6 +730,7 @@ export function createSlicePalette(assetManager = null, { isLow = false } = {}) 
       loadTexInto(rockMoss, CONFIG.assets.textures.mossyRock, { repeatX: 2, repeatY: 2, roughness: 0.88, normalScale: 1.35 }, 0xd4d8d0),
       loadTexInto(cliff, CONFIG.assets.textures.rockWall, { repeatX: 3, repeatY: 2, roughness: 0.9, normalScale: 1.45 }, 0xc8cbc7),
       ...(!isLow ? [optModel('./public/assets/models/modular_industrial_pipes_01/modular_industrial_pipes_01_1k.gltf', 'modular industrial pipes').then(g => { models.pipes = g; })] : []),
+      ...(!isLow ? ['wooden_crate_01','tree_stump_01'].map((id,i) => optModel(`./public/assets/models/${id}/${id}_1k.gltf`, id).then(g => { models[i === 0 ? 'crate' : 'stump'] = g; })) : []),
       optModel(CONFIG.assets.models.barrel, 'Barrel_01').then((g) => { models.barrel = g; }),
       optModel(CONFIG.assets.models.fern, 'fern_02').then((g) => { models.fern = g; })
     ]);
