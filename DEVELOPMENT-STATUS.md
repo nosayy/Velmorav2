@@ -8,6 +8,10 @@
 - Starú kampaň, staré prostredia a staré quest/progression systémy odstrániť po kontrole závislostí.
 
 ## Hlavné menu — nová implementácia
+- Oprava fyziky katakomb: `world.finish()` už neničí statické Jolt terénne telesá po ich vytvorení; tým sa zachovajú kolízie podláh v hlavnej kryptovej miestnosti aj vo vstupnej časti. Telesá zostávajú vlastnené fyzikálnym svetom a uvoľňujú sa pri jeho dispose.
+- Oprava regression harnessu: odstránená druhá deklarácia `FirstSliceProgress`, ktorá zastavovala parsovanie `tests/run.mjs` ešte pred spustením testov.
+- Nový CI run pre tieto opravy beží; výsledky browser spawn testu a unit testov ešte čakajú.
+
 - Ďalšie vizuálne zlepšenie: jemný pohyb kamery, pulzovanie svetiel, 34 pomaly stúpajúcich prachových častíc a filmový nástup titulku/menu s rešpektovaním `prefers-reduced-motion`.
 - Cache-bust verzie menu a herného modulu zvýšené, aby sa nové zmeny nestratili za starou cache.\n- `index.html` teraz vstupuje cez `temple.html?menu=1`; herný runtime zobrazuje Maru v katakombovej scéne ako živé 3D pozadie.\n- Nové menu má samostatné HTML/CSS/JS, podmenu Uložené pozície, Nastavenia a Kredity, responzívne rozloženie a klávesu Escape na návrat.\n- Nastavenia citlivosti kamery, kvality a otrasov sa ukladajú do lokálneho nastavenia; zvolená kvalita sa posiela do runtime.\n- Dve pozície majú oddelený checkpoint kľúč. „Nová hra“ vymaže checkpoint zvolenej pozície; „Pokračovať“ zachová jej stav.\n- Toto je prvá funkčná kostra menu; vizuálna QA v prehliadači a reálne zvukové/prechodové efekty ešte nie sú potvrdené.\n\n## Aktuálne zmeny v runtime
 - `index.html` vstupuje do nového menu cez `temple.html?menu=1`.
