@@ -345,3 +345,11 @@ Lokálne overenie prešlo v Chromiu cez Playwright vrátane chapter, station, te
 - Owner reports the current Android build is smooth with occasional minor stutters. Treat this as qualitative device feedback, not a measured FPS/frame-time benchmark.
 - Asset reconciliation remains open: the checked-in manifest and runtime source identify Poly Haven texture/prop sources and Microsoft Rocketbox-derived avatar/animation files. The owner's statement that generated work is theirs is recorded in `ASSET-AUDIT.md`; it does not erase the manifest's third-party source records. Preserve those records unless the shipped files are replaced and independently verified.
 - Gate 0 remains OPEN. Chapter 01 natural-play/runtime acceptance, real two-client co-op, and measured Android frame-time/thermal profiling remain outstanding. No catacomb gameplay expansion has been made.
+
+## Gate 0 follow-up · Jolt-only character guard · 2026-12-28
+
+- Commit: `f0c45f0a216764dd117c9061488197eef445be45`.
+- Removed the last silent plain-object character fallback from `PhysicsWorld.createCharacter()`. Character creation now fails explicitly unless Jolt has initialized. Bootstrap already awaits `physics.init()` before world/player construction.
+- Added a regression assertion that uninitialized physics cannot create a character.
+- GitHub Actions [run 52397392916](https://github.com/nosayy/Velmorav2/actions/runs/52397392916): build PASS; regression 247 PASS / 0 FAIL; browser chapter PASS for Mara and Adam; browser station PASS for Mara and Adam; browser temple-play PASS for both heroes (touch movement, jumps, seal, checkpoint, failure, recovery, tide and relic). The temple visual High/Low route job was still running when this note was written.
+- This closes the stale silent-character-fallback and zero-transform-save findings. Gate 0 remains open for asset-source reconciliation, strict co-op/network validation, natural Chapter 01 runtime acceptance and measured Android performance/thermal evidence.
