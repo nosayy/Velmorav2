@@ -106,6 +106,9 @@ export function fitExpedition(model,bones,id,[gltf,library]){
       joints.get(bone).clips[key]=values.map(q=>new T.Quaternion().fromArray(q).premultiply(inv).multiply(bind).normalize());
     }
   }
+  const morphs=body.morphTargetDictionary||{};
+  const supportUpIndex=morphs.SupportUp??-1,supportDownIndex=morphs.SupportDown??-1;
+  const breathInIndex=morphs.BreathIn??-1,breathOutIndex=morphs.BreathOut??-1;
   let action='',elapsed=0,air=0,minVelocity=0,land=0,hard=false,draw=false,release=0;
   let previousY,velocity=0,shift=0,rate=0,breathClock=0;
   const spine=new T.Vector3();
@@ -148,11 +151,11 @@ export function fitExpedition(model,bones,id,[gltf,library]){
     const breathWave=Math.sin(breathPhase);
     const breathSpine1=bones.Bip01_Spine1;
     const breathSpine2=bones.Bip01_Spine2;
-    if(breathSpine1)breathSpine1.quaternion.multiply(tmp.setFromAxisAngle(_breathAxis,breathWave*.0045));
-    if(breathSpine2)breathSpine2.quaternion.multiply(tmp.setFromAxisAngle(_breathAxis,breathWave*.009));
-    if(body.morphTargetInfluences.length>2){
-      body.morphTargetInfluences[2]=inhale*.72;
-      body.morphTargetInfluences[3]=(1-inhale)*.72;
+    if(breathSpine1)breathSpine1.quaternion.multiply(tmp.setFromAxisAngle(_breathAxis,breathWave*.010));
+    if(breathSpine2)breathSpine2.quaternion.multiply(tmp.setFromAxisAngle(_breathAxis,breathWave*.018));
+    if(breathInIndex>=0&&breathOutIndex>=0){
+      body.morphTargetInfluences[breathInIndex]=inhale;
+      body.morphTargetInfluences[breathOutIndex]=1-inhale;
     }
     // Visible secondary motion: combine the live rib-cage acceleration with a
     // gait-synchronous spring drive. The previous 16 mm / acceleration-only
@@ -180,12 +183,13 @@ export function fitExpedition(model,bones,id,[gltf,library]){
         if(Math.abs(shift)>.032){shift=Math.sign(shift)*.032;rate=0;}
       }
     }
-    body.morphTargetInfluences[0]=Math.max(0,shift/.016);
-    body.morphTargetInfluences[1]=Math.max(0,-shift/.016);
+    if(supportUpIndex>=0)body.morphTargetInfluences[supportUpIndex]=Math.max(0,shift/.032);
+    if(supportDownIndex>=0)body.morphTargetInfluences[supportDownIndex]=Math.max(0,-shift/.032);
   }
   return {
     lamp,update,restore(){for(const j of joints.values())j.bone.quaternion.copy(j.base);},
-    info:()=>({action,offsetMm:shift*1000,actions:Object.keys(library).length,outfit:gear.name}),
+    info:()=>({action,offsetMm:shift*1000,actions:Object.keys(library).length,outfit:gear.name,
+      breathing:{phase:+(breathClock%(Math.PI*2/(2*Math.PI/3.35))).toFixed(3),inhale:+((Math.sin(breathClock*(2*Math.PI/3.35))+1)*.5).toFixed(3),morphTargets:breathInIndex>=0&&breathOutIndex>=0}}),
     dispose(){lamp.geometry.dispose();skeleton.dispose();}
   };
 }
