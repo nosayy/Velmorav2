@@ -28,7 +28,8 @@ jobs:
       - name: Unpack source avatars and export expedition meshes
         run: |
           node tools/unpack-heroes.mjs
-          /tmp/blender-4.3.2-linux-x64/blender -b -P tools/expedition.py
+          blender --version
+          blender -b -P tools/expedition.py
       - name: Validate Mara GLB structure and morph targets
         shell: bash
         run: |
