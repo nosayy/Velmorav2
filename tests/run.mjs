@@ -67,6 +67,14 @@ assert(!cp.checkTrigger({x:10,y:0,z:0},()=>false)&&cp.activeId==='a'&&!cp.visite
 assert(!cp.checkTrigger({x:10,y:0,z:0},()=>true,{},1),'checkpoint retry cooldown');
 assert(cp.checkTrigger({x:10,y:0,z:0},()=>true,{},1)?.id==='b','checkpoint retry succeeds');
 
+const { FirstSliceProgress } = await import('../src/game/first-slice-progress.js');
+const discovery=new FirstSliceProgress();
+assert(discovery.discoverSector('ch01_camp')&&!discovery.discoverSector('ch01_camp'),'sector discovery is first-visit only');
+assert(!discovery.discoverSector('unknown'),'unknown map sector cannot be discovered');
+const discoverySave=discovery.snapshot();
+const discoveryRestored=new FirstSliceProgress();
+assert(discoveryRestored.restore(discoverySave)&&discoveryRestored.discoveredSectors.has('ch01_camp'),'discovered sectors survive save restore');
+assert(!discoveryRestored.restore({...discoverySave,discoveredSectors:['ch01_camp','unknown']}),'invalid discovered sector rejected on restore');
 const { CHAPTER_ONE_LAYOUT, reachableSectors } = await import('../src/world/chapter-layout.js');
 const { MissionGraph, CHAPTER_ONE_MISSIONS } = await import('../src/game/mission-graph.js');
 const layout=CHAPTER_ONE_LAYOUT;
