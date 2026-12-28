@@ -124,7 +124,7 @@ const legacyProjection=projectLegacyChapterProgress({signalFound:true,evacuated:
 assert(legacyProjection.completed.distress==='radio'&&legacyProjection.available.join()==='forest_route','legacy radio progress projects without invented routes');
 assert(legacyProjection.legacyRescueRecorded&&legacyProjection.legacyChapterCompleted&&!legacyProjection.completed.rescue,'legacy completion preserved separately from new route choices');
 
-const {FirstSliceProgress}=await import('../src/game/first-slice-progress.js');
+// FirstSliceProgress is imported once above for the legacy unit checks.
 const slice=new FirstSliceProgress();
 assert(!slice.interact('station_ladder',{x:24,z:-130},{lineOfSight:true}),'slice rejects rescue before prerequisites');
 assert(!slice.interact('camp_radio',{x:3,z:-4}),'slice rejects interaction without visibility');
