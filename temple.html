@@ -1,33 +1,29 @@
 <!doctype html>
 <html lang="sk">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>VELMORA • Zabudnutý prales</title>
+<meta name="theme-color" content="#071818">
+<title>VELMORA · Katakomby</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#071818;color:#f8eed5;font:14px system-ui;overflow:hidden}
-canvas{display:block;width:100vw;height:100dvh;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
-nav{position:fixed;inset:auto 0 0;display:flex;align-items:end;justify-content:space-between;padding:18px max(5vw,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#030e10d9);pointer-events:none}
-small{font-size:10px;letter-spacing:.3em;color:#e3c88a}h1{font:normal clamp(20px,3vw,34px) Georgia,serif;margin:4px 0}
+*{box-sizing:border-box}
+body{margin:0;background:#071818;color:#f8eed5;font:14px system-ui;overflow:hidden}
+canvas{display:block;width:100vw;height:100dvh;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
 a,button{pointer-events:auto;font:inherit;color:inherit;text-decoration:none;background:#08171896;display:inline-grid;place-items:center;min-height:44px;min-width:44px;border:1px solid #e6ce9a72;border-radius:100px;padding:0 12px;cursor:pointer}
 a{position:fixed;top:max(14px,env(safe-area-inset-top));left:max(4vw,env(safe-area-inset-left))}
-button:hover,a:hover{background:#304840}output{position:fixed;inset:40% 15% auto;text-align:center;line-height:2} [hidden]{display:none}
-.stops{display:flex;position:fixed;top:max(14px,env(safe-area-inset-top));right:max(4vw,env(safe-area-inset-right));pointer-events:auto;background:#061516b8;border:1px solid #e6ce9a52;border-radius:26px}
-.stops button{border:0;background:transparent;font-size:13px}
-.stops [aria-pressed=true]{color:#10251c;background:#efd799}
-.stops button:focus-visible{outline:2px solid white}
-@media(max-width:520px){.stops button{font-size:11px;padding:0 7px}.stops{right:7px}a{left:7px;font-size:12px;padding:0 9px}}
-@media(max-width:348px){.stops button{padding:0 4px;min-width:40px}}
-@media(max-width:620px){
- .stops{display:grid;grid-template-columns:repeat(3,1fr);border-radius:16px}
- .stops button{min-height:40px;padding:0 6px}
-}
+button:hover,a:hover{background:#304840}
+output{position:fixed;inset:40% 15% auto;text-align:center;line-height:2}
+[hidden]{display:none}
 #meter{position:fixed;left:4vw;top:max(72px,calc(env(safe-area-inset-top) + 60px));font:12px/1.5 monospace;white-space:pre;background:#051b1bbd;border-radius:8px;padding:6px 10px;pointer-events:none}
-@media(max-width:620px){#meter{top:110px}}
+@media(max-width:620px){#meter{top:72px}}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","jolt-physics":"https://cdn.jsdelivr.net/npm/jolt-physics@0.29.0/dist/jolt-physics.wasm-compat.js"}}
 </script>
-<canvas aria-label="Pohľad na svätyňu. Potiahnutím zmeň uhol."></canvas>
+</head>
+<body>
+<canvas aria-label="VELMORA — katakomby, pohľad a ovládanie postavy"></canvas>
 <link rel="stylesheet" href="./src/temple/play.css">
 <div id="trial" hidden>
   <div id="mission"><small id="status"></small><div id="hint"></div><progress max="100" value="100" aria-label="Zdravie"></progress></div>
@@ -38,25 +34,14 @@ button:hover,a:hover{background:#304840}output{position:fixed;inset:40% 15% auto
     <div id="touch-joystick"><div id="touch-knob"></div></div>
     <button id="touch-slot-a">Skok</button><button id="touch-slot-b">Drep</button>
   </div>
-  <div id="shade" hidden><small>VELMORA · BRÁNA ZATMENIA</small><h1></h1>
+  <div id="shade" hidden><small>VELMORA · KATAKOMBY</small><h1></h1>
     <button id="resume">Pokračovať</button>
     <button id="again">Od kontrolného bodu</button>
-    <a id="switch"></a><a href="./index.html">Menu</a>
+    <a id="switch"></a>
   </div>
 </div>
 <div id="meter" hidden></div>
-<output>VELMORA<br>Načítavam svätyňu…</output>
-<a href="./index.html">‹ &nbsp; Menu</a>
-<nav hidden>
-<div class="stops" role="group" aria-label="Pohľady pozdĺž rieky">
-<button data-view="forest" data-title="Zabudnutý prales">Prales</button>
-<button data-view="falls" data-title="Strieborný vodopád">Vodopád</button>
-<button data-view="vault" data-title="Kamenná klenba">Klenba</button>
-<button data-view="gate" data-title="Brána zatmenia">Brána</button>
-<button data-view="crypt" data-title="Zatopené katakomby">Katakomby</button>
-<button data-view="owl" data-title="Strážkyňa prílivu">Sova</button>
-</div>
-<div><small>VELMORA &nbsp; / &nbsp; I</small><h1>Brána zatmenia</h1></div>
-<div><button id="far" aria-label="Vzdialiť">−</button> <button id="near" aria-label="Priblížiť">+</button></div></nav>
-<script type="module" src="./src/temple/main.js?v=menu-archer-2"></script>
+<output>VELMORA<br>Načítavam katakomby…</output>
+<script type="module" src="./src/temple/main.js?v=catacombs-1"></script>
+</body>
 </html>
