@@ -9,7 +9,22 @@ const targets=new CatmullRomCurve3([
   new Vector3(-1.42,3.52,30.5),new Vector3(-2.95,2.68,31.17),
   new Vector3(0,2.07,8.5),new Vector3(0,3.55,-1)
 ]);
-const stops=['forest','falls','vault','gate'];
+const inner=new CatmullRomCurve3([
+  new Vector3(0,1.65,15.3),new Vector3(.26,3.54,7.15),new Vector3(0,4.64,-.25),
+  new Vector3(-.15,4.25,-6.8),new Vector3(-1.1,2.54,-12.4),
+  new Vector3(-1.19,2.08,-14.5),new Vector3(-.62,1.85,-16.3),
+  new Vector3(.13,2.26,-18.48),new Vector3(.72,2.8,-20.4)
+]);
+const focus=new CatmullRomCurve3([
+  new Vector3(0,3.55,-1),new Vector3(0,4.46,-2),new Vector3(0,4.66,-10),
+  new Vector3(0,3.67,-22),new Vector3(0,4.4,-32),new Vector3(0,4.5,-32),
+  new Vector3(0,4.72,-32),new Vector3(0,5.13,-32),new Vector3(0,5.42,-32)
+]);
+function positionAt(s,out){
+  return s<=3?positions.getPoint(s/3,out):inner.getPoint((s-3)/2,out);
+}
+export const doorLift=s=>7*T.MathUtils.smoothstep(s,3.035,3.38);
+const stops=['forest','falls','vault','gate','crypt','owl'];
 const point=new Vector3(),target=new Vector3();
 
 export function journey(camera,params,physics){
@@ -28,7 +43,7 @@ export function journey(camera,params,physics){
     selected=index;
     from=station;
     started=clock;
-    duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:1050+Math.abs(index-from)*1710;
+    duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:1050+Math.abs(index-from)*1710+Math.abs(Math.max(0,index-3)-Math.max(0,from-3))*1480;
     show();
   }
   buttons.forEach((b,i)=>b.onclick=()=>select(i));
@@ -36,11 +51,11 @@ export function journey(camera,params,physics){
     clock=t;
     const u=duration?T.MathUtils.clamp((t-started)/duration,0,1):1;
     station=T.MathUtils.lerp(from,selected,u*u*(3-2*u));
-    positions.getPoint(station/3,point);
-    targets.getPoint(station/3,target);
+    positionAt(station,point);
+    if(station<=3)targets.getPoint(station/3,target);else focus.getPoint((station-3)/2,target);
     // Keep the entire tunnel transit in its surveyed corridor. Zoom outside
     // the gate uses the lens so a closer view never enters the water curtain.
-    const blend=T.MathUtils.smoothstep(station,2.45,3);
+    const blend=T.MathUtils.smoothstep(station,2.45,3)*(1-T.MathUtils.smoothstep(station,3,3.26));
     const lens=1+(15.3-range)*.098*(1-blend);
     if(camera.zoom!==lens){camera.zoom=lens;camera.updateProjectionMatrix();}
     camera.position.copy(point);
@@ -61,11 +76,12 @@ export function journey(camera,params,physics){
   return {place, get name(){return stops[selected]},get progress(){return station}};
 }
 
-export function inspectRoute(physics){
+export function inspectRoute(physics,door){
   const a=new Vector3(),b=new Vector3(),delta=new Vector3();
   const result={samples:0,blocked:[],minFloor:Infinity,maxFloor:-Infinity};
-  for(let i=0;i<=120;i++){
-    positions.getPoint(i/120,b);
+  for(let i=0;i<=200;i++){
+    positionAt(i/40,b);
+    door.set(doorLift(i/40));
     const floor=physics.castRay(b.x,b.y,b.z,0,-1,0,10);
     if(!floor.hit||floor.distance<.42)result.blocked.push({i,reason:'floor'});
     else{
@@ -84,5 +100,10 @@ export function inspectRoute(physics){
     }
     a.copy(b);result.samples++;
   }
+  result.open=physics.castRay(0,5.37,7,0,0,-1,12).hit;
+  result.owl=physics.castRay(0,6,-20,0,0,-1,18);
+  result.vault=physics.castRay(1,2,-18,0,1,0,22);
+  door.set(0);
+  result.closed=physics.castRay(0,5.37,7,0,0,-1,12).hit;
   return result;
 }

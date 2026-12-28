@@ -309,3 +309,9 @@ Major rendering pass targeting the biggest visual gaps without modifying Jolt co
 - Základ 6a560b6. Vstup z hlavného menu otvára temple.html. Jedna scéna má štyri dotykové pohľady od pralesa cez vodopád a skalnú klenbu k Bráne zatmenia. Nový profil dna, klenba, brehy, stromy a korene používajú Jolt. Pôvodná expedícia, ovládanie a uložené pozície ostávajú oddelené.
 - Lokálne prešli build, 242 kontrol Node, obe pôvodné sady v Chromiu a temple-browser na High aj Low. Kamera prešla skúškou 120 úsekov cez Jolt. Zaznamenané maximum v snímkach boli 158 228 trojuholníkov a 66 volaní pre High, 95 052 a 65 pre Low. Po návrate k bráne obidva profily opakovane hlásili 32 geometrií a 18 textúr. Krátka skúška nie je dlhodobý pamäťový ani FPS test. CI teraz vykonáva aj Low.
 - [Kontrola fázy 2](design/TEMPLE-AUDIT.md) ostáva otvorená. Ďalej plynulé prechody vzdialenej vegetácie, aktualizácia odrazu pri pohybe prostredia, tiene a merania na zariadení. Prechod je kamerový, zatiaľ bez hrateľnej postavy. Neoznačovať za dokončenú kapitolu.
+
+## 2026-12-28 • Build 060 • Zatopené katakomby
+
+- Základ 103bb2a. Nové pohľady v temple.html sú crypt a owl. Vstup cez view=gate umožní sledovať fyzické otvorenie brány po výbere Katakomby. Stále ide o vizuálny režim. Uložené pozície expedície sa nemenia.
+- Prešli lokálny build, 242 kontrol Node, chapter aj station v Chromiu, obe kvality temple-browser a samostatný priechod pri bežiacom časovaní na dotykovom rozložení 844 × 390. Bez fyzického merania FPS na POCO. [Kontrolný bod a nedostatky](design/TEMPLE-AUDIT.md). Testy a parameter perf opisuje TESTING.md.
+- [Blender generátor](tools/owl.py) vytvoril originálny reliéf so 6 634 trojuholníkmi. Veľkosť a SHA-256 oboch GLB skontrolované oproti lokálnemu manifestu. Nasleduje dokončenie vizuálnej fázy, predovšetkým dynamických tieňov a prechodov detailov. Ďalšie mechaniky a kampaň nie sú uzavreté.

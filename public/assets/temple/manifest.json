@@ -10,5 +10,18 @@
     "mossy_rock",
     "forest_ground_04"
   ],
-  "textureInventory": "ASSET-CATALOG.md"
+  "textureInventory": "ASSET-CATALOG.md",
+  "shrine": {
+    "model": "owl.glb",
+    "source": "tools/owl.py",
+    "origin": "Original VELMORA project design, generated in Blender 4.3.2",
+    "bytes": 336008,
+    "sha256": "abbca7a746c9a74268503d6f3fa7d39ea12c32e87208c8ed33d5ff79e44a98ef",
+    "materials": [
+      "obsidian",
+      "gold",
+      "jade",
+      "moon"
+    ]
+  }
 }

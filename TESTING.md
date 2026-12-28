@@ -193,3 +193,9 @@ No numbers below are pre-filled; record actual readings from the live Debug pane
 ## 059 • River sequence
 
 Use the same temple-browser.cjs command as in 058. The temple CI job runs both High and Low. Inspect the Prales, Vodopad, Klenba, Brana059 and Mobil059 screenshots for each. Check the collision survey, four stops, reversed movement during a transit, camera input, return-trip renderer counts, render budgets and spacing of portrait navigation. The browser test controls frame timestamps for repeatability. Do not infer frame rate from its duration. Query parameters `view=forest`, `view=falls`, `view=vault` and `view=gate` open the four views. Use `quality=low` or `quality=high` to choose a profile.
+
+## 060 • Gate and flooded hall
+
+The two temple-browser profiles retain the outer track tests. Each now checks the 201 sampled floor points and 200 camera sweeps through the moving gate, the open and closed centerline, ceiling and relief. Assertions include an intermediate lift, reversing the journey, multiple visits, stable renderer counts after warmup and a new reflection at a stationary viewpoint. Check the images Brana060, Otvaranie, Katakomby, Strazkyna and Mobil060. The test drives frame timestamps. An additional real RAF run on a touch viewport exercised opening, arrival, the meter and closing.
+
+For device profiling, open `temple.html?view=gate&perf&quality=low` or change the profile to `high`. The overlay samples visible-tab RAF intervals and reports average FPS, p95 frame interval, and draw calls and triangles for the most recent frame. It resets after visibility changes. A software browser cannot establish the phone's frame rate or thermal stability.

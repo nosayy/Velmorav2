@@ -50,6 +50,7 @@ export function pool(scene,renderer,low,bedMap){
       c=mix(c,vec3(.032,.16,.154),.43*distanceFade);
       float edge=min(depth, length(max(vec2(abs(p.x)-2.87,p.y-6.92),0.)));
       float foam=(1.-smoothstep(.015,.23,edge+.09*h))*smoothstep(-.4,.36,h);
+      if(p.y<0.)foam=(1.-smoothstep(.01,.36,depth+.13*h))*smoothstep(-.4,.36,h);
       vec2 spray=p-vec2(-3.28,32.2);
       float impact=length(vec2(spray.x+.34*spray.y,spray.y*.36));
       float wash=1.-smoothstep(.22,1.43,impact+.39*h);
@@ -60,31 +61,49 @@ export function pool(scene,renderer,low,bedMap){
       c*=mix(1.,.36+.2*rippleLight,shade);
       float glint=pow(max(0.,1.-abs(n.y-.20)*7.),6.);
       c+=vec3(.45,.63,.54)*foam+vec3(.14,.18,.16)*glint*(1.-shade);
+      if(p.y<0.){
+        float reach=smoothstep(6.,10.,-cameraPosition.z);
+        vec3 wet=vec3(.004,.045,.054)+floorLight*vec3(.07,.18,.16);
+        c=mix(wet,c*vec3(.17,.28,.39)+reflected*(.32+.34*fres),reach);
+        vec2 bowl=vec2(3.18,-18.6);
+        float rim=min(length(vec2(abs(p.x),p.y)-bowl),length(vec2(abs(p.x),p.y)-vec2(4.08,-26.4)));
+        c+=vec3(.21,.42,.39)*smoothstep(.4,.96,rim)*(1.-smoothstep(.87,1.18,rim+h*.145));
+        c+=vec3(.009,.17,.22)*caustic*exp(-abs(p.x)*.47);
+      }
       gl_FragColor=vec4(c,.62+min(depth*.21,.22)+.12*fres);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
     }`
   });
   const water=new T.Mesh(geo,mat);scene.add(water);
+  const below=new T.PlaneGeometry(23,39,low?20:36,low?42:78).rotateX(-Math.PI/2).translate(0,0,-19.5);
+  const coords=below.attributes.position,under=[];
+  for(let i=0;i<coords.count;i++)under.push(Math.max(0,-bed(coords.getX(i),coords.getZ(i))));
+  below.setAttribute('bedDepth',new T.Float32BufferAttribute(under,1));
+  const flooded=new T.Mesh(below,mat);scene.add(flooded);
   const clip=new T.Plane(new T.Vector3(0,1,0),.03);
   const saved=new T.Matrix4();let initialized=false;
-  function update(camera,t){
+  let refresh=-1,passes=0;
+  function update(camera,t,inside){
+    flooded.visible=inside;water.visible=camera.position.z>0;
     clock.value=t;
     camera.updateMatrixWorld();
-    if(initialized&&saved.equals(camera.matrixWorld))return;
+    if(initialized&&saved.equals(camera.matrixWorld)&&t<refresh)return;
+    // Keep flames and the waterfall alive in stationary reflections, at 5 or 10 Hz.
+    refresh=t+(low?.2:.1);passes++;
     mirror.copy(camera);mirror.layers.set(1);mirror.position.y=-camera.position.y;
     camera.getWorldDirection(look);look.y*=-1;
     mirror.lookAt(look.add(mirror.position));mirror.updateMatrixWorld();
     matrix.multiplyMatrices(mirror.projectionMatrix,mirror.matrixWorldInverse);
     const previous=renderer.clippingPlanes;
-    water.visible=false;
+    water.visible=flooded.visible=false;
     try{
       renderer.clippingPlanes=[clip];
       renderer.setRenderTarget(target);renderer.render(scene,mirror);
       saved.copy(camera.matrixWorld);initialized=true;
     }finally{
-      renderer.setRenderTarget(null);renderer.clippingPlanes=previous;water.visible=true;
+      renderer.setRenderTarget(null);renderer.clippingPlanes=previous;water.visible=camera.position.z>0;flooded.visible=inside;
     }
   }
-  return {update,resize(){initialized=false;},dispose(){target.dispose();}};
+  return {update,get passes(){return passes;},resize(){initialized=false;},dispose(){target.dispose();}};
 }

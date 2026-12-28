@@ -31,7 +31,7 @@ export async function surfaces(){
   metal.magFilter=T.LinearFilter;metal.minFilter=T.LinearMipmapLinearFilter;metal.generateMipmaps=true;metal.needsUpdate=true;
   const bronze=mat({map:metal,bumpMap:metal,roughnessMap:metal,metalnessMap:metal},0xffbd68,
     {metalness:.84,bumpScale:.025,roughness:.83,emissive:0x421700});
-  const seal={gold:bronze,obsidian:mat(stone,0x384849),jade:mat(moss,0x4c9586),
+  const seal={gold:bronze,moon:mat(stone,0x68dcd6,{emissive:0x50eede,emissiveIntensity:3.4}),obsidian:mat(stone,0x384849),jade:mat(moss,0x4c9586),
     ember:mat(stone,0xffce81,{emissive:0xff9a28,emissiveIntensity:3.5})};
   // Longitudinal ridges break up the bark at the base of each buttress root.
   const barkData=new Uint8Array(128*256*4);

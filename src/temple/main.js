@@ -9,7 +9,9 @@ import {pool} from './water.js';
 import {heightMist} from './haze.js';
 import {ravine} from './ravine.js';
 import {spring} from './spring.js';
-import {journey,inspectRoute} from './journey.js';
+import {frameMeter} from './frame-meter.js';
+import {crypt} from './crypt.js';
+import {journey,inspectRoute,doorLift} from './journey.js';
 
 async function boot(){
   const canvas=document.querySelector('canvas'),params=new URLSearchParams(location.search);
@@ -20,34 +22,53 @@ async function boot(){
   renderer.shadowMap.autoUpdate=false;
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(52,1,.08,80);
   const [world,palette]=await Promise.all([createWorld(scene),surfaces()]);
-  await sanctuary(world,palette,low);
-  const basinRocks=scene.children.find(o=>o.material===palette.rock);
-  const submerged=scene.children.find(o=>o.material===palette.soil);
+  const meter=params.has("perf")?frameMeter(renderer,low):null;
+  const exterior=new T.Group();scene.add(exterior);
+  const door=await sanctuary(world,palette,low,exterior);
+  const room=await crypt(world,palette,low);
+  scene.add(room);
+  const deepBed=room.children.find(o=>o.material===palette.soil);
+  const basinRocks=exterior.children.find(o=>o.material===palette.rock);
+  const submerged=exterior.children.find(o=>o.material===palette.soil);
+  scene.add(submerged);
   const gateLeaves=new T.Group();scene.add(gateLeaves);
   const wind=grove(gateLeaves,palette,low);
   const reach=ravine(scene,world,palette,low);
   const falls=spring(reach.forest,reach.cave,low);
-  const light=atmosphere(scene,renderer,low);
+  const light=atmosphere(scene,renderer,low,room);
   // Exclude fine foliage, dust and small ornaments from the secondary pass.
   scene.traverse(o=>{
     if(o.isLight||o.isSprite||o.material===palette.rock||o.material===palette.steps||
       o.material===palette.seal.obsidian||o.material===palette.seal.ember||
       o.renderOrder===2||(!low&&o.material===palette.seal.gold))o.layers.enable(1);
   });
-  heightMist(scene);
+  const reflected=[];
+  room.traverse(o=>{if(o.isMesh||o.isSprite)reflected.push(o);});
+  const haze=heightMist(scene,gateLeaves);
   const water=pool(scene,renderer,low,palette.soil.map);
   const route=journey(camera,params,world.physics);
-  const survey=params.has('qa')?inspectRoute(world.physics):null;
+  const survey=params.has('qa')?inspectRoute(world.physics,door):null;
   function animate(now){
     route.place(now,az,alt,range);
     const z=camera.position.z;
-    gateLeaves.visible=z<26;
-    submerged.visible=z<26;
+    const lift=doorLift(route.progress);
+    door.set(lift);
+    room.visible=lift>0;
+    deepBed.visible=z<0;
+    exterior.visible=z> -6;
+    gateLeaves.visible=z<26&&z> -1;
+    haze(elapsed,z);
+    for(const obj of reflected){
+      if(z < -6&&(obj.renderOrder===4||obj.isSprite||obj.material===palette.seal.moon||obj.material===palette.seal.gold||
+        obj.material===palette.seal.obsidian||obj.material===palette.carved))obj.layers.enable(1);
+      else obj.layers.disable(1);
+    }
+    submerged.visible=z<26&&z> -16;
     // At the far bend the vault occludes the cliffs in the reflected view.
-    if(z<26)basinRocks.layers.enable(1);
+    if(z<26&&lift===0)basinRocks.layers.enable(1);
     else basinRocks.layers.disable(1);
-    reach.update(elapsed,z);falls(elapsed);light(elapsed);wind(elapsed);
-    water.update(camera,elapsed);
+    reach.update(elapsed,z);falls(elapsed);light(elapsed,z,lift);wind(elapsed);
+    water.update(camera,elapsed,room.visible);
   }
   let az=0,alt=0,range=15.3,drag=null,elapsed=0,last=0;
   let desiredAz=0,desiredAlt=0,desiredRange=range;
@@ -93,7 +114,8 @@ async function boot(){
     renderer.info.reset();
     animate(now);
     renderer.render(scene,camera);
-    if(params.has('qa'))window.templeQA={survey,view:route.name,station:route.progress,preparation,probes,az,range,elapsed,physics:world.physics.backend,render:{...renderer.info.render},memory:{...renderer.info.memory}};
+    meter?.(now);
+    if(params.has('qa'))window.templeQA={lift:door.height,blocked:world.physics.castRay(0,5.37,7,0,0,-1,12).hit,reflections:water.passes,survey,view:route.name,station:route.progress,preparation,probes,az,range,elapsed,physics:world.physics.backend,render:{...renderer.info.render},memory:{...renderer.info.memory}};
   }
   frame(0);document.querySelector('output').hidden=true;document.querySelector('nav').hidden=false;
   renderer.setAnimationLoop(frame);
@@ -106,7 +128,7 @@ async function boot(){
       if(o.material){owned.add(o.material);for(const v of Object.values(o.material))if(v?.isTexture)owned.add(v);}
       o.shadow?.dispose();if(o.isInstancedMesh)o.dispose();
     });
-    owned.forEach(x=>x.dispose());water.dispose();world.physics.dispose();renderer.dispose();
+    owned.forEach(x=>x.dispose());water.dispose();door.dispose();world.physics.dispose();renderer.dispose();
   });
 }
 boot().catch(error=>{console.error(error);document.querySelector('output').textContent='Načítanie zlyhalo. '+error.message;});

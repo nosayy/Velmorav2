@@ -28,3 +28,7 @@ No candidate below is an acquired or licensed asset. Reuse existing kits before 
 ## Acquisition gates
 Candidate sources Poly Haven and ambientCG; verify actual asset page and license before downloading. Record author, license, attribution, source URL, modifications, local path, size, hash, triangle count, texture dimensions, LODs, rig/clip names and test status. No paid assets without owner approval. Preserve protagonist rig and animation reserved for separate work. NPCs use independent instances. Do not copy protected game assets.
 Performance: shared materials, instancing, sector ownership, texture compression evaluation, LODs and collision proxies; measure on target device before setting final budgets. Temporary geometry must remain labeled. No asset procurement or runtime changes in this documentation update.
+
+## 060 • Strážkyňa prílivu
+
+[owl.glb](public/assets/temple/owl.glb) is an original VELMORA relief. Its raised brows, feather fan, concentric borders, inset eyes and moon stone are built from profiles in [tools/owl.py](tools/owl.py). Regenerate from the project root using `blender -b --factory-startup --python-exit-code 1 --python tools/owl.py`. Blender 4.3.2 exported four material groups in a 336,008-byte uncompressed GLB. The [temple inventory](public/assets/temple/manifest.json) records the source and SHA-256. It reuses the existing stone and patina maps. No new external textures are needed.

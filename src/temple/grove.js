@@ -101,7 +101,7 @@ export function grove(scene,materials,low,plant){
     cluster(x,y,-2.85,1.9+rand()*.7,low?5:9,true);
   }
   }
-  const bark=materials.bark;
+  const bark=plant?materials.bark:materials.bark.clone();
   const wood=new T.Mesh(mergeGeometries(roots),bark);wood.receiveShadow=true;scene.add(wood);
   roots.forEach(g=>g.dispose());
   const leaves=new T.InstancedMesh(leaf,foliage,sites.length);

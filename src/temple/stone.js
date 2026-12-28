@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {rng} from './surfaces.js';
 const {sin,cos,PI}=Math,TAU=2*PI;
-export function masonry(world,m,low,seed){
+export function masonry(world,m,low,seed,interior=false){
   const random=rng(seed);
   function surface(cols,rows,sample,material=m.carved){
     const p=[],uv=[],colors=[],indices=[];
@@ -24,8 +24,9 @@ export function masonry(world,m,low,seed){
     const cliff=style==='cliff',column=style==='shaft';
     const small=rx<1.1;
     const far=low&&(z < -5||Math.abs(x)>8);
-    const rings=cliff?(small?6:far?6:low?7:10):column?7:5;
-    const sides=cliff?(small?9:far?8:low?10:13):column?24:12;
+    const reduced=interior&&low;
+    const rings=reduced?(column?6:5):cliff?(small?6:far?6:low?7:10):column?7:5;
+    const sides=reduced?(column?18:small?8:10):cliff?(small?9:far?8:low?10:13):column?24:12;
     const phase=random()*TAU;
     surface(sides,rings,(i,j,s,t)=>{
       const a=s*TAU;

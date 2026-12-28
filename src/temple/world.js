@@ -10,7 +10,7 @@ export async function createWorld(scene){
     if(!batches.has(material))batches.set(material,[]);
     batches.get(material).push(geometry);
   }
-  function finish(parent=scene,shadow=true){
+  function finish(parent=scene,shadow=true,handles=null){
     for(const [mat,parts] of batches){
       const geometry=mergeGeometries(parts);
       const mesh=new T.Mesh(geometry,mat);
@@ -19,10 +19,26 @@ export async function createWorld(scene){
       const id=physics.addTerrainMesh(geometry,'sanctuary');
       if(!id)throw Error('Missing Jolt temple surface');
       // addTerrainMesh returns a copy. The body itself belongs to the Jolt world.
-      physics.jolt.destroy(id);
+      if(handles)handles.push(id);else physics.jolt.destroy(id);
       for(const g of parts)g.dispose();
     }
     batches.clear();
   }
-  return {physics,add,finish};
+  function lift(group){
+    const handles=[],J=physics.jolt;
+    const offset=new J.RVec3(0,0,0);
+    finish(group,false,handles);
+    function set(y){
+      if(group.position.y===y)return;
+      offset.Set(0,y,0);
+      for(const id of handles)physics.bodyInterface.SetPosition(id,offset,J.EActivation_DontActivate);
+      group.position.y=y;
+    }
+    function dispose(){
+      J.destroy(offset);
+      for(const id of handles)J.destroy(id);
+    }
+    return {set,dispose,get height(){return group.position.y;}};
+  }
+  return {physics,add,finish,lift};
 }

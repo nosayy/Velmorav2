@@ -21,7 +21,7 @@ import { InputRouter } from '../input/router.js';
 import { WorldStreaming } from '../world/streaming.js?v=034';
 import { InteractionResolver } from '../world/interactions.js?v=049';
 import { buildVelmoraWorld, sampleValleyHeight } from '../world/entities.js?v=043';
-import { Localization, StorySystem } from '../game/story.js?v=059';
+import { Localization, StorySystem } from '../game/story.js?v=060';
 import { QuestSystem } from '../game/quests.js?v=042';
 import { InventorySystem } from '../game/inventory.js';
 import { CheckpointSystem } from '../game/checkpoints.js?v=042';
@@ -321,7 +321,7 @@ async function boot() {
       }
     });
     document.getElementById('btn-ch1-explore').onclick=()=>resumePlay();
-    if(preview)document.getElementById('build-label').textContent='VELMORA · 059 · TEST A–H';
+    if(preview)document.getElementById('build-label').textContent='VELMORA · 060 · TEST A–H';
     const switcher=document.getElementById('btn-slice');
     switcher.dataset.i18n=preview?'slice.back':'slice.menu';
     switcher.onclick=()=>{

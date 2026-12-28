@@ -17,11 +17,18 @@ button:hover,a:hover{background:#304840}output{position:fixed;inset:40% 15% auto
 .stops button:focus-visible{outline:2px solid white}
 @media(max-width:520px){.stops button{font-size:11px;padding:0 7px}.stops{right:7px}a{left:7px;font-size:12px;padding:0 9px}}
 @media(max-width:348px){.stops button{padding:0 4px;min-width:40px}}
+@media(max-width:620px){
+ .stops{display:grid;grid-template-columns:repeat(3,1fr);border-radius:16px}
+ .stops button{min-height:40px;padding:0 6px}
+}
+#meter{position:fixed;left:4vw;top:max(72px,calc(env(safe-area-inset-top) + 60px));font:12px/1.5 monospace;white-space:pre;background:#051b1bbd;border-radius:8px;padding:6px 10px;pointer-events:none}
+@media(max-width:620px){#meter{top:110px}}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","jolt-physics":"https://cdn.jsdelivr.net/npm/jolt-physics@0.29.0/dist/jolt-physics.wasm-compat.js"}}
 </script>
 <canvas aria-label="Pohľad na svätyňu. Potiahnutím zmeň uhol."></canvas>
+<div id="meter" hidden></div>
 <output>VELMORA<br>Načítavam svätyňu…</output>
 <a href="./index.html">‹ &nbsp; Menu</a>
 <nav hidden>
@@ -30,6 +37,8 @@ button:hover,a:hover{background:#304840}output{position:fixed;inset:40% 15% auto
 <button data-view="falls" data-title="Strieborný vodopád">Vodopád</button>
 <button data-view="vault" data-title="Kamenná klenba">Klenba</button>
 <button data-view="gate" data-title="Brána zatmenia">Brána</button>
+<button data-view="crypt" data-title="Zatopené katakomby">Katakomby</button>
+<button data-view="owl" data-title="Strážkyňa prílivu">Sova</button>
 </div>
 <div><small>VELMORA &nbsp; / &nbsp; I</small><h1>Brána zatmenia</h1></div>
 <div><button id="far" aria-label="Vzdialiť">−</button> <button id="near" aria-label="Priblížiť">+</button></div></nav>

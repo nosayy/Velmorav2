@@ -60,3 +60,17 @@ Návrh ďalších rozhraní podľa požadovaného poradia, oddelený od implemen
 | Brána vrátane odrazu | 108 456 | 65 998 |
 
 4. **Pripravenosť.** Na kontrolu je pripravená spojená trasa. Fáza 2 zostáva otvorená. Ďalšia práca zahŕňa prechody detailov, tiene korún, vplyv pohybu na odrazy a meranie času snímok a pamäte na Androide.
+
+## Fáza 2 • tretí kontrolný bod 060
+
+1. **Dokončený celok.** Brána sa pri vstupe do katakomb dvíha o 7 m a pri návrate klesá. Výtvarný model aj jeho telesá v Jolte sa pohybujú spolu. Kamera pokračuje cez prah do zaplavenej siene so stĺpmi, schodmi, kvapľami, štyrmi ohniskami a originálnym reliéfom sovy. Pribudli pohyblivé plamene, odlesky vody na kameni, priebežná obnova odrazov aj pri zastavenej kamere a postupné zobrazenie vegetácie pri bráne. Voliteľný parameter perf zapína miestne meranie intervalov snímok.
+2. **Kritika.** Brána je ovládaná trasou kamery. Chýba hráčska hádanka, ochrana postavy pred privretím aj herné plávanie. Voda používa zjednodušený odraz, plamene sú animované v rovine a prechod vegetácie používa rozptyl pixelov. Zmena detailov pri prepnutí vzdialenej geometrie môže byť viditeľná. Mapa tieňa slnka je statická. Vzhľad a výdrž na fyzickom telefóne zostávajú neoverené.
+3. **Kontrola.** V oboch profiloch 201 kontrol podkladu a 200 úsekov s guľovým testom a piatimi lúčmi bez blokovania trasy. Jolt rozlíšil zatvorený a otvorený priechod, zasiahol strop aj sovu. Pri opakovanom prejazde po načítaní celej scény hlásil renderer 46 geometrií a 18 textúr. Prešiel aj samostatný dotykový test s bežiacou animáciou v Chromiu, bez zásahu do časovania a bez chýb konzoly. Výsledky sú krátke merania zo softvérového WebGL.
+
+| Vzorka pri prejazde | High | Low |
+| --- | ---: | ---: |
+| Najviac trojuholníkov v kontrolovaných snímkach | 159 536 | 95 848 |
+| Najviac vykresľovacích volaní | 72 | 70 |
+| Trojuholníky v sieni s odrazom | 101 978 | 72 834 |
+
+4. **Pripravenosť.** Na prehliadku je pripravená trasa od pralesa po zatopenú sieň. Fáza 2 zostáva otvorená. Pred ďalšou fázou treba overiť dynamické tiene, kontinuitu detailov a pamäť aj čas snímok na cieľovom Androide.

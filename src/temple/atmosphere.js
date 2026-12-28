@@ -1,6 +1,8 @@
 import * as T from 'three';
+import {subterraneanLight} from './crypt.js';
+import {fire as gas} from './flame.js';
 import {rng} from './surfaces.js';
-export function atmosphere(scene,renderer,low){
+export function atmosphere(scene,renderer,low,room){
   const rand=rng(522);
   scene.background=new T.Color(0xd0dfcc);
   scene.fog=new T.FogExp2(0x4f9899,.031);
@@ -23,7 +25,7 @@ export function atmosphere(scene,renderer,low){
     sprite.position.set(x,y,z);sprite.scale.setScalar(size);scene.add(sprite);
     return sprite;
   }
-  halo(0,5.37,-.98,3.8,0xff963c,.74);
+  const seal=halo(0,5.37,-.98,3.8,0xff963c,.74);
   const shaftGeometry=new T.PlaneGeometry(1,1);
   let shaft;
   for(let i=0;i<9;i++){
@@ -47,7 +49,7 @@ export function atmosphere(scene,renderer,low){
     lamp.position.set(x,y+.28,z);scene.add(lamp);
     halo(x,y+.26,z,2.75,0xff6722,.94);
     const fire=halo(x,y+.27,z,.5,0xffd686,1);
-    flames.push({lamp,fire});
+    flames.push({lamp,fire,update:gas(scene,x,y,z,.72,.92,x)});
   }
   const dust=new T.BufferGeometry(),pts=[];
   for(let i=0;i<(low?180:450);i++)pts.push(rand()*13-6.5,rand()*10,rand()*13);
@@ -61,7 +63,16 @@ export function atmosphere(scene,renderer,low){
   for(let i=0;i<n;i++)seed.push([rand(),rand()*6.28,rand()]);
   const spray=new T.Points(sparks,new T.PointsMaterial({map,color:0xff9f28,size:.058,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));
   spray.frustumCulled=false;scene.add(spray);
-  return t=>{
+  const interior=subterraneanLight(room,scene,map,low);
+  return (t,z,lift)=>{
+    const amount=T.MathUtils.smoothstep(-z,-8,6);
+    interior(t,amount);
+    sun.intensity=3.38*(1-.955*amount);
+    sky.intensity=1.44*(1-.72*amount);
+    scene.background.setRGB(.63-.625*amount,.74-.717*amount,.60-.572*amount);
+    scene.fog.color.setHex(0x4f9899).multiplyScalar(1-.61*amount);
+    seal.position.y=5.37+lift;
+    seal.visible=lift<4;
     for(let i=0;i<n;i++){
       const [offset,angle,speed]=seed[i],age=(offset+t*(.57+speed*.48))%1;
       const radius=.07+age*.21;
@@ -71,7 +82,8 @@ export function atmosphere(scene,renderer,low){
     xyz.needsUpdate=true;
     glimmer.material.opacity=.39+.041*Math.sin(t*.85);
     flecks.position.set(.56*Math.sin(t*.38),.45*Math.sin(t*.56),0);
-    flames.forEach(({lamp,fire},i)=>{
+    flames.forEach(({lamp,fire,update},i)=>{
+      update(t);
       const f=.5+.24*Math.sin(t*13+i)+.2*Math.sin(t*23+3*i);
       lamp.intensity=13+f*10;fire.scale.set(.48+f*.23,.76+f*.62,1);fire.position.x=lamp.position.x+.06*Math.sin(t*9);
     });

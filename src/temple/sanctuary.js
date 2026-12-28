@@ -1,12 +1,12 @@
 import * as T from 'three';
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {relief} from './relief.js';
 import {masonry} from './stone.js';
 const {sin,cos,PI}=Math,TAU=2*PI;
 export function bed(x,z){
   return -.89+.12*sin(2*x+z)+.12*cos(x-z*1.7)+.09*sin(z*3)
-    +Math.max(0,Math.abs(x)-4.5)*.51+Math.max(0,1.3-z)*.72;
+    +Math.max(0,Math.abs(x)-4.5)*.51+Math.max(0,Math.min(1.3-z,4.35,z+9))*.72;
 }
-export async function sanctuary(world,m,low){
+export async function sanctuary(world,m,low,exterior){
   const {surface,strata,random}=masonry(world,m,low,521);
   surface(54,48,(i,j,s,t)=>{
     const x=(s-.5)*36,z=22-t*38;
@@ -18,7 +18,7 @@ export async function sanctuary(world,m,low){
       strata(x,-2,z,2.1+random()*1.7,5+random()*10,2+random());
       if(j<9)strata(side*(5+random()*1.5),-1,z,1.2+random(),1.4+random()*1.6,1.7);
     }
-    for(let j=0;j<7;j++)strata(side*(2+j*1.4),-2,-7-random()*4,2+random()*2,16+random()*12,3);
+    for(let j=0;j<7;j++)strata(side*(6.4+j*1.4),-2,-7-random()*4,2+random()*2,16+random()*12,3);
   }
   for(let i=0;i<28;i++){
     const r=.18+random()*.77;
@@ -72,15 +72,11 @@ export async function sanctuary(world,m,low){
     });
   }
   strata(0,-.8,-1.6,3.4,3.44,2.52,'plinth');
-  const {scene}=await new GLTFLoader().loadAsync('./public/assets/temple/eclipse.glb');
-  scene.updateMatrixWorld(true);
-  scene.traverse(o=>{
-    if(!o.isMesh)return;
-    const g=o.geometry.clone().applyMatrix4(o.matrixWorld).translate(0,5.37,-1.45);
-    const p=g.attributes.position,uv=[];
-    for(let i=0;i<p.count;i++)uv.push(p.getX(i)*.45,p.getY(i)*.45);
-    g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
-    world.add(g,m.seal[o.material.name]);
-  });
-  world.finish();
+  // Thick weathered lintel conceals the door in its raised position.
+  for(let i=-2;i<=2;i++)strata(i*1.76,8.35-.41*Math.abs(i),-2.95,2.1,8.2,2.64);
+  world.finish(exterior);
+  const door=new T.Group();
+  exterior.add(door);
+  await relief(world,m.seal,'eclipse',5.37,-1.45);
+  return world.lift(door);
 }
