@@ -1,0 +1,62 @@
+name: Regenerate Mara expedition model
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  export-mara:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install model pipeline dependency
+        run: npm install --no-save --package-lock=false three@0.170.0
+      - name: Install Blender 4.3.2
+        shell: bash
+        run: |
+          curl -fL --retry 3 https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          tar -xJf /tmp/blender.tar.xz -C /tmp
+          echo "/tmp/blender-4.3.2-linux-x64" >> "$GITHUB_PATH"
+          /tmp/blender-4.3.2-linux-x64/blender --version
+      - name: Unpack source avatars and export expedition meshes
+        run: |
+          node tools/unpack-heroes.mjs
+          /tmp/blender-4.3.2-linux-x64/blender -b -P tools/expedition.py
+      - name: Validate Mara GLB structure and morph targets
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, struct
+          path=pathlib.Path('public/assets/models/characters/mara-expedition.glb')
+          data=path.read_bytes()
+          if len(data)<100_000 or len(data)>30_000_000: raise SystemExit(f'Unexpected GLB size: {len(data)}')
+          magic,version,total=struct.unpack_from('<III',data,0)
+          if magic!=0x46546c67 or version!=2 or total!=len(data): raise SystemExit('Invalid GLB header')
+          length,kind=struct.unpack_from('<II',data,12)
+          if kind!=0x4e4f534a: raise SystemExit('Missing GLB JSON chunk')
+          gltf=json.loads(data[20:20+length].decode('utf-8').rstrip(' \\0'))
+          skins=gltf.get('skins',[])
+          if not skins or max(len(s.get('joints',[])) for s in skins)<40: raise SystemExit('Mara rig joints missing')
+          meshes=gltf.get('meshes',[])
+          targets=max((len(p.get('targets',[])) for m in meshes for p in m.get('primitives',[])),default=0)
+          if targets<4: raise SystemExit(f'Expected SupportUp/Down and BreathIn/Out morph targets, found {targets}')
+          print(f'Validated {path}: {len(data)} bytes, {len(skins)} skin(s), {targets} morph targets')
+          PY
+      - name: Upload exported model for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: mara-expedition-glb
+          path: public/assets/models/characters/mara-expedition.glb
+          if-no-files-found: error
+      - name: Commit only Mara model
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/assets/models/characters/mara-expedition.glb
+          if git diff --cached --quiet; then echo "Mara model is unchanged"; exit 0; fi
+          git commit -m "art(mara): regenerate expedition model with breathing morphs"
+          git push
