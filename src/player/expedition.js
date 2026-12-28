@@ -20,10 +20,10 @@ function tailor(m,female){
     const chestFit=female?`
       // Small bind-space contour refinement for Mara's fitted field jacket.
       // Keep it on the skinned mesh: it follows the existing rig and adds no bones.
-      float chestFit = exp(-pow((abs(position.x)-0.073)/0.078,2.0)
-                         -pow((position.y-1.272)/0.094,2.0))
+      float chestFit = exp(-pow((abs(position.x)-0.073)/0.082,2.0)
+                         -pow((position.y-1.272)/0.098,2.0))
                        *clamp((position.z-0.008)/0.055,0.0,1.0);
-      transformed += objectNormal * (0.010 * chestFit);
+      transformed += objectNormal * (0.024 * chestFit);
     `:'';
   s.vertexShader='varying vec3 cut;\n'+s.vertexShader
     .replace('#include <begin_vertex>','#include <begin_vertex>\n cut=position;')
@@ -135,8 +135,9 @@ export function fitExpedition(model,bones,id,[gltf,library]){
       j.bone.quaternion.multiply(j.offset);
     }
     if(id!=='mara'||!dt)return;
-    // Inertial response driven by vertical acceleration of the actual animated rib cage.
-    // Fixed small integration steps keep the damped support stable after a slow frame.
+    // Visible secondary motion: combine the live rib-cage acceleration with a
+    // gait-synchronous spring drive. The previous 16 mm / acceleration-only
+    // response was too subtle during level-ground locomotion.
     const y=bones.Bip01_Spine2.getWorldPosition(spine).y;
     const travel=y-(previousY??y);previousY=y;
     if(Math.abs(travel)>.56){shift=rate=velocity=0;}
@@ -144,11 +145,20 @@ export function fitExpedition(model,bones,id,[gltf,library]){
       const v=T.MathUtils.clamp(travel/dt,-11,11);
       const accel=T.MathUtils.clamp((v-velocity)/dt,-65,65);
       velocity=v;
-      const n=Math.ceil(dt*180),step=dt/n;
+      const clip=gait?.getClip?.();
+      const phase=clip&&clip.duration>0?(gait.time/clip.duration)*Math.PI*2:elapsed*5;
+      const gaitAmplitude=action==='sprint'?.027:action==='jog'?.020:
+        action==='walk'?.013:action==='wade'?.011:action==='stealth'?.008:0;
+      const gaitDrive=Math.sin(phase*2)*gaitAmplitude;
+      const airDrive=!state.grounded?T.MathUtils.clamp(-(state.verticalSpeed||0)*.0018,-.012,.012):0;
+      const landingDrive=land>0?-(hard?.024:.014)*T.MathUtils.clamp(land/(hard?.48:.24),0,1):0;
+      const target=T.MathUtils.clamp(gaitDrive+airDrive+landingDrive,-.032,.032);
+      // Critically damped response; bounded integration prevents mobile-frame spikes.
+      const omega=23,n=Math.ceil(dt*180),step=dt/n;
       for(let i=0;i<n;i++){
-        rate+=(-960*shift-29*rate-.39*accel)*step;
+        rate+=((target-shift)*omega*omega-2*omega*rate-.00022*accel)*step;
         shift+=rate*step;
-        if(Math.abs(shift)>.016){shift=Math.sign(shift)*.016;rate=0;}
+        if(Math.abs(shift)>.032){shift=Math.sign(shift)*.032;rate=0;}
       }
     }
     body.morphTargetInfluences[0]=Math.max(0,shift/.016);
