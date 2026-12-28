@@ -1,4 +1,5 @@
 name: Regenerate Mara expedition model
+run-name: Mara 3D export · current source
 on:
   workflow_dispatch:
   push:
