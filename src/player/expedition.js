@@ -3,7 +3,7 @@ import * as T from 'three';
 export async function expeditionAssets(assets,id){
   const base='./public/assets/models/characters/'+id;
   return Promise.all([
-    assets.loadGLTF(base+'-expedition.glb?v=062mara4',{license:'Velmora + MIT Rocketbox derivative',role:'expedition'}),
+    assets.loadGLTF(base+'-expedition.glb?v=063tankfit1',{license:'Velmora + MIT Rocketbox derivative',role:'expedition'}),
     fetch(base+'-motion.json').then(r=>{
       if(!r.ok)throw Error('Missing motion library '+id);
       return r.json();
@@ -69,7 +69,7 @@ export function fitExpedition(model,bones,id,[gltf,library]){
   gltf.scene.traverse(o=>{
     if(!o.isSkinnedMesh)return;
     const cloth=o.geometry.hasAttribute('uv');
-    const material=cloth?source.material:new T.MeshStandardMaterial({vertexColors:true,roughness:.72,metalness:.1});
+    const material=cloth?source.material:new T.MeshStandardMaterial({vertexColors:true,roughness:.78,metalness:.04,side:T.DoubleSide});
     if(!cloth)material.onBeforeCompile=s=>{
       s.vertexShader='varying vec3 canvasP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n canvasP=position;');
       s.fragmentShader='varying vec3 canvasP;\n'+s.fragmentShader.replace('#include <color_fragment>',`
@@ -188,7 +188,7 @@ export function fitExpedition(model,bones,id,[gltf,library]){
   }
   return {
     lamp,update,restore(){for(const j of joints.values())j.bone.quaternion.copy(j.base);},
-    info:()=>({action,offsetMm:shift*1000,actions:Object.keys(library).length,outfit:gear.name,
+    info:()=>({action,offsetMm:shift*1000,actions:Object.keys(library).length,outfit:gear.name,gearVisible:!!gear.visible,gearVertices:gear.geometry.attributes.position?.count||0,
       breathing:{phase:+(breathClock%(Math.PI*2/(2*Math.PI/3.35))).toFixed(3),inhale:+((Math.sin(breathClock*(2*Math.PI/3.35))+1)*.5).toFixed(3),morphTargets:breathInIndex>=0&&breathOutIndex>=0}}),
     dispose(){lamp.geometry.dispose();skeleton.dispose();}
   };
