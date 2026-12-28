@@ -1,4 +1,10 @@
-# Progression
-Start with basic traversal and field kit; unlock rope equipment, climbing tools, lighting and repair tools through narrative discoveries. Skills improve efficiency and options rather than gating basic movement. Inventory has clear categories, inspectable clues and meaningful resource limits; avoid grind and arbitrary rarity inflation. Checkpoints save objective flags, equipment, inventory, discoveries and world changes. Optional hardcore and New Game+ are later features. No monetization decision approved.
-## 054 · Solo preview
-Each of distress, forest_route, rescue and sawmill_evidence grants one supply once, derived from completed missions. Journal recipes cost one supply for a lure (carry two) or three arrows (requires bow and three free spaces). Optional v2 kit stores spent supplies and carried lures. Older saves start with all earned supplies available. Placement consumes immediately. Reset clears the timer without refund. A failed write rolls back the action.
+# Postup hrou — Katakomby
+
+## Aktuálny prototyp
+Existujúca sekvencia smeruje od hlavnej komnaty cez pečať a Bránu zatmenia, vodnú časť a vlny až k Oku sovy.
+
+## Ukladanie
+Treba overiť, ktoré stavy checkpointu a dokončenia sa ukladajú. Staré supply, recepty, expedičné misie a questové odmeny nie sú súčasťou nového systému.
+
+## Ďalší postup
+Nové katakombové miestnosti, kľúče, hádanky alebo príbehové odhalenia sú budúce návrhy, nie implementované funkcie. Postup má byť založený na prieskume a riešení mechanizmov.
