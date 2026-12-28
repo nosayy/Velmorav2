@@ -441,3 +441,10 @@ The owner confirms that VELMORA is still in active development and that its curr
 - Runtime cache-bust commit `618b7577f952190cdd12c9b21d16dc5a389e77d7` requests the next Mara expedition GLB with `?v=062mara4`; animation module import updated in `6b1bc2261fc8fe6b36bfb125c6f228df8759a2d2`.
 - Browser menu test commit `e921eb2cf08d46b4eb34c6304a6eb8c10b891188` now checks both the dedicated gate/archer scene's breathing phase and the complete index menu with its live iframe backdrop, then captures both screenshots. Regression run `52405126431` is queued; previous Pages build `52404331564` succeeded for the earlier live-menu commit.
 - Next: verify the export job produces the new garment node, inspect the browser screenshot for mesh fit/clipping, run Android portrait/landscape check, then tune the top's neckline/armholes and glute silhouette based on actual rendered output. The top is not yet visually accepted.
+
+
+### Tank-top export completed · 2026-12-29
+- Blender export run `52405126432` completed successfully and committed the regenerated Mara model as `c0ebc26a0d95220c8fb1f6b0d8a3bab19ae6b351`. The GLB is now 557,160 bytes (previously 538,912 bytes), contains one 84-joint skin, the four named morph targets, and a distinct node `Wayfinder • Jade Tank Top` with its own skinned equipment mesh (3,724 vertices). The model export validation passed.
+- The new 3D tank-top shell, hem edge and shoulder straps are now present in the repository GLB; the previous shader tailoring remains as an underlayer. This is a real additional mesh, not merely a shader colour change. Visual fit, clipping, neckline and armhole quality still require browser screenshot and Android inspection.
+- Runtime requests the new GLB with `?v=062mara4`. The main Pages build for the generated GLB is in progress (build stage passed); deploy stage has not yet been confirmed. Regression run `52405220515` remains queued, including the expanded full-menu browser test.
+- Do not claim final visual acceptance or Android performance acceptance until screenshots and device testing are complete.
