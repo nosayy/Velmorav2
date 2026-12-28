@@ -448,3 +448,12 @@ The owner confirms that VELMORA is still in active development and that its curr
 - The new 3D tank-top shell, hem edge and shoulder straps are now present in the repository GLB; the previous shader tailoring remains as an underlayer. This is a real additional mesh, not merely a shader colour change. Visual fit, clipping, neckline and armhole quality still require browser screenshot and Android inspection.
 - Runtime requests the new GLB with `?v=062mara4`. The main Pages build for the generated GLB is in progress (build stage passed); deploy stage has not yet been confirmed. Regression run `52405220515` remains queued, including the expanded full-menu browser test.
 - Do not claim final visual acceptance or Android performance acceptance until screenshots and device testing are complete.
+
+
+## BUILD 063 · Mara-first main menu and idle presentation
+- Removed the Adam protagonist selector from the landing menu. Mara Voss is the only featured protagonist; Adam remains the intended co-op partner, not a solo menu choice.
+- Main campaign entry now explicitly requests `hero=mara`.
+- Replaced the forced bow-draw animation in the menu backdrop with a standing rest/idle action. The decorative bow remains attached, but the menu no longer forces the awkward drawn pose; a deliberate aiming pose can return when its presentation is ready.
+- Kept the continuous breathing update active during idle. Browser QA now checks the idle menu pose and breathing phase progression, in addition to the tank-top mesh and morph target connection.
+- Screenshot review from Android (user-provided, portrait): previous menu showed Mara in a low/awkward silhouette and occupied too much vertical space with the two-character selector. This patch addresses the selector and forced draw pose; visual confirmation and breathing visibility still require a fresh mobile reload.
+- Tests: source-level changes only at commit time; browser QA and Android visual acceptance pending.
