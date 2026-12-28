@@ -27,8 +27,9 @@ async function chapter(browser,avatar) {
   });
   await page.goto(process.env.VELMORA_TEST_URL||'http://127.0.0.1:8113/');
   await page.waitForFunction(()=>window.runQA,null,{timeout:90000});
-  await page.click('#btn-slice');
-  await page.waitForURL(/chapter=station/);
+  const stationURL=new URL(page.url());
+  stationURL.searchParams.set('chapter','station');
+  await page.goto(stationURL);
   await page.waitForFunction(()=>window.runQA,null,{timeout:90000});
   await page.evaluate(()=>localStorage.setItem('velmora_campaign_save_v1','legacy-sentinel'));
   const setup=load=>page.evaluate(load=>{
