@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { CONFIG, PROTAGONISTS } from '../core/config.js';
+import { auditAnimationCoverage } from './animation-audit.js';
 
 const _retargetedClipCache = new Map();
 const _tmpVec = new THREE.Vector3();
@@ -528,10 +529,14 @@ export async function createCharacterRig(assetManager, protagonistId = 'mara') {
       pack.setLanternActive(on);
     },
     update(dt, state) {
+      const safeDt = Math.min(Math.max(dt || 0, 0), 0.1);
       const speed = state.horizontalSpeed || 0;
+      const vSpeed = state.verticalSpeed || 0;
       const crouch = !!state.crouching;
       const grounded = !!state.grounded;
-      const mode = state.mode || 'normal'; // normal | ledge | mantle | interact | downed
+      const aiming = !!state.aiming;
+      const bowDraw = THREE.MathUtils.clamp(state.bowDraw || 0, 0, 1);
+      const mode = state.mode || 'normal'; // normal | ledge | mantle | rope | interact | downed
 
       let blendRate = 7.5;
       let targetSpineLean = 0;
@@ -553,21 +558,61 @@ export async function createCharacterRig(assetManager, protagonistId = 'mara') {
         playingLookAround = false;
         blendRate = 7.0;
         setMix({ work_table: 1 }, { work_table: 1.0 });
+      } else if (mode === 'rope') {
+        // Blended rope-brace stance matched to vertical travel; no native rope mocap clip yet.
+        idleVariantTimer = 0;
+        playingLookAround = false;
+        blendRate = 9.0;
+        const climbScale = Math.abs(vSpeed) > 0.15 ? THREE.MathUtils.clamp(Math.abs(vSpeed) * 0.75, 0.55, 1.4) : 0.25;
+        if (actions.work_table && actions.crouch_idle) {
+          setMix({ work_table: 0.58, crouch_idle: 0.42 }, { work_table: climbScale, crouch_idle: 0.6 });
+        } else if (actions.work_table) {
+          setMix({ work_table: 1 }, { work_table: climbScale });
+        } else {
+          setMix({ idle: 1 }, { idle: 0.8 });
+        }
+        targetSpineLean = 0.14;
       } else if (mode === 'ledge' || mode === 'mantle') {
         idleVariantTimer = 0;
         playingLookAround = false;
         blendRate = 9.0;
-        setMix({ idle: 1 }, { idle: 0.8 });
-        targetSpineLean = mode === 'mantle' ? 0.34 : 0.14;
+        if (actions.work_table && actions.crouch_idle) {
+          setMix(
+            mode === 'mantle'
+              ? { crouch_idle: 0.55, work_table: 0.45 }
+              : { work_table: 0.65, crouch_idle: 0.35 },
+            { crouch_idle: 0.75, work_table: mode === 'mantle' ? 1.15 : 0.45 }
+          );
+        } else {
+          setMix({ idle: 1 }, { idle: 0.8 });
+        }
+        targetSpineLean = mode === 'mantle' ? 0.34 : 0.16;
+      } else if (aiming && actions.work_table) {
+        // Blended bow aiming/draw stance while preserving lower-body movement cycles.
+        idleVariantTimer = 0;
+        playingLookAround = false;
+        blendRate = 10.0;
+        if (speed > 0.22 && actions.stroll) {
+          const sScale = THREE.MathUtils.clamp(speed / naturalStroll, 0.65, 1.35);
+          setMix({ work_table: 0.48 + bowDraw * 0.14, stroll: 0.52 - bowDraw * 0.14 }, { work_table: 0.35, stroll: sScale });
+        } else if (crouch && actions.crouch_idle) {
+          setMix({ work_table: 0.5 + bowDraw * 0.15, crouch_idle: 0.5 - bowDraw * 0.15 }, { work_table: 0.3, crouch_idle: 0.7 });
+        } else {
+          setMix({ work_table: 0.7 + bowDraw * 0.15, idle: 0.3 - bowDraw * 0.15 }, { work_table: 0.25, idle: 0.7 });
+        }
+        targetSpineLean = 0.08 + bowDraw * 0.08;
       } else if (!grounded) {
         idleVariantTimer = 0;
         playingLookAround = false;
         blendRate = 8.5;
-        setMix(
-          { walk: 1 },
-          { walk: 0.32 }
-        );
-        targetSpineLean = 0.08;
+        if (speed > 0.6 && actions.crouch_idle && actions.walk) {
+          setMix({ walk: 0.62, crouch_idle: 0.38 }, { walk: 0.55, crouch_idle: 0.4 });
+        } else if (actions.crouch_idle && actions.idle) {
+          setMix({ crouch_idle: 0.42, idle: 0.58 }, { crouch_idle: 0.5, idle: 0.8 });
+        } else {
+          setMix({ walk: 1 }, { walk: 0.32 });
+        }
+        targetSpineLean = speed > 0.6 ? 0.11 : 0.04;
       } else if (crouch) {
         idleVariantTimer = 0;
         playingLookAround = false;
@@ -602,7 +647,7 @@ export async function createCharacterRig(assetManager, protagonistId = 'mara') {
       } else {
         // Resting human idle (15.5s Mara / 11.7s Adam natural loop; rare gentle look-around)
         blendRate = 5.5;
-        idleVariantTimer += dt;
+        idleVariantTimer += safeDt;
         if (idleVariantTimer > 11.0 && actions.idle_look_around) {
           playingLookAround = true;
           setMix({ idle_look_around: 1 }, { idle_look_around: 1.0 });
@@ -616,23 +661,27 @@ export async function createCharacterRig(assetManager, protagonistId = 'mara') {
         }
       }
 
-      // Smoothly ramp weights from current values (zero snap on interrupted transitions)
-      const alpha = 1 - Math.exp(-blendRate * dt);
+      // Smoothly ramp weights from current values and disable zero-weight clips to skip unused bone evals.
+      const alpha = 1 - Math.exp(-blendRate * safeDt);
       for (const key of Object.keys(actions)) {
         const nextW = THREE.MathUtils.lerp(currentWeights[key], targetWeights[key], alpha);
-        currentWeights[key] = Math.abs(nextW - targetWeights[key]) < 0.002 ? targetWeights[key] : nextW;
-        actions[key].setEffectiveWeight(currentWeights[key]);
+        const w = Math.abs(nextW - targetWeights[key]) < 0.002 ? targetWeights[key] : nextW;
+        currentWeights[key] = w;
+        const act = actions[key];
+        const active = w > 0.0005 || targetWeights[key] > 0;
+        act.enabled = active;
+        act.setEffectiveWeight(w);
       }
 
-      mixer.update(dt);
+      mixer.update(safeDt);
 
       // Keep feet firmly on y=0 during standing, walking, sprinting, and crouching.
       // Only apply subtle additive upper-body lean on Bip01 Spine / Spine1 (+Z axis = forward).
-      pivot.position.y = THREE.MathUtils.lerp(pivot.position.y, targetPivotDip, Math.min(1, dt * 8));
-      pivot.rotation.x = THREE.MathUtils.lerp(pivot.rotation.x, 0, Math.min(1, dt * 10));
-      pivot.rotation.z = THREE.MathUtils.lerp(pivot.rotation.z, targetPivotRoll, Math.min(1, dt * 8));
+      pivot.position.y = THREE.MathUtils.lerp(pivot.position.y, targetPivotDip, Math.min(1, safeDt * 8));
+      pivot.rotation.x = THREE.MathUtils.lerp(pivot.rotation.x, 0, Math.min(1, safeDt * 10));
+      pivot.rotation.z = THREE.MathUtils.lerp(pivot.rotation.z, targetPivotRoll, Math.min(1, safeDt * 8));
 
-      spineLeanSmoothed = THREE.MathUtils.lerp(spineLeanSmoothed, targetSpineLean, Math.min(1, dt * 9));
+      spineLeanSmoothed = THREE.MathUtils.lerp(spineLeanSmoothed, targetSpineLean, Math.min(1, safeDt * 9));
       if (Math.abs(spineLeanSmoothed) > 0.002) {
         if (spineBone) {
           _tmpLeanQuat.setFromAxisAngle(_axisZ, spineLeanSmoothed * 0.55);
@@ -644,8 +693,7 @@ export async function createCharacterRig(assetManager, protagonistId = 'mara') {
         }
       }
 
-      // Update world matrices after pose + spine lean so backpack hugs the real torso angle
-      root.updateMatrixWorld(true);
+      // Read spine world positions (getWorldPosition updates only ancestor chain, avoiding full 81-bone traverse).
       if (spine2Bone && spineBone) {
         spine2Bone.getWorldPosition(_tmpSpineLocal);
         pivot.worldToLocal(_tmpSpineLocal);
@@ -655,7 +703,7 @@ export async function createCharacterRig(assetManager, protagonistId = 'mara') {
         const dz = _tmpSpineLocal.z - _tmpSpineBase.z;
         const dy = Math.max(0.05, _tmpSpineLocal.y - _tmpSpineBase.y);
         const spinePitch = THREE.MathUtils.clamp(Math.atan2(dz, dy), -0.35, 0.72);
-        packPitchSmoothed = THREE.MathUtils.lerp(packPitchSmoothed, spinePitch, Math.min(1, dt * 12));
+        packPitchSmoothed = THREE.MathUtils.lerp(packPitchSmoothed, spinePitch, Math.min(1, safeDt * 12));
 
         pack.group.position.set(
           _tmpSpineLocal.x,
@@ -674,9 +722,30 @@ export async function createCharacterRig(assetManager, protagonistId = 'mara') {
       contactShadow.material.opacity = Math.max(0.12, 0.56 - hAbove * 0.12);
     },
     getAnimationQA() {
-      const clips=Object.entries(actions).map(([name,a])=>({name,weight:a.getEffectiveWeight(),target:targetWeights[name],time:a.time,duration:a.getClip().duration,timeScale:a.getEffectiveTimeScale(),running:a.isRunning()}));
-      const boneList=Object.values(bones);
-      return {dominantState,clips:clips.filter(a=>a.weight>0.001||a.target>0),availableClips:Object.keys(actions),boneCount:boneList.length,invalidBones:boneList.filter(b=>![b.position.x,b.position.y,b.position.z,b.quaternion.x,b.quaternion.y,b.quaternion.z,b.quaternion.w].every(Number.isFinite)).map(b=>b.name),weightSum:clips.reduce((sum,a)=>sum+a.weight,0),pivotY:pivot.position.y,spineLean:spineLeanSmoothed};
+      const clipKeys = Object.keys(actions);
+      const clips = Object.entries(actions).map(([name, a]) => ({
+        name,
+        weight: a.getEffectiveWeight(),
+        target: targetWeights[name],
+        time: a.time,
+        duration: a.getClip().duration,
+        timeScale: a.getEffectiveTimeScale(),
+        running: a.isRunning()
+      }));
+      const boneList = Object.values(bones);
+      return {
+        dominantState,
+        clips: clips.filter((a) => a.weight > 0.001 || a.target > 0),
+        availableClips: clipKeys,
+        coverage: auditAnimationCoverage(clipKeys).summary,
+        boneCount: boneList.length,
+        invalidBones: boneList
+          .filter((b) => ![b.position.x, b.position.y, b.position.z, b.quaternion.x, b.quaternion.y, b.quaternion.z, b.quaternion.w].every(Number.isFinite))
+          .map((b) => b.name),
+        weightSum: clips.reduce((sum, a) => sum + a.weight, 0),
+        pivotY: pivot.position.y,
+        spineLean: spineLeanSmoothed
+      };
     },
     getAnimStateName() {
       return dominantState;

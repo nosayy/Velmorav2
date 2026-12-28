@@ -69,27 +69,28 @@ export class CameraController {
   }
 
   update(dt, targetPos, { crouching = false, aimMode = false, simTime = 0 } = {}) {
+    const safeDt = Math.min(Math.max(dt || 0, 0), 0.1);
     if (this._cinematicOverride) {
       const { pos, target, fov } = this._cinematicOverride;
-      this.camera.position.lerp(pos, Math.min(1, dt * 3.8));
-      this._lookTarget.lerp(target, Math.min(1, dt * 4.5));
+      this.camera.position.lerp(pos, Math.min(1, safeDt * 3.8));
+      this._lookTarget.lerp(target, Math.min(1, safeDt * 4.5));
       if (fov && Math.abs(this.camera.fov - fov) > 0.2) {
-        this.camera.fov = THREE.MathUtils.lerp(this.camera.fov, fov, Math.min(1, dt * 4));
+        this.camera.fov = THREE.MathUtils.lerp(this.camera.fov, fov, Math.min(1, safeDt * 4));
         this.camera.updateProjectionMatrix();
       }
-      this._applyShake(dt, simTime);
+      this._applyShake(safeDt, simTime);
       this.camera.lookAt(this._lookTarget);
       return;
     }
 
     const targetFov = aimMode ? 44 : crouching ? 50 : CONFIG.camera.fov;
     if (Math.abs(this.camera.fov - targetFov) > 0.15) {
-      this.camera.fov = THREE.MathUtils.lerp(this.camera.fov, targetFov, Math.min(1, dt * 7));
+      this.camera.fov = THREE.MathUtils.lerp(this.camera.fov, targetFov, Math.min(1, safeDt * 7));
       this.camera.updateProjectionMatrix();
     }
 
     const height = crouching ? CONFIG.camera.heightCrouching : CONFIG.camera.heightStanding;
-    this._curHeight = THREE.MathUtils.lerp(this._curHeight, height, 1 - Math.exp(-dt * 10));
+    this._curHeight = THREE.MathUtils.lerp(this._curHeight, height, 1 - Math.exp(-safeDt * 10));
     const rightX = Math.cos(this.yaw);
     const rightZ = -Math.sin(this.yaw);
     this._pivot.set(targetPos.x,targetPos.y+this._curHeight,targetPos.z);
@@ -114,7 +115,7 @@ export class CameraController {
 
     const safeDist = sweepCameraDistance(this.physics, this._pivot, dirX, dirY, dirZ, desiredDist);
     // Pull in fast to avoid wall clipping, recover smoothly
-    this._curDist = safeDist < this._curDist ? safeDist : THREE.MathUtils.lerp(this._curDist, safeDist, 1 - Math.exp(-dt * 6.5));
+    this._curDist = safeDist < this._curDist ? safeDist : THREE.MathUtils.lerp(this._curDist, safeDist, 1 - Math.exp(-safeDt * 6.5));
 
     this._desiredPos.set(
       this._pivot.x + dirX * this._curDist,
@@ -129,18 +130,18 @@ export class CameraController {
       this._pivot.z - Math.cos(this.yaw) * 4.0
     );
 
-    if (safeDist >= desiredDist && shoulder===CONFIG.camera.shoulderOffset) {
-      this._applyShake(dt,simTime);
-      if(this._shakeStrength>0){
-        this._desiredPos.subVectors(this.camera.position,this._pivot);
-        const length=this._desiredPos.length();
+    if (safeDist >= desiredDist - 1e-4 && shoulder >= CONFIG.camera.shoulderOffset - 1e-4) {
+      this._applyShake(safeDt, simTime);
+      if (this._shakeStrength > 0) {
+        this._desiredPos.subVectors(this.camera.position, this._pivot);
+        const length = this._desiredPos.length();
         this._desiredPos.normalize();
-        const d=this._desiredPos;
-        const safe=sweepCameraDistance(this.physics,this._pivot,d.x,d.y,d.z,length);
-        this.camera.position.copy(this._pivot).addScaledVector(d,safe);
+        const d = this._desiredPos;
+        const safe = sweepCameraDistance(this.physics, this._pivot, d.x, d.y, d.z, length);
+        this.camera.position.copy(this._pivot).addScaledVector(d, safe);
       }
     }
-    else this._shakeStrength = Math.max(0, this._shakeStrength - dt * 1.8);
+    else this._shakeStrength = Math.max(0, this._shakeStrength - safeDt * 1.8);
     this.camera.lookAt(this._lookTarget);
   }
 

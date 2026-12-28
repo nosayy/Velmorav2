@@ -1,5 +1,5 @@
 import { drawTrail } from '../ui/trail.js';
-import {estimateSceneMemory} from '../render/budget.js';
+import {estimateSceneMemory,evaluateFrameBudget} from '../render/budget.js';
 import { createExpedition } from '../game/expedition.js';
 import { TestDriver } from '../qa/test-driver.js?v=025qa18';
 import { runSelfTests } from '../qa/self-tests.js?v=042';
@@ -126,7 +126,8 @@ async function boot() {
       CONFIG.camera.far
     );
 
-    assets = new AssetManager(renderer);
+    assets = new AssetManager(renderer, quality.profile.aniso);
+    quality.onChange((_key, profile) => assets.setAnisotropy(profile.aniso));
     lighting = setupLighting(scene, renderer, assets, quality);
 
     setProgress(35, loc.locale === 'sk' ? 'Inicializácia fyziky Jolt WASM...' : 'Initializing Jolt WASM physics...');
@@ -136,7 +137,7 @@ async function boot() {
     traversal = new TraversalSystem(physics, events);
 
     setProgress(58, loc.locale === 'sk' ? 'Načítavam údolie a PBR materiály...' : 'Loading valley & CC0 PBR materials...');
-    world = preview ? createSliceSession({scene,physics,traversal,interactions,loc,audio,
+    world = preview ? createSliceSession({scene,physics,traversal,interactions,loc,audio,assets,quality,streaming,
       player:()=>player, camera:()=>camCtrl, ui:()=>ui, checkpoint:()=>checkpoints, save:saveNow,resume:resumePlay,freezeStation(active){
         if(active){instrumentStart=performance.now();world.bow.cancel();}
         else stopInstrumentClock();
@@ -733,8 +734,11 @@ async function boot() {
         localRig.root.rotation.y = player.yaw;
         localRig.update(dt, {
           horizontalSpeed: player.getHorizontalSpeed(),
+          verticalSpeed: player.vel.y,
           crouching: player.crouching,
           grounded: player.grounded,
+          aiming: preview && !!world.bow?.aiming,
+          bowDraw: preview ? (world.bow?.draw || 0) : 0,
           mode: player.downed ? 'downed' : traversal.mode,
           turnBank: player.turnBank,
           y: interpPos.y,
@@ -758,10 +762,22 @@ async function boot() {
 
         camCtrl.update(dt, interpPos, { aimMode:preview&&world.bow.aiming, crouching: player.crouching, simTime });
         activeSector = world.update(dt, simTime, interpPos);
-        // The storm builds on the ridge, then fades under the shelter roof.
-        const ridge=THREE.MathUtils.smoothstep(-interpPos.z,49,78);
-        const cover=THREE.MathUtils.smoothstep(-interpPos.z,91,96);
-        lighting.setWeatherIntensity((0.55+0.45*ridge)*(1-cover));
+        // Match storm intensity to active campaign geometry (legacy valley vs A–H preview).
+        if(preview){
+          const az=-interpPos.z;
+          const storm=THREE.MathUtils.smoothstep(az,18,65)*(1-0.45*THREE.MathUtils.smoothstep(az,175,205)+0.35*THREE.MathUtils.smoothstep(az,225,280));
+          const inOffice=interpPos.x>-62&&interpPos.x<-52&&interpPos.z<-200&&interpPos.z>-208;
+          const inShelter=interpPos.x>-39&&interpPos.x<-31&&interpPos.z<-388&&interpPos.z>-396;
+          const inGallery=interpPos.x>-47&&interpPos.x<-39&&interpPos.z<-363&&interpPos.z>-389;
+          const inIntake=THREE.MathUtils.smoothstep(az,402,410);
+          const cover=(inOffice||inShelter||inGallery)?1:inIntake;
+          lighting.setInteriorFactor(cover);
+          lighting.setWeatherIntensity(THREE.MathUtils.clamp(0.32+0.58*storm,0,1)*(1-cover));
+        }else{
+          const ridge=THREE.MathUtils.smoothstep(-interpPos.z,49,78);
+          const cover=THREE.MathUtils.smoothstep(-interpPos.z,91,96);
+          lighting.setWeatherIntensity((0.55+0.45*ridge)*(1-cover));
+        }
         lighting.update(dt, interpPos, simTime);
         if (latestContext) ui.updateContext(latestContext);
         ui.updateHealth(player.health);
@@ -847,7 +863,7 @@ async function boot() {
           checks:{finitePosition:[player.pos.x,player.pos.y,player.pos.z].every(Number.isFinite),healthInRange:Number.isFinite(player.health)&&player.health>=0&&player.health<=100,joltActive:physics.backend==='jolt',bridgeFlagMatches:quests.flags.bridgeLowered===!!world.state.bridgeLowered,chapterPrerequisites:!quests.flags.chapter1Complete||quests.flags.shelterReached}
         },
         version: CONFIG.version,
-        build: '042',
+        build: '056',
         shaderWarmup:{...shaderWarmup},
         physicsBackend: physics.backend,
         qaOverlayEnabled:!!qaOverlay?.visible,
@@ -873,6 +889,7 @@ async function boot() {
         softwareRenderer: rendererWrap.isSoftwareGl,
         viewport: { width: canvas.width, height: canvas.height, pixelRatio: renderer.getPixelRatio() },
         render: { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures },
+        frameBudget: evaluateFrameBudget(renderer.info.render, quality.presetKey),
         traversal: traversal.mode,
         speed: +player.getHorizontalSpeed().toFixed(2),
         physicsHorizontalSpeed: +Math.hypot(player.vel.x,player.vel.z).toFixed(2),
@@ -887,6 +904,7 @@ async function boot() {
         animState: localRig?.getAnimStateName?.() || null,
         animClips: localRig?.availableClips?.length || 0,
         assetsLoaded: assets.registry.length,
+        assetStats: assets.getStats(),
         assetsFailed: assets.registry.filter((a) => a.status === 'failed').map((a) => a.url)
       })
     };

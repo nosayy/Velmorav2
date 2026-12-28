@@ -427,6 +427,7 @@ export async function buildVelmoraWorld(scene, physics, assetManager, qualityMan
   fc.translate(17,-20);
   fc.fillStyle=fg; fc.fillRect(-30,-20,130,150);
   const flameTexture=new THREE.CanvasTexture(flameCanvas);
+  flameTexture.colorSpace=THREE.SRGBColorSpace;
   const flameMat=new THREE.SpriteMaterial({map:flameTexture,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
   const flames=[];
   for(let i=0;i<3;i++){
@@ -464,7 +465,7 @@ export async function buildVelmoraWorld(scene, physics, assetManager, qualityMan
   // ==================== SECTOR 2: FOREST RIVER TRAIL (z: -6 .. -48) ====================
   // Instanced mountain fir trees framing the valley (fast for mobile WebGL)
   const treeCount = qualityManager.profile.trees;
-  const {trunkGeo,trunkMat,foliageGeo,foliageMat}=firAssets();
+  const {trunkGeo,trunkMat,foliageGeo,foliageMat}=firAssets({ isLow: qualityManager.presetKey === 'low' });
   const trunks = new THREE.InstancedMesh(trunkGeo, trunkMat, treeCount);
   const foliage = new THREE.InstancedMesh(foliageGeo, foliageMat, treeCount);
   trunks.castShadow = true;

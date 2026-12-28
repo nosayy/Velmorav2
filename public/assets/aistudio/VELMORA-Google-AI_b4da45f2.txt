@@ -1,0 +1,95 @@
+VELMORA V2 | Zadanie pre Google AI / Gemini
+Kapitola 1 – Prerušená expedícia | Prostredie, postavy, animácie a výkon
+
+Pracuj ako hlavný dizajnér úrovní, 3D grafik, animátor a programátor optimalizácie pre Android. Otvor https://github.com/nosayy/Velmorav2 a implementuj zmeny priamo v projekte. Odpovedaj po slovensky. Toto je zadanie na realizáciu vrátane kontroly v hre. Po audite pokračuj úpravami, testami a opravami.
+
+1. Východisko a rozdelenie práce
+
+Začni z aktuálneho main. Over SHA, stav pracovného stromu, otvorené PR a CI. Posledný overený východiskový bod pri písaní zadania je build 054, commit 443d4f3. Novšie zmeny zachovaj. Pre kapitolu A–H použi ?chapter=station a voľbu testovacej kapitoly. Pôvodnú kampaň skontroluj samostatne.
+
+Prečítaj celé AGENTS.md a GEMINI.md, README, DEVELOPMENT-STATUS.md, IMPLEMENTATION-PLAN.md, AUDIT.md, GDD.md, CHAPTER-01-REDESIGN.md, ART-DIRECTION.md, CHARACTERS.md, PERFORMANCE-RESEARCH.md, COMBAT.md, TESTING.md a záznamy o licenciách. Porovnaj plány s aktívnym kódom od index.html cez src/core/bootstrap.js. Rozmery v návrhoch sú orientačné. Skutočné pozície zisti v src/world a v bežiacej hre. Identifikuj už opravené problémy, aby si ich neriešil opakovane.
+
+Ty zodpovedáš za prostredie, rozloženie a priechodnosť mapy, grafiku, vzhľad postáv, animácie a výkon. Druhý vývojár rieši pravidlá mechaník, boj, úlohy, AI, inventár a ukladanie. Zachovaj ich rozhrania, identifikátory a význam. Ak presunieš prvok, zosúlaď jeho viditeľný model, Jolt kolíziu, interakčný bod, navigáciu a testy. Všetky závislé súradnice skontroluj spolu. Nezakrývaj chybu znížením obťažnosti alebo vypnutím testu.
+
+Zachovaj Three.js, Jolt ako jediný fyzikálny systém, oboch protagonistov Maru a Adama, Rocketbox rigy, pôvodnú kampaň, kompatibilné uložené pozície, statické GitHub Pages a čisté HTML/CSS/JS bez povinného bundlera. Smart Controls majú jeden joystick, otáčanie kamery ťahom a najviac dve kontextové herné tlačidlá. Zachovaj ručný skok aj úmyselné prikrčenie.
+
+2. Hlavná požiadavka na mapu
+
+Vytvor originálne horské údolie po búrke. Hráč má podľa vody, sklonu svahu, stôp techniky, poškodenia objektov a siluety ďalšej lokality pochopiť, kde je a kadiaľ sa dá pokračovať. Ako kvalitatívnu referenciu použi priestorovú čitateľnosť Tomb Raider, Uncharted a Horizon. Nekopíruj ich konkrétne mapy, modely, postavy ani scény.
+
+Najskôr prejdi existujúcu kapitolu s kamerou hráča. Pre každý sektor zaznač vstupy, výstupy, povinné stavy, legálne alternatívy, miesta návratu, výhľady, hranice, skratky a miesta, kde sa dá preskočiť obsah. Urob jednoduchú schému prepojení. Potom vytvaruj terén a over priechodnosť ešte pred drahými detailmi.
+
+Hranice musia byť viditeľné a uveriteľné. Ak otvorená lúka vyzerá priechodne, hráč sa na nej nesmie zastaviť vo vzduchu. Použi súvislý skalný masív, strmú roklinu, podmytý breh, reálny zával, uzavretú konštrukciu alebo zakliesnené kmene opreté o terén. Každá prekážka musí mať príčinu, objem a zodpovedajúcu kolíziu. Mäkká tráva a drobné konáre nemajú zastavovať hráča. Striedaj spôsoby uzavretia priestoru, aby mapa nevyzerala ako chodba medzi rovnakými skalami. Za hranicou vytvor úsporný vzdialený horizont.
+
+Odmeraj skutočný dosah skoku s rozbehom, výšku výstupu, rozmer kapsuly a limit svahu. Otestuj aj šikmý nábeh, skok z vyššieho miesta, obchádzanie po kraji, lezenie po rekvizitách, prienik cez škáru a pád za mapu. Nevkladaj plošné neviditeľné steny. Núdzová poistka pod svetom môže zachytiť technické zlyhanie. Bežný hráč na ňu nesmie naraziť.
+
+Zachovaj prieskum, návraty a úmyselné skratky. Zablokuj iba obídenie povinného postupu. Úspech nevyžaduje zabitie nepriateľov. Nepridávaj prázdne kilometre, čakanie ani umelé spomaľovanie kvôli cieľu 45 minút.
+
+3. Presné zadanie pre jednotlivé sektory
+
+A – Expedičný tábor
+Rozlož stany podľa závetria, pracovisko s rádiom pod prístrešok, zásoby vedľa prístupovej trasy. Vyšliapaný terén a stopy po búrke majú ukázať, čo sa stalo. Luk a terč umiestni tak, aby sa dalo bezpečne trénovať mimo chodníka. Z prvého výhľadu vytvor orientačný bod ďalšej cesty. Over, že hráč nemôže cez stany preskočiť hranicu.
+
+B – Les po búrke
+Vymodeluj odtok vody, eróziu, korene a skupiny stromov podľa vlhkosti a sklonu. Horný chodník dáva rozhľad, dolná cesta sleduje potok. Rozdiel musí byť viditeľný ešte pred voľbou. Nízky priechod musí mať bezpečný výstup. Zachovaj prieskumnú skratku B–D a návrat k stanici C.
+
+C – Zaplavená stanica
+Ukáž súvislý tok vody od prítoku cez stavidlá po odtok. Z miesta prvého rozhodnutia má byť zrejmé, kde je technik a čo mu bráni odísť. Prepoj potrubia, nádrže, ovládače, rebrík a bočnú západku. Vizuálny stav vody musí súhlasiť s mechanizmom aj po načítaní pozície. Zachovaj obe riešenia. Skontroluj, že technik neprechádza stenami a cestu na bezpečný breh nezablokujú dekorácie.
+
+D – Opustená píla, prioritná ukážka kvality
+Navrhni funkčný areál podľa toku dreva od príjazdu cez sklad guľatiny, rezaciu halu a expedíciu po kanceláriu. Generátor má napájať zmysluplný objekt. Stopy nedávneho pobytu vysvetlia, prečo je opustená píla strážená. Vstupný výhľad musí umožniť pozorovať aspoň časť hliadky bez okamžitého odhalenia.
+
+Prvá hliadka kontroluje prístup a otvorený dvor, druhá kanceláriu a sklad. Zosúlaď priestor s reálnymi trasami a dosahom ich vnímania. Vytvor krátke úseky spoločného výhľadu a medzery na presun. Žiadny strážca nesmie kráčať cez guľatinu, zasekávať sa v rohu alebo vidieť cez plnú stenu. Vyskúšaj trasu aj po odlákaní, prenasledovaní a návrate na obchôdzku.
+
+Použi rozdielne vysoké kryty z naukladaných dosiek, strojov a základov. Otestuj výhľad postojačky aj v podrepe, kameru pri stene, let šípu, úhyb a boj zblízka. Hráč musí vedieť využiť generátor, hluk šípu aj návnadu. Pri pravidlách buildu 054 potrebuje po položení návnady štyri sekundy na presun do krytu. Reaguje najbližší pokojný strážca do 20 m. Over aktuálne hodnoty v kóde. Zachovaj kanceláriu aj vonkajšiu skrýšu ako zdroje dôkazu, lesný obchvat a postup bez boja. Pred odchodom do E musí zostať potrebná záchrana technika a získanie dôkazu.
+
+E – Hrebeň a lom
+Vrstvenie skál a stopy po ťažbe musia vysvetliť výškové rozdiely. Z rozcestia ukáž hrebeň aj kotviaci bod lana. Odlíš použiteľné rímsy tvarom a opotrebením. Over zostup, opätovný výstup, bezpečné odpojenie a návrat skratkou. Zamedz skoku priamo na koniec cez dekoratívne skalné stupne.
+
+F – Roklina a poškodený most
+Obe strany rokliny prepoj vizuálne čitateľným mechanizmom. Vozík musí mať dráhu, lano vedenie cez kladku a brzda fyzické uchytenie. Zachovaj obe riešenia. Skontroluj zhodu mostovky s kolíziou pred spustením, počas pohybu, po zaistení aj po obnove hry. Hráč sa nesmie dostať na druhú stranu chôdzou po okraji terénu.
+
+G – Zosuv a úkryt
+Ukáž odtrhovú hranu, dráhu padajúcich skál, staršiu suť a presvedčivý chránený priestor. Hráč musí vedieť prečítať smer ohrozenia aj bez zvuku. Zachovaj prínos záznamníka. Over, že viditeľný kryt naozaj chráni a útek je možný aj bez voliteľnej stopy.
+
+H – Podzemný prívod
+Nadviaž na vodnú infraštruktúru stanice. Potrubie, servisná lávka, priesaky a svetlá majú ukázať účel priestoru a smer k výstupu. Prispôsob prechod z denného svetla do interiéru. Otestuj kameru pod stropom, čitateľnosť ovládačov, dokončenie kapitoly a návrat k prieskumu.
+
+4. Výtvarné spracovanie a vzhľad
+
+Zjednoť mierku dverí, schodov, stromov, pracovných strojov a rekvizít podľa výšky postáv. Použi lokálne odlišné materiály skaly, mokrého dreva, hrdze, blata a betónu. Nečistoty sústreď pri zemi, spojoch, odtokoch a na často používaných plochách. Odstráň lietajúce predmety, prekrývanie povrchov, opakujúce sa vzory a ostré švy terénu. Každý sektor potrebuje vlastnú rozpoznateľnú siluetu aj spoločný smer svetla a počasie.
+
+Použi striedme PBR materiály, normálové mapy, drsnosť, kontaktné tiene a úspornú atmosférickú perspektívu. Udrž čitateľné tváre, ruky, okraje ríms, protivníkov a interakcie na malom displeji. Hmla nesmie zakrývať chyby mapy. Skontroluj farebný priestor textúr a expozíciu. Uprav vzhľad Mary, Adama, technika a strážcov pri zachovaní ich identity. Oblečenie, obuv a výbava majú zodpovedať úlohe postavy. Používaj iba vlastné alebo vhodne licencované zdroje, eviduj pôvod a podmienky. Ak kvalitný model chýba, uveď presne ktorý.
+
+5. Animácie a kamera
+
+Vytvor zoznam dostupných klipov a počas hry identifikuj chýbajúce, zle priradené alebo konfliktné stavy. Skontroluj pokoj, rozbeh, chôdzu, beh, šprint, brzdenie, otočku, pohyb do strán a vzad, podrep, plazenie, odraz, let, dopad, výstup na rímsu, rebrík, lano, interakcie, držanie a napínanie luku, výstrel, úder, obranu, úhyb, zásah, pád a zotavenie. Over technika pri nasledovaní a hliadky pri zmene smeru, útoku a vyradení.
+
+Zlaď tempo krokov so skutočnou rýchlosťou kapsuly. Odstráň kĺzanie chodidiel, poskakovanie koreňa, pretáčanie kĺbov, T-pózy a trhané prechody. Na svahoch kontroluj kontakt nôh s povrchom. Ruky musia sedieť na rekvizitách, tetive a priečkach. Pri mierení zachovaj ovládanie dolnej polovice tela. Jolt riadi polohu, animácia nesmie pridať druhý posun alebo meniť dosah zásahu. Zosúlaď kontakt s existujúcimi časmi boja. Otestuj prerušenie akcie, smrť, obnovenie pozície a zmenu postavy. Chýbajúce klipy nevydávaj za dokončené.
+
+Kamera nesmie prechádzať stenami ani prudko preskakovať pri skale. Otestuj stiesnené priechody, rohy, mierenie spoza krytu, vertikálny pohyb a návrat z priblíženia. Drobné lístie pri kamere rieš lokálne, bez straty viditeľnosti dôležitých prekážok.
+
+6. Výkon pre Android
+
+Priorita je stabilné hranie na POCO X7 Pro s 12 GB RAM a použiteľný nižší profil na tablete Lenovo s 8 GB RAM. Cieľ je 60 FPS pri približne 16,7 ms na snímku. V PERFORMANCE-RESEARCH.md je staršia jednotlivá vzorka pri rieke s 692 754 trojuholníkmi a 258 vykresľovacími volaniami. Zmeraj súčasný stav odznova.
+
+Ako počiatočný pracovný rozpočet pre profil High použi približne 200 000 viditeľne vykreslených trojuholníkov a 120 volaní za bežnú snímku. Pre Low začni pri 100 000 a 80 volaniach. Sú to návrhy na ladenie. Započítaj aj tieňové a dodatočné priechody, uveď spôsob merania. Limity uprav podľa skutočných úzkych miest. Zachovaj siluetu blízkych objektov a postáv.
+
+- Zmeraj najdrahšie modely, materiály, tiene, priehľadné plochy a výpočty CPU. Sleduj renderer.info, počet aktívnych kostier, rozlíšenie, čas simulácie a vykresľovania. CPU čas nevydávaj za GPU čas.
+- Opakujúce sa stromy, kamene a rekvizity zoskupuj cez InstancedMesh po menších priestorových bunkách. Vzdialené bunky vyraďuj. Samotné zdieľanie geometrie neznižuje počet vykreslených trojuholníkov.
+- Priprav úrovne detailov podľa veľkosti objektu na obrazovke. Vyhni sa blikaniu medzi úrovňami. Vzdialené koruny a horizont zjednoduš. Jemné ryhy, štruktúru kôry a drobné poškodenia prenes do textúr. Nepoužívaj tisíce samostatných stebiel ani vrstvy priehľadných plôch cez celý displej.
+- Použi zdieľané materiály, mipmapy, primerané rozlíšenia textúr a kompatibilnú kompresiu. Tiene sústreď do blízkosti hráča. Statické detaily podľa možností predpočítaj. Nevytváraj dynamické svetlo pre každú lampu.
+- Načítavaj susedné časti včas. Pri návrate zabráň duplicitám modelov, kolízií a poslucháčov. Uvoľňuj nepoužívané zdroje bezpečne. Zmena grafického profilu nesmie meniť priechodnosť, krytie, vnímanie hliadok ani dostupnosť interakcií.
+- Porovnávaj rovnaké trasy, kameru, kvalitu a rozlíšenie pred a po. Meraj po zahriatí, aspoň trikrát. Uveď medián a p95 času snímky, špičky trojuholníkov, volaní a dostupné údaje o pamäti. Over dlhšie hranie a návrat cez sektory. Ak nemáš fyzický telefón, jasne oddeľ merania z počítača a priprav opakovateľný test na zariadení.
+
+7. Poradie práce a odovzdanie
+
+Najprv odmeraj základ a oprav kritické chyby. Over prepojenia A–H na jednoduchej geometrii. Ako prvú dokonči pílu D vrátane prechodov z B, C a do E. Na nej over kvalitu grafiky, hliadky, krytie, animácie aj výkon. Potom aplikuj overený postup na všetky ostatné sektory. Nezastav sa pri prvej ukážke. Spoločné modely a materiály zdieľaj, každej lokalite ponechaj vlastné rozloženie a účel.
+
+Pracuj vo vlastnej vetve z aktuálneho main. Vytváraj ucelené commity a pred odovzdaním skontroluj súbežné zmeny. Nevykonávaj force push. Priprav PR a výsledky CI. Ak nemáš právo zapisovať, odovzdaj aplikovateľný patch a zoznam potrebných assetov.
+
+Spusť existujúce testy podľa package.json a TESTING.md vrátane tests/run.mjs, tests/station-browser.cjs a tests/chapter-browser.cjs. Doplň regresné testy hraníc, kolízií a priechodov. Prejdi kapitolu za obe postavy, s lukom aj bez neho. Vyskúšaj úmyselné skratky aj nepovolené obídenia, návraty a načítanie starých pozícií. Vizuálnu kontrolu vykonaj aj z bežnej hernej kamery bez teleportovania. Over dotykové ovládanie na šírku.
+
+Ku každému sektoru odovzdaj porovnateľný záber pred a po, zoznam opravených chýb, výsledky testov a otvorené problémy. Pri animáciách prilož krátke záznamy pohybu, ak ich vieš vytvoriť. Aktualizuj dokumentáciu, licencie, DEVELOPMENT-STATUS.md a TESTING.md. Uveď presný commit, vetvu, CI a spôsob spustenia. Odliš implementované, reálne overené a zostávajúce úlohy. Ak sa vyčerpá kapacita, zaznamenaj presné miesto pokračovania. Neuvádzaj vymyslené FPS, dĺžku hrania ani výsledky nasadenia.
+
+Začni teraz auditom aktuálneho main a pokračuj skutočnými úpravami projektu.

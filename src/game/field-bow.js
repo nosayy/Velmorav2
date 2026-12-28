@@ -17,12 +17,41 @@ export function createFieldBow({scene,physics,player,camera,progress,interaction
   rack.position.copy(pos);held.visible=false;held.rotation.z=Math.PI/2;
   scene.add(rack,held);
   const y=sampleChapterHeight(-3,-14);
-  const target=new THREE.Mesh(new THREE.BoxGeometry(1.6,1.6,.18),new THREE.MeshStandardMaterial({color:0xb99564}));
-  target.position.set(-3,y+1,-14);scene.add(target);
+  const target=new THREE.Group();
+  target.position.set(-3,y+1,-14);
+  scene.add(target);
   const board=physics.addStaticBox({id:'bow_target',cx:-3,cy:y+1,cz:-14,hx:.8,hy:.8,hz:.09});
-  for(const [radius,color] of [[.72,0xf2e5bc],[.54,0x923c26],[.36,0xf2e5bc],[.18,0x923c26]]){
-    const ring=new THREE.Mesh(new THREE.CircleGeometry(radius,32),new THREE.MeshStandardMaterial({color}));
-    ring.position.z=.1+(.75-radius)*.02;target.add(ring);
+  const woodMat=new THREE.MeshStandardMaterial({color:0x4b3827,roughness:.92,metalness:.03});
+  const strawMat=new THREE.MeshStandardMaterial({color:0x786544,roughness:.98,metalness:0});
+  const backing=new THREE.Mesh(new THREE.BoxGeometry(1.6,1.6,.18),strawMat);
+  backing.castShadow=true;backing.receiveShadow=true;
+  target.add(backing);
+  // Outer timber frame rails boxing in the straw target
+  const topRail=new THREE.Mesh(new THREE.BoxGeometry(1.74,.1,.22),woodMat);topRail.position.y=.81;
+  const botRail=new THREE.Mesh(new THREE.BoxGeometry(1.74,.1,.22),woodMat);botRail.position.y=-.81;
+  const leftRail=new THREE.Mesh(new THREE.BoxGeometry(.1,1.72,.22),woodMat);leftRail.position.x=-.82;
+  const rightRail=new THREE.Mesh(new THREE.BoxGeometry(.1,1.72,.22),woodMat);rightRail.position.x=.82;
+  // Grounded A-frame upright legs + angled rear diagonal support braces anchored below terrain
+  for(const sx of [-.78,.78]){
+    const leg=new THREE.Mesh(new THREE.BoxGeometry(.1,2.2,.12),woodMat);
+    leg.position.set(sx,-.15,0);leg.castShadow=true;
+    target.add(leg);
+    const brace=new THREE.Mesh(new THREE.BoxGeometry(.09,2.05,.1),woodMat);
+    brace.position.set(sx,-.32,-.48);brace.rotation.x=.46;brace.castShadow=true;
+    target.add(brace);
+  }
+  const rearCross=new THREE.Mesh(new THREE.BoxGeometry(1.66,.09,.09),woodMat);
+  rearCross.position.set(0,-.22,-.32);
+  // Dark wood X-bracing on the rear face so looking back from Camp A never shows a bare beige square
+  for(const rz of [.68,-.68]){
+    const diag=new THREE.Mesh(new THREE.BoxGeometry(.08,2.05,.04),woodMat);
+    diag.position.set(0,0,-.11);diag.rotation.z=rz;
+    target.add(diag);
+  }
+  target.add(topRail,botRail,leftRail,rightRail,rearCross);
+  for(const [radius,color] of [[.72,0xdccfae],[.54,0x7d3321],[.36,0xdccfae],[.18,0x7d3321]]){
+    const ring=new THREE.Mesh(new THREE.CircleGeometry(radius,32),new THREE.MeshStandardMaterial({color,roughness:.94,metalness:.01}));
+    ring.position.z=.1+(.75-radius)*.012;target.add(ring);
   }
   const marker=document.getElementById('bow-reticle');
   const start=new THREE.Vector3(),dir=new THREE.Vector3(),point=new THREE.Vector3();

@@ -46,6 +46,7 @@ export function createRenderer(container, qualityManager) {
     const p = qualityManager.profile;
     renderer.toneMappingExposure = p.exposure;
     renderer.shadowMap.enabled = p.shadows && !qualityManager.isSoftwareGl;
+    if (renderer.shadowMap.enabled) renderer.shadowMap.needsUpdate = true;
     renderer.setPixelRatio(qualityManager.getEffectivePixelRatio());
     document.body.classList.toggle('low-gfx', qualityManager.isSoftwareGl || qualityManager.presetKey === 'low');
   }

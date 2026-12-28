@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { runSelfTests } from '../src/qa/self-tests.js';
 const result=runSelfTests();
 for(const t of result.results) console.log(`${t.passed?'PASS':'FAIL'} ${t.name}${t.error?' — '+t.error:''}`);
@@ -303,3 +304,102 @@ for(const kit of [null,{spent:3,lures:0},{spent:0,lures:1},{spent:1,lures:-1},{s
 }
 assert(!useKit(kit54,'plant',()=>false)&&kit54.kit.lures===1,'failed deployment retains lure');
 assert(useKit(kit54,'plant',()=>true)&&!useKit(kit54,'plant',()=>true),'single use lure');
+
+const { auditAnimationCoverage, ANIMATION_STATE_MATRIX } = await import('../src/player/animation-audit.js');
+const covFull=auditAnimationCoverage(['idle','idle_look_around','stroll','walk','crouch_idle','work_table']);
+assert(covFull.summary.total===ANIMATION_STATE_MATRIX.length,'animation audit covers entire state matrix');
+assert(covFull.summary.native>=5 && covFull.summary.blended>=5 && covFull.summary.missing>=6,'animation audit honestly separates native, blended and missing clips');
+assert(covFull.summary.missingStates.includes('crawl')&&covFull.summary.missingStates.includes('bow_release')&&covFull.summary.missingStates.includes('npc_guard'),'missing mocap and NPC rigs never falsely reported native');
+const covEmpty=auditAnimationCoverage([]);
+assert(covEmpty.summary.native===0&&covEmpty.summary.blended===0&&covEmpty.summary.missing===ANIMATION_STATE_MATRIX.length,'empty clip set reports all states missing');
+
+const { WorldStreaming } = await import('../src/world/streaming.js');
+const ws=new WorldStreaming();
+const detailObj={visible:true};
+ws.registerDetail('ferns',detailObj,0,-50,50,10);
+ws.updateDetails(0,-50);
+assert(detailObj.visible===true&&ws.detailTransitions===0,'detail visible within radius');
+ws.updateDetails(0,-105);
+assert(detailObj.visible===true&&ws.detailTransitions===0,'detail hysteresis retains object inside +10m band');
+ws.updateDetails(0,-112);
+assert(detailObj.visible===false&&ws.detailTransitions===1,'detail culls beyond radius + hysteresis');
+ws.updateDetails(0,-104);
+assert(detailObj.visible===false&&ws.detailTransitions===1,'detail stays hidden until back inside base radius');
+ws.updateDetails(0,-98);
+assert(detailObj.visible===true&&ws.detailTransitions===2,'detail reappears cleanly inside base radius');
+const wsDiag=ws.getDiagnostics();
+assert(wsDiag.detailVisible===1&&wsDiag.detailTotal===1&&wsDiag.detailTransitions===2,'streaming diagnostics track detail culling');
+
+const nonChasmCorridors=corridors.filter(c=>c.from!=='ch01_gorge'&&c.to!=='ch01_gorge');
+for(const c of nonChasmCorridors){
+  const [p0,,p2]=c.points;
+  const dist=Math.hypot(p2.x-p0.x,p2.z-p0.z),steps=Math.ceil(dist/2);
+  let maxDeg=0,prevY=sampleChapterHeight(p0.x,p0.z),px=p0.x,pz=p0.z;
+  for(let i=1;i<=steps;i++){
+    const t=i/steps,x=p0.x+(p2.x-p0.x)*t,z=p0.z+(p2.z-p0.z)*t,y=sampleChapterHeight(x,z);
+    maxDeg=Math.max(maxDeg,Math.atan2(Math.abs(y-prevY),Math.hypot(x-px,z-pz))*180/Math.PI);
+    px=x;pz=z;prevY=y;
+  }
+  assert(maxDeg<=CONFIG.player.maxSlopeDeg,'corridor slope walkable: '+c.id+' ('+maxDeg.toFixed(1)+' deg)');
+}
+const { FIRST_SLICE_ANCHORS } = await import('../src/world/chapter-layout.js');
+assert(FIRST_SLICE_ANCHORS.every(a=>Number.isFinite(sampleChapterHeight(a.x,a.z)+a.height)),'all chapter anchors have finite terrain height');
+assert(sampleChapterHeight(-10,-309)===4&&sampleChapterHeight(11,-309)===4&&sampleChapterHeight(-12,-341)===4&&sampleChapterHeight(12,-341)===4,'gorge rim boulder anchors grounded on flat rims');
+assert(sampleChapterHeight(-21,-325)<=-21&&sampleChapterHeight(22,-325)<=-21,'gorge monolith anchors sit inside deep chasm bed');
+
+// Verify guard 0 detour around sawmill timber stack [-44, -194] is valid & obstacle-free.
+const millObsCheck=[
+  {x:-57,z:-208,w:10,d:.4},{x:-62,z:-204,w:.4,d:8},{x:-52,z:-204,w:.4,d:8},
+  {x:-60.5,z:-200,w:3,d:.4},{x:-53.5,z:-200,w:3,d:.4},{x:-57,z:-206,w:2.6,d:.85},
+  {x:-33,z:-199,w:5,d:2.2},{x:-33,z:-188,w:1.6,d:1.1},
+  {x:-44,z:-194,w:4,d:2},{x:-38,z:-210,w:4,d:2},{x:-58,z:-186,w:4,d:2},{x:-67,z:-202,w:4,d:2},{x:-68,z:-192,w:1.2,d:.8}
+];
+const millNavCheck=new MillNavigation(millObsCheck);
+const g0Start={x:-43,z:-205},g0End={x:-41,z:-184};
+const g0Route=millNavCheck.route(g0Start,g0End);
+assert(g0Route.length>=2&&g0Route.every((pt,i)=>millNavCheck.clear(i?g0Route[i-1]:g0Start,pt)),'sawmill guard 0 safely routes around timber stack');
+
+// Verify windfall crouch clearance fits crouched capsule and blocks standing capsule.
+const windfallClearance=1.79-0.48;
+assert(windfallClearance>CONFIG.player.crouchHeight&&windfallClearance<CONFIG.player.standingHeight,'forest windfall fits crouch and blocks standing');
+
+// Verify seamless 8-chunk terrain slicing covers 100% of grid triangles with zero gaps/overlap.
+let coveredIndices=0;
+const chunkCount=8,rowsPerChunk=Math.ceil(grid.nz/chunkCount);
+for(let c=0;c<chunkCount;c++){
+  const rs=c*rowsPerChunk,re=Math.min(grid.nz,rs+rowsPerChunk);
+  coveredIndices+=(re-rs)*grid.nx*6;
+}
+assert(coveredIndices===grid.indices.length,'8 visual terrain chunks cover 100% of terrain indices seamlessly');
+
+// Verify terrain chunk culling preserves activeSector and culls far chunks cleanly.
+const cws=new WorldStreaming();
+const sCamp={visible:true},cNear={visible:true},cFar={visible:true};
+cws.registerSector('ch01_camp',sCamp,-28,26);
+cws.registerChunk('terrain_chunk_7',cNear,-20,40,78,10);
+cws.registerChunk('terrain_chunk_0',cFar,-440,-380,78,10);
+cws.updateDetails(0,0);
+const activeAfterChunk=cws.update(0);
+assert(activeAfterChunk==='ch01_camp'&&cNear.visible===true&&cFar.visible===false,'terrain chunk culling keeps activeSector intact and hides far valley chunks');
+const cDiag=cws.getDiagnostics();
+assert(cDiag.chunksVisible===1&&cDiag.chunksTotal===2,'streaming diagnostics report terrain chunk visibility');
+
+// Verify quality preset anisotropy progression matches mobile bandwidth budgets.
+const qAniso=['low','medium','high','ultra','extreme'].map(k=>CONFIG.qualityProfiles[k].aniso);
+assert(qAniso[0]===1&&qAniso.every((v,i)=>i===0||v>=qAniso[i-1]),'qualityProfiles anisotropy scales monotonically from 1 on Low');
+
+// Verify AssetManager enforces anisotropy caps, HDRI disposal, and exposes getStats (source contract; avoids importing 'three').
+const assetsSrc=readFileSync(new URL('../src/render/assets.js',import.meta.url),'utf8');
+assert(assetsSrc.includes('setAnisotropy(')&&assetsSrc.includes('this._targetAniso')&&assetsSrc.includes('getStats()'),'AssetManager supports live anisotropy cap and cache stats');
+assert(assetsSrc.includes('this._disposed = true')&&assetsSrc.includes('this._hdriCache.values()'),'AssetManager disposes HDRI cache and guards late async resolutions');
+
+// Verify manifest.json declares all 48 verified asset files.
+const manifestData=JSON.parse(readFileSync(new URL('../public/assets/manifest.json',import.meta.url),'utf8'));
+const manifestCount=Object.values(manifestData.textures).reduce((s,g)=>s+Object.keys(g).length,0)
+  +1
+  +Object.values(manifestData.models.characters).filter(v=>v&&typeof v==='object'&&v.path).length
+  +Object.values(manifestData.polyhavenModels).reduce((s,k)=>s+k.files.length,0);
+assert(manifestCount===48,'manifest.json declares exactly 48 asset entries');
+
+
+

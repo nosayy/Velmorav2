@@ -14,14 +14,45 @@ import {createChapterTerrain} from '../world/terrain-mesh.js?v=049';
 import {sampleChapterHeight} from '../world/terrain.js?v=049';
 import {buildFirstSlice,registerFirstSliceInteractions} from '../world/first-slice.js?v=049';
 import {FIRST_SLICE_ANCHORS} from '../world/chapter-layout.js?v=049';
+import {createSlicePalette,buildChapterHorizon} from '../world/slice-art.js';
 
-export function createSliceSession({scene,physics,traversal,interactions,loc,audio,player,camera,ui,checkpoint,save,resume,freezeStation,onComplete}){
-  createChapterTerrain(scene,physics);
-  const model=buildFirstSlice(scene,physics,traversal);
-  const mill=buildSawmill(scene,physics);
-  buildQuarry(scene,physics);
-  const bridge=buildGorge(scene,physics);
-  const end=buildChapterEnd(scene,physics);
+export function createSliceSession({scene,physics,traversal,interactions,loc,audio,player,camera,ui,checkpoint,save,resume,freezeStation,onComplete,assets=null,quality=null,streaming=null}){
+  const art=createSlicePalette(assets,{isLow:quality?.presetKey==='low'||!!quality?.isSoftwareGl});
+  const terrain=createChapterTerrain(scene,physics,{assetManager:assets});
+  const model=buildFirstSlice(scene,physics,traversal,art);
+  const mill=buildSawmill(scene,physics,art);
+  const quarryGroup=buildQuarry(scene,physics,art);
+  const bridge=buildGorge(scene,physics,art);
+  const end=buildChapterEnd(scene,physics,art);
+  scene.add(buildChapterHorizon(art));
+  if(streaming){
+    streaming.registerSector('ch01_camp',model.secCamp,-28,26);
+    streaming.registerSector('ch01_storm_forest',model.secForest,-116,-14);
+    streaming.registerSector('ch01_flood_station',model.secStation,-166,-98);
+    streaming.registerSector('ch01_sawmill',mill.group,-236,-152);
+    streaming.registerSector('ch01_ridge_quarry',quarryGroup,-292,-214);
+    streaming.registerSector('ch01_gorge',bridge.group,-364,-276);
+    streaming.registerSector('ch01_rockfall_shelter',end.secRockfall,-412,-338);
+    streaming.registerSector('ch01_underground_intake',end.secIntake,-446,-392);
+    // Distance-cull small decorative clusters with hysteresis to curb Android overdraw.
+    const lowScale = art.isLow ? 0.72 : 1.0;
+    streaming.registerDetail('camp_grass',model.secCamp.getObjectByName('camp_grass'),0,-1,52*lowScale,8);
+    streaming.registerDetail('forest_ferns',model.secForest.getObjectByName('forest_ferns'),-30,-62,56*lowScale,8);
+    streaming.registerDetail('forest_grass',model.secForest.getObjectByName('forest_grass'),-30,-62,54*lowScale,8);
+    streaming.registerDetail('mill_ferns',mill.group.getObjectByName('mill_ferns'),-45,-195,52*lowScale,8);
+    streaming.registerDetail('mill_grass',mill.group.getObjectByName('mill_grass'),-46,-198,52*lowScale,8);
+    streaming.registerDetail('quarry_scree',quarryGroup.getObjectByName('quarry_scree_boulders'),35,-254,82*lowScale,10);
+    streaming.registerDetail('quarry_firs',quarryGroup.getObjectByName('quarry_edge_firs'),35,-252,96*lowScale,10);
+    streaming.registerDetail('gorge_firs',bridge.group.getObjectByName('gorge_rim_firs'),0,-325,98*lowScale,10);
+    streaming.registerDetail('rockfall_scree',end.secRockfall.getObjectByName('rockfall_scree_boulders'),-34,-376,72*lowScale,8);
+    // Stream seamless visual terrain Z-chunks without changing Jolt collider or activeSector ID.
+    if(terrain?.chunks){
+      const chunkPad=art.isLow?58:78;
+      for(const c of terrain.chunks){
+        streaming.registerChunk(c.id,c.mesh,c.minZ,c.maxZ,chunkPad,10);
+      }
+    }
+  }
   const progress=new FirstSliceProgress();
   const bow=createFieldBow({scene,physics,player,camera,progress,interactions,loc,ui,save});
   const checkpoints=[
@@ -243,6 +274,16 @@ export function createSliceSession({scene,physics,traversal,interactions,loc,aud
         ui().updateObjective(guide());
       }
     },
-    update(dt,time,p){return p.z<-405?'ch01_underground_intake':p.z<-355?'ch01_rockfall_shelter':p.z<-294?'ch01_gorge':p.z<-224?'ch01_ridge_quarry':p.z<-166?'ch01_sawmill':p.z<-105?'ch01_flood_station':p.z<-20?'ch01_storm_forest':'ch01_camp';}
+    update(dt,time,p){
+      art.update(dt,time);
+      if(streaming){
+        streaming.updateDetails(p.x,p.z);
+        return streaming.update(p.z);
+      }
+      return p.z<-405?'ch01_underground_intake':p.z<-355?'ch01_rockfall_shelter':p.z<-294?'ch01_gorge':p.z<-224?'ch01_ridge_quarry':p.z<-166?'ch01_sawmill':p.z<-105?'ch01_flood_station':p.z<-20?'ch01_storm_forest':'ch01_camp';
+    },
+    dispose(){
+      art.dispose();
+    }
   };
 }

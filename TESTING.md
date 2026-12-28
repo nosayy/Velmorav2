@@ -66,3 +66,123 @@ Node syntax build and 182 checks passed (173 baseline). Both Chromium suites pas
 
 ## Build 054
 201 baseline and 214 final Node checks passed plus syntax build. Covered legacy credits, invalid snapshots, capacity, shared cost and write failure. Both local Chromium suites passed for Adam and Mara. The post-route lure fixture uses controlled player positions and real Jolt movement. It checks journal crafting, blocked placement outside the yard, delay, one investigating guard moving toward the original point and patrol recovery. Mara reloaded spent supplies and crafted three arrows. Android touch and human difficulty remain untested.
+
+## Build 054+ · Environment, Sawmill D Showcase, Rendering & Animation Pass (local workspace)
+- **PASS** `compile_applet` (applet build check succeeded).
+- **PASS** `lint_applet` ("All VELMORA ES modules passed lint.").
+- **PASS** `node --check` on all 11 edited/created modules (`slice-art.js`, `terrain-mesh.js`, `sawmill.js`, `first-slice.js`, `quarry.js`, `gorge.js`, `chapter-end.js`, `slice-session.js`, `bootstrap.js`, `lighting.js`, `animation.js`).
+- **PASS** `node tests/run.mjs` (exit code 0, **214/214** assertions).
+- **PASS** HTTP `200 OK` smoke check on port 3000 after `restart_dev_server`: `/`, `/src/core/bootstrap.js`, `/src/world/slice-art.js`, `/src/world/sawmill.js`, `/src/world/first-slice.js`, `/src/world/quarry.js`, `/src/world/gorge.js`, `/src/world/chapter-end.js`, `/src/world/terrain-mesh.js`, `/src/game/slice-session.js`, `/src/render/lighting.js`, `/src/player/animation.js`, `/public/assets/models/characters/mara_voss_female_adult_04.glb`, `/public/assets/models/characters/adam_kovac_male_adult_05.glb`, `/public/assets/models/characters/rocketbox-anims-female.glb`, `/public/assets/models/characters/rocketbox-anims-male.glb`, `/public/assets/textures/forest_ground_04_diff.jpg`, `/public/assets/textures/weathered_brown_planks_diff.jpg`, `/public/assets/textures/mossy_rock_diff.jpg`, `/public/assets/textures/rock_wall_04_diff.jpg`.
+- **NOT RUN** `tests/station-browser.cjs`, `tests/chapter-browser.cjs` (Chromium binary absent under `/home/appuser/.cache/ms-playwright/b` and not in `$PATH`).
+- **NOT RUN** `tests/sawmill-physics.mjs`, `tests/gorge-physics.mjs`, `tests/rope-physics.mjs` (no local `node_modules` mirror for `three` / `jolt-physics`).
+- **NOT RUN** Real Android FPS/memory profiling (POCO X7 Pro / Lenovo 8 GB tablet), real-time touch playtest, PeerJS co-op over real network, Git commit/push/PR/CI (no `.git` repository in container).
+
+## Build 054++ · Animation Audit, Budgets, Detail Culling & Gorge Grounding Fix (local workspace)
+- **PASS** `compile_applet` (build succeeded).
+- **PASS** `lint_applet` ("All VELMORA ES modules passed lint.").
+- **PASS** `node --check` on all 13 edited/created modules (`animation-audit.js`, `animation.js`, `budget.js`, `streaming.js`, `debug.js`, `gorge.js`, `quarry.js`, `chapter-end.js`, `sawmill.js`, `first-slice.js`, `slice-session.js`, `bootstrap.js`, `tests/run.mjs`).
+- **PASS** `node tests/run.mjs` (**233 PASS / 0 FAIL**, +19 new checks: animation audit matrix honesty, 2D detail hysteresis, corridor slope `<= 48°` across all non-chasm links, finite anchor heights, gorge rim boulder grounding on `z = -309/-341`, and chasm monolith bed depth `<= -21 m`).
+- **PASS** HTTP `200 OK` on `/src/player/animation-audit.js`, `/src/player/animation.js`, `/src/render/budget.js`, `/src/world/streaming.js`, `/src/world/gorge.js`, `/src/ui/debug.js`.
+- **NOT RUN** `tests/station-browser.cjs`, `tests/chapter-browser.cjs` (no Chromium binary in container), `tests/*-physics.mjs` (no local `node_modules` mirrors), real Android device FPS/memory/screenshots, and git commit/push/PR/CI (no `.git` directory).
+
+## Build 054+++ · Full Asset/GLTF Check, Terrain Chunking & Route Verification (local workspace)
+- **PASS** Asset integrity: **28/28** `CONFIG.assets` URLs + **21/21** internal `.gltf` buffer/image URIs returned HTTP `200 OK` (`0` missing).
+- **PASS** `compile_applet` (build succeeded).
+- **PASS** `lint_applet` ("All VELMORA ES modules passed lint.").
+- **PASS** `node --check` on all 10 edited modules/tests (`terrain-mesh.js`, `firs.js`, `slice-art.js`, `streaming.js`, `slice-session.js`, `sawmill.js`, `first-slice.js`, `quarry.js`, `gorge.js`, `tests/run.mjs`).
+- **PASS** `node tests/run.mjs` (**238 PASS / 0 FAIL**, +5 new checks: sawmill guard 0 detour route, windfall crouch/stand clearance, 100% seamless 8-chunk terrain index coverage, terrain chunk culling keeping `activeSector` intact, chunk diagnostics).
+- **PASS** HTTP `200 OK` on `/src/world/terrain-mesh.js`, `/src/world/firs.js`, `/src/world/streaming.js`, `/src/game/slice-session.js`.
+- **NOT RUN** Chromium headless browser suites (confirmed absent in `/usr`, `/opt`, `/home/appuser/.cache`), Jolt physics fixtures (`tests/*-physics.mjs`, no local `node_modules`), physical Android FPS/memory/screenshots, git commit/PR/CI (no `.git` repository).
+
+## Build 054++++ · Sector C/G/H Storytelling, Camera & Interior Lighting (local workspace)
+- **PASS** `compile_applet` (build succeeded).
+- **PASS** `lint_applet` ("All VELMORA ES modules passed lint.").
+- **PASS** `node --check` on all 5 edited modules (`lighting.js`, `camera/controller.js`, `first-slice.js`, `chapter-end.js`, `bootstrap.js`).
+- **PASS** `node tests/run.mjs` (**238 PASS / 0 FAIL**).
+- **PASS** HTTP `200 OK` on `/src/render/lighting.js`, `/src/camera/controller.js`, `/src/world/first-slice.js`, `/src/world/chapter-end.js`, `/src/core/bootstrap.js`.
+- **NOT RUN** Chromium browser suites, Jolt physics fixtures, real Android FPS/memory/screenshots, and git commit/PR/CI (container lacks Chromium, `node_modules`, physical Android device, and `.git`).
+
+## Build 054+++++ · Asset Integrity, Texture Anisotropy Cap & Disposal Hardening
+- **PASS** Manifest MD5 + byte-length check (`node` + `crypto`): **48/48** declared entries match exact byte sizes and MD5 hashes (`35,364,965` bytes, `0` missing, `0` mismatched).
+- **PASS** `compile_applet` (build succeeded).
+- **PASS** `lint_applet` ("All VELMORA ES modules passed lint.").
+- **PASS** `node --check` on all 6 edited files (`assets.js`, `renderer.js`, `lighting.js`, `bootstrap.js`, `debug.js`, `tests/run.mjs`).
+- **PASS** `node tests/run.mjs` (**242 PASS / 0 FAIL**, +4 new checks: monotonic preset anisotropy progression, `AssetManager` live cap & cache stats contract, HDRI disposal & late-resolution guard, and exact 48-entry `manifest.json` count).
+- **PASS** HTTP `200 OK` on `/src/render/assets.js`, `/src/render/renderer.js`, `/src/render/lighting.js`, `/src/core/bootstrap.js`, `/src/ui/debug.js`.
+- **NOT RUN** Chromium browser suites, Jolt physics fixtures, real Android FPS/memory/screenshots, independent upstream license/provenance review, and git commit/PR/CI (container lacks Chromium, `node_modules`, physical Android device, and `.git`).
+
+## Build 054++++++ · Plan-Aligned Storytelling Pass (Sectors A, D, E, F)
+- **PASS** Grounding & clearance audit (`node`): Camp A props clear of bow lane (`-3, -5 -> -3, -14`); Sawmill D cable ramp, drums, and milled lumber stack `2.8–4.0 m` clear of guard 0 patrol route; Gorge F baseplates and guide pulley flush at `terrainY = 4.000` (`0.55 m` clear of moving counterweight cart).
+- **PASS** `compile_applet` (build succeeded).
+- **PASS** `lint_applet` ("All VELMORA ES modules passed lint.").
+- **PASS** `node --check` on `first-slice.js`, `sawmill.js`, `quarry.js`, `gorge.js`.
+- **PASS** `node tests/run.mjs` (**242 PASS / 0 FAIL**).
+- **PASS** HTTP `200 OK` on `/src/world/first-slice.js`, `/src/world/sawmill.js`, `/src/world/quarry.js`, `/src/world/gorge.js`.
+- **NOT RUN** Chromium headless suites, Jolt physics fixtures, real Android FPS/memory/screenshots, and git commit/PR/CI.
+
+## Build 054+++++++ · Forest B Readability & Legacy Campaign Color/LOD Parity
+- **PASS** Grounding & winding check (`node`): runoff creek ribbon faces `+Y` (CCW) and hugs `sampleChapterHeight + 0.055`; all Forest B props (`forkPost`, `exitPost`, ridge boulders, B->D shortcut stakes) verified grounded with finite terrain heights.
+- **PASS** `compile_applet` (build succeeded).
+- **PASS** `lint_applet` ("All VELMORA ES modules passed lint.").
+- **PASS** `node --check` on `first-slice.js`, `entities.js`.
+- **PASS** `node tests/run.mjs` (**242 PASS / 0 FAIL**).
+- **PASS** HTTP `200 OK` on `/src/world/first-slice.js`, `/src/world/entities.js`.
+- **NOT RUN** Chromium headless suites, Jolt physics fixtures, real Android FPS/memory/screenshots, and git commit/PR/CI.
+
+## Build 054++++++++ · Real Visual Defect Fixes (Poly Haven GLTF Mounting, UVs, Ferns, Horizon, NPCs)
+- **PASS** `compile_applet` (build succeeded).
+- **PASS** `lint_applet` ("All VELMORA ES modules passed lint.").
+- **PASS** `node --check` on `slice-art.js`, `first-slice.js`, `sawmill.js`.
+- **PASS** `node tests/run.mjs` (**242 PASS / 0 FAIL**).
+- **PASS** HTTP `200 OK` on `/src/world/slice-art.js`, `/src/world/first-slice.js`, `/src/world/sawmill.js`.
+- **NOT RUN** Visual screenshot verification (no Chromium binary in container), Jolt physics fixtures (no `node_modules`), real Android FPS/memory check (verify `fern_02` 8-cluster cap on `High`), and git commit/PR/CI.
+
+## Build 055 · Foliage, Terrain Shader, PBR Maps, Valley Mist & Camp A Opening Vista
+- **PASS** `compile_applet` (build succeeded).
+- **PASS** `lint_applet` ("All VELMORA ES modules passed lint.").
+- **PASS** `node --check` on `firs.js`, `terrain-mesh.js`, `slice-art.js`, `lighting.js`, `first-slice.js`, `sawmill.js`, `slice-session.js`.
+- **PASS** `node tests/run.mjs` (**242 PASS / 0 FAIL**).
+- **PASS** HTTP `200 OK` on all 7 modified modules.
+- **NOT RUN** Runtime WebGL shader compilation & screenshot inspection (no Chromium binary in container), Jolt physics fixtures (no `node_modules`), real Android FPS/memory check on POCO X7 Pro / Lenovo tablet (especially spruce alpha-test overdraw, hero `Lantern_01` 33.9k tris on `High`, and valley mist fill-rate), and git commit/PR/CI.
+
+
+
+## Repeatable Android Device QA Checklist (POCO X7 Pro 12 GB & Lenovo Tablet 8 GB)
+No numbers below are pre-filled; record actual readings from the live Debug panel (`?debug=1` or `DEBUG` button) after each change:
+
+1. **Test setup:** Landscape orientation, fresh load of `?chapter=station&debug=1`, disable battery saver, run 60 s warm-up walk from Camp A to Sawmill D before sampling.
+2. **Profiles to test:**
+   - POCO X7 Pro (12 GB RAM): `High` (target ~60 FPS / `<= 16.7 ms`, `frameBudget.overBudget: false` <= 200k tris / 120 calls).
+   - Lenovo Tablet (8 GB RAM): `Low` (confirm playable FPS, `assetStats.anisoCap === 1`, shadows disabled, sun shafts & rain hidden).
+3. **Debug panel fields to capture (copy via `Kopírovať stručný` or `Celý JSON`):**
+   - `Výkon`: `avgFrameMs`, `fpsEstimate`, `adaptiveScale`, `frameBudget` (`calls`, `callPct`, `triangles`, `triPct`), `assetStats` (`anisoCap`, `sources`, `textures`, `failed`), `gpuEstimate`, `jsHeapMB`.
+   - `Svet`: `activeSector`, `streamingQA` (`chunksVisible`, `chunksTotal`, `detailVisible`, `detailTransitions`), `assetsFailed` (must be `[]`).
+   - `Animácie`: `animationQA.local.coverage` (expect honest `native / blended / missing` breakdown; note any foot sliding or snapping).
+4. **Key route checks (sectors A–H):**
+   - Camp A -> Forest B windfall (crouch fits cleanly; standing blocked; no camera clip).
+   - Station C manifold pipes, winch, water surface & interior sun-shaft attenuation.
+   - Sawmill D showcase: office porch/floor (zero Z-fighting), cutting hall, guard patrol detour around timber stack `[-44, -194]`.
+   - Quarry E rope descent & Gorge F flat-rim boulders (`z = -309/-341`) + monoliths rooted in chasm bed.
+   - Rockfall G hazard posts/shelter entrance + Intake H overhead manifold, valves & exit beacon.
+5. **Lifecycle & input checks:**
+   - Toggle `Low -> High -> Low` inside Sawmill office and Intake H (rain must stay hidden when weather is 0; `assetStats.anisoCap` must switch `1 -> 4 -> 1`; shadows must update).
+   - Background app for 10 s and resume (no camera FOV/height jump, no WebGL context crash, no stuck touch joystick).
+   - Confirm MAX 2 contextual action buttons, manual jump & intentional crouch on touch.
+
+## Build 056 · Real QA JSON Evidence (`2026-12-28`)
+- Source: `/public/assets/aistudio/velmora-qa-042-1798450600775_75f99829.json` (`Mara Voss`, `High`, `468×752` portrait, `pixelRatio: 1.25`, `softwareRenderer: false`).
+- **PASS on real GPU**: `0` runtime/listener/asset errors, `shaderWarmup` compiled in `62 ms`, `42/42` self-tests, `averageFps: 97.8` (`p50: 8.3 ms`, `p95: 16.7 ms`, `worstMs: 25 ms`, `over33ms: 0`), forest draw calls `55` / `66,214` tris.
+- **Defects found & patched in Build 056**: `Lantern_01` (`33,902` tris) dropped & replaced with ~180-tri multi-part procedural lantern; stale `build: '042'` updated to `'056'`; `makeContactShadow()` geometry/material caching + disposal; `loadTexInto()` temp material disposal; redundant shadow casts removed from Camp A barrels & Forest B footbridge planks.
+- **Automated checks**: `compile_applet` PASS, `lint_applet` PASS, `node --check` OK, `node tests/run.mjs` **242 PASS / 0 FAIL**.
+- **NOT RUN / awaiting user**: Screenrecorder video was not present in workspace (not reviewed); re-test on device in landscape after Build 056 to verify lower Camp A draw-call/stall spikes and lower `gpuEstimate`.
+
+## Build 057 · Screenrecording Visual Audit (`2026-12-28`)
+- Video reviewed: `/public/assets/aistudio/1000013352-mensie_b7e2b4f9.mp4` (`468×752`, 37 s).
+- Fixed all 7 top visual defects spotted in frames: A-frame archery target stand (`field-bow.js`), removed glowing yellow trail squares for grounded stepping stones, hidden cube `ford_support` boxes under mossy boulders + branch stubs, UV bank-feathered tapered alpine stream, Camp A rear shelter framing + perimeter spruce ring (`secCamp`), two-layer fog-blended mountain horizon, upward-biased spruce foliage normals + fuller lower skirt, and HUD badge `VELMORA · BUILD 057`.
+- **Automated checks**: `compile_applet` PASS, `lint_applet` PASS, `node --check` OK, `node tests/run.mjs` **242 PASS / 0 FAIL**.
+- **Pending user re-check**: Re-test on device (prefer landscape) to visually confirm all 7 fixes; `crouch_walk` native clip and full swept camera volume near low cover remain open.
+
+
+
+
+
