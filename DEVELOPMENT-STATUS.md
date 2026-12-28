@@ -1,3 +1,14 @@
+# CURRENT DIRECTION · CATACOMBS ONLY · 2026-12-29
+
+- Owner decision: retain the catacomb environment, existing playable character models/rigs, and mechanics authored for the catacomb scene. Remove the superseded expedition/camp/forest/sawmill/quarry/gorge campaign and its unrelated systems from the active game.
+- The root `index.html` entry now redirects directly to `temple.html?hero=mara`; the previous root bootstrap/menu shell is no longer loaded from the normal game entry. Commit: `101371fbd039157126b4954ffbdedbdf1c03ee9b`.
+- This is an entry-point cutover only, not a claim that all legacy files have been deleted or that the catacomb start is fully redesigned. The temple prototype currently owns its own scene, Jolt world, character controller, camera, touch controls and seal/tide/Owl mechanics.
+- Immediate next work: move the actual gameplay spawn into the catacomb room and make its gate/visibility/checkpoint logic consistent; then inventory every legacy module by live imports, remove only the disconnected old campaign branch, and update stale plans/docs to the catacomb-only direction.
+- Preserve the shared character assets/animation, player controller, camera, input, Jolt physics, and save/settings code where the temple runtime still uses them. Do not retain legacy content merely because old tests or old documentation refer to it.
+- Verification: no automated tests or browser/device playtest were run for the redirect-only commit. Pages deployment and mobile behavior must be checked before claiming the cutover is live.
+
+---
+
 # Development status
 Static audit: AUDIT.md. Imported modular prototype and human GLBs present. Runtime acceptance pending. Current priority: P0 physics/traversal and saves, then P1 animation/camera, networking and world visuals. No chapter expansion until first slice is playable end-to-end. Maintain this file with commit SHA, actual tests, device, known bugs and next task. Do not mark stages complete from syntax checks alone.
 
