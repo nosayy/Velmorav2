@@ -137,7 +137,7 @@ for hero in ('mara','adam'):
     geo=bpy.data.meshes.new('Equipment')
     geo.from_pydata(verts,[],faces)
     geo.update()
-    gear=bpy.data.objects.new('Wayfinder' if female else 'Surveyor',geo)
+    gear=bpy.data.objects.new('Wayfinder • Jade Tank Top' if female else 'Surveyor',geo)
     bpy.context.collection.objects.link(gear)
     for name in sorted(set(groups)):
         gear.vertex_groups.new(name=name).add([i for i,b in enumerate(groups) if b==name],1,'REPLACE')
