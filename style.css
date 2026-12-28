@@ -648,3 +648,32 @@ body[data-sub-size="lg"] .sub-text { font-size: 1.2rem; }
   .menu-panel { padding: 14px; max-height: calc(100dvh - 20px); }
   .menu-actions { gap: 5px; }
 }
+
+
+/* Keep the live gate and Mara visible around the menu on mobile. */
+@media (max-width: 620px) and (orientation: portrait) {
+  .menu-overlay {
+    align-items: flex-end;
+    padding: 12px;
+    background: linear-gradient(0deg, rgba(7,12,14,.96) 0%, rgba(7,12,14,.82) 38%, rgba(7,12,14,0) 78%);
+  }
+  .menu-panel {
+    width: 100%;
+    max-height: 58dvh;
+    overflow-y: auto;
+    padding: 16px;
+    background: rgba(8,14,16,.88);
+  }
+  .brand-title { font-size: 2rem; }
+  .chapter-tag { margin: 5px 0 10px; padding-bottom: 8px; }
+  .protagonist-pick { margin-bottom: 10px; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .menu-overlay { padding: 10px 3vw; }
+  .menu-panel { width: min(350px, 43vw); padding: 14px; }
+  .brand-title { font-size: 1.8rem; }
+  .chapter-tag { margin: 4px 0 8px; padding-bottom: 7px; }
+  .protagonist-pick { margin-bottom: 8px; }
+  .menu-actions { gap: 6px; }
+  .btn-primary, .btn-ghost { padding: 8px 11px; }
+}
