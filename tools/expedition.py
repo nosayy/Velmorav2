@@ -34,6 +34,18 @@ for hero in ('mara','adam'):
                 p.z+=sign*.032*weight
                 p.y-=sign*.005*weight
                 v.co=inv@p
+        # Subtle inhale/exhale morphs expand the whole rib cage, not only the bust.
+        for sign,key in [(1,'BreathIn'),(-1,'BreathOut')]:
+            morph=body.shape_key_add(name=key,from_mix=False)
+            for v in morph.data:
+                p=world@v.co
+                x,y,z=p
+                chest=exp(-((abs(x)-.105)/.155)**2-((z-1.355)/.19)**2)
+                underarm=min(1,max(0,(z-1.19)/.12))
+                p.x+=math.copysign(.0055*chest*underarm,x)
+                p.y-=sign*.0045*chest*underarm
+                p.z+=sign*.0018*chest*underarm
+                v.co=inv@p
     # Tailored roll-top, pockets and webbing. Horizontal sections measured from the spine.
     verts=[];faces=[];colors=[];groups=[]
     def loft(x,y,rows,color,bone='Spine2',power=.57,n=16):
