@@ -201,7 +201,7 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
       ui();
     },
     info:()=>({hero,...p,grounded:player.grounded,crouching:player.crouching,health:player.health,
-      dial,sun,moon,open,checkpoint,high,wave:wave.visible?wave.position.z:null,avoided,ending,paused,
+      menuMode,archerPose:menuMode&&!!menuBow,dial,sun,moon,open,checkpoint,high,wave:wave.visible?wave.position.z:null,avoided,ending,paused,
       ...rig.getAnimationQA().expedition}),
     dispose(){
       document.removeEventListener('visibilitychange',lost);
