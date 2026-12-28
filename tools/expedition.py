@@ -23,6 +23,13 @@ for hero in ('mara','adam'):
             x,y,z=p
             weight=exp(-((abs(x)-.073)/.078)**2-((z-1.272)/.094)**2)*min(1,max(0,(-y-.008)/.055))
             p.y-=.070*weight
+            # Adult athletic hip/glute contour: widen the pelvis subtly and add
+            # posterior volume on the back-facing surface without changing the rig.
+            hip=exp(-((abs(x)-.105)/.105)**2-((z-.925)/.145)**2)*min(1,max(0,(z-.79)/.075))*min(1,max(0,(1.075-z)/.075))
+            back=min(1,max(0,(y+.012)/.060))
+            glute=exp(-((abs(x)-.078)/.092)**2-((z-.905)/.125)**2)*back
+            p.x+=math.copysign(.012*hip,x)
+            p.y+=.038*glute
             v.co=inv@p
             body.data.shape_keys.key_blocks[0].data[v.index].co=v.co
         for sign,key in [(1,'SupportUp'),(-1,'SupportDown')]:
@@ -42,9 +49,9 @@ for hero in ('mara','adam'):
                 x,y,z=p
                 chest=exp(-((abs(x)-.105)/.155)**2-((z-1.355)/.19)**2)
                 underarm=min(1,max(0,(z-1.19)/.12))
-                p.x+=math.copysign(.0055*chest*underarm,x)
-                p.y-=sign*.0045*chest*underarm
-                p.z+=sign*.0018*chest*underarm
+                p.x+=sign*math.copysign(.012*chest*underarm,x)
+                p.y-=sign*.010*chest*underarm
+                p.z+=sign*.004*chest*underarm
                 v.co=inv@p
     # Tailored roll-top, pockets and webbing. Horizontal sections measured from the spine.
     verts=[];faces=[];colors=[];groups=[]
