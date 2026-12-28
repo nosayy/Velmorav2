@@ -107,8 +107,9 @@ export function fitExpedition(model,bones,id,[gltf,library]){
     }
   }
   let action='',elapsed=0,air=0,minVelocity=0,land=0,hard=false,draw=false,release=0;
-  let previousY,velocity=0,shift=0,rate=0;
+  let previousY,velocity=0,shift=0,rate=0,breathClock=0;
   const spine=new T.Vector3();
+  const _breathAxis=new T.Vector3(1,0,0);
   function update(dt,state,gait){
     const speed=state.horizontalSpeed||0,mode=state.mode||'normal';
     if(!state.grounded){air+=dt;minVelocity=Math.min(minVelocity,state.verticalSpeed||0);land=0;}
@@ -139,6 +140,20 @@ export function fitExpedition(model,bones,id,[gltf,library]){
       j.bone.quaternion.multiply(j.offset);
     }
     if(id!=='mara'||!dt)return;
+    // Calm, continuous breathing across the full rib cage. This is independent
+    // of locomotion clips, so Mara remains visibly alive while standing or aiming.
+    breathClock+=dt;
+    const breathPhase=breathClock*(2*Math.PI/3.35);
+    const inhale=(Math.sin(breathPhase)+1)*.5;
+    const breathWave=Math.sin(breathPhase);
+    const breathSpine1=bones.Bip01_Spine1;
+    const breathSpine2=bones.Bip01_Spine2;
+    if(breathSpine1)breathSpine1.quaternion.multiply(tmp.setFromAxisAngle(_breathAxis,breathWave*.0045));
+    if(breathSpine2)breathSpine2.quaternion.multiply(tmp.setFromAxisAngle(_breathAxis,breathWave*.009));
+    if(body.morphTargetInfluences.length>2){
+      body.morphTargetInfluences[2]=inhale*.72;
+      body.morphTargetInfluences[3]=(1-inhale)*.72;
+    }
     // Visible secondary motion: combine the live rib-cage acceleration with a
     // gait-synchronous spring drive. The previous 16 mm / acceleration-only
     // response was too subtle during level-ground locomotion.
