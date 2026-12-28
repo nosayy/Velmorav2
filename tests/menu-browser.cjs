@@ -22,9 +22,10 @@ const assert=require('node:assert/strict');
     const later=await page.evaluate(()=>window.playQA);
     assert.equal(first.hero,'mara');
     assert.equal(first.menuMode,true);
-    assert.equal(first.archerPose,true);
+    assert.equal(first.menuPose,'idle');
     assert.ok(first.outfit?.includes('Jade Tank Top'),'Separate 3D tank-top mesh was not loaded');
     assert.ok(first.breathing&&later.breathing,'Breathing diagnostics missing');
+    assert.equal(first.action,'rest','Menu character should use a calm standing idle pose');
     assert.equal(first.breathing.morphTargets,true,'Named breathing morph targets are not connected');
     assert.ok(Math.abs(first.breathing.inhale-later.breathing.inhale)>.12,'Menu breathing phase did not advance');
     assert.deepEqual(errors,[]);
@@ -47,7 +48,7 @@ const assert=require('node:assert/strict');
     assert.ok(menu.scene.includes('temple.html?menu=1'),'Main menu is not using the Eclipse Gate scene');
     await page.screenshot({path:path.join(out,'mara-gate-menu.png')});
     assert.deepEqual(errors,[]);
-    console.log({hero:first.hero,menuMode:first.menuMode,archerPose:first.archerPose,
+    console.log({hero:first.hero,menuMode:first.menuMode,menuPose:first.menuPose,
       breathingStart:first.breathing,breathingLater:later.breathing,menu,errors});
   }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
