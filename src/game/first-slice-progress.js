@@ -1,7 +1,7 @@
 import {move} from './mechanisms.js';
 import {balanced,validLevels,targetLevels} from './pressure.js?v=053';
 import {MissionGraph,CHAPTER_ONE_MISSIONS} from './mission-graph.js';
-import {FIRST_SLICE_ANCHORS} from '../world/chapter-layout.js?v=049';
+import {FIRST_SLICE_ANCHORS,CHAPTER_ONE_LAYOUT} from '../world/chapter-layout.js?v=049';
 
 import {sampleChapterHeight} from '../world/terrain.js?v=049';
 
@@ -11,7 +11,12 @@ export function atAnchorHeight(a,p){
 
 import {validKit} from './field-kit.js?v=054';
 export class FirstSliceProgress {
-  constructor(){this.kit={spent:0,lures:0};this.levels=[8,0,0];this.guardHP=[2,2];this.arrows=null;this.graph=new MissionGraph(CHAPTER_ONE_MISSIONS);this.waterLevel=1;this.revision=0;this.millApproach=false;this.ropeDescentReady=false;this.bridgeApproach=false;this.bridgeRouteReady=null;this.recorder=false;this.shelterReady=false;this.intakeReady=false;}
+  constructor(){this.kit={spent:0,lures:0};this.levels=[8,0,0];this.guardHP=[2,2];this.arrows=null;this.graph=new MissionGraph(CHAPTER_ONE_MISSIONS);this.waterLevel=1;this.revision=0;this.millApproach=false;this.ropeDescentReady=false;this.bridgeApproach=false;this.bridgeRouteReady=null;this.recorder=false;this.shelterReady=false;this.intakeReady=false;this.discoveredSectors=new Set();}
+  discoverSector(id){
+    if(!CHAPTER_ONE_LAYOUT.sectors.some(s=>s.id===id)||this.discoveredSectors.has(id))return false;
+    this.discoveredSectors.add(id);return true;
+  }
+  forgetSector(id){return this.discoveredSectors.delete(id);}
   interact(id,position,{lineOfSight=false,expectedRevision=this.revision}={}){
     const a=FIRST_SLICE_ANCHORS.find(x=>x.id===id);
     if(!a||!position||![position.x,position.z].every(Number.isFinite)||!lineOfSight||expectedRevision!==this.revision)return false;
@@ -58,6 +63,9 @@ export class FirstSliceProgress {
     if(snapshot.millApproach!==undefined&&(typeof snapshot.millApproach!=='boolean'||snapshot.millApproach&&!candidate.completed.has('rescue')))return false;
     if(snapshot.bridgeApproach!==undefined&&(typeof snapshot.bridgeApproach!=='boolean'||snapshot.bridgeApproach&&!candidate.completed.has('ridge_crossing')))return false;
     if(snapshot.recorder!==undefined&&(typeof snapshot.recorder!=='boolean'||snapshot.recorder&&!candidate.completed.has('bridge_crossing')))return false;
+    const discovered=snapshot.discoveredSectors??[];
+    const knownSectors=new Set(CHAPTER_ONE_LAYOUT.sectors.map(s=>s.id));
+    if(!Array.isArray(discovered)||new Set(discovered).size!==discovered.length||discovered.some(id=>!knownSectors.has(id)))return false;
     if(snapshot.arrows!==undefined&&(!Number.isInteger(snapshot.arrows)||snapshot.arrows<0||snapshot.arrows>8))return false;
     const kit=snapshot.kit===undefined?{spent:0,lures:0}:snapshot.kit;
     if(!validKit(kit,candidate))return false;
@@ -73,7 +81,7 @@ export class FirstSliceProgress {
     this.recorder=snapshot.recorder===true;this.shelterReady=this.intakeReady=false;
     this.bridgeApproach=snapshot.bridgeApproach===true;this.bridgeRouteReady=null;
     this.millApproach=snapshot.millApproach===true;
-    this.ropeDescentReady=false;this.graph=candidate;this.revision=snapshot.revision;this.waterLevel=snapshot.waterLevel;return true;
+    this.ropeDescentReady=false;this.graph=candidate;this.revision=snapshot.revision;this.waterLevel=snapshot.waterLevel;this.discoveredSectors=new Set(discovered);return true;
   }
-  snapshot(){return {...(this.kit.spent?{kit:{...this.kit}}:{}),levels:this.levels.slice(),...(this.guardHP.some(n=>n<2)?{guardHP:this.guardHP.slice()}:{}),...(this.arrows===null?{}:{arrows:this.arrows}),revision:this.revision,missions:this.graph.serialize(),waterLevel:this.waterLevel,...(this.millApproach?{millApproach:true}:{}),...(this.bridgeApproach?{bridgeApproach:true}:{}),...(this.recorder?{recorder:true}:{})};}
+  snapshot(){return {...(this.discoveredSectors.size?{discoveredSectors:[...this.discoveredSectors]}:{}),...(this.kit.spent?{kit:{...this.kit}}:{}),levels:this.levels.slice(),...(this.guardHP.some(n=>n<2)?{guardHP:this.guardHP.slice()}:{}),...(this.arrows===null?{}:{arrows:this.arrows}),revision:this.revision,missions:this.graph.serialize(),waterLevel:this.waterLevel,...(this.millApproach?{millApproach:true}:{}),...(this.bridgeApproach?{bridgeApproach:true}:{}),...(this.recorder?{recorder:true}:{})};}
 }
