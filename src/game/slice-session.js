@@ -276,11 +276,25 @@ export function createSliceSession({scene,physics,traversal,interactions,loc,aud
     },
     update(dt,time,p){
       art.update(dt,time);
-      if(streaming){
-        streaming.updateDetails(p.x,p.z);
-        return streaming.update(p.z);
+      if(streaming)streaming.updateDetails(p.x,p.z);
+      const sector=streaming?streaming.update(p.z):
+        p.z<-405?'ch01_underground_intake':p.z<-355?'ch01_rockfall_shelter':p.z<-294?'ch01_gorge':p.z<-224?'ch01_ridge_quarry':p.z<-166?'ch01_sawmill':p.z<-105?'ch01_flood_station':p.z<-20?'ch01_storm_forest':'ch01_camp';
+      if(progress.discoverSector(sector)){
+        const labels={
+          ch01_camp:['Expedičný tábor','Expedition Camp'],
+          ch01_storm_forest:['Búrkový prales','Storm Forest'],
+          ch01_flood_station:['Zatopená stanica','Flood Station'],
+          ch01_sawmill:['Stará píla','Old Sawmill'],
+          ch01_ridge_quarry:['Hrebeň a lom','Ridge & Quarry'],
+          ch01_gorge:['Horská priepasť','Mountain Gorge'],
+          ch01_rockfall_shelter:['Úkryt po zosuve','Rockfall Shelter'],
+          ch01_underground_intake:['Podzemný kanál','Underground Intake']
+        };
+        const label=labels[sector]?.[loc.locale==='sk'?0:1]||sector;
+        if(save())ui().showToast((loc.locale==='sk'?'Objavená oblasť: ':'Area discovered: ')+label,3.2);
+        else progress.forgetSector(sector);
       }
-      return p.z<-405?'ch01_underground_intake':p.z<-355?'ch01_rockfall_shelter':p.z<-294?'ch01_gorge':p.z<-224?'ch01_ridge_quarry':p.z<-166?'ch01_sawmill':p.z<-105?'ch01_flood_station':p.z<-20?'ch01_storm_forest':'ch01_camp';
+      return sector;
     },
     dispose(){
       art.dispose();
