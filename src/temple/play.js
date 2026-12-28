@@ -183,7 +183,7 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
   if(menuMode){
     container.hidden=true;controls.setGameplayActive(false);player.yaw=0;
     rig.root.position.copy(p);rig.root.rotation.y=0;
-    camera.position.set(0,2.08,14.4);camera.lookAt(0,1.08,7.4);
+    camera.position.set(0,2.02,12.2);camera.lookAt(0,1.08,7.4);
   }else container.hidden=false;
   return {
     wake,advance(dt){
