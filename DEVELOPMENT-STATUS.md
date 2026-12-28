@@ -457,3 +457,12 @@ The owner confirms that VELMORA is still in active development and that its curr
 - Kept the continuous breathing update active during idle. Browser QA now checks the idle menu pose and breathing phase progression, in addition to the tank-top mesh and morph target connection.
 - Screenshot review from Android (user-provided, portrait): previous menu showed Mara in a low/awkward silhouette and occupied too much vertical space with the two-character selector. This patch addresses the selector and forced draw pose; visual confirmation and breathing visibility still require a fresh mobile reload.
 - Tests: source-level changes only at commit time; browser QA and Android visual acceptance pending.
+
+
+## BUILD 063 · Mara outfit visibility and menu lighting correction
+- Android screenshot review showed the exported tank-top was not visually reading as a fitted garment and Mara's menu presentation was too dark/unclear.
+- Blender source: widened and deepened the separate Jade Tank Top shell, shifted it slightly forward from the torso to reduce body clipping, increased strap width, and raised the jade material brightness. Kept the same Spine2 skinning and existing rig.
+- Runtime: tank-top/equipment material is double-sided to avoid disappearing faces from exporter winding differences; cache key advanced to `063tankfit1`. Diagnostics expose gear visibility and vertex count.
+- Menu: added a soft hemisphere fill and warm directional key light, and reframed the camera slightly closer with a lower look target so Mara reads more clearly above the mobile menu panel. No change to Adam or gameplay lighting.
+- QA now asserts that the distinct clothing mesh is visible and has geometry, in addition to the idle pose and breathing checks.
+- Required next validation: regenerate Mara GLB with Blender 4.3.2, wait for Pages and regression workflows, inspect fresh browser screenshots and Android. This source edit alone does not prove the garment is visually accepted.
