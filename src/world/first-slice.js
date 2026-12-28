@@ -436,6 +436,29 @@ export function buildFirstSlice(scene, physics, traversal, art = null) {
   westFeed.position.set(24.6, stY + 2.15, -133.7);
   secStation.add(westFeed);
 
+  // Detailed modular pipe couplings, fitted around existing hydraulic junctions.
+  if (!palette.isLow) palette.ready.then(() => {
+    const source = palette.models.pipes?.scene?.getObjectByName('modular_industrial_pipes_01_pipe01');
+    if (!source || !secStation.parent) return;
+    for (const x of [24.6, 35, 45.4]) {
+      const part = source.clone(true);
+      part.position.set(0, 0, 0);
+      part.updateMatrixWorld(true);
+      const bounds = new THREE.Box3().setFromObject(part);
+      const size = bounds.getSize(new THREE.Vector3());
+      if (Math.min(size.x, size.y, size.z) <= 0) continue;
+      const center = bounds.getCenter(new THREE.Vector3());
+      const mount = new THREE.Group();
+      mount.name = 'station_real_pipe_joint';
+      mount.add(part);
+      part.position.sub(center);
+      mount.scale.set(0.65 / size.x, 0.48 / size.y, 0.48 / size.z);
+      mount.position.set(x, stY + 2.15, -137.55);
+      part.traverse(o => { if (o.isMesh) o.receiveShadow = true; });
+      secStation.add(mount);
+    }
+  });
+
   // Mark the approach faces without adding a protruding collision lip.
   for (const [x, z, h, d] of [[-52, -76, 3, 3], [46, -129, 2.85, 3.8]]) {
     const edge = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.12), palette.yellowPaint);
