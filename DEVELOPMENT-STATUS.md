@@ -353,3 +353,13 @@ Lokálne overenie prešlo v Chromiu cez Playwright vrátane chapter, station, te
 - Added a regression assertion that uninitialized physics cannot create a character.
 - GitHub Actions [run 52397392916](https://github.com/nosayy/Velmorav2/actions/runs/52397392916): build PASS; regression 247 PASS / 0 FAIL; browser chapter PASS for Mara and Adam; browser station PASS for Mara and Adam; browser temple-play PASS for both heroes (touch movement, jumps, seal, checkpoint, failure, recovery, tide and relic). The temple visual High/Low route job was still running when this note was written.
 - This closes the stale silent-character-fallback and zero-transform-save findings. Gate 0 remains open for asset-source reconciliation, strict co-op/network validation, natural Chapter 01 runtime acceptance and measured Android performance/thermal evidence.
+
+## Gate 0 regression baseline · full run complete · 2026-12-28
+
+- Commit tested: `f0c45f0a216764dd117c9061488197eef445be45`.
+- GitHub Actions [52397392916](https://github.com/nosayy/Velmorav2/actions/runs/52397392916) completed successfully; all five jobs passed.
+- Regression: `npm run build` PASS; `tests/run.mjs` 247 PASS / 0 FAIL.
+- Browser chapter and station passed for Mara and Adam; temple-play passed for both protagonists; temple visual route passed High and Low.
+- Temple browser-only observed maxima: High 72 draw calls / 164,656 triangles; Low 70 draw calls / 99,024 triangles. Renderer stabilized at 46 geometries / 18 textures on the High route and 46 / 18 on the Low route. These are deterministic Chromium/SwiftShader scene-budget checks, not Android FPS measurements.
+- Jolt-only character creation guard and zero-transform save round trips are covered by regression tests.
+- Gate 0 remains OPEN for real Android frame-time/thermal capture, natural Chapter 01 playtime, actual two-device co-op/reconnect, and final asset-source reconciliation. Owner's smooth-with-occasional-stutters report remains qualitative.
