@@ -85,6 +85,15 @@ export function createSawmillEncounter(npcs,model,physics){
   return {guards,navigation,reset,tick,
     canDefend(g,player){return player.grounded&&g.defense.canDefend(attackEligible(g,player));},
     defend(g,player){return player.grounded&&g.defense.defend(attackEligible(g,player));},
+    arrowImpact(bodyIndex,point){
+      if(!inYard(point))return false;
+      noiseTime=1.5;noisePoint={x:point.x,z:point.z};
+      const g=guards.find(g=>g.actor.body.GetInnerBodyID().GetIndexAndSequenceNumber()===bodyIndex);
+      if(!g)return false;
+      g.defense.phase='stagger';g.defense.remaining=4;
+      g.mind.reset();g.planTime=0;
+      return true;
+    },
     disturb(){noiseTime=3;noisePoint=MILL_DISTRACTION;},get noisy(){return noiseTime>0;},
     threatened(p){return guards.some(g=>g.mind.state==='chase'&&Math.hypot(g.actor.pos.x-p.x,g.actor.pos.z-p.z)<4&&clear(g.actor.pos,p));}};
 }

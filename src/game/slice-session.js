@@ -1,10 +1,11 @@
+import {createFieldBow} from './field-bow.js?v=050';
 import {buildChapterEnd} from '../world/chapter-end.js?v=049';
 import {buildGorge} from '../world/gorge.js?v=049';
 import {buildQuarry,QUARRY_ROPE} from '../world/quarry.js?v=049';
 import {buildSawmill,MILL_DISTRACTION} from '../world/sawmill.js?v=049';
-import {createSawmillEncounter} from './sawmill-encounter.js?v=049';
+import {createSawmillEncounter} from './sawmill-encounter.js?v=050';
 import {NpcWorld} from '../physics/npc-world.js';
-import {FirstSliceProgress,atAnchorHeight} from './first-slice-progress.js?v=049';
+import {FirstSliceProgress,atAnchorHeight} from './first-slice-progress.js?v=050';
 import {createChapterTerrain} from '../world/terrain-mesh.js?v=049';
 import {sampleChapterHeight} from '../world/terrain.js?v=049';
 import {buildFirstSlice,registerFirstSliceInteractions} from '../world/first-slice.js?v=049';
@@ -18,6 +19,7 @@ export function createSliceSession({scene,physics,traversal,interactions,loc,aud
   const bridge=buildGorge(scene,physics);
   const end=buildChapterEnd(scene,physics);
   const progress=new FirstSliceProgress();
+  const bow=createFieldBow({scene,physics,player,camera,progress,interactions,loc,ui,save});
   const checkpoints=[
     ['camp',0,0],['high_trail',-52,-81],['stream',-12,-89],['station',35,-125],['platform',35,-133],['mill',-43,-174],['ridge_top',40,-247,9],['quarry_floor',37,-256.5],['bridge_entry',0,-304],['bridge_exit',0,-340],['shelter',-35,-392],['intake',10,-430],['chapter_exit',10,-434]
   ].map(([id,x,z,offset=0])=>({id,x,z,y:sampleChapterHeight(x,z)+offset+(id==='platform'?.4:.12),yaw:Math.PI}));
@@ -29,6 +31,7 @@ export function createSliceSession({scene,physics,traversal,interactions,loc,aud
     model.technician.rotation.y=technician.yaw;
   }
   function resetEscort(){
+    bow.reset();
     progress.ropeDescentReady=false;progress.bridgeRouteReady=null;
     progress.shelterReady=progress.intakeReady=false;end.reset(progress.graph.completed.has('intake'));
     bridge.reset(progress.graph.completed.get('bridge_crossing')||null);
@@ -55,6 +58,7 @@ export function createSliceSession({scene,physics,traversal,interactions,loc,aud
   function guide(){
     const p=player().pos;
     const available=progress.graph.available();
+    if(p.z>-12&&progress.arrows===null&&progress.graph.completed.has('distress'))return loc.t('bow.find');
     const all=FIRST_SLICE_ANCHORS.filter(a=>available.includes(a.mission));
     const nearMill=p.z<-176;
     // Maintain rescue guidance until delivered, while permitting the forest shortcut.
@@ -153,7 +157,7 @@ export function createSliceSession({scene,physics,traversal,interactions,loc,aud
   });
   model.syncProgress(progress);
   return {
-    progress,checkpoints,state:{},guide,resetEscort,
+    bow,progress,checkpoints,state:{},guide,resetEscort,
     get technician(){return technician;},get encounter(){return encounter;},get bridge(){return bridge;},get end(){return end;},
     start(saved){
       progress.restore((saved||new FirstSliceProgress()).snapshot());
@@ -164,7 +168,7 @@ export function createSliceSession({scene,physics,traversal,interactions,loc,aud
       camera().snapBehind(player().pos,0);
       ui().updateObjective(guide());
     },
-    journal(){document.getElementById('trail').textContent=[loc.t('slice.note'),evidenceText(),quarryText(),gorgeText(),progress.recorder?loc.t('slice.recorder_read'):'',progress.graph.completed.has('intake')?loc.t('slice.intake_clue'):''].filter(Boolean).join(' · ');},
+    journal(){document.getElementById('trail').textContent=[loc.t('slice.note'),progress.arrows===null?'':loc.t('bow.help')+' · '+progress.arrows,evidenceText(),quarryText(),gorgeText(),progress.recorder?loc.t('slice.recorder_read'):'',progress.graph.completed.has('intake')?loc.t('slice.intake_clue'):''].filter(Boolean).join(' · ');},
     fixed(dt){
       const p=player().pos,done=progress.graph.completed;
       const water=progress.waterLevel;

@@ -46,3 +46,6 @@ Block 10 partial: F gorge geometry, physical guided cart/pulley load, brake orde
 
 ## 049 checkpoint
 Block 11 functional solo blockout: G warning, dynamic Jolt rockfall, alternative covered/exposed paths, optional saved recorder and shelter checkpoint; H dual-valve drainage with visible channels, real moving gate, ordered crossing, evidence and explicit saved chapter exit/free exploration. The preview now reaches all eight sectors and eleven mission milestones. Actual fluid simulation, recovery supplies, richer evidence and final art remain open; the prototype recorder is after F. Block 04 traversal is connected but design/visual and route quality acceptance remains pending. Next: block 12 sector presentation and lifecycle, then block 13 two-client ownership and block 14 real device and natural playtime acceptance. No chapter 2 until chapter 1 reaches quality gate.
+
+## 050 checkpoint
+Optional ranged prototype integrated across camp and sawmill. Next, evaluate touch aiming and readability, coordinate hand poses and equipment with the animation pass, test resource balance and expand meaningful choices in Chapter 1. Existing sector presentation, co-op and duration gates remain open.

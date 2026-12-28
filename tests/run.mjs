@@ -220,3 +220,12 @@ assert(slice.interact('chapter_exit',{x:10,y:2.02,z:-434},{lineOfSight:true}),'e
 slice.recorder=true;
 assert(store.saveFirstSlice(slice)&&store.loadFirstSlice()?.graph.completed.has('chapter_complete')&&store.loadFirstSlice()?.recorder,'chapter ending and optional recorder persist');
 assert(!new FirstSliceProgress().restore({revision:0,missions:{},waterLevel:1,recorder:true}),'early recorder save rejected');
+const fieldGear=new FirstSliceProgress();
+assert(fieldGear.restore({revision:0,missions:{},waterLevel:1})&&fieldGear.arrows===null,'older preview saves start without bow');
+for(const arrows of [0,5,8]){
+  fieldGear.arrows=arrows;
+  assert(store.saveFirstSlice(fieldGear)&&store.loadFirstSlice().arrows===arrows,'bow ammunition survives reload: '+arrows);
+}
+for(const arrows of [-1,9,1.5,'5',null]){
+  assert(!fieldGear.restore({...fieldGear.snapshot(),arrows})&&fieldGear.arrows===8,'invalid quiver rejected atomically: '+arrows);
+}

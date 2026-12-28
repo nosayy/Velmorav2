@@ -73,6 +73,21 @@ async function chapter(browser,avatar) {
   await setup(false);
   await page.evaluate(avatar=>{
     const {walk,climb,tick,use,world,physics,checkIDs}=runQA;
+    if(avatar==='mara'){
+      walk(-3,-3.6);use('camp_bow');walk(-1,-5);walk(-3,-8);
+      const act=key=>{
+        runQA.inputRouter.sample=()=>({moveX:0,moveY:0,[key]:true});tick();
+        runQA.inputRouter.sample=()=>({moveX:0,moveY:0});tick(4);
+      };
+      act('crouchPressed');act('slotAPressed');
+      const target=physics.staticBoxes.find(b=>b.id==='bow_target');
+      runQA.camCtrl.camera.position.set(-3,runQA.player.pos.y+1,-7);
+      runQA.camCtrl.camera.lookAt(target.cx,target.cy,target.cz);
+      act('slotAPressed');
+      if(world.progress.arrows!==7||!document.querySelector('#hud-toast').textContent.includes('Terč'))throw Error('Target practice failed '+document.querySelector('#hud-toast').textContent);
+      act('slotBPressed');act('crouchPressed');
+      walk(-3,-6.5);use('camp_arrows');walk(-1,-5);walk(0,-2);
+    }
     walk(3,-2.7);use('camp_radio');
     if(avatar==='mara'){
       walk(-48,-69);walk(-52,-71);walk(-52,-73.8);climb();
@@ -237,6 +252,12 @@ async function chapter(browser,avatar) {
   console.log(avatar,await page.evaluate(require('./traversal-checks.cjs')));
   console.log(avatar,await page.evaluate(require('./npc-checks.cjs')));
   console.log(avatar,await page.evaluate(require('./defense-checks.cjs')));
+  assert.equal(await page.evaluate(()=>runQA.world.progress.arrows),avatar==='mara'?8:null);
+  if(avatar==='mara'){
+    console.log(avatar,await page.evaluate(require('./bow-checks.cjs')));
+    await page.reload();await page.waitForFunction(()=>window.runQA);await setup(true);
+    assert.equal(await page.evaluate(()=>runQA.world.progress.arrows),6);
+  }
   assert.deepEqual(errors,[]);
   await page.close();
 }

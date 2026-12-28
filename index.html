@@ -72,6 +72,7 @@
 
   <!-- Minimal In-Game HUD -->
   <div id="hud-root" class="hud-root hidden">
+    <div id="bow-reticle" class="hidden" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:15px;height:15px;border:2px solid ivory;border-radius:50%;box-shadow:0 0 3px #000,inset 0 0 3px #000"></div>
     <div class="hud-top">
       <div class="hud-left">
         <div class="health-track"><div id="hud-health-fill" class="health-fill"></div></div>
@@ -207,7 +208,7 @@
     </div>
   </div>
 
-  <script type="module" src="./src/core/bootstrap.js?v=0.1.49"></script>
-  <div id="build-label" style="position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);left:50%;transform:translateX(-50%);z-index:2147483646;color:#fff;background:#101810cc;padding:3px 8px;border-radius:4px;font:11px monospace;pointer-events:none">VELMORA · BUILD 049</div>
+  <script type="module" src="./src/core/bootstrap.js?v=0.1.50"></script>
+  <div id="build-label" style="position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);left:50%;transform:translateX(-50%);z-index:2147483646;color:#fff;background:#101810cc;padding:3px 8px;border-radius:4px;font:11px monospace;pointer-events:none">VELMORA · BUILD 050</div>
 </body>
 </html>

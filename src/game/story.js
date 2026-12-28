@@ -4,6 +4,17 @@
  */
 const LOCALES = {
   sk: {
+    'bow.refill':'Doplniť šípy', 'bow.full':'Tulec je plný · 8', 'bow.practice':'Terč zasiahnutý · Šípy doplníš pri debne',
+    'bow.pick':'Vziať luk',
+    'bow.find':'Luk je na debne vľavo od vysielačky. Môžeš pokračovať aj bez neho.',
+    'bow.help':'Zastav, prikrč sa, zvoľ Mieriť a potiahni kameru. Druhým stlačením vystrelíš.',
+    'bow.aim':'Mieriť',
+    'bow.fire':'Vystreliť',
+    'bow.cancel':'Zrušiť',
+    'bow.hit':'Zásah · Hliadka je na chvíľu omráčená',
+    'bow.miss':'Bez zásahu hliadky',
+    'bow.empty':'Šípy sa minuli',
+
     'slice.rockfall_approach':'Za mostom pokračuj ku skalnému úkrytu. Západný chodník je krytý.',
     'slice.rockfall_warning':'Pozor, padajú skaly! Krytý chodník je vľavo; úkryt je za závalom.',
     'slice.rockfall_recorder':'Prečítaj snímač otrasov',
@@ -186,6 +197,17 @@ const LOCALES = {
     'dlg.shelter_found': 'Úkryt drží. Vpredu vedie chodba hlbšie do údolia.'
   },
   en: {
+    'bow.refill':'Refill arrows', 'bow.full':'Quiver full · 8', 'bow.practice':'Target hit · Refill at the crate',
+    'bow.pick':'Take bow',
+    'bow.find':'Optional bow on the crate left of the radio.',
+    'bow.help':'Stop, crouch, select Aim and drag the camera. Tap again to shoot.',
+    'bow.aim':'Aim',
+    'bow.fire':'Shoot',
+    'bow.cancel':'Cancel',
+    'bow.hit':'Hit · Guard briefly stunned',
+    'bow.miss':'No guard hit',
+    'bow.empty':'Out of arrows',
+
     'slice.rockfall_approach':'Follow the trail to the rock shelter. The western route is covered.',
     'slice.rockfall_warning':'Rockfall! Take the covered trail on the left; shelter is beyond the fall.',
     'slice.rockfall_recorder':'Read tremor recorder',

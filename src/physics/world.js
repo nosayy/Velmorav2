@@ -402,7 +402,7 @@ export class PhysicsWorld {
     }
   }
 
-  castRay(ox, oy, oz, dx, dy, dz, maxDist = 20) {
+  castRay(ox, oy, oz, dx, dy, dz, maxDist = 20, includeMoving = false) {
     this.qaRayCount=(this.qaRayCount||0)+1;
     if (this.backend === 'jolt' && this.physicsSystem) {
       const Jolt = this.jolt;
@@ -420,7 +420,7 @@ export class PhysicsWorld {
         this.rayCastSettings,
         this.rayCollector,
         this.rayBpFilter,
-        this.rayObjFilter,
+        includeMoving ? this.objFilter : this.rayObjFilter,
         this.bodyFilter,
         this.shapeFilter
       );
@@ -434,6 +434,7 @@ export class PhysicsWorld {
       if (hadHit) {
         return {
           hit: true,
+          ...(includeMoving?{bodyIndex:this.rayCollector.mHit.mBodyID.GetIndexAndSequenceNumber()}:{}),
           fraction: frac,
           distance: frac * maxDist,
           x: ox + ndx * frac,
