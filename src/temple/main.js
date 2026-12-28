@@ -43,7 +43,7 @@ async function boot(){
     const z=camera.position.z;
     const lookingIntoRoom=camera.getWorldDirection(forward).z<-.42;
     const lift=door.height;
-    room.visible=lift>0;
+    room.visible=true;
     deepBed.visible=true;
     entrance.visible=true;
     entranceBed.visible=true;
