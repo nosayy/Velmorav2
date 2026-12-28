@@ -1,12 +1,17 @@
-# Campaign blueprint — target 540 minutes, unverified
-1. Interrupted Expedition (45m): cinematic arrival, landslide, movement tutorial integrated into rescue, damaged bridge puzzle, reach shelter. First vertical slice covers opening 20–30m.
-2. Lost Valley (60m): river crossing, alternate forest routes, locate missing team, restore radio relay.
-3. Traces of the Past (60m): abandoned settlement, interpret water markings, redirect channels, discover ancient evacuation.
-4. Beneath the Surface (75m): cave descent, rope and water traversal, pressure mechanism, escape rising water.
-5. Forbidden Territory (75m): mountain ruins, unstable weather, stealth around hostile scavengers, reach observatory.
-6. Expedition Truth (60m): research station, recover logs, confront Ward, rescue trapped researcher.
-7. Heart of Velmora (90m): underground city, interconnected mechanisms, restore safe flow, reveal system purpose.
-8. Final Decision (75m): central complex, stabilize cascade, evacuate survivors, choose preservation or isolation, epilogue and free exploration.
-Each chapter needs objective graph, optional exploration, environmental clues, checkpoints, accessibility route hints, solo/co-op parity and tested transitions. Times are design targets, never pad or claim measured duration without playtests.
-## Revizia 27. 12. 2026
-Podrobný postup pre kapitolu 1 určuje [CHAPTER-01.md](CHAPTER-01.md). Prvé vyhnuteľné stretnutie so zberačmi patrí do úseku medzi riekou a mostom. Kapitola 5 rozvinie bezpečnostné pásma a náročnejší stealth. Časové údaje zostávajú neoverené návrhy.
+# VELMORA — štruktúra hry
+
+## Aktuálny stav
+Aktuálna verzia nemá starú viac-kapitolovú kampaň. Jediným aktívnym prostredím sú katakomby.
+
+## Aktuálna hrateľná sekvencia prototypu
+1. Začiatok v priestore katakomb.
+2. Prieskum a prístup k Bráne zatmenia.
+3. Aktivácia / vyriešenie pečate pomocou slnečného a mesačného mechanizmu.
+4. Otvorenie brány.
+5. Prechod cez vodnú časť a zvládnutie vĺn (prikrčenie alebo skok podľa typu vlny).
+6. Získanie Oka sovy.
+
+Táto sekvencia je opisom existujúcich mechaník prototypu. Jej kompletnosť, nadväznosť a stav uloženia postupu treba ešte overiť.
+
+## Budúci obsah
+Ďalšie katakombové miestnosti, hádanky, postavy a príbeh sa doplnia až po stabilizácii aktuálneho základu. Čísla kapitol, dĺžky kampane a staré regióny sa nepovažujú za platný plán.
