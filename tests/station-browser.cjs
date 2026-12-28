@@ -262,11 +262,14 @@ async function chapter(browser,avatar) {
   console.log(avatar,await page.evaluate(require('./traversal-checks.cjs')));
   console.log(avatar,await page.evaluate(require('./npc-checks.cjs')));
   console.log(avatar,await page.evaluate(require('./defense-checks.cjs')));
+  console.log(avatar,await page.evaluate(require('./lure-checks.cjs')));
   assert.equal(await page.evaluate(()=>runQA.world.progress.arrows),avatar==='mara'?8:null);
   if(avatar==='mara'){
     console.log(avatar,await page.evaluate(require('./bow-checks.cjs')));
     await page.reload();await page.waitForFunction(()=>window.runQA);await setup(true);
     assert.equal(await page.evaluate(()=>runQA.world.progress.arrows),5);
+    assert.deepEqual(await page.evaluate(()=>runQA.world.progress.kit),{spent:1,lures:0});
+    assert.equal(await page.evaluate(()=>{runQA.click('#btn-hud-journal');runQA.click('#kit-arrows');runQA.click('#btn-close-journal');return runQA.world.progress.arrows;}),8);
     assert.deepEqual(await page.evaluate(()=>runQA.world.encounter.guards.map(g=>[g.hp,!!g.actor.body])),[[0,false],[2,true]]);
     await setup(false);
     assert.deepEqual(await page.evaluate(()=>runQA.world.encounter.guards.map(g=>[g.hp,!!g.actor.body])),[[2,true],[2,true]]);

@@ -63,3 +63,6 @@ Node syntax build and 182 checks passed (173 baseline). Both Chromium suites pas
 
 ## Build 053
 182 baseline and 201 final Node checks passed, as did syntax build. Verified legal pressure state, route mismatch rejection, old save restoration, partial transfer persistence and variable arrow range. Breadth-first enumeration from 8/0/0 gives a seven-transfer minimum for each target. Chromium 131 deterministic tests passed original and preview routes for both avatars. Mara left and reopened the ladder instrument after one pour. Adam reset and solved the latch. A–H, bow draw/cancel/impact, melee and existing traversal fixtures passed. Scripted inputs do not measure natural play duration or real phone UX.
+
+## Build 054
+201 baseline and 214 final Node checks passed plus syntax build. Covered legacy credits, invalid snapshots, capacity, shared cost and write failure. Both local Chromium suites passed for Adam and Mara. The post-route lure fixture uses controlled player positions and real Jolt movement. It checks journal crafting, blocked placement outside the yard, delay, one investigating guard moving toward the original point and patrol recovery. Mara reloaded spent supplies and crafted three arrows. Android touch and human difficulty remain untested.

@@ -1,3 +1,5 @@
+import {renderKit} from '../ui/field-kit.js?v=054';
+import {awardsSupply} from './field-kit.js?v=054';
 import {createInstruments} from '../ui/instruments.js?v=053';
 import {balanced} from './pressure.js?v=053';
 import {createFieldBow} from './field-bow.js?v=053';
@@ -5,15 +7,15 @@ import {buildChapterEnd} from '../world/chapter-end.js?v=049';
 import {buildGorge} from '../world/gorge.js?v=049';
 import {buildQuarry,QUARRY_ROPE} from '../world/quarry.js?v=049';
 import {buildSawmill,MILL_DISTRACTION} from '../world/sawmill.js?v=049';
-import {createSawmillEncounter} from './sawmill-encounter.js?v=052';
+import {createSawmillEncounter} from './sawmill-encounter.js?v=054';
 import {NpcWorld} from '../physics/npc-world.js?v=052';
-import {FirstSliceProgress,atAnchorHeight} from './first-slice-progress.js?v=053';
+import {FirstSliceProgress,atAnchorHeight} from './first-slice-progress.js?v=054';
 import {createChapterTerrain} from '../world/terrain-mesh.js?v=049';
 import {sampleChapterHeight} from '../world/terrain.js?v=049';
 import {buildFirstSlice,registerFirstSliceInteractions} from '../world/first-slice.js?v=049';
 import {FIRST_SLICE_ANCHORS} from '../world/chapter-layout.js?v=049';
 
-export function createSliceSession({scene,physics,traversal,interactions,loc,audio,player,camera,ui,checkpoint,save,freezeStation,onComplete}){
+export function createSliceSession({scene,physics,traversal,interactions,loc,audio,player,camera,ui,checkpoint,save,resume,freezeStation,onComplete}){
   createChapterTerrain(scene,physics);
   const model=buildFirstSlice(scene,physics,traversal);
   const mill=buildSawmill(scene,physics);
@@ -42,7 +44,10 @@ export function createSliceSession({scene,physics,traversal,interactions,loc,aud
     if(!technician)technician=npcWorld.spawn('technician',point);
     else npcWorld.reset(technician,point);
     syncNpc();
-    if(!encounter)encounter=createSawmillEncounter(npcWorld,mill,physics,progress,save);
+    if(!encounter)encounter=createSawmillEncounter(npcWorld,mill,physics,progress,save,heard=>{
+      audio.playClueCue();
+      ui().showToast(loc.locale==='sk'?(heard?'Strážca preveruje zvuk.':'Nikto nereaguje.'):(heard?'Guard investigating.':'No response.'));
+    });
     else encounter.reset();
   }
   function refresh(){
@@ -60,6 +65,7 @@ export function createSliceSession({scene,physics,traversal,interactions,loc,aud
   function guide(){
     const p=player().pos;
     const available=progress.graph.available();
+    if(encounter?.delay)return (loc.locale==='sk'?'Ukry sa · návnada za ':'Hide · lure in ')+Math.ceil(encounter.delay)+' s';
     if(p.z>-12&&progress.arrows===null&&progress.graph.completed.has('distress'))return loc.t('bow.find');
     const all=FIRST_SLICE_ANCHORS.filter(a=>available.includes(a.mission));
     const nearMill=p.z<-176;
@@ -128,7 +134,7 @@ export function createSliceSession({scene,physics,traversal,interactions,loc,aud
       refresh();
       ui().updateObjective(guide());
       const clue=anchor.mission==='sawmill_evidence'?evidenceText():anchor.mission==='ridge_crossing'?quarryText():anchor.mission==='bridge_crossing'?gorgeText():anchor.mission==='intake'?loc.t('slice.intake_clue'):'';
-      if(save()){ui().showToast(clue||loc.t('hud.checkpoint'),clue?5:2.8);if(anchor.mission==='chapter_complete')onComplete?.();}
+      if(save()){ui().showToast((clue||loc.t('hud.checkpoint'))+(awardsSupply(anchor.mission)?(loc.locale==='sk'?' · +1 materiál (Q)':' · +1 supply (Q)'):''),clue?5:2.8);if(anchor.mission==='chapter_complete')onComplete?.();}
       else if(anchor.mission==='chapter_complete'){progress.graph.completed.delete('chapter_complete');progress.revision--;refresh();}
     }
   });
@@ -196,7 +202,9 @@ export function createSliceSession({scene,physics,traversal,interactions,loc,aud
       camera().snapBehind(player().pos,0);
       ui().updateObjective(guide());
     },
-    journal(){document.getElementById('trail').textContent=[loc.t('slice.note'),progress.arrows===null?'':loc.t('bow.help')+' · '+progress.arrows,evidenceText(),quarryText(),gorgeText(),progress.recorder?loc.t('slice.recorder_read'):'',progress.graph.completed.has('intake')?loc.t('slice.intake_clue'):''].filter(Boolean).join(' · ');},
+    journal(){
+      renderKit({progress,loc,save,resume,encounter,player:player(),traversal,redraw:()=>this.journal()});
+      document.getElementById('trail').textContent=[loc.t('slice.note'),progress.arrows===null?'':loc.t('bow.help')+' · '+progress.arrows,evidenceText(),quarryText(),gorgeText(),progress.recorder?loc.t('slice.recorder_read'):'',progress.graph.completed.has('intake')?loc.t('slice.intake_clue'):''].filter(Boolean).join(' · ');},
     fixed(dt){
       const p=player().pos,done=progress.graph.completed;
       const water=progress.waterLevel;

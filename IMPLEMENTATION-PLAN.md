@@ -58,3 +58,6 @@ Sawmill close combat, alert sharing and unarmed save support implemented. Follow
 
 ## 053 checkpoint
 Mechanics work in the solo preview covers alternate hydraulic solutions and variable bow draw. Google AI handles map and environment changes per owner direction. Coordinate integration through the existing anchor IDs. Still need blind playtests, physical device controls, difficulty tuning and measured chapter duration.
+
+## 054 · Tactical choices
+Implemented a limited shared supply budget and selective delayed distraction in solo preview. Next evaluate stealth against the generator and bow with human players before adjusting timing and costs. Chapter duration remains unmeasured.

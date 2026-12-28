@@ -288,3 +288,18 @@ assert(!pressure53.restore({...old53,levels:[4,1,3]}),'mismatched route and leve
 const quick53=launchArrow({x:0,y:0,z:0},{x:1,y:0,z:0},0);
 const full53=launchArrow({x:0,y:0,z:0},{x:1,y:0,z:0},1);
 assert(quick53.vx<full53.vx&&quick53.remaining===14&&full53.remaining===35,'draw controls speed and reach');
+
+const {earned,useKit}=await import('../src/game/field-kit.js');
+const kit54=new FirstSliceProgress();
+assert(kit54.restore(old53)&&earned(kit54.graph)===2&&kit54.kit.spent===0,'old progress credits route supplies once');
+assert(!useKit(kit54,'arrows',()=>true),'cannot craft arrows without bow');
+kit54.arrows=5;
+assert(!useKit(kit54,'arrows',()=>false)&&kit54.arrows===5&&!kit54.kit.spent,'failed save rolls back field craft');
+assert(useKit(kit54,'arrows',()=>true)&&kit54.arrows===8&&!useKit(kit54,'arrows',()=>true),'craft three without overflowing quiver');
+assert(useKit(kit54,'lure',()=>true)&&!useKit(kit54,'lure',()=>true),'supplies shared across recipes');
+assert(kit54.restore(kit54.snapshot())&&kit54.kit.lures===1&&kit54.kit.spent===2,'kit survives reload');
+for(const kit of [null,{spent:3,lures:0},{spent:0,lures:1},{spent:1,lures:-1},{spent:1.2,lures:0}]){
+  assert(!kit54.restore({...old53,kit})&&kit54.arrows===8&&kit54.kit.lures===1,'reject malformed kit atomically');
+}
+assert(!useKit(kit54,'plant',()=>false)&&kit54.kit.lures===1,'failed deployment retains lure');
+assert(useKit(kit54,'plant',()=>true)&&!useKit(kit54,'plant',()=>true),'single use lure');

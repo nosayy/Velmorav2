@@ -39,3 +39,6 @@ Follow-up to 050 and the cover/stealth research in COMBAT.md. Preserve distracti
 
 ## 053 · Mechanical choices
 The earlier Rise scouting encounter reference covers charged shots. A partial draw gives faster follow-up and a shorter flight, while a full draw improves reach. Reuse the original campaign's measured transfer mechanic at the station. Give each physical access route its own balance constraints and let players take their partial setup to the other control. Evaluate difficulty with new players.
+
+## 054 · Distraction choice
+Extend the Rise scouting reference recorded above. A player without a bow can separate a patrol by placing a delayed sound and leaving before it triggers. The limited recipe competes with field ammunition. Test whether the risk of approaching the yard pays off compared with ranged distraction.

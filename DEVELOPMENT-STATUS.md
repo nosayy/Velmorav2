@@ -172,3 +172,6 @@ Base d58a06e, regression 52254209817 passed. Added contextual unarmed strikes, d
 
 ## Build 053 · Station hydraulics and bow draw
 Base aa9a8d6, regression 52254773823 passed. Existing ladder and latch controls now use the campaign transfer logic with distinct targets, shared persistent water levels, contextual hints and a reset. Committed transfers save immediately. Earlier completed routes restore their corresponding balance. Partial setups resume at the station. Aiming builds draw with visible feedback, changing launch speed, reach and recovery. No map, asset or rig edits. The hydraulic model is a discrete instrument puzzle. Human difficulty, Android aiming and chapter duration remain unverified.
+
+## Build 054 · Field supplies
+Base 9b4582d. Solo A–H preview adds journal crafting, a delayed single-guard lure and optional save data. 214 Node checks and both local Chromium suites passed. No map or animation edits. Next test how often players choose each recipe and whether the four-second escape window works on touch.

@@ -1,0 +1,22 @@
+module.exports=function lureChecks(){
+  const {world,player,tick,click,inputRouter}=runQA;
+  const assert=(ok,msg)=>{if(!ok)throw Error(msg);};
+  inputRouter.sample=()=>({moveX:0,moveY:0});
+  click('#btn-hud-journal');click('#kit-lure');
+  assert(world.progress.kit.lures===1&&document.querySelector('#kit-plant').disabled,'plant outside yard');
+  click('#btn-close-journal');
+  player.teleport(-41,1.12,-180,Math.PI);world.resetEscort();tick(12);
+  click('#btn-hud-journal');click('#kit-plant');
+  const enc=world.encounter;
+  assert(enc.delay===4&&!world.progress.kit.lures,'plant from journal');
+  player.teleport(-43,1.12,-174,Math.PI);tick(230);
+  assert(enc.guards.every(g=>g.mind.state==='patrol'),'premature distraction');
+  tick(20);
+  const [a,b]=enc.guards;
+  assert(a.mind.state==='investigate'&&Math.abs(a.mind.lastKnown.z+180)<.2&&b.mind.state==='patrol','single guard at original point');
+  const z=a.actor.pos.z;tick(90);
+  assert(a.actor.pos.z>z+.3,'guard moves toward lure');
+  tick(260);
+  assert(a.mind.state==='patrol','returns to patrol');
+  return 'journal crafting, delayed lure, selective investigation and patrol return';
+};

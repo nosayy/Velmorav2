@@ -18,3 +18,6 @@ When facing a reachable guard within 1.8 m, use A / E to strike. A visible incom
 
 ## 053 · Variable draw
 Aiming starts drawing automatically. Tap the existing fire action at any point. Over 0.95 seconds the ring fills, launch speed rises from 29 to 48 world units/s and maximum path length from 14 to 35 m. Recovery varies from 0.55 to 0.85 s. No forced release, no extra button. Cancel loses draw without consuming ammunition. These are tuning parameters.
+
+## 054 · Lure
+Plant through the journal while grounded in the mill yard. The sound originates at the placement point after four simulation seconds. Only the nearest living guard still on patrol within 20 m investigates for about five seconds. Sight and other noises can redirect him. Pursuit and search remain active. The generator and arrow impacts retain their area response.

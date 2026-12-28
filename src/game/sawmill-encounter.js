@@ -1,3 +1,4 @@
+import {useKit} from './field-kit.js?v=054';
 import {CloseCombat} from './close-combat.js?v=052';
 import {MillNavigation} from './mill-navigation.js?v=049';
 import {GuardDefense,GUARD_ATTACK} from './guard-defense.js?v=049';
@@ -6,7 +7,7 @@ import {MILL_PATROLS,MILL_DISTRACTION} from '../world/sawmill.js?v=049';
 import {sampleChapterHeight} from '../world/terrain.js?v=049';
 
 function inYard(p){return p.x>-71&&p.x<-22&&p.z<-178&&p.z>-217;}
-export function createSawmillEncounter(npcs,model,physics,progress={guardHP:[2,2]},save=()=>true){
+export function createSawmillEncounter(npcs,model,physics,progress={guardHP:[2,2]},save=()=>true,onPulse=()=>{}){
   const navigation=new MillNavigation(model.obstacles);
   const guards=MILL_PATROLS.map((route,i)=>{
     const p=route[0];
@@ -16,7 +17,30 @@ export function createSawmillEncounter(npcs,model,physics,progress={guardHP:[2,2
   });
   const combat=new CloseCombat();
   let noiseTime=0,noisePoint=null,active=false;
+  let lure=null;
+  function canPlant(pl){
+    return !lure&&pl.grounded&&!pl.downed&&inYard(pl.pos)&&guards.some(g=>g.hp>0);
+  }
+  function plant(pl){
+    if(!canPlant(pl)||!useKit(progress,'plant',save))return false;
+    lure={x:pl.pos.x,z:pl.pos.z,delay:4};
+    return true;
+  }
+  function pulse(){
+    let closest=null,range=20;
+    for(const g of guards){
+      const q=g.actor.pos,d=Math.hypot(q.x-lure.x,q.z-lure.z);
+      if(g.hp&&g.mind.state==='patrol'&&d<=range){closest=g;range=d;}
+    }
+    if(closest){
+      closest.mind.update(.1,{noise:lure});
+      closest.planTime=0;
+    }
+    lure=null;
+    onPulse(!!closest);
+  }
   function reset(){
+    lure=null;
     combat.reset();noiseTime=0;noisePoint=null;
     for(const g of guards){
       const p=g.route[0],spawn={...p,y:sampleChapterHeight(p.x,p.z)+.1};
@@ -100,6 +124,7 @@ export function createSawmillEncounter(npcs,model,physics,progress={guardHP:[2,2
     const p=player.pos;
     const near=Math.hypot(p.x+45,p.z+195)<75;
     if(!near){if(active)reset();active=false;return;}
+    if(lure&&(lure.delay-=dt)<=1e-8)pulse();
     active=true;noiseTime=Math.max(0,noiseTime-dt);
     for(const g of guards){
       if(!g.hp){
@@ -158,7 +183,7 @@ export function createSawmillEncounter(npcs,model,physics,progress={guardHP:[2,2
     }
   }
   reset();
-  return {guards,navigation,reset,tick,controls,
+  return {guards,navigation,reset,tick,controls,canPlant,plant,get delay(){return lure?.delay||0;},
     canDefend(g,player){return player.grounded&&g.defense.canDefend(attackEligible(g,player));},
     defend(g,player){return player.grounded&&g.defense.defend(attackEligible(g,player));},
     arrowImpact(bodyIndex,point){
