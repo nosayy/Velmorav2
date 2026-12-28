@@ -6,6 +6,9 @@ on:
       - '.github/workflows/regenerate-mara.yml'
 permissions:
   contents: write
+concurrency:
+  group: mara-model-export
+  cancel-in-progress: false
 jobs:
   export-mara:
     runs-on: ubuntu-latest
@@ -62,4 +65,5 @@ jobs:
           git add public/assets/models/characters/mara-expedition.glb
           if git diff --cached --quiet; then echo "Mara model is unchanged"; exit 0; fi
           git commit -m "art(mara): regenerate expedition model with breathing morphs"
+          git pull --rebase origin main
           git push
