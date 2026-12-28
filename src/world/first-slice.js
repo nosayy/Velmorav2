@@ -65,7 +65,10 @@ export function buildFirstSlice(scene, physics, traversal, art = null) {
   secCamp.add(tableLantern);
   secCamp.add(makeContactShadow(palette, 3, tblY, -4, 1.15, 0.65, 0.5));
 
-  box(secCamp, 'camp_supply_crate', -3, -5, 1.2, 0.65, 1, palette.wood, 0, false, { castShadow: true });
+  const supplyCrate = box(secCamp, 'camp_supply_crate', -3, -5, 1.2, 0.65, 1, palette.wood, 0, false, { castShadow: true });
+  attachRealGltf(palette, 'crate', secCamp, [
+    { x: -3, y: sampleChapterHeight(-3, -5), z: -5, scale: 0.85 }
+  ], { castShadow: true, skipLow: true, hideFallback: supplyCrate });
   const crY = sampleChapterHeight(-3, -5);
   secCamp.add(makeScaledBox(1.24, 0.08, 1.04, palette.darkWood, { x: -3, y: crY + 0.64, z: -5 }));
   secCamp.add(makeScaledBox(0.14, 0.14, 0.05, palette.brass, { x: -3, y: crY + 0.52, z: -4.5 }));
@@ -383,6 +386,11 @@ export function buildFirstSlice(scene, physics, traversal, art = null) {
   scPosts.computeBoundingSphere();
   scCaps.computeBoundingSphere();
   secForest.add(scPosts, scCaps);
+
+  attachRealGltf(palette, 'stump', secForest, [
+    { x: -16, y: sampleChapterHeight(-16, -51), z: -51, rotY: 0.7, scale: 0.75 },
+    { x: -30, y: sampleChapterHeight(-30, -70), z: -70, rotY: 2.2, scale: 0.65 }
+  ], { skipLow: true });
 
   // ==================== SECTOR C: FLOODED STATION ====================
   box(secStation, 'station_back_wall', 35, -138, 22, 3, 0.5, palette.concrete, 0, false, { visible: false });
