@@ -63,6 +63,20 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
   if(menuFill)scene.add(menuFill);
   const menuBow=menuMode?createMenuBow():null;
   if(menuBow){const hand=rig.bones.Bip01_L_Hand||rig.bones.Bip01_R_Hand||rig.bones.Bip01_Spine2;hand.add(menuBow);menuBow.position.set(.015,.005,.045);menuBow.rotation.set(0,0,.08);}
+  const menuDust=menuMode?(()=>{
+    const count=34,positions=new Float32Array(count*3),phases=new Float32Array(count);
+    for(let i=0;i<count;i++){
+      positions[i*3]=(Math.random()-.5)*5.2;
+      positions[i*3+1]=.25+Math.random()*2.9;
+      positions[i*3+2]=5.6+Math.random()*4.4;
+      phases[i]=Math.random()*Math.PI*2;
+    }
+    const geometry=new T.BufferGeometry();
+    geometry.setAttribute('position',new T.BufferAttribute(positions,3));
+    const material=new T.PointsMaterial({color:0xd9c69d,size:.027,transparent:true,opacity:.36,depthWrite:false,sizeAttenuation:true});
+    const points=new T.Points(geometry,material);points.frustumCulled=false;scene.add(points);
+    return {points,positions,phases,geometry,material};
+  })():null;
   const wave=new T.Mesh(new T.CylinderGeometry(.062,.062,18,8).rotateZ(Math.PI/2),
     new T.MeshBasicMaterial({transparent:true,opacity:.91,blending:T.AdditiveBlending,depthWrite:false}));
   const gem=new T.Mesh(new T.OctahedronGeometry(.21),new T.MeshStandardMaterial({
@@ -194,9 +208,23 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
       if(menuMode){
         timer+=Math.min(.1,dt);
         rig.root.position.copy(p);rig.root.rotation.y=0;
+        const t=timer;
         rig.update(Math.min(.1,dt),{horizontalSpeed:0,verticalSpeed:0,grounded:true,crouching:false,
           aiming:false,bowDraw:0,mode:'normal',action:'rest',y:p.y,groundY:p.y});
-        camera.position.set(0,1.92,11.65);camera.lookAt(0,.82,7.4);
+        rig.lanternMesh.getWorldPosition(lamp.position);
+        if(menuKey)menuKey.intensity=1.28+.09*Math.sin(t*.72)+.035*Math.sin(t*2.1);
+        if(menuFill)menuFill.intensity=1.08+.035*Math.sin(t*.55);
+        camera.position.set(.045*Math.sin(t*.19),1.92+.028*Math.sin(t*.31),11.65);
+        camera.lookAt(.035*Math.sin(t*.16),.82,7.4);
+        if(menuDust){
+          const a=menuDust.positions,ph=menuDust.phases;
+          for(let i=0;i<ph.length;i++){
+            a[i*3+1]=.25+((ph[i]*.37+t*(.035+(i%5)*.006))%2.9);
+            a[i*3]+=.0007*Math.sin(t*.5+ph[i]);
+          }
+          menuDust.geometry.attributes.position.needsUpdate=true;
+          menuDust.points.rotation.y=.018*Math.sin(t*.12);
+        }
         return;
       }
       if(paused)return;
@@ -209,7 +237,7 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
       ...rig.getAnimationQA().expedition}),
     dispose(){
       document.removeEventListener('visibilitychange',lost);
-      controls.dispose();scene.remove(rig.root,rig.contactShadow);if(menuFill)scene.remove(menuFill);if(menuKey){scene.remove(menuKey,menuKey.target);}rig.dispose();assets.dispose();
+      controls.dispose();scene.remove(rig.root,rig.contactShadow);if(menuFill)scene.remove(menuFill);if(menuKey){scene.remove(menuKey,menuKey.target);}if(menuDust){scene.remove(menuDust.points);menuDust.geometry.dispose();menuDust.material.dispose();}rig.dispose();assets.dispose();
     }
   };
 }
