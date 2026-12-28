@@ -466,3 +466,11 @@ The owner confirms that VELMORA is still in active development and that its curr
 - Menu: added a soft hemisphere fill and warm directional key light, and reframed the camera slightly closer with a lower look target so Mara reads more clearly above the mobile menu panel. No change to Adam or gameplay lighting.
 - QA now asserts that the distinct clothing mesh is visible and has geometry, in addition to the idle pose and breathing checks.
 - Required next validation: regenerate Mara GLB with Blender 4.3.2, wait for Pages and regression workflows, inspect fresh browser screenshots and Android. This source edit alone does not prove the garment is visually accepted.
+
+
+## NEXT CHARACTER ART MILESTONE · Mara bow and archery animation (planned)
+- After the current Mara outfit/export and visual QA pass, create her original 3D bow in Blender.
+- Animate the full readable sequence: reach for bow, raise, nock arrow, draw string, aim/hold, release, follow-through and lower back to idle. Add natural breathing during the aim hold and smooth transitions from/to locomotion.
+- Fit grip and string mechanics to Mara's current rig; check arrow alignment and hand contacts. Keep the asset lightweight for Android and do not modify Adam.
+- Use the finished pose in the main menu only when the archery animation and enemy/combat presentation are ready. Until then keep Mara in a natural idle pose.
+- Status: planned only; no bow mesh or archery animation is claimed as implemented yet.
