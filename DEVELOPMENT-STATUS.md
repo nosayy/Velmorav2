@@ -367,3 +367,11 @@ Lokálne overenie prešlo v Chromiu cez Playwright vrátane chapter, station, te
 ## Owner direction clarification · 2026-12-28
 
 The owner confirms that VELMORA is still in active development and that its current direction began with build 058. Earlier concepts and game elements were deliberately removed; they must not be restored or used as assumptions for new work. The current repository runtime and the owner's latest explicit decisions take precedence over historical audits and plans. Older records are reference-only until checked against the post-058 code. ChatGPT usage limits frequently interrupt work, so each coherent change must leave a concise, accurate handoff: commit, changed files, verified evidence, open issue and next action. This clarification does not claim the game is release-ready and does not authorize inventing unspecified design details.
+
+
+## Mara · runtime contour refinement · 2026-12-28
+- Source change: commit `92a85d6857678fcaacc3fa1afb55a5ef25a428b1` in `src/player/expedition.js` adds a 10 mm bind-space outward fit to Mara's upper expedition jacket after skinning. The adjustment reuses the current rig and does not add bones or alter collision, capsule dimensions, locomotion or Adam.
+- Existing secondary motion was confirmed in the current runtime: `SupportUp` / `SupportDown` morph targets driven by a damped spring from Spine2 vertical acceleration, integrated in substeps up to 1/180 s and bounded to 16 mm. This pass preserves that system rather than replacing it.
+- Documentation: commit `24ee8fb344a59355d983bab6f79c6bb91f1b6253` updates `CHARACTERS.md` to distinguish the runtime contour from the Blender export.
+- Verification at handoff: source inspected; automated build/browser CI for the new commit has not yet been observed. No Blender re-export was performed. No physical Android visual or motion test is claimed.
+- Next: verify the new shader on the current character in browser CI, then inspect Mara in idle, walk, jog, sprint, jump and landing on the Android device. Tune only if the visible contour or secondary motion shows clipping, excessive bounce or clothing intersection.
