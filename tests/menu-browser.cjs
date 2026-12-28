@@ -24,6 +24,7 @@ const assert=require('node:assert/strict');
     assert.equal(first.menuMode,true);
     assert.equal(first.menuPose,'idle');
     assert.ok(first.outfit?.includes('Jade Tank Top'),'Separate 3D tank-top mesh was not loaded');
+    assert.ok(first.gearVisible&&first.gearVertices>1000,'Mara clothing mesh is missing or hidden');
     assert.ok(first.breathing&&later.breathing,'Breathing diagnostics missing');
     assert.equal(first.action,'rest','Menu character should use a calm standing idle pose');
     assert.equal(first.breathing.morphTargets,true,'Named breathing morph targets are not connected');
