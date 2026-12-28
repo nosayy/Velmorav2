@@ -192,7 +192,7 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
         rig.root.position.copy(p);rig.root.rotation.y=0;
         rig.update(Math.min(.1,dt),{horizontalSpeed:0,verticalSpeed:0,grounded:true,crouching:false,
           aiming:true,bowDraw:1,mode:'normal',action:'draw',y:p.y,groundY:p.y});
-        camera.position.set(0,2.08,14.4);camera.lookAt(0,1.08,7.4);
+        camera.position.set(0,2.02,12.2);camera.lookAt(0,1.08,7.4);
         return;
       }
       if(paused)return;
