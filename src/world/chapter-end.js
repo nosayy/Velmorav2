@@ -5,6 +5,7 @@ import {
   UNIT_CYL_LOW,
   createSlicePalette,
   makeScaledBox,
+  makeTiledBox,
   makeEmissiveLantern,
   buildInstancedBoulders
 } from './slice-art.js';
@@ -27,7 +28,9 @@ export function buildChapterEnd(scene, physics, art = null) {
   group.add(secRockfall, secIntake);
 
   function box(parent, id, x, y, z, w, h, d, material, solid = true, castShadow = false) {
-    const mesh = makeScaledBox(w, h, d, material, {
+    const tiled = material === palette.concrete || material === palette.cliff;
+    const mesh = (tiled ? makeTiledBox : makeScaledBox)(w, h, d, material, {
+      tile: 2,
       name: id,
       x,
       y,
