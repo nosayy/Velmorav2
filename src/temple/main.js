@@ -47,7 +47,7 @@ async function boot(){
   const haze=heightMist(scene,gateLeaves);
   const water=pool(scene,renderer,low,palette.soil.map);
   const play=!params.has('view');
-  const game=play?await (await import('./play.js?v=menu-archer-1')).createGame({scene,renderer,canvas,camera,physics:world.physics,door,params}):null;
+  const game=play?await (await import('./play.js?v=menu-archer-2')).createGame({scene,renderer,canvas,camera,physics:world.physics,door,params}):null;
   const route=play?null:journey(camera,params,world.physics);
   const survey=!play&&params.has('qa')?inspectRoute(world.physics,door):null;
   const forward=new T.Vector3();
