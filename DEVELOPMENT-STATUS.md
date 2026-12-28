@@ -474,3 +474,12 @@ The owner confirms that VELMORA is still in active development and that its curr
 - Fit grip and string mechanics to Mara's current rig; check arrow alignment and hand contacts. Keep the asset lightweight for Android and do not modify Adam.
 - Use the finished pose in the main menu only when the archery animation and enemy/combat presentation are ready. Until then keep Mara in a natural idle pose.
 - Status: planned only; no bow mesh or archery animation is claimed as implemented yet.
+
+
+## BUILD 064 · Exploration discovery and field journal
+- Added first-visit discovery for the eight authored Chapter 01 sectors. Entering a sector records it once, persists it in the first-slice save, and shows a short localized discovery toast. Failed saves roll the discovery back rather than claiming persistence.
+- The field journal now lists the regions the player has actually explored in Slovak or English. This is a lightweight first step toward the in-game map; it does not pretend the proposed 320x480m layout is fully traversable or render undiscovered geography.
+- Save restore validates discovered sector IDs against the authored chapter layout, rejects duplicates/unknown IDs, and remains backward-compatible with older saves that have no discovery field.
+- Tests added for first-visit behavior, unknown IDs, save/restore and invalid discovery data. Test execution and Pages deployment pending.
+- Changed files: `src/game/first-slice-progress.js`, `src/game/slice-session.js`, `src/ui/field-kit.js`, `tests/run.mjs`, `DEVELOPMENT-STATUS.md`.
+- Next: run regression, then implement the first true new traversal mechanic (dynamic rope swing) as a separate tested step; do not modify Mara's rig until a new mechanic needs its animation.
