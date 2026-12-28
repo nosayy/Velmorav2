@@ -690,6 +690,7 @@ export function createSlicePalette(assetManager = null, { isLow = false } = {}) 
       try {
         const pbr = await assetManager.loadPBRSet(paths, opts);
         if (pbr.map) target.map = pbr.map;
+        if (pbr.normalMap) target.bumpMap = null;
         if (pbr.normalMap) {
           target.normalMap = pbr.normalMap;
           target.normalScale.copy(pbr.normalScale);
@@ -710,7 +711,13 @@ export function createSlicePalette(assetManager = null, { isLow = false } = {}) 
     const optModel = (url, label) =>
       assetManager.loadGLTF(url, { license: 'CC0 1.0 (Poly Haven)', label }).catch(() => null);
 
+    const industrial = (id) => Object.fromEntries(['diff','nor','rough','ao'].map(k => [k, `./public/assets/textures/${id}_${k}.jpg`]));
     readyPromise = Promise.allSettled([
+      ...(!isLow ? [
+        loadTexInto(concrete, industrial('concrete'), { normalScale: 0.8, aoIntensity: 0.65 }),
+        loadTexInto(rustSteel, industrial('rusty_metal_04'), { normalScale: 0.75, aoIntensity: 0.65 }),
+        loadTexInto(steel, industrial('rusty_metal_02'), { normalScale: 0.55, aoIntensity: 0.5 })
+      ] : []),
       loadTexInto(wood, CONFIG.assets.textures.woodPlanks, { repeatX: 2, repeatY: 1, roughness: 0.85, normalScale: 1.25 }, 0xcab8a2),
       loadTexInto(darkWood, CONFIG.assets.textures.woodPlanks, { repeatX: 2, repeatY: 1, roughness: 0.91, normalScale: 1.3 }, 0x85705b),
       loadTexInto(rock, CONFIG.assets.textures.mossyRock, { repeatX: 2, repeatY: 2, roughness: 0.88, normalScale: 1.35 }, 0xd4d8d0),
