@@ -12,3 +12,16 @@ P1 combat.js currently hazards/healing, not full combat or stealth AI. Chapter 1
 P1 server.js decodeURIComponent can throw on malformed URL; catch and return 400, enforce root containment with path.relative; preview only. Asset credits present; verify upstream license and conversion provenance, manifest completeness, GLB integrity and Pages loading.
 ## Next block
 Stabilize both protagonists and physics, save/reload and first chapter end-to-end; capture runtime evidence. Then improve camera/environment and co-op validation. Do not rewrite functioning animation pipeline or introduce another engine. All runtime tests NOT RUN by independent reviewer.
+
+## Follow-up verification · 2026-12-28 · current main
+
+The following findings from the 2026-12-27 static audit were rechecked against current source:
+
+- **P0 save transform fallback — resolved.** `src/save/store.js` uses `finiteOr` for x/y/z/yaw rather than truthy fallbacks; load validation checks the full player transform and required campaign records. Regression tests now cover all-zero and non-zero transform round trips, plus corrupt-save preservation/backup.
+- **P0 silent character-physics fallback — resolved at character creation.** `PhysicsWorld.init()` marks failure and throws; `src/core/bootstrap.js` awaits initialization before creating the world/player; `PhysicsWorld.createCharacter()` now also throws unless the backend is Jolt. Regression test explicitly verifies that an uninitialized backend cannot create a fallback character.
+- **Mantle/ledge sweep — partially verified, not closed.** Each traversal step checks the capsule segment with `physics.sweeps.clear(pos,next)` before changing the player position, and the locked traversal path synchronizes the resulting position to Jolt. The station browser suite exercises authored climbs; keep 30/60/120 Hz, both-avatar and difficult-geometry acceptance open until the current browser run is complete and the edge cases are evidenced.
+- **Input cancellation findings — resolved in current source.** Keyboard disable/blur clears held keys and queued actions; touch cancel/hidden controls clear joystick, look and queued action state; gamepad absence resets edge state. Existing regression assertions cover keyboard, touch and gamepad connect/disconnect behavior.
+- **Current CI evidence.** Run [52397392916](https://github.com/nosayy/Velmorav2/actions/runs/52397392916) on commit `f0c45f0a216764dd117c9061488197eef445be45`: build passed; regression job completed with 247 PASS / 0 FAIL, including the Jolt-required character-creation assertion. Browser chapter, station, temple and temple-play jobs were still running when this note was written.
+- **Still open:** server URL decoding/path containment review; strict incoming network/event/snapshot validation and real two-device reconnect/authority tests; resource unloading (current world streaming remains visibility-based); asset source reconciliation; natural Chapter 01 playtime and physical Android frame-time/thermal profiling. Owner reports smooth Android play with occasional minor stutters; this is qualitative evidence only.
+
+The P0 save and character-physics findings above are no longer blockers. Gate 0 and Chapter 01 acceptance remain OPEN. No catacomb gameplay expansion is authorized yet.
