@@ -38,7 +38,8 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
   const hero=menuMode?'mara':(params.get('hero')||settings.protagonist)==='adam'?'adam':'mara';
   const assets=new AssetManager(renderer,2);
   const rig=await createCharacterRig(assets,hero);
-  const slot=Math.max(1,Math.min(2,Number(params.get('slot'))||1));\n  const key='velmora.eclipse.'+slot+'.'+hero;
+  const slot=Math.max(1,Math.min(2,Number(params.get('slot'))||1));
+  const key='velmora.eclipse.'+slot+'.'+hero;
   let checkpoint=false;
   try{checkpoint=localStorage.getItem(key)==='open';}catch{}
   const events=new EventBus(),travel=new TraversalSystem(physics,events);
