@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="description" content="VELMORA — original cinematic 3D third-person action adventure with solo and 2-player co-op campaign." />
+  <meta name="description" content="VELMORA — hlavná príbehová kampaň a Brána zatmenia." />
   <meta property="og:title" content="VELMORA" />
   <meta property="og:description" content="Original cinematic 3D third-person action adventure set in an isolated mountain valley." />
   <title>VELMORA</title>
@@ -41,7 +41,7 @@
     <div class="menu-panel">
       <div class="brand-kicker" data-i18n="ui.subtitle">FILMOVÁ 3D AKČNÁ ADVENTÚRA</div>
       <h1 class="brand-title">VELMORA</h1>
-      <div class="chapter-tag" data-i18n="ui.chapter1">Kapitola 1: Prerušená expedícia</div>
+      <div class="chapter-tag" data-i18n="ui.chapter1">Hlavná kampaň</div>
 
       <div class="protagonist-pick">
         <button type="button" class="char-btn active" data-protagonist="mara">
@@ -56,18 +56,10 @@
 
       <div class="menu-actions">
         <button type="button" id="btn-continue" class="btn-primary hidden" data-i18n="ui.continue">POKRAČOVAŤ</button>
-        <button type="button" id="btn-solo" class="btn-primary" data-i18n="ui.solo">NOVÁ EXPEDÍCIA (SOLO)</button>
-        <button type="button" class="btn-secondary" id="btn-slice" data-i18n="slice.menu">TEST · Tábor → Stanica</button>
+        <button type="button" id="btn-solo" class="btn-primary" data-i18n="ui.campaign">HLAVNÁ KAMPAŇ</button>
         <a href="./temple.html" class="btn-secondary" style="text-decoration:none;text-align:center" data-i18n="slice.temple">Hrať · Brána zatmenia</a>
-        <div class="coop-row">
-          <button type="button" id="btn-host" class="btn-secondary" data-i18n="ui.coop_host">HOST CO-OP</button>
-          <input id="join-code-input" class="code-input" type="text" maxlength="4" placeholder="KÓD (4 ZNAKY)" autocomplete="off" />
-          <button type="button" id="btn-join" class="btn-secondary" data-i18n="ui.coop_join">PRIPOJIŤ SA</button>
-        </div>
-        <div id="menu-net-status" class="net-status"></div>
         <button type="button" id="btn-open-settings" class="btn-ghost" data-i18n="ui.settings">NASTAVENIA</button>
       </div>
-      <p class="nat-note" data-i18n="ui.nat_note">P2P spojenie cez PeerJS. Niektoré mobilné siete/NAT môžu vyžadovať TURN server.</p>
     </div>
   </main>
 
@@ -210,7 +202,7 @@
     </div>
   </div>
 
-  <script type="module" src="./src/core/bootstrap.js?v=0.1.61"></script>
-  <div id="build-label" style="position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);left:50%;transform:translateX(-50%);z-index:2147483646;color:#fff;background:#101810cc;padding:3px 8px;border-radius:4px;font:11px monospace;pointer-events:none">VELMORA · BUILD 061</div>
+  <script type="module" src="./src/core/bootstrap.js?v=0.1.62"></script>
+  <div id="build-label" style="position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);left:50%;transform:translateX(-50%);z-index:2147483646;color:#fff;background:#101810cc;padding:3px 8px;border-radius:4px;font:11px monospace;pointer-events:none">VELMORA · BUILD 062</div>
 </body>
 </html>
