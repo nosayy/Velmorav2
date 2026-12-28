@@ -10,7 +10,7 @@ if(root){
  root.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>open('')));
  const activeSlot=()=>localStorage.getItem('velmora.active-slot')||'1';
  const start=()=>{location.href='./temple.html?hero=mara&slot='+activeSlot()+'&quality='+encodeURIComponent(settings.quality)};
- root.querySelectorAll('[data-start]').forEach(b=>b.addEventListener('click',start));
+ root.querySelectorAll('[data-continue]').forEach(b=>b.addEventListener('click',start));\n root.querySelectorAll('[data-new]').forEach(b=>b.addEventListener('click',()=>{try{localStorage.removeItem('velmora.eclipse.'+activeSlot()+'.mara')}catch{}start()}));
  root.querySelectorAll('[data-slot]').forEach(b=>b.addEventListener('click',()=>{localStorage.setItem('velmora.active-slot',b.dataset.slot);root.querySelectorAll('[data-slot]').forEach(x=>x.classList.toggle('selected',x===b));refreshContinue()}));
  const refreshContinue=()=>{let found=false;try{found=localStorage.getItem('velmora.eclipse.'+activeSlot()+'.mara')==='open'}catch{}const b=document.querySelector('#menu-continue');if(b){b.disabled=!found;b.title=found?'Pokračovať v katakombách':'V tejto pozícii zatiaľ nie je postup'}};
  root.querySelectorAll('[data-slot]').forEach(b=>b.classList.toggle('selected',b.dataset.slot===activeSlot()));
