@@ -53,8 +53,10 @@ async function boot(){
         obj.material===palette.carved))obj.layers.enable(1);
       else obj.layers.disable(1);
     }
-    if(z<26&&lift===0)entranceStone.layers.enable(1);
-    else entranceStone.layers.disable(1);
+    if(entranceStone){
+      if(z<26&&lift===0)entranceStone.layers.enable(1);
+      else entranceStone.layers.disable(1);
+    }
     light(elapsed,z,lift);
     water.update(camera,elapsed,room.visible,lookingIntoRoom,game.wake);
   }
