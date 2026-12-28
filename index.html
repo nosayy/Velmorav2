@@ -7,7 +7,7 @@
   <meta property="og:title" content="VELMORA" />
   <meta property="og:description" content="Original cinematic 3D third-person action adventure set in an isolated mountain valley." />
   <title>VELMORA</title>
-  <link rel="stylesheet" href="./style.css?v=043" />
+  <link rel="stylesheet" href="./style.css?v=044" />
 
   <!-- Pinned CDN dependencies (no bundler, GitHub Pages compatible) -->
   <script type="importmap">
@@ -23,6 +23,7 @@
 </head>
 <body data-sub-size="md">
   <div id="viewport" aria-label="VELMORA 3D Viewport"></div>
+  <iframe id="menu-backdrop" title="Brána zatmenia — Mara s lukom" src="./temple.html?menu=1" aria-hidden="true" tabindex="-1"></iframe>
 
   <!-- Loading Overlay -->
   <div id="loading-screen" class="overlay loading-overlay">
@@ -201,7 +202,7 @@
     </div>
   </div>
 
-  <script type="module" src="./src/core/bootstrap.js?v=0.1.63"></script>
+  <script type="module" src="./src/core/bootstrap.js?v=0.1.64"></script>
   <div id="build-label" style="position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);left:50%;transform:translateX(-50%);z-index:2147483646;color:#fff;background:#101810cc;padding:3px 8px;border-radius:4px;font:11px monospace;pointer-events:none">VELMORA · BUILD 062</div>
 </body>
 </html>
