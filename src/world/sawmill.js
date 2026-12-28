@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {sampleChapterHeight as height} from './terrain.js?v=048';
+import {sampleChapterHeight as height} from './terrain.js?v=049';
 
 export const MILL_ENTRY={x:-43,z:-174};
 export const MILL_CACHE={x:-68,z:-192};

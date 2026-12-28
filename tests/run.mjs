@@ -209,3 +209,14 @@ assert(slice.markBridgeApproach({x:0,y:4.02,z:-304}),'bridge approach persists o
 slice.bridgeRouteReady='cart';
 assert(slice.interact('gorge_cross_cart',{x:0,y:4.02,z:-340},{lineOfSight:true}),'crossing proof authorizes specific route');
 assert(store.saveFirstSlice(slice)&&store.loadFirstSlice()?.graph.completed.get('bridge_crossing')==='cart'&&store.loadFirstSlice()?.bridgeApproach,'bridge route and checkpoint save round trip');
+assert(!slice.interact('rockfall_shelter',{x:-35,y:8.02,z:-392},{lineOfSight:true}),'shelter needs physical warning and arrival proof');
+slice.shelterReady=true;
+assert(slice.interact('rockfall_shelter',{x:-35,y:8.02,z:-392},{lineOfSight:true}),'shelter proof advances mission');
+assert(!slice.interact('intake_evidence',{x:10,y:2.02,z:-430},{lineOfSight:true}),'intake evidence rejects gate bypass');
+assert(!slice.interact('chapter_exit',{x:10,y:2.02,z:-434},{lineOfSight:true}),'chapter cannot end before intake');
+slice.intakeReady=true;
+assert(slice.interact('intake_evidence',{x:10,y:2.02,z:-430},{lineOfSight:true}),'intake proof advances mission');
+assert(slice.interact('chapter_exit',{x:10,y:2.02,z:-434},{lineOfSight:true}),'explicit chapter exit advances final mission');
+slice.recorder=true;
+assert(store.saveFirstSlice(slice)&&store.loadFirstSlice()?.graph.completed.has('chapter_complete')&&store.loadFirstSlice()?.recorder,'chapter ending and optional recorder persist');
+assert(!new FirstSliceProgress().restore({revision:0,missions:{},waterLevel:1,recorder:true}),'early recorder save rejected');

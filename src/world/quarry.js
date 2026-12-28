@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {sampleChapterHeight} from './terrain.js?v=048';
+import {sampleChapterHeight} from './terrain.js?v=049';
 export const QUARRY_ROPE=Object.freeze({
   id:'quarry_rope',anchorId:'quarry_massif',
   points:Object.freeze([{x:34,y:15.10,z:-253.1},{x:34,y:15.10,z:-255.85},{x:34,y:6.10,z:-255.85}].map(Object.freeze))

@@ -177,6 +177,29 @@ async function chapter(browser,avatar) {
     walk(0,-309.5);walk(0,-325);walk(0,-340);
     if(world.bridge.machine.crossStage!==3)throw Error('Physical crossing not tracked '+JSON.stringify(world.bridge.machine));
     use(avatar==='mara'?'gorge_cross_cart':'gorge_cross_pulley');
+    walk(-8,-346.5);
+    if(avatar==='mara')use('rockfall_recorder');
+    if(avatar==='mara'){
+      walk(-43,-360);walk(-43,-382);walk(-43,-386.8);walk(-35,-386.8);
+    }else{
+      walk(-17,-362);walk(-17,-386);walk(-35,-386.8);
+    }
+    walk(-35,-392);use('rockfall_shelter');
+    if(!world.end.spawned||world.end.rocks.length!==3)throw Error('Missing Jolt rockfall');
+    const rockIDs=world.end.rocks.map(r=>r.id.GetIndexAndSequenceNumber());
+    if(new Set(rockIDs).size!==3||!world.end.rocks.every(r=>r.mesh.position.y<15))throw Error('Rockfall did not physically fall');
+    walk(-35,-385.5);walk(-27,-385.5);walk(-20,-398);walk(10,-402);walk(10,-410);
+    if(!physics.castRay(10,3,-422,0,0,-1,7).hit)throw Error('Closed gate missing Jolt collider');
+    walk(4,-412.6);use('intake_divert');tick(120);
+    if(world.end.flow.level!==1||world.end.flow.open!==0)throw Error('One valve incorrectly unlocked gate');
+    walk(16,-416.6);use('intake_drain');tick(300);
+    if(world.end.flow.open!==1||world.end.flow.level!==0)throw Error('Intake did not drain');
+    if(physics.castRay(10,3,-422,0,0,-1,7).hit)throw Error('Open gate retains blocking collider');
+    walk(10,-421);walk(10,-426);walk(10,-429);use('intake_evidence');
+    walk(10,-433);use('chapter_exit');
+    if(document.getElementById('chapter-done-modal').classList.contains('hidden'))throw Error('Missing completion modal');
+    document.getElementById('btn-ch1-explore').click();tick(2);
+    if(!document.getElementById('chapter-done-modal').classList.contains('hidden'))throw Error('Explore did not resume');
     return [physics.backend,world.progress.snapshot()];
   },avatar);
   console.log(avatar,result);
@@ -185,9 +208,14 @@ async function chapter(browser,avatar) {
   assert.equal(result[1].missions.sawmill_evidence,avatar==='mara'?'exterior_cache':'office');
   assert.equal(result[1].missions.ridge_crossing,avatar==='mara'?'rope_descent':'ridge');
   assert.equal(result[1].missions.bridge_crossing,avatar==='mara'?'cart':'pulley');
+  assert.equal(result[1].missions.chapter_complete,'default');
+  assert.equal(!!result[1].recorder,avatar==='mara');
   await page.reload();
   await page.waitForFunction(()=>window.runQA);
   await setup(true);
+  assert.equal(await page.evaluate(()=>runQA.world.progress.graph.completed.get('chapter_complete')),'default');
+  assert.equal(await page.evaluate(()=>runQA.world.end.flow.open),1);
+  assert.equal(await page.evaluate(()=>runQA.world.end.rocks.length),0);
   assert.equal(await page.evaluate(()=>runQA.world.progress.graph.completed.get('rescue')),'safe_bank');
   assert.equal(await page.evaluate(()=>runQA.world.progress.millApproach),true);
   assert.equal(await page.evaluate(()=>runQA.world.progress.graph.completed.get('sawmill_evidence')),avatar==='mara'?'exterior_cache':'office');

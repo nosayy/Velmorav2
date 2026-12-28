@@ -31,6 +31,10 @@ export function sampleChapterHeight(x,z){
   h=6+(h-6)*smooth(quarryEdge/10);
   const gorgeEdge=Math.max(Math.abs(x)-38,Math.abs(z+325)-24);
   h=4+(h-4)*smooth(gorgeEdge/10);
+  const shelterEdge=Math.max(Math.abs(x+30)-27,Math.abs(z+378)-20);
+  h=8+(h-8)*smooth(shelterEdge/9);
+  const intakeEdge=Math.max(Math.abs(x-10)-13,Math.abs(z+422)-15);
+  h=2+(h-2)*smooth(intakeEdge/12);
   const cut=(1-smooth((Math.abs(z+325)-11)/2))*(1-smooth((Math.abs(x)-32)/8));
   return h-26*cut;
 }

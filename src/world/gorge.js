@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import {MovingSolid} from '../physics/moving-solid.js?v=048';
-import {BRIDGE,BridgeMechanism,weightPosition} from '../game/bridge-mechanism.js?v=048';
-import {sampleChapterHeight} from './terrain.js?v=048';
+import {MovingSolid} from '../physics/moving-solid.js?v=049';
+import {BRIDGE,BridgeMechanism,weightPosition} from '../game/bridge-mechanism.js?v=049';
+import {sampleChapterHeight} from './terrain.js?v=049';
 const brakePos={x:4,y:5,z:-305},hookPos={x:-11,y:5.2,z:-305.5},winchPos={x:-11,y:5,z:-302.5},releasePos={x:4,y:5,z:-309};
 const near=(p,q,r=2.2)=>Math.hypot(p.x-q.x,p.z-q.z)<r&&Math.abs(p.y-q.y)<1.6;
 export function buildGorge(scene,physics){
