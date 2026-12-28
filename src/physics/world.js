@@ -223,7 +223,7 @@ export class PhysicsWorld {
 
   createCharacter(startPos) {
     if (this.backend !== 'jolt') {
-      return { x: startPos.x, y: startPos.y, z: startPos.z, vx: 0, vy: 0, vz: 0, grounded: true, onSteep: false };
+      throw new Error('Jolt physics must be initialized before creating a character.');
     }
     const Jolt = this.jolt;
     const r = CONFIG.player.radius;
