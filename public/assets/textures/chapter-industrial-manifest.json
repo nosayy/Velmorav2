@@ -1,0 +1,132 @@
+{
+  "rusty_metal_02": {
+    "source": "https://polyhaven.com/a/rusty_metal_02",
+    "license": "CC0",
+    "files": {
+      "diff": {
+        "path": "public/assets/textures/rusty_metal_02_diff.jpg",
+        "bytes": 564932,
+        "sha256": "adaf094391518b6afe787a123942110aa88ef521c844f970b124420f5ed5d3d9"
+      },
+      "nor": {
+        "path": "public/assets/textures/rusty_metal_02_nor.jpg",
+        "bytes": 403156,
+        "sha256": "995197a62cac6fbb000e6e6591a3330a3b77ef069c4ac58f505b586b9bdbd97b"
+      },
+      "rough": {
+        "path": "public/assets/textures/rusty_metal_02_rough.jpg",
+        "bytes": 135023,
+        "sha256": "178deb5896232f0498555676e55a3be1d6d197e2211d8d17cb8386a868bfd54a"
+      },
+      "ao": {
+        "path": "public/assets/textures/rusty_metal_02_ao.jpg",
+        "bytes": 458330,
+        "sha256": "706691cbf624dd4591f1b66435efea48023f9bb04dd685110219cb4fe864d0f0"
+      }
+    }
+  },
+  "rusty_metal_04": {
+    "source": "https://polyhaven.com/a/rusty_metal_04",
+    "license": "CC0",
+    "files": {
+      "diff": {
+        "path": "public/assets/textures/rusty_metal_04_diff.jpg",
+        "bytes": 938338,
+        "sha256": "37c6757c5b6b2229f61423c7e5013f970e4dafb48070d35f53ed6d08958ed288"
+      },
+      "nor": {
+        "path": "public/assets/textures/rusty_metal_04_nor.jpg",
+        "bytes": 896980,
+        "sha256": "9c432bee334e65e73ff0b20676dd3f0efbed3f91d261a13dc03b9c8c1a4f4eec"
+      },
+      "rough": {
+        "path": "public/assets/textures/rusty_metal_04_rough.jpg",
+        "bytes": 686008,
+        "sha256": "02c2fe5dfd5f4f7a692659261b8c99e103f33fb1a4c363c3e763542fae32d4fe"
+      },
+      "ao": {
+        "path": "public/assets/textures/rusty_metal_04_ao.jpg",
+        "bytes": 346574,
+        "sha256": "af1733e6b00b89853a885a53dea36cc445f8a8b5d0364fb0da4fd11cf1006531"
+      }
+    }
+  },
+  "gravel_concrete_04": {
+    "source": "https://polyhaven.com/a/gravel_concrete_04",
+    "license": "CC0",
+    "files": {
+      "diff": {
+        "path": "public/assets/textures/gravel_concrete_04_diff.jpg",
+        "bytes": 935651,
+        "sha256": "04e0a3e81efe3b23209c6beec012e600652ff81534d9aa5931996f34bd29cdff"
+      },
+      "nor": {
+        "path": "public/assets/textures/gravel_concrete_04_nor.jpg",
+        "bytes": 1338375,
+        "sha256": "f0ba872db96d12b1bbba81757e075e756d12765fbac621c6e24c57dd9e0a103a"
+      },
+      "rough": {
+        "path": "public/assets/textures/gravel_concrete_04_rough.jpg",
+        "bytes": 506342,
+        "sha256": "b0e9c76fd64c514b83fd54500dcbab7e97b9c7de2f6e536ea1c9e97eaf54c32c"
+      },
+      "ao": {
+        "path": "public/assets/textures/gravel_concrete_04_ao.jpg",
+        "bytes": 986611,
+        "sha256": "bb26fdf542a7e051456597fb5a81c0ed5735b28bab9bc17a7bbc8a3d5195b0e0"
+      }
+    }
+  },
+  "concrete": {
+    "source": "https://polyhaven.com/a/concrete",
+    "license": "CC0",
+    "files": {
+      "diff": {
+        "path": "public/assets/textures/concrete_diff.jpg",
+        "bytes": 543902,
+        "sha256": "046c0e2aebe31e6043a6bc074e779f6a345f1d823d0ca1c69446c5cabadefa8a"
+      },
+      "nor": {
+        "path": "public/assets/textures/concrete_nor.jpg",
+        "bytes": 114447,
+        "sha256": "298a0e93040c9d76d239a894bdf28a9787755ea5f22baa068ffa8075369ee428"
+      },
+      "rough": {
+        "path": "public/assets/textures/concrete_rough.jpg",
+        "bytes": 215714,
+        "sha256": "0dc74e17295160cf2fc214bf22a57fddc68f261e2cbacebb706f5b3fa5d07458"
+      },
+      "ao": {
+        "path": "public/assets/textures/concrete_ao.jpg",
+        "bytes": 366969,
+        "sha256": "706baac78f828c7c364d58fcf8bfddb6e4aca027628d2d5e2181fcbd44617e65"
+      }
+    }
+  },
+  "concrete_floor_01": {
+    "source": "https://polyhaven.com/a/concrete_floor_01",
+    "license": "CC0",
+    "files": {
+      "diff": {
+        "path": "public/assets/textures/concrete_floor_01_diff.jpg",
+        "bytes": 755740,
+        "sha256": "db7c800f1464359b5f359fc743e82ac51b34e014fdfd53844f4af34bb1949229"
+      },
+      "nor": {
+        "path": "public/assets/textures/concrete_floor_01_nor.jpg",
+        "bytes": 909898,
+        "sha256": "28be1f6fa82eeab137c84954bf7ea0f5d8a4434352d01c29f15e20926eb7227e"
+      },
+      "rough": {
+        "path": "public/assets/textures/concrete_floor_01_rough.jpg",
+        "bytes": 354529,
+        "sha256": "f5239e1c6db5f0ddb4c2397e881a5938ab511386aab19a23c20d40f4ab2c181b"
+      },
+      "ao": {
+        "path": "public/assets/textures/concrete_floor_01_ao.jpg",
+        "bytes": 405919,
+        "sha256": "015e278a4466ae9860be7515085ac8e67747685b52b5aa36101ef5d9b803271d"
+      }
+    }
+  }
+}
