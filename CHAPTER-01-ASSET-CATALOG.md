@@ -1,16 +1,16 @@
-# Chapter 01 — asset catalog
+# Katalóg assetov — Katakomby
 
-Status: shortlisted, not downloaded or integrated. Source: Poly Haven, CC0. Use 1K JPG diffuse, GL normal and packed ARM where available; verify dimensions and GPU cost before integration. Keep collision and interaction logic independent of visual meshes.
+## Rozsah
+Tento katalóg nahrádza starý zoznam assetov pre expedičné sektory. Aktuálne sa používajú iba assety potrebné pre katakomby a existujúce postavy.
 
-| Asset | Sector | Source |
-|---|---|---|
-| rusty_metal_02 | C,D,H | https://polyhaven.com/a/rusty_metal_02 |
-| rusty_metal_04 | C,D,H | https://polyhaven.com/a/rusty_metal_04 |
-| gravel_concrete_04 | C,E,H | https://polyhaven.com/a/gravel_concrete_04 |
-| concrete | C,H | https://polyhaven.com/a/concrete |
-| concrete_floor_01 | C,D,H | https://polyhaven.com/a/concrete_floor_01 |
-| modular_industrial_pipes_01 | C,H | https://polyhaven.com/a/modular_industrial_pipes_01 |
+## Prostredie
+- Kamenné materiály a textúry používané v `src/temple/surfaces.js`.
+- Reliéfy Brány zatmenia a Oka sovy v `public/assets/temple/`.
+- Kamenné moduly, klenby, stĺpy, schody a detaily vytvárané cez `src/temple/stone.js`.
+- Voda, odrazy, plamene, hmla a svetelné efekty katakomb.
 
-Pipe kit source reports approximately 12k triangles; select individual modules rather than mounting the whole kit repeatedly. Existing local materials: forest_ground_04, mossy_rock, rock_wall_04, weathered_brown_planks. Existing models: Barrel_01, Lantern_01, boulder_01, dead_tree_trunk, fern_02. Do not duplicate these. Lantern is currently excluded from preview for performance.
+## Postavy
+Zachovať modely Mara a Adam, ich motion knižnice, rigy a exportné zdroje v `public/assets/models/characters/`.
 
-API documentation: https://polyhaven.com/our-api . Next: acquire local files, validate licenses and sizes, integrate shared materials and selected meshes, run visual and performance checks. No runtime changes in this checkpoint.
+## Pravidlá
+Pred odstránením assetu skontrolovať runtime importy, Blender/exportné workflow a manifesty. Evidovať skutočný zdroj, autora, licenciu a stav vizuálnej kontroly. Staré položky pre tábor, les, pílu, lom a tiesňavu už nie sú plánom obstarávania.
