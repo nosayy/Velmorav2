@@ -15,3 +15,6 @@ The center camera ray selects a direction from the crouched archer. The arrow no
 
 ## 052 · Close combat in the sawmill
 When facing a reachable guard within 1.8 m, use A / E to strike. A visible incoming attack has priority. Stand still to deflect, or move while standing and press A / E to commit to a half-second sprint in that direction. Slot B remains jump during these prompts. The dodge uses regular Jolt movement and collision, with no invulnerability. A late or obstructed dodge can fail. The .18 s strike rechecks the same target, facing, elevation, range, line of sight and attack phase. One hit spends one guard health point, with 1.1 s stagger. A new strike requires .82 s recovery. No weapon required. Alerting one guard can draw the other to the last sighting within 19 m. Each still needs its own detection to chase.
+
+## 053 · Variable draw
+Aiming starts drawing automatically. Tap the existing fire action at any point. Over 0.95 seconds the ring fills, launch speed rises from 29 to 48 world units/s and maximum path length from 14 to 35 m. Recovery varies from 0.55 to 0.85 s. No forced release, no extra button. Cancel loses draw without consuming ammunition. These are tuning parameters.

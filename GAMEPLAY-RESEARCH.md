@@ -36,3 +36,6 @@ Follow-up to 050 and the cover/stealth research in COMBAT.md. Preserve distracti
 
 ## 052
 [Uncharted 4 melee introduction](https://www.gamepressure.com/uncharted4/uncharted-4-chapter-2-infernal-place-walkthrough/z489b1) and the existing defense and stealth research inform a staged counter opportunity at the mill. Use movement intent to choose a physical retreat during the telegraph, and offer a strike after deflection. Mobile timing and readability need playtesting.
+
+## 053 · Mechanical choices
+The earlier Rise scouting encounter reference covers charged shots. A partial draw gives faster follow-up and a shorter flight, while a full draw improves reach. Reuse the original campaign's measured transfer mechanic at the station. Give each physical access route its own balance constraints and let players take their partial setup to the other control. Evaluate difficulty with new players.

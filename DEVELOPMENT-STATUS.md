@@ -169,3 +169,6 @@ Base 44512cc, regression 52253660681 passed. Solo preview A–H now simulates ar
 
 ## Build 052 · Close combat and alert sharing
 Base d58a06e, regression 52254209817 passed. Added contextual unarmed strikes, directional dodge during windup, short guard recoil, camera and localized hit feedback, and nearby partner investigation. Bow and melee share persistent incapacitation. Removed the previous requirement that damage implies bow ownership. See COMBAT.md and TESTING.md. The dodge uses normal sprint movement, and melee has no dedicated protagonist animation yet. Existing rig and locomotion preserved. Solo preview only.
+
+## Build 053 · Station hydraulics and bow draw
+Base aa9a8d6, regression 52254773823 passed. Existing ladder and latch controls now use the campaign transfer logic with distinct targets, shared persistent water levels, contextual hints and a reset. Committed transfers save immediately. Earlier completed routes restore their corresponding balance. Partial setups resume at the station. Aiming builds draw with visible feedback, changing launch speed, reach and recovery. No map, asset or rig edits. The hydraulic model is a discrete instrument puzzle. Human difficulty, Android aiming and chapter duration remain unverified.

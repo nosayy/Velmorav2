@@ -60,3 +60,6 @@ Syntax build and 173 Node checks passed (162 baseline). Added gravity, path limi
 
 ## Build 052
 Node syntax build and 182 checks passed (173 baseline). Both Chromium suites passed with local pinned dependencies, both avatars and both campaigns. Post-route melee-checks.cjs uses controlled positions and synthetic inputs with Jolt. Adam drew a second guard to investigate, dodged beyond reach without damage, deflected, had a delayed strike blocked by a newly introduced wall, then incapacitated a guard unarmed. Reload preserved zero and two guard health points without bow ownership. Prior ranged fixture and 120 ascent repeats passed. No real-device or visual animation acceptance.
+
+## Build 053
+182 baseline and 201 final Node checks passed, as did syntax build. Verified legal pressure state, route mismatch rejection, old save restoration, partial transfer persistence and variable arrow range. Breadth-first enumeration from 8/0/0 gives a seven-transfer minimum for each target. Chromium 131 deterministic tests passed original and preview routes for both avatars. Mara left and reopened the ladder instrument after one pour. Adam reset and solved the latch. A–H, bow draw/cancel/impact, melee and existing traversal fixtures passed. Scripted inputs do not measure natural play duration or real phone UX.

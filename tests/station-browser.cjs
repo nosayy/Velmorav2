@@ -101,9 +101,18 @@ async function chapter(browser,avatar) {
       walk(-12,-83.3);use('forest_stream');
     }
     walk(35,-125);
-    if(avatar==='mara'){walk(25,-129);use('station_ladder');}
+    const press=cmd=>document.querySelector('dialog[open] [data-do="'+cmd+'"]').click();
+    if(avatar==='mara'){
+      walk(25,-129);use('station_ladder');
+      if(world.progress.graph.completed.has('station_access'))throw Error('Pressure bypass');
+      [0,1,'exit'].forEach(press);tick(3);
+      if(world.progress.levels.join()!=='3,5,0')throw Error('Partial pressure not retained');
+      use('station_ladder');
+      [1,2,2,0,1,2,0,1,1,2,2,0].forEach(press);tick(5);
+    }
     else{
       walk(46,-124);walk(46,-126.6);climb();walk(46,-129);use('station_latch');
+      [0,1,'reset',0,2,2,1,0,2,2,1,1,0,2,1,0,2].forEach(press);tick(5);
       walk(46,-124);
     }
     const active=id=>physics.staticBoxes.find(b=>b.id===id).active;

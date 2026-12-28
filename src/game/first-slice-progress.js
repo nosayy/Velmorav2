@@ -1,3 +1,5 @@
+import {move} from './mechanisms.js';
+import {balanced,validLevels,targetLevels} from './pressure.js?v=053';
 import {MissionGraph,CHAPTER_ONE_MISSIONS} from './mission-graph.js';
 import {FIRST_SLICE_ANCHORS} from '../world/chapter-layout.js?v=049';
 
@@ -8,7 +10,7 @@ export function atAnchorHeight(a,p){
 }
 
 export class FirstSliceProgress {
-  constructor(){this.guardHP=[2,2];this.arrows=null;this.graph=new MissionGraph(CHAPTER_ONE_MISSIONS);this.waterLevel=1;this.revision=0;this.millApproach=false;this.ropeDescentReady=false;this.bridgeApproach=false;this.bridgeRouteReady=null;this.recorder=false;this.shelterReady=false;this.intakeReady=false;}
+  constructor(){this.levels=[8,0,0];this.guardHP=[2,2];this.arrows=null;this.graph=new MissionGraph(CHAPTER_ONE_MISSIONS);this.waterLevel=1;this.revision=0;this.millApproach=false;this.ropeDescentReady=false;this.bridgeApproach=false;this.bridgeRouteReady=null;this.recorder=false;this.shelterReady=false;this.intakeReady=false;}
   interact(id,position,{lineOfSight=false,expectedRevision=this.revision}={}){
     const a=FIRST_SLICE_ANCHORS.find(x=>x.id===id);
     if(!a||!position||![position.x,position.z].every(Number.isFinite)||!lineOfSight||expectedRevision!==this.revision)return false;
@@ -16,9 +18,16 @@ export class FirstSliceProgress {
     if(a.mission==='bridge_crossing'&&a.solution!==this.bridgeRouteReady)return false;
     if(a.solution==='rope_descent'&&!this.ropeDescentReady)return false;
     if(a.mission==='shelter'&&!this.shelterReady||a.mission==='intake'&&!this.intakeReady)return false;
+    if(a.mission==='station_access'&&!balanced(this.levels,a.solution))return false;
     if(a.mission==='assist'&&this.waterLevel>.25)return false;
     if(!this.graph.complete(a.mission,a.solution))return false;
     this.revision++;return true;
+  }
+  transfer(command){
+    if(!this.graph.available().includes('station_access'))return false;
+    const next=move('pump',this.levels,command);
+    if(!next||!validLevels(next))return false;
+    this.levels=next;return true;
   }
   markMillApproach(p){
     if(this.millApproach||!this.graph.completed.has('rescue')||!p||![p.x,p.y,p.z].every(Number.isFinite))return false;
@@ -51,6 +60,10 @@ export class FirstSliceProgress {
     if(snapshot.arrows!==undefined&&(!Number.isInteger(snapshot.arrows)||snapshot.arrows<0||snapshot.arrows>8))return false;
     const hp=snapshot.guardHP===undefined?[2,2]:snapshot.guardHP;
     if(!Array.isArray(hp)||hp.length!==2||![hp[0],hp[1]].every(n=>Number.isInteger(n)&&n>=0&&n<=2))return false;
+    const route=candidate.completed.get('station_access');
+    const levels=snapshot.levels===undefined?targetLevels(route):snapshot.levels;
+    if(!validLevels(levels)||route&&!balanced(levels,route)||!candidate.completed.has('forest_route')&&levels[0]!==8)return false;
+    this.levels=levels.slice();
     this.guardHP=hp.slice();
     this.arrows=snapshot.arrows??null;
     this.recorder=snapshot.recorder===true;this.shelterReady=this.intakeReady=false;
@@ -58,5 +71,5 @@ export class FirstSliceProgress {
     this.millApproach=snapshot.millApproach===true;
     this.ropeDescentReady=false;this.graph=candidate;this.revision=snapshot.revision;this.waterLevel=snapshot.waterLevel;return true;
   }
-  snapshot(){return {...(this.guardHP.some(n=>n<2)?{guardHP:this.guardHP.slice()}:{}),...(this.arrows===null?{}:{arrows:this.arrows}),revision:this.revision,missions:this.graph.serialize(),waterLevel:this.waterLevel,...(this.millApproach?{millApproach:true}:{}),...(this.bridgeApproach?{bridgeApproach:true}:{}),...(this.recorder?{recorder:true}:{})};}
+  snapshot(){return {levels:this.levels.slice(),...(this.guardHP.some(n=>n<2)?{guardHP:this.guardHP.slice()}:{}),...(this.arrows===null?{}:{arrows:this.arrows}),revision:this.revision,missions:this.graph.serialize(),waterLevel:this.waterLevel,...(this.millApproach?{millApproach:true}:{}),...(this.bridgeApproach?{bridgeApproach:true}:{}),...(this.recorder?{recorder:true}:{})};}
 }

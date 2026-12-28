@@ -1,7 +1,9 @@
 import {CONFIG} from '../core/config.js';
 
-export function launchArrow(origin,dir){
-  return {pos:{x:origin.x,y:origin.y,z:origin.z},vx:dir.x*48,vy:dir.y*48,vz:dir.z*48,remaining:35};
+export function launchArrow(origin,dir,draw=1){
+  const power=Math.min(1,Math.max(0,draw));
+  const speed=29+19*power;
+  return {pos:{x:origin.x,y:origin.y,z:origin.z},vx:dir.x*speed,vy:dir.y*speed,vz:dir.z*speed,remaining:14+21*power};
 }
 
 // Sweep every fixed step, including the last partial segment at maximum range.

@@ -27,10 +27,26 @@ const copy = {
   ]
 };
 
-export function createInstruments(loc,send,leave) {
+const stationCopy={
+  ladder_anchor:[
+    ['Rebrík · protizávažie','Ladder · counterweight'],
+    ['Dve ramená rebríka musia niesť rovnakú záťaž. Vyprázdni C a rozdeľ vodu rovnomerne medzi A a B. Vyber zdroj a cieľ. Voda tečie až po okraj alebo do vyprázdnenia.','Balance the ladder arms. Empty C and divide the water equally between A and B. Pick a source and destination. Flow stops when one empties or the other fills.'],
+    ['B má päť litrov. Ako v ňom necháš presne jeden?','B holds five litres. How could you leave exactly one in it?'],
+    ['Z plného B naplň C, vráť C do A. Presuň zvyšok B do C a znovu naplň B.','From full B fill C, then return C to A. Transfer the remainder of B into C and refill B.']
+  ],
+  side_latch:[
+    ['Západka · hydraulický zámok','Latch · hydraulic lock'],
+    ['Nechaj polovicu vody v A a naplň poistný valec C. Vyber zdroj a cieľ. Prelievanie zastaví len plná alebo prázdna nádrž.','Keep half the water in A and fill the safety cylinder C. Pick a source and destination. Flow stops only at a full or empty tank.'],
+    ['Koľko musí zostať v B, keď má A štyri litre a C je plné?','How much must remain in B when A holds four litres and C is full?'],
+    ['Dvakrát naplň C z A a prelej do B, kým sa B nenaplní. Zvyšok v C si odlož.','Fill C from A twice, pouring into B until B fills. Keep the remainder in C.']
+  ]
+};
+
+export function createInstruments(loc,send,leave,variant='') {
   const panel=document.createElement('dialog');
   panel.className='instrument';
-  panel.setAttribute('aria-labelledby','instrument-title');
+  const titleId=variant?'station-instrument-title':'instrument-title';
+  panel.setAttribute('aria-labelledby',titleId);
   document.body.append(panel);
   let id=null, selected=-1, hint=0, values;
   const t=(sk,en)=>loc.locale==='sk'?sk:en;
@@ -58,8 +74,8 @@ export function createInstruments(loc,send,leave) {
       readout=id==='radio'? t('Signál ','Signal ')+strength+'% <meter min="0" max="100" value="'+strength+'"></meter>':
         t('Závity ','Turns ')+(a+b)+'/7  ·  '+t('Ťah ','Pull ')+3*a+' / '+4*b;
     }
-    const words=copy[id];
-    panel.innerHTML='<section><small>VELMORA &nbsp; / &nbsp; 01</small><h2 id="instrument-title">'+t(...words[0])+'</h2><p>'+t(...words[1+hint])+
+    const words=variant&&id==='pump'?stationCopy[variant]:copy[id];
+    panel.innerHTML='<section><small>VELMORA &nbsp; / &nbsp; 01</small><h2 id="'+titleId+'">'+t(...words[0])+'</h2><p>'+t(...words[1+hint])+
       '</p><footer>'+btn(t('Pomoc','Hint'),'hint')+btn(t('Obnoviť','Reset'),'reset')+btn(t('Odísť','Leave'),'exit')+
       '</footer></section><section><div class="mechanism">'+controls+'</div><output>'+readout+'</output></section>';
     panel.querySelector('[data-do="'+(focus||'0')+'"]')?.focus({preventScroll:true});
@@ -68,6 +84,7 @@ export function createInstruments(loc,send,leave) {
     if(!id)return;
     id=null;
     panel.close();
+    if(variant)panel.remove();
     leave();
   }
   panel.oncancel=e=>{e.preventDefault();close();};

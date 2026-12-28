@@ -1,4 +1,4 @@
-import {launchArrow,stepArrow} from './arrow-flight.js?v=051';
+import {launchArrow,stepArrow} from './arrow-flight.js?v=053';
 import * as THREE from 'three';
 import {sampleChapterHeight} from '../world/terrain.js?v=049';
 
@@ -28,8 +28,11 @@ export function createFieldBow({scene,physics,player,camera,progress,interaction
   const start=new THREE.Vector3(),dir=new THREE.Vector3(),point=new THREE.Vector3();
   const trace=new THREE.Line(new THREE.BufferGeometry().setFromPoints([start,point]),new THREE.LineBasicMaterial({color:0xffdd94}));
   trace.frustumCulled=false;trace.visible=false;scene.add(trace);
-  let aiming=false,cooldown=0,flight=null;
-  function cancel(){aiming=false;held.visible=false;marker.classList.add('hidden');}
+  const gauge=document.createElement('span');
+  gauge.style.cssText='position:absolute;inset:-9px;border-radius:50%;mask:radial-gradient(transparent 55%,black 58%);pointer-events:none';
+  marker.append(gauge);
+  let aiming=false,cooldown=0,flight=null,draw=0;
+  function cancel(){aiming=false;draw=0;held.visible=false;marker.classList.add('hidden');}
   function reset(){cancel();flight=null;cooldown=0;trace.visible=false;rack.visible=progress.arrows===null;}
   const ready=()=>progress.arrows===null&&player().grounded&&!player().downed&&Math.hypot(player().pos.x+3,player().pos.z+5)<2.2;
   interactions.register({id:'camp_bow',pos,radius:2.4,priority:3,labelKey:'bow.pick',isAvailable:ready,
@@ -63,8 +66,9 @@ export function createFieldBow({scene,physics,player,camera,progress,interaction
 
     progress.arrows--;
     if(!save()){progress.arrows++;return;}
-    cooldown=.85;
-    flight=launchArrow(start,dir);
+    cooldown=.55+.3*draw;
+    flight=launchArrow(start,dir,draw);
+    draw=0;
     if(!progress.arrows)cancel();
   }
   function advance(dt,encounter){
@@ -92,6 +96,7 @@ export function createFieldBow({scene,physics,player,camera,progress,interaction
     ctx.activePrompt={id:'bow',label:aiming?label+'  /  F '+loc.t('bow.cancel'):label};
     ctx.slotA={kind:aiming?'bow_fire':'bow_aim',label,keyHint:'E'};
     if(aiming){
+      if(!cooldown&&!flight)draw=Math.min(1,draw+dt/.95);
       ctx.slotB={kind:'bow_cancel',label:loc.t('bow.cancel'),keyHint:'F'};
       if(intent.slotBPressed){cancel();return;}
       if(intent.slotAPressed&&cooldown===0&&!flight)shoot(pl);
@@ -100,10 +105,15 @@ export function createFieldBow({scene,physics,player,camera,progress,interaction
     marker.style.opacity=cooldown>0?'.35':'1';
     held.visible=aiming;
     if(aiming){
+      const fill=Math.round(draw*100);
+      if(gauge.dataset.fill!==String(fill)){
+        gauge.dataset.fill=String(fill);
+        gauge.style.background='conic-gradient('+(fill===100?'#9df4c8':'#ffd491')+' '+fill+'%,#15191499 0)';
+      }
       const yaw=camera().yaw;
       held.position.set(pl.pos.x-.42*Math.sin(yaw)-.22*Math.cos(yaw),pl.pos.y+.88,pl.pos.z-.42*Math.cos(yaw)+.22*Math.sin(yaw));
       held.rotation.set(0,yaw,Math.PI/2,'YXZ');
     }
   }
-  return {controls,reset,cancel,get inFlight(){return !!flight;},get aiming(){return aiming;}};
+  return {controls,reset,cancel,get draw(){return draw;},get inFlight(){return !!flight;},get aiming(){return aiming;}};
 }

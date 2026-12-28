@@ -11,7 +11,8 @@ module.exports=function bowChecks(){
   physics.npcWorld.reset(g.actor,{x:-41,y:1.04,z:-185});
   if(!player.crouchIntent)action({crouchPressed:true});
   fire();assert(world.bow.aiming,'No aim');
-  action({slotBPressed:true});assert(!world.bow.aiming&&world.progress.arrows===8,'Cancel spent arrow');
+  tick(60);assert(world.bow.draw===1,'Full draw not reached');
+  action({slotBPressed:true});assert(world.bow.draw===0&&!world.bow.aiming&&world.progress.arrows===8,'Cancel spent arrow');
   fire();
   function aim(){
     const q=g.actor.pos;
@@ -19,8 +20,8 @@ module.exports=function bowChecks(){
     camCtrl.camera.lookAt(q.x,q.y+.85,q.z);
   }
   aim();fire();
-  assert(world.bow.inFlight&&g.hp===2,'Damage applied before arrow arrived');
-  tick(10);
+  assert(world.bow.draw===0&&world.bow.inFlight&&g.hp===2,'Damage applied before arrow arrived');
+  tick(16);
   assert(g.hp===1&&g.defense.phase==='stagger'&&world.progress.arrows===7,'Guard did not stagger '+JSON.stringify([g.actor.pos,player.pos,g.defense,world.progress.arrows]));
   fire();assert(world.progress.arrows===7,'Cooldown ignored');
   tick(60);

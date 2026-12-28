@@ -1,17 +1,19 @@
-import {createFieldBow} from './field-bow.js?v=052';
+import {createInstruments} from '../ui/instruments.js?v=053';
+import {balanced} from './pressure.js?v=053';
+import {createFieldBow} from './field-bow.js?v=053';
 import {buildChapterEnd} from '../world/chapter-end.js?v=049';
 import {buildGorge} from '../world/gorge.js?v=049';
 import {buildQuarry,QUARRY_ROPE} from '../world/quarry.js?v=049';
 import {buildSawmill,MILL_DISTRACTION} from '../world/sawmill.js?v=049';
 import {createSawmillEncounter} from './sawmill-encounter.js?v=052';
 import {NpcWorld} from '../physics/npc-world.js?v=052';
-import {FirstSliceProgress,atAnchorHeight} from './first-slice-progress.js?v=052';
+import {FirstSliceProgress,atAnchorHeight} from './first-slice-progress.js?v=053';
 import {createChapterTerrain} from '../world/terrain-mesh.js?v=049';
 import {sampleChapterHeight} from '../world/terrain.js?v=049';
 import {buildFirstSlice,registerFirstSliceInteractions} from '../world/first-slice.js?v=049';
 import {FIRST_SLICE_ANCHORS} from '../world/chapter-layout.js?v=049';
 
-export function createSliceSession({scene,physics,traversal,interactions,loc,audio,player,camera,ui,checkpoint,save,onComplete}){
+export function createSliceSession({scene,physics,traversal,interactions,loc,audio,player,camera,ui,checkpoint,save,freezeStation,onComplete}){
   createChapterTerrain(scene,physics);
   const model=buildFirstSlice(scene,physics,traversal);
   const mill=buildSawmill(scene,physics);
@@ -48,7 +50,7 @@ export function createSliceSession({scene,physics,traversal,interactions,loc,aud
     const cp=checkpoint();
     cp.activeId=done.has('chapter_complete')?'chapter_exit':done.has('intake')?'intake':done.has('shelter')?'shelter':done.has('bridge_crossing')?'bridge_exit':progress.bridgeApproach?'bridge_entry':done.has('ridge_crossing')?(done.get('ridge_crossing')==='ridge'?'ridge_top':'quarry_floor'):
       done.has('assist')&&!done.has('rescue')?'platform':
-      (progress.millApproach||done.has('sawmill_evidence')&&done.has('rescue'))?'mill':done.has('station_access')?'station':done.get('forest_route')||'camp';
+      (progress.millApproach||done.has('sawmill_evidence')&&done.has('rescue'))?'mill':(done.has('station_access')||progress.levels[0]!==8)?'station':done.get('forest_route')||'camp';
     cp.visited.add(cp.activeId);
     model.syncProgress(progress);
   }
@@ -110,7 +112,7 @@ export function createSliceSession({scene,physics,traversal,interactions,loc,aud
       return loc.t('slice.'+a.id)+' '+arrow+' '+Math.round(Math.hypot(dx,dz))+' m';
     }).join(' / ');
   }
-  registerFirstSliceInteractions(interactions,progress,{
+  const actions=registerFirstSliceInteractions(interactions,progress,{
     getPlayerPosition:()=>player().pos,
     canSee(p,target,a){
       if(!player().grounded||player().downed||a.mission==='rescue'&&!escortReady())return false;
@@ -130,6 +132,32 @@ export function createSliceSession({scene,physics,traversal,interactions,loc,aud
       else if(anchor.mission==='chapter_complete'){progress.graph.completed.delete('chapter_complete');progress.revision--;refresh();}
     }
   });
+  // The existing ladder and latch share the same water supply. A player may
+  // leave a partial setup at one control and finish at the other.
+  let panel=null;
+  for(const action of actions){
+    const anchor=FIRST_SLICE_ANCHORS.find(a=>a.id===action.id);
+    if(anchor.mission!=='station_access')continue;
+    const commit=action.onInteract;
+    action.onInteract=()=>{
+      if(panel?.current||!action.isAvailable())return;
+      if(balanced(progress.levels,anchor.solution))return commit();
+      const leave=()=>{freezeStation(false);ui().updateObjective(guide());};
+      panel=createInstruments(loc,(_,command)=>{
+        if(!panel.current||!action.isAvailable())return;
+        const before=progress.levels;
+        if(!progress.transfer(command))return;
+        if(!save()){progress.levels=before;return;}
+        refresh();
+        panel.refresh('pump',progress.levels);
+        if(balanced(progress.levels,anchor.solution)){
+          panel.close();commit();
+        }
+      },leave,anchor.solution);
+      freezeStation(true);
+      panel.open('pump',progress.levels);
+    };
+  }
   const machine={x:MILL_DISTRACTION.x,z:MILL_DISTRACTION.z,y:sampleChapterHeight(MILL_DISTRACTION.x,MILL_DISTRACTION.z)+1.4};
   interactions.register({id:'mill_noise',pos:machine,radius:2.6,priority:1,labelKey:'slice.mill_noise',
     isAvailable:()=>!!encounter&&!encounter.noisy&&player().grounded&&!player().downed&&Math.hypot(player().pos.x-machine.x,player().pos.z-machine.z)<2.5,

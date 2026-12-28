@@ -55,3 +55,6 @@ Ranged combat now has travel time, gravity, persistent guard damage and collisio
 
 ## 052 checkpoint
 Sawmill close combat, alert sharing and unarmed save support implemented. Follow up with dedicated animation clips and physical phone controls and balance testing. No new chapter or change to the original campaign.
+
+## 053 checkpoint
+Mechanics work in the solo preview covers alternate hydraulic solutions and variable bow draw. Google AI handles map and environment changes per owner direction. Coordinate integration through the existing anchor IDs. Still need blind playtests, physical device controls, difficulty tuning and measured chapter duration.
