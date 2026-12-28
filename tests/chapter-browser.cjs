@@ -24,7 +24,7 @@ async function chapter(browser,avatar) {
     const body=(await response.text()).replace('loop.start();','window.runQA={loop,player,inputRouter,world,physics};');
     await request.fulfill({response,body});
   });
-  await page.goto(process.env.VELMORA_TEST_URL||'http://127.0.0.1:8113/');
+  await page.goto((process.env.VELMORA_TEST_URL||'http://127.0.0.1:8113/')+'?qa=1');
   await page.waitForFunction(()=>window.runQA,null,{timeout:90000});
   await page.evaluate(()=>{
     const {loop,player,inputRouter,world,physics}=runQA;
@@ -57,7 +57,7 @@ async function chapter(browser,avatar) {
       const ids=physics.staticBoxes.filter(b=>b.active).map(b=>b.bodyId.GetIndexAndSequenceNumber());
       if(new Set(ids).size!==ids.length)throw Error('Shared Jolt IDs');
     }
-    click('#btn-solo');tick(15);checkIDs();
+    tick(15);checkIDs();
     walk(3.2,3.7);use('memo');use('radio');
     Object.assign(runQA,{walk,click,tick,use,solve,state,checkIDs});
   });
