@@ -3,12 +3,21 @@ import {rng} from './surfaces.js';
 const {sin,cos,PI}=Math,TAU=2*PI;
 export function masonry(world,m,low,seed,interior=false){
   const random=rng(seed);
-  function surface(cols,rows,sample,material=m.carved){
+  function surface(cols,rows,sample,material=m.carved,cap=false){
     const p=[],uv=[],colors=[],indices=[];
     for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
+      if(cap&&j===rows&&i===0){
+        // Duplicate the rim so flat stone uses planar UVs independently of the wall.
+        const first=p.length/3-cols-1;
+        for(let k=first;k<=first+cols;k++){
+          p.push(p[k*3],p[k*3+1],p[k*3+2]);
+          colors.push(colors[k*3],colors[k*3+1],colors[k*3+2]);
+          uv.push(p[k*3]*.43,p[k*3+2]*.43);
+        }
+      }
       const n=p.length/3;
       const [x,y,z,u,v,c=1]=sample(i,j,i/cols,j/rows);
-      p.push(x,y,z);uv.push(u,v);
+      p.push(x,y,z);if(cap&&j===rows)uv.push(x*.43,z*.43);else uv.push(u,v);
       const damp=Math.min(1,Math.max(.4,.55+y*.55));
       const moss=Math.min(1,Math.max(0,sin(x*2+z)*.33+cos(y*6+z*2)*.24+.12));
       colors.push(c*damp*(1-moss*.42),c*damp*(1-moss*.08),c*damp*(1-moss*.38));
@@ -37,7 +46,7 @@ export function masonry(world,m,low,seed,interior=false){
       const wear=cliff ? (.055*h*sin(a+phase)+.1*cos(3*a+j))*sin(t*PI) : .015*sin(3*a+phase)*sin(t*PI);
       if(cliff)r*=Math.pow(sin(PI*t),.17);
       return [x+rx*r*sin(a)+(cliff?.25*t*sin(phase):0),y+Y*h+wear,z+rz*r*cos(a),s*(rx+rz)*1.3,Y*h*.34,.67+.27*Y+.07*sin(5*a+phase)];
-    },cliff?m.rock:m.carved);
+    },cliff?m.rock:m.carved,style==='plinth');
   }
   return {surface,strata,random};
 }

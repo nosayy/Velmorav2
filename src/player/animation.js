@@ -1,3 +1,4 @@
+import {expeditionAssets,fitExpedition} from './expedition.js';
 import {createCrouchStride} from './crouch-stride.js?v=058';
 import * as THREE from 'three';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
@@ -11,8 +12,6 @@ const _tmpQuat = new THREE.Quaternion();
 const _tmpQuat2 = new THREE.Quaternion();
 const _tmpInvBipQuat = new THREE.Quaternion();
 const _tmpPrevQuat = new THREE.Quaternion();
-const _tmpSpineLocal = new THREE.Vector3();
-const _tmpSpineBase = new THREE.Vector3();
 const _tmpLeanQuat = new THREE.Quaternion();
 const _axisZ = new THREE.Vector3(0, 0, 1);
 
@@ -200,149 +199,13 @@ function getRetargetedMotionClip(cacheKey, clip, avBip, avatarNodeNames, pelvisN
 }
 
 /**
- * Builds a grounded realistic expedition backpack + strapped gear + brass lantern
- * in meter space (never sci-fi boxes or glowing armor).
- */
-function buildExpeditionPack(profile) {
-  const disposables = [];
-  const track = (x) => {
-    disposables.push(x);
-    return x;
-  };
-
-  const group = new THREE.Group();
-
-  const canvasMat = track(new THREE.MeshStandardMaterial({
-    color: profile.packColor,
-    roughness: 0.9,
-    metalness: 0.04
-  }));
-  const leatherMat = track(new THREE.MeshStandardMaterial({
-    color: profile.strapColor,
-    roughness: 0.78,
-    metalness: 0.08
-  }));
-  const rollMat = track(new THREE.MeshStandardMaterial({
-    color: profile.bedrollColor,
-    roughness: 0.92,
-    metalness: 0.03
-  }));
-  const brassMat = track(new THREE.MeshStandardMaterial({
-    color: 0xb98d4a,
-    roughness: 0.36,
-    metalness: 0.76
-  }));
-  const lanGlowMat = track(new THREE.MeshStandardMaterial({
-    color: 0xf4cf90,
-    emissive: 0xffa64d,
-    emissiveIntensity: 0.95,
-    roughness: 0.25,
-    metalness: 0.1
-  }));
-
-  const mainGeo = track(new THREE.BoxGeometry(0.28, 0.36, 0.13));
-  const mainMesh = new THREE.Mesh(mainGeo, canvasMat);
-  mainMesh.castShadow = true;
-  mainMesh.receiveShadow = true;
-  group.add(mainMesh);
-
-  const flapGeo = track(new THREE.CylinderGeometry(0.08, 0.08, 0.285, 10, 1, false, 0, Math.PI));
-  flapGeo.rotateZ(Math.PI / 2);
-  flapGeo.rotateX(-Math.PI / 2);
-  const flapMesh = new THREE.Mesh(flapGeo, canvasMat);
-  flapMesh.position.set(0, 0.155, -0.005);
-  flapMesh.castShadow = true;
-  group.add(flapMesh);
-
-  const pocketGeo = track(new THREE.BoxGeometry(0.20, 0.15, 0.055));
-  const pocketMesh = new THREE.Mesh(pocketGeo, canvasMat);
-  pocketMesh.position.set(0, -0.06, -0.085);
-  pocketMesh.castShadow = true;
-  group.add(pocketMesh);
-
-  const strapGeo = track(new THREE.BoxGeometry(0.024, 0.31, 0.016));
-  const buckleGeo = track(new THREE.BoxGeometry(0.036, 0.026, 0.02));
-  for (const sx of [-0.075, 0.075]) {
-    const strap = new THREE.Mesh(strapGeo, leatherMat);
-    strap.position.set(sx, 0.02, -0.07);
-    group.add(strap);
-
-    const buckle = new THREE.Mesh(buckleGeo, brassMat);
-    buckle.position.set(sx, -0.01, -0.075);
-    group.add(buckle);
-  }
-
-  const shGeo = track(new THREE.BoxGeometry(0.032, 0.34, 0.15));
-  for (const sx of [-0.115, 0.115]) {
-    const sh = new THREE.Mesh(shGeo, leatherMat);
-    sh.position.set(sx, 0.02, 0.09);
-    sh.rotation.x = 0.08;
-    group.add(sh);
-  }
-
-  if (profile.gearType === 'bedroll') {
-    const rollGeo = track(new THREE.CylinderGeometry(0.055, 0.055, 0.31, 12));
-    rollGeo.rotateZ(Math.PI / 2);
-    const roll = new THREE.Mesh(rollGeo, rollMat);
-    roll.position.set(0, 0.225, -0.02);
-    roll.castShadow = true;
-    group.add(roll);
-  } else {
-    const tubeGeo = track(new THREE.CylinderGeometry(0.036, 0.036, 0.42, 12));
-    const tube = new THREE.Mesh(tubeGeo, rollMat);
-    tube.position.set(-0.17, 0.04, -0.02);
-    tube.castShadow = true;
-    group.add(tube);
-
-    const capGeo = track(new THREE.CylinderGeometry(0.04, 0.04, 0.035, 12));
-    const capTop = new THREE.Mesh(capGeo, brassMat);
-    capTop.position.set(-0.17, 0.255, -0.02);
-    group.add(capTop);
-    const capBot = new THREE.Mesh(capGeo, leatherMat);
-    capBot.position.set(-0.17, -0.175, -0.02);
-    group.add(capBot);
-  }
-
-  const lanGroup = new THREE.Group();
-  const lanBaseGeo = track(new THREE.CylinderGeometry(0.038, 0.044, 0.025, 10));
-  const lanBase = new THREE.Mesh(lanBaseGeo, brassMat);
-  lanBase.position.y = -0.045;
-  lanGroup.add(lanBase);
-
-  const lanTopGeo = track(new THREE.CylinderGeometry(0.028, 0.042, 0.028, 10));
-  const lanTop = new THREE.Mesh(lanTopGeo, brassMat);
-  lanTop.position.y = 0.045;
-  lanGroup.add(lanTop);
-
-  const lanGlassGeo = track(new THREE.CylinderGeometry(0.03, 0.03, 0.072, 10));
-  const lanGlass = new THREE.Mesh(lanGlassGeo, lanGlowMat);
-  lanGroup.add(lanGlass);
-
-  lanGroup.position.set(0.165, -0.125, -0.035);
-  group.add(lanGroup);
-
-  return {
-    group,
-    lanternMesh: lanGlass,
-    setLanternActive(on) {
-      lanGlowMat.emissiveIntensity = on ? 1.55 : 0.08;
-    },
-    dispose() {
-      for (const d of disposables) d.dispose?.();
-    }
-  };
-}
-
-/**
- * Creates a rigged realistic adult human protagonist rig using MIT-licensed
- * Microsoft Rocketbox Avatar Library GLBs + shared Rocketbox mocap animation packs
- * + real mocap crouch idle clips (f-crouch-idle.glb / m-crouch-idle.glb).
+ * Share the authored Blender suit and the face rig across the campaign and temple.
  */
 export async function createCharacterRig(assetManager, protagonistId = 'mara') {
   const profile = PROTAGONISTS[protagonistId] || PROTAGONISTS.mara;
   const charAssets = CONFIG.assets.characters[profile.id] || CONFIG.assets.characters.mara;
 
-  const [gltf, animGltf, crouchGltf] = await Promise.all([
+  const [gltf, animGltf, crouchGltf, expedition] = await Promise.all([
     assetManager.loadGLTF(charAssets.model, {
       license: charAssets.license,
       role: profile.id
@@ -356,7 +219,8 @@ export async function createCharacterRig(assetManager, protagonistId = 'mara') {
           license: 'MIT — Microsoft Rocketbox crouch motion via codepawl/rocketbox-motions-glb',
           role: `${profile.id}_crouch`
         }).catch(() => null)
-      : Promise.resolve(null)
+      : Promise.resolve(null),
+    expeditionAssets(assetManager,profile.id)
   ]);
 
   const model = cloneSkinned(gltf.scene);
@@ -374,7 +238,6 @@ export async function createCharacterRig(assetManager, protagonistId = 'mara') {
   let pelvisNodeName = 'Bip01_Pelvis';
   let spineBone = null;
   let spine1Bone = null;
-  let spine2Bone = null;
 
   model.traverse((obj) => {
     if (obj.name) avatarNodeNames.add(obj.name);
@@ -411,7 +274,6 @@ export async function createCharacterRig(assetManager, protagonistId = 'mara') {
       if (/pelvis/i.test(obj.name)) pelvisNodeName = obj.name;
       if (/spine$/i.test(obj.name)) spineBone = obj;
       if (/spine1$/i.test(obj.name)) spine1Bone = obj;
-      if (/spine2$/i.test(obj.name)) spine2Bone = obj;
     }
   });
 
@@ -419,11 +281,7 @@ export async function createCharacterRig(assetManager, protagonistId = 'mara') {
     throw new Error(`Character rig missing Bip01 root node: ${charAssets.model}`);
   }
 
-  const pack = buildExpeditionPack(profile);
-  const packOffsetZ = profile.id === 'adam' ? -0.185 : -0.165;
-  pack.group.position.set(0, 1.24, packOffsetZ);
-  pivot.add(pack.group);
-
+  const suit=fitExpedition(model,bones,profile.id,expedition);
   const shadowCanvas = document.createElement('canvas');
   shadowCanvas.width = 64;
   shadowCanvas.height = 64;
@@ -492,7 +350,6 @@ export async function createCharacterRig(assetManager, protagonistId = 'mara') {
   let idleVariantTimer = 0;
   let playingLookAround = false;
   let spineLeanSmoothed = 0;
-  let packPitchSmoothed = 0;
   const stride = createCrouchStride(root,bones);
   const naturalWalk = charAssets.naturalWalkSpeed || 1.1;
   const naturalStroll = charAssets.naturalStrollSpeed || 0.85;
@@ -525,10 +382,10 @@ export async function createCharacterRig(assetManager, protagonistId = 'mara') {
     model,
     contactShadow,
     bones,
-    lanternMesh: pack.lanternMesh,
+    lanternMesh: suit.lamp,
     availableClips: Object.keys(actions),
     setLanternActive(on) {
-      pack.setLanternActive(on);
+      suit.lamp.material.emissiveIntensity=on?1.55:.08;
     },
     update(dt, state) {
       const safeDt = Math.min(Math.max(dt || 0, 0), 0.1);
@@ -672,6 +529,7 @@ export async function createCharacterRig(assetManager, protagonistId = 'mara') {
         act.setEffectiveWeight(w);
       }
 
+      suit.restore();
       mixer.update(safeDt);
 
       // Keep feet firmly on y=0 during standing, walking, sprinting, and crouching.
@@ -694,26 +552,7 @@ export async function createCharacterRig(assetManager, protagonistId = 'mara') {
 
       stride(safeDt,crouch && grounded && !aiming && mode==='normal' && !!actions.crouch_idle,speed);
 
-      // Read spine world positions (getWorldPosition updates only ancestor chain, avoiding full 81-bone traverse).
-      if (spine2Bone && spineBone) {
-        spine2Bone.getWorldPosition(_tmpSpineLocal);
-        pivot.worldToLocal(_tmpSpineLocal);
-        spineBone.getWorldPosition(_tmpSpineBase);
-        pivot.worldToLocal(_tmpSpineBase);
-
-        const dz = _tmpSpineLocal.z - _tmpSpineBase.z;
-        const dy = Math.max(0.05, _tmpSpineLocal.y - _tmpSpineBase.y);
-        const spinePitch = THREE.MathUtils.clamp(Math.atan2(dz, dy), -0.35, 0.72);
-        packPitchSmoothed = THREE.MathUtils.lerp(packPitchSmoothed, spinePitch, Math.min(1, safeDt * 12));
-
-        pack.group.position.set(
-          _tmpSpineLocal.x,
-          _tmpSpineLocal.y - 0.03,
-          _tmpSpineLocal.z + packOffsetZ * Math.cos(packPitchSmoothed)
-        );
-        pack.group.rotation.x = packPitchSmoothed;
-      }
-
+      suit.update(safeDt,state,actions[dominantState]);
       // Sync contact shadow cleanly beneath boots
       const shadowGround = state.groundY ?? state.y ?? 0;
       const hAbove = Math.max(0, (state.y ?? 0) - shadowGround);
@@ -735,6 +574,7 @@ export async function createCharacterRig(assetManager, protagonistId = 'mara') {
       }));
       const boneList = Object.values(bones);
       return {
+        expedition:suit.info(),
         dominantState,
         clips: clips.filter((a) => a.weight > 0.001 || a.target > 0),
         availableClips: clipKeys,
@@ -756,7 +596,7 @@ export async function createCharacterRig(assetManager, protagonistId = 'mara') {
       shadowTex.dispose();
       contactShadow.geometry.dispose();
       contactShadow.material.dispose();
-      pack.dispose();
+      suit.dispose();
       model.traverse((obj) => {
         if (obj.isMesh && obj.material) {
           const mats = Array.isArray(obj.material) ? obj.material : [obj.material];

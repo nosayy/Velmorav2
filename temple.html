@@ -28,6 +28,22 @@ button:hover,a:hover{background:#304840}output{position:fixed;inset:40% 15% auto
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","jolt-physics":"https://cdn.jsdelivr.net/npm/jolt-physics@0.29.0/dist/jolt-physics.wasm-compat.js"}}
 </script>
 <canvas aria-label="Pohľad na svätyňu. Potiahnutím zmeň uhol."></canvas>
+<link rel="stylesheet" href="./src/temple/play.css">
+<div id="trial" hidden>
+  <div id="mission"><small id="status"></small><div id="hint"></div><progress max="100" value="100" aria-label="Zdravie"></progress></div>
+  <button id="pause" aria-label="Pauza">Ⅱ</button>
+  <div id="seal" hidden><div class="face"><i></i><i></i></div><div id="rings"></div><small>Pohybom odídeš</small></div>
+  <div id="touch-controls" class="hidden">
+    <div id="touch-look-zone"></div>
+    <div id="touch-joystick"><div id="touch-knob"></div></div>
+    <button id="touch-slot-a">Skok</button><button id="touch-slot-b">Drep</button>
+  </div>
+  <div id="shade" hidden><small>VELMORA · BRÁNA ZATMENIA</small><h1></h1>
+    <button id="resume">Pokračovať</button>
+    <button id="again">Od kontrolného bodu</button>
+    <a id="switch"></a><a href="./index.html">Menu</a>
+  </div>
+</div>
 <div id="meter" hidden></div>
 <output>VELMORA<br>Načítavam svätyňu…</output>
 <a href="./index.html">‹ &nbsp; Menu</a>

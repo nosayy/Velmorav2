@@ -1,0 +1,23 @@
+#trial{position:fixed;inset:0;pointer-events:none;touch-action:none;user-select:none;-webkit-user-select:none;text-align:center;text-shadow:0 2px 5px #000;background:linear-gradient(#0006,transparent 25%)}
+#trial button,#trial a{touch-action:none;background:#071e21ad}
+#trial .hidden{display:none}
+#mission{margin:12px auto;width:65%;font-size:clamp(13px,2.4vw,16px)}
+#mission progress{display:block;width:118px;height:5px;margin:6px auto;accent-color:#e8bc78}
+#pause{position:absolute;right:max(4vw,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top))}
+#touch-joystick,#touch-look-zone,#touch-controls button{pointer-events:auto;position:absolute;touch-action:none}
+#touch-joystick{width:128px;height:128px;bottom:8%;left:7%;border-radius:100%;border:1px solid #fff6;background:#0d222848;display:grid;place-items:center}
+#touch-knob{width:48px;height:48px;border-radius:100%;background:#ffe5b780;border:1px solid #fff9}
+#touch-look-zone{inset:65px 0 0 40%}
+#touch-controls button{bottom:9%;right:max(4%,env(safe-area-inset-right));width:82px;height:82px;padding:4px;font-size:14px}
+#touch-controls #touch-slot-b{right:calc(5% + 84px);height:68px;width:68px}
+#seal{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);background:#071619df;padding:14px;border:1px solid #e6ce9a72;border-radius:18px}
+#seal small{letter-spacing:.08em}
+.face{margin:4px auto 10px;width:min(34vh,148px);aspect-ratio:1;border:2px solid #b78a54;border-radius:100%;position:relative;background:radial-gradient(circle,#0b2427 60%,transparent 61%),repeating-conic-gradient(from -1deg,#ffd895 0 2deg,#164343 2deg 45deg)}
+.face:before{content:'◆';color:white;position:absolute;left:50%;transform:translateX(-50%);top:-14px}
+.face i{position:absolute;bottom:50%;height:43%;width:4px;background:#ffc665;transform-origin:50% 100%;transition:transform .19s;left:calc(50% - 2px)}
+.face i+i{height:31%;width:6px;background:#68efec;left:calc(50% - 3px)}
+#shade{position:absolute;inset:0;background:#031719df;pointer-events:auto;padding:12vh 5vw 0}
+#shade h1{margin:4vh 0 6vh}
+#shade a,#shade button{position:static;margin:4px}
+#trial.hit{box-shadow:inset 0 0 20vh #ba372a}
+@media(max-height:400px){#touch-joystick{height:110px;width:110px}#seal{top:51%;padding:8px}.face{width:28vh}}

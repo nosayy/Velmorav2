@@ -1,0 +1,173 @@
+import * as T from 'three';
+import {EventBus} from '../core/events.js';
+import {AssetManager} from '../render/assets.js';
+import {createCharacterRig} from '../player/animation.js?v=061';
+import {PlayerController} from '../player/controller.js';
+import {TraversalSystem} from '../player/traversal.js';
+import {CameraController} from '../camera/controller.js';
+import {InputRouter} from '../input/router.js';
+import {SaveStore} from '../save/store.js';
+
+const $=s=>document.querySelector(s);
+const fixed=1/60;
+export async function createGame({scene,renderer,canvas,camera,physics,door,params}){
+  const settings=new SaveStore().loadSettings();
+  const hero=(params.get('hero')||settings.protagonist)==='adam'?'adam':'mara';
+  const assets=new AssetManager(renderer,2);
+  const rig=await createCharacterRig(assets,hero);
+  const key='velmora.eclipse.1.'+hero;
+  let checkpoint=false;
+  try{checkpoint=localStorage.getItem(key)==='open';}catch{}
+  const events=new EventBus(),travel=new TraversalSystem(physics,events);
+  function spawn(){
+    const z=checkpoint?-8:12;
+    const floor=physics.castRay(0,3,z,0,-1,0,8);
+    if(!floor.hit)throw Error('Chýba podlaha pri kontrolnom bode');
+    return {x:0,y:floor.y+.035,z};
+  }
+  const player=new PlayerController(physics,travel,events,spawn()),p=player.pos;
+  const cam=new CameraController(camera,physics);
+  cam.sensitivity=settings.sensitivity;cam.shakeEnabled=settings.cameraShake;
+  const controls=new InputRouter(canvas,$('#touch-controls'),{
+    onLook:(x,y)=>cam.applyLook(x,y),onPause:()=>{if(!ending)pause(!paused);}
+  });
+  const lamp=new T.PointLight(0xffbf73,2,3.8);
+  scene.add(rig.root,rig.contactShadow,lamp);
+  const wave=new T.Mesh(new T.CylinderGeometry(.062,.062,18,8).rotateZ(Math.PI/2),
+    new T.MeshBasicMaterial({transparent:true,opacity:.91,blending:T.AdditiveBlending,depthWrite:false}));
+  const gem=new T.Mesh(new T.OctahedronGeometry(.21),new T.MeshStandardMaterial({
+    color:0x5edbc9,emissive:0x39bbaa,roughness:.19,metalness:.65
+  }));
+  const ring=new T.Mesh(new T.TorusGeometry(.35,.023,8,36),new T.MeshStandardMaterial({
+    color:0xffc478,emissive:0xaa6014,roughness:.28,metalness:.77
+  }));
+  gem.add(ring);scene.add(gem,wave);
+  const wake=new T.Vector3();
+  let paused=false,ending='',timer=0,lag=0,open=checkpoint?1:0,solved=checkpoint;
+  let sun=3,moon=1,dial=false,cast=0,high=false,hit=false,hurt=0,collect=0,avoided=0;
+  door.set(open*7);
+  const container=$('#trial'),shade=$('#shade'),hint=$('#hint'),a=$('#touch-slot-a'),b=$('#touch-slot-b');
+  const needles=document.querySelectorAll('.face i');
+  $('#switch').href='?hero='+(hero==='mara'?'adam':'mara');
+  $('#switch').textContent=hero==='mara'?'Hrať za Adama':'Hrať za Maru';
+  $('body > a').hidden=true;
+  canvas.setAttribute('aria-label','Brána zatmenia · ovládanie postavy');
+  function pause(on){
+    paused=on;shade.hidden=!on;
+    $('#pause').hidden=on;$('#resume').hidden=!!ending;
+    $('#shade h1').textContent=ending||'Prestávka';
+    $('#again').textContent=ending==='Oko sovy získané'?'Hrať od začiatku':'Od kontrolného bodu';
+    controls.setGameplayActive(!on);
+    document.activeElement?.blur();
+  }
+  $('#pause').onclick=()=>pause(true);
+  $('#resume').onclick=()=>pause(false);
+  $('#again').onclick=()=>{
+    if(ending==='Oko sovy získané'){
+      checkpoint=false;try{localStorage.removeItem(key);}catch{}
+    }
+    const s=spawn();player.revive(1);player.teleport(s.x,s.y,s.z,Math.PI);
+    player.crouchIntent=false;player.jumpBufferTimer=0;
+    cam.snapBehind(p);solved=checkpoint;open=checkpoint?1:0;door.set(open*7);
+    cast=hurt=collect=avoided=0;sun=3;moon=1;dial=high=hit=false;ending='';
+    pause(false);
+  };
+  const lost=()=>{if(document.hidden)pause(true);};
+  document.addEventListener('visibilitychange',lost);
+  function atDoor(){return !solved&&Math.abs(p.x)<2.05&&p.z>=-1.6&&p.z<2.1&&p.y>1.65&&player.grounded;}
+  function atGem(){return solved&&Math.hypot(p.x,p.z+26.45)<1.86&&player.grounded;}
+  function tide(){
+    wave.visible=false;
+    if(!solved||p.z> -9.8||collect){cast=0;return;}
+    if(cast===0){high=!high;cast=.01;hit=false;}
+    cast+=fixed;
+    const z=-28+cast*5.3;
+    wave.visible=true;
+    wave.material.color.setHex(high?0xff822c:0x4fdfff);
+    wave.position.set(0,high?.56:.074,z);
+    if(!hit&&z>=p.z-.2){
+      hit=true;
+      const passed=high?player.crouching&&player.grounded&&p.y+1.05<wave.position.y-.05:!player.grounded&&p.y>wave.position.y+.04;
+      if(passed)avoided++;
+      else{player.damage(50,'tide');cam.addShake(.26);hurt=.38;}
+    }
+    if(z> -9.5)cast=0;
+  }
+  function tick(){
+    timer+=fixed;hurt=Math.max(0,hurt-fixed);
+    const input=controls.sample(fixed);
+    if(dial&&(Math.hypot(input.moveX,input.moveY)>.2||!atDoor()))dial=false;
+    if(dial){
+      if(input.slotAPressed||input.slotBPressed){
+        sun++;moon+=input.slotAPressed?1:-2;
+        travel.triggerInteract(.37);
+        if(sun%8===0&&moon%8===0){solved=true;dial=false;cam.addShake(.15);}
+      }
+      input.jumpPressed=input.crouchPressed=false;
+    }else{
+      if(input.slotAPressed){
+        if(atDoor()){dial=true;player.yaw=Math.PI;}
+        else if(atGem()&&!collect){collect=fixed;travel.triggerInteract(.91);}
+        else input.jumpPressed=true;
+      }
+      input.crouchPressed||=input.slotBPressed;
+    }
+    if(collect||dial){input.moveX=input.moveY=0;input.jumpPressed=false;}
+    if(solved&&open<1){open=Math.min(1,open+fixed*.52);door.set(7*T.MathUtils.smoothstep(open,0,1));}
+    if(p.y<-.18&&player.grounded){input.moveX*=.82;input.moveY*=.82;input.sprint=false;}
+    player.update(fixed,input,cam.yaw);physics.step(fixed);
+    if(solved&&!checkpoint&&p.z< -5&&player.grounded){
+      checkpoint=true;
+      try{localStorage.setItem(key,'open');}catch{}
+    }
+    tide();
+    wake.set(p.x,p.z,T.MathUtils.damp(wake.z,p.y<0?Math.min(1,player.getHorizontalSpeed()*.6):0,5,fixed));
+    if(collect){collect+=fixed;if(collect>.88)ending='Oko sovy získané';}
+    if(player.downed||p.y< -3)ending='Výprava zlyhala';
+    rig.root.position.copy(p);rig.root.rotation.y=player.yaw;
+    rig.update(fixed,{horizontalSpeed:player.getHorizontalSpeed(),verticalSpeed:player.vel.y,
+      grounded:player.grounded,crouching:player.crouching,mode:travel.mode,turnBank:player.turnBank,
+      wading:p.y<-.18,action:collect?'collect':hurt?'hurt':null,y:p.y,groundY:player.groundY});
+    if(p.y<-.32)cam.pitch=Math.max(.095,cam.pitch);
+    cam.update(fixed,p,{crouching:player.crouching,simTime:timer});
+    if(ending)pause(true);
+  }
+  function ui(){
+    rig.lanternMesh.getWorldPosition(lamp.position);
+    gem.position.set(0,1+.065*Math.sin(timer*2),-26.45);
+    gem.rotation.y=timer*1.35;gem.visible=collect<.56;
+    ring.rotation.y=-timer*1.35;
+    $('#seal').hidden=!dial;
+    const label=(el,v)=>{if(el.textContent!==v)el.textContent=v;};
+    if(dial){
+      needles[0].style.transform='rotate('+sun*45+'deg)';
+      needles[1].style.transform='rotate('+moon*45+'deg)';
+      label($('#rings'),'☀ '+sun%8+'　☾ '+(moon%8+8)%8+'　/ 8');
+    }
+    label($('#status'),rig.name+' · '+(solved?'KATAKOMBY':'BRÁNA ZATMENIA'));
+    label(a,dial?'+1 / +1':atDoor()?'Pečať':atGem()?'Zobrať':'Skok');
+    label(b,dial?'+1 / −2':player.crouching?'Vstať':'Drep');
+    const keys=controls.isTouchDevice?'':'  ·  E '+a.textContent+' / F '+b.textContent;
+    label(hint,(dial?'Natoč obe ručičky na sever':atDoor()?'Preskúmaj pečať':!solved?'Vystúp po schodoch k pečati':
+      atGem()?'Získaj Oko sovy':wave.visible&&!hit?(high?'Oranžová vlna · prikrč sa':'Modrá vlna · preskoč ju'):
+      checkpoint?'Dostaň sa k svetlu pod sovou':'Prejdi cez bránu')+keys);
+    container.classList.toggle('hit',hurt>0);
+    $('progress').value=player.health;
+  }
+  cam.snapBehind(p);wave.visible=false;pause(false);ui();container.hidden=false;
+  return {
+    wake,advance(dt){
+      if(paused)return;
+      lag+=Math.min(.1,dt);
+      while(lag>=fixed&&!paused){tick();lag-=fixed;}
+      ui();
+    },
+    info:()=>({hero,...p,grounded:player.grounded,crouching:player.crouching,health:player.health,
+      dial,sun,moon,open,checkpoint,high,wave:wave.visible?wave.position.z:null,avoided,ending,paused,
+      ...rig.getAnimationQA().expedition}),
+    dispose(){
+      document.removeEventListener('visibilitychange',lost);
+      controls.dispose();scene.remove(rig.root,rig.contactShadow);rig.dispose();assets.dispose();
+    }
+  };
+}

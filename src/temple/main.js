@@ -46,29 +46,38 @@ async function boot(){
   room.traverse(o=>{if(o.isMesh||o.isSprite)reflected.push(o);});
   const haze=heightMist(scene,gateLeaves);
   const water=pool(scene,renderer,low,palette.soil.map);
-  const route=journey(camera,params,world.physics);
-  const survey=params.has('qa')?inspectRoute(world.physics,door):null;
+  const play=!params.has('view');
+  const game=play?await (await import('./play.js')).createGame({scene,renderer,canvas,camera,physics:world.physics,door,params}):null;
+  const route=play?null:journey(camera,params,world.physics);
+  const survey=!play&&params.has('qa')?inspectRoute(world.physics,door):null;
+  const forward=new T.Vector3();
   function animate(now){
-    route.place(now,az,alt,range);
+    route?.place(now,az,alt,range);
     const z=camera.position.z;
-    const lift=doorLift(route.progress);
+    const upriver=play&&camera.getWorldDirection(forward).z>-.42;
+    const lift=game?door.height:doorLift(route.progress);
     door.set(lift);
     room.visible=lift>0;
-    deepBed.visible=z<0;
-    exterior.visible=z> -6;
-    gateLeaves.visible=z<26&&z> -1;
+    deepBed.visible=play||z<0;
+    exterior.visible=play||z> -6;
+    gateLeaves.visible=z<26&&(play||z> -1);
     haze(elapsed,z);
     for(const obj of reflected){
       if(z < -6&&(obj.renderOrder===4||obj.isSprite||obj.material===palette.seal.moon||obj.material===palette.seal.gold||
         obj.material===palette.seal.obsidian||obj.material===palette.carved))obj.layers.enable(1);
       else obj.layers.disable(1);
     }
-    submerged.visible=z<26&&z> -16;
+    submerged.visible=play||z<26&&z> -16;
     // At the far bend the vault occludes the cliffs in the reflected view.
     if(z<26&&lift===0)basinRocks.layers.enable(1);
     else basinRocks.layers.disable(1);
-    reach.update(elapsed,z);falls(elapsed);light(elapsed,z,lift);wind(elapsed);
-    water.update(camera,elapsed,room.visible);
+    reach.update(elapsed,z);
+    if(upriver&&z> -6){
+      reach.cave.visible=true;
+      if(z>7)reach.forest.visible=true;
+    }
+    falls(elapsed);light(elapsed,z,lift);wind(elapsed);
+    water.update(camera,elapsed,room.visible,upriver,game?.wake);
   }
   let az=0,alt=0,range=15.3,drag=null,elapsed=0,last=0;
   let desiredAz=0,desiredAlt=0,desiredRange=range;
@@ -81,6 +90,7 @@ async function boot(){
     camera.updateProjectionMatrix();water.resize();
   }
   size();window.addEventListener('resize',size);
+  if(!play){
   canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=e;};
   canvas.onpointermove=e=>{
     if(drag?.pointerId!==e.pointerId)return;
@@ -93,7 +103,8 @@ async function boot(){
   document.querySelector('#near').onclick=()=>zoom(-2.7);
   document.querySelector('#far').onclick=()=>zoom(2.7);
   canvas.onwheel=e=>zoom(Math.sign(e.deltaY));
-  const probes=[[0,8,5.75,0,-1,0],[0,8,2.1,0,-1,0],[0,5.37,7,0,0,-1],[0,4,10,0,-1,0]]
+  }
+  const probes=[[0,8,5.75,0,-1,0],[0,8,2.1,0,-1,0],[0,5.37,7,0,0,-1],[0,4,10,0,-1,0],[0,4,14.083333,0,-1,0]]
     .map(args=>world.physics.castRay(...args,20));
   if(survey){
     survey.roof=world.physics.castRay(0,1.3,21,0,1,0,12);
@@ -112,16 +123,19 @@ async function boot(){
     az=settle(az,desiredAz);alt=settle(alt,desiredAlt);
     range=settle(range,desiredRange);
     renderer.info.reset();
+    game?.advance(dt);
     animate(now);
     renderer.render(scene,camera);
     meter?.(now);
-    if(params.has('qa'))window.templeQA={lift:door.height,blocked:world.physics.castRay(0,5.37,7,0,0,-1,12).hit,reflections:water.passes,survey,view:route.name,station:route.progress,preparation,probes,az,range,elapsed,physics:world.physics.backend,render:{...renderer.info.render},memory:{...renderer.info.memory}};
+    if(game&&params.has('qa'))window.playQA=game.info();
+    else if(params.has('qa'))window.templeQA={lift:door.height,blocked:world.physics.castRay(0,5.37,7,0,0,-1,12).hit,reflections:water.passes,survey,view:route.name,station:route.progress,preparation,probes,az,range,elapsed,physics:world.physics.backend,render:{...renderer.info.render},memory:{...renderer.info.memory}};
   }
-  frame(0);document.querySelector('output').hidden=true;document.querySelector('nav').hidden=false;
+  frame(0);document.querySelector('output').hidden=true;document.querySelector('nav').hidden=play;
   renderer.setAnimationLoop(frame);
   window.addEventListener('pagehide',e=>{
     if(e.persisted)return;
     renderer.setAnimationLoop(null);
+    game?.dispose();
     const owned=new Set();
     scene.traverse(o=>{
       if(o.geometry)owned.add(o.geometry);

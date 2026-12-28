@@ -16,6 +16,7 @@ export function createSawmillEncounter(npcs,model,physics,progress={guardHP:[2,2
     return {slot:i,actor,route,index:1,mind:new GuardAwareness(),defense:new GuardDefense(),path:[],planTime:0,clock:0,blocked:0,phase:0,visual:model.guards[i]};
   });
   const combat=new CloseCombat();
+  let swing=0;
   let noiseTime=0,noisePoint=null,active=false;
   let lure=null;
   function canPlant(pl){
@@ -41,7 +42,7 @@ export function createSawmillEncounter(npcs,model,physics,progress={guardHP:[2,2
   }
   function reset(){
     lure=null;
-    combat.reset();noiseTime=0;noisePoint=null;
+    combat.reset();swing=0;noiseTime=0;noisePoint=null;
     for(const g of guards){
       const p=g.route[0],spawn={...p,y:sampleChapterHeight(p.x,p.z)+.1};
       g.called=false;g.hp=progress.guardHP[g.slot];g.fall=0;
@@ -92,6 +93,7 @@ export function createSawmillEncounter(npcs,model,physics,progress={guardHP:[2,2
   }
   function controls(dt,ctx,intent,pl,yaw,mode,loc,feedback){
     const valid=mode==='normal'&&pl.grounded&&!pl.downed&&!intent.jumpPressed;
+    swing=valid&&!intent.slotBPressed?Math.max(0,swing-dt):0;
     combat.tick(dt,valid&&!intent.slotBPressed,g=>{
       if(!canStrike(g,pl)){feedback('miss');return;}
       const result=damage(g,1.1);
@@ -115,7 +117,7 @@ export function createSawmillEncounter(npcs,model,physics,progress={guardHP:[2,2
         ctx.slotA={kind:'strike',keyHint:'E',label};
         ctx.slotB={kind:'jump',keyHint:'SPACE',label:loc.t('action.jump')};
         ctx.activePrompt={id:'strike_'+g.slot,label};
-        if(intent.slotAPressed&&!intent.slotBPressed)combat.startStrike(g);
+        if(intent.slotAPressed&&!intent.slotBPressed&&combat.startStrike(g))swing=.39;
       }
     }
     combat.steer(dt,intent,yaw);
@@ -183,7 +185,7 @@ export function createSawmillEncounter(npcs,model,physics,progress={guardHP:[2,2
     }
   }
   reset();
-  return {guards,navigation,reset,tick,controls,canPlant,plant,get delay(){return lure?.delay||0;},
+  return {guards,navigation,reset,tick,controls,canPlant,plant,get pose(){return swing>0?'strike':combat.dodge?'roll':null;},get delay(){return lure?.delay||0;},
     canDefend(g,player){return player.grounded&&g.defense.canDefend(attackEligible(g,player));},
     defend(g,player){return player.grounded&&g.defense.defend(attackEligible(g,player));},
     arrowImpact(bodyIndex,point){

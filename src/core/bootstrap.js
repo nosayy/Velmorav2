@@ -13,7 +13,7 @@ import { createGpuTimer } from '../render/gpu-timer.js';
 import { setupLighting } from '../render/lighting.js?v=042';
 import { AssetManager } from '../render/assets.js?v=038';
 import { PhysicsWorld } from '../physics/world.js?v=052';
-import { createCharacterRig } from '../player/animation.js?v=058';
+import { createCharacterRig } from '../player/animation.js?v=061';
 import { TraversalSystem } from '../player/traversal.js?v=049';
 import { PlayerController } from '../player/controller.js?v=049';
 import { CameraController } from '../camera/controller.js?v=058';
@@ -21,7 +21,7 @@ import { InputRouter } from '../input/router.js';
 import { WorldStreaming } from '../world/streaming.js?v=034';
 import { InteractionResolver } from '../world/interactions.js?v=049';
 import { buildVelmoraWorld, sampleValleyHeight } from '../world/entities.js?v=043';
-import { Localization, StorySystem } from '../game/story.js?v=060';
+import { Localization, StorySystem } from '../game/story.js?v=061';
 import { QuestSystem } from '../game/quests.js?v=042';
 import { InventorySystem } from '../game/inventory.js';
 import { CheckpointSystem } from '../game/checkpoints.js?v=042';
@@ -33,7 +33,7 @@ import { AudioEngine } from '../audio/engine.js?v=049';
 import { UIController } from '../ui/hud.js?v=049';
 import { installDebugPanel } from '../ui/debug.js?v=042';
 
-import {createSliceSession} from '../game/slice-session.js?v=058';
+import {createSliceSession} from '../game/slice-session.js?v=061';
 const preview=new URLSearchParams(location.search).get('chapter')==='station';
 const START_POS = preview ? {x:0,y:.15,z:0} : { x: 0, y: sampleValleyHeight(0, 6.2), z: 6.2 };
 
@@ -321,7 +321,7 @@ async function boot() {
       }
     });
     document.getElementById('btn-ch1-explore').onclick=()=>resumePlay();
-    if(preview)document.getElementById('build-label').textContent='VELMORA · 060 · TEST A–H';
+    if(preview)document.getElementById('build-label').textContent='VELMORA · 061 · TEST A–H';
     const switcher=document.getElementById('btn-slice');
     switcher.dataset.i18n=preview?'slice.back':'slice.menu';
     switcher.onclick=()=>{
@@ -737,6 +737,7 @@ async function boot() {
           verticalSpeed: player.vel.y,
           crouching: player.crouching,
           grounded: player.grounded,
+          action:preview&&!player.downed?world.encounter?.pose:null,
           aiming: preview && !!world.bow?.aiming,
           bowDraw: preview ? (world.bow?.draw || 0) : 0,
           mode: player.downed ? 'downed' : traversal.mode,

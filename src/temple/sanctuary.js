@@ -74,6 +74,19 @@ export async function sanctuary(world,m,low,exterior){
   strata(0,-.8,-1.6,3.4,3.44,2.52,'plinth');
   // Thick weathered lintel conceals the door in its raised position.
   for(let i=-2;i<=2;i++)strata(i*1.76,8.35-.41*Math.abs(i),-2.95,2.1,8.2,2.64);
+  // Continue the carved steps below water. The same treads feed Jolt and rendering.
+  const approach=masonry(world,m,low,147);
+  for(let i=0;i<5;i++){
+    const front=9.9-i*.62,top=-.76+.19*i;
+    approach.surface(14,4,(a,b,s)=>{
+      const x=(s-.5)*5.25;
+      return [x,top+[-.48,-.04,0,0,0][b]+.014*sin(a*3+i),front+[0,0,-.045,-.36,-.68][b]+.018*sin(a*4),s*2,b*.12];
+    },m.steps);
+  }
+  // The shattered landing places the boots above the surface at the start.
+  approach.strata(0,-1.47,12.15,1.96,1.7,1.38,'plinth');
+  approach.strata(.12,-1.4,11.02,1.72,1.31,.84,'plinth');
+  approach.strata(-.06,-1.4,10.36,1.58,1.01,.71,'plinth');
   world.finish(exterior);
   const door=new T.Group();
   exterior.add(door);

@@ -62,6 +62,8 @@ export function ravine(scene,world,m,low){
     const z=44.5-1.44*i,x=2.62+.54*cos(i*.72);
     strata(x,-.75,z,1.44,.95+random()*.35,1.48);
   }
+  // Close the head of the stream with real collision geometry.
+  for(let i=-3;i<=3;i++)strata(i*2.7,-2,48+.53*cos(i),2.6,9+3*cos(i),2.48);
   world.finish(forest,false);
 
   const rand=rng(731);

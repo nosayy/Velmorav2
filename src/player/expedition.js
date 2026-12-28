@@ -1,0 +1,152 @@
+import * as T from 'three';
+
+export async function expeditionAssets(assets,id){
+  const base='./public/assets/models/characters/'+id;
+  return Promise.all([
+    assets.loadGLTF(base+'-expedition.glb',{license:'Velmora + MIT Rocketbox derivative',role:'expedition'}),
+    fetch(base+'-motion.json').then(r=>{
+      if(!r.ok)throw Error('Missing motion library '+id);
+      return r.json();
+    })
+  ]);
+}
+
+// Reuse the face, hair and original cloth normal map. Tailoring coordinates are
+// bind-space metres, so the weave and seams stay attached through deformation.
+function tailor(m,female){
+  m.vertexColors=false;
+  m.customProgramCacheKey=()=>female?'wayfinder':'surveyor';
+  m.onBeforeCompile=s=>{
+    s.vertexShader='varying vec3 cut;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n cut=position;');
+    s.fragmentShader='varying vec3 cut;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+      #include <map_fragment>
+      float x=abs(cut.x),h=cut.y,z=cut.z;
+      float weave=clamp(dot(diffuseColor.rgb,vec3(.3,.58,.12))*${female?'18.':'4.5'},.38,1.8);
+      vec3 leather=vec3(.062,.029,.017);
+      vec3 brass=vec3(.56,.27,.078);
+      vec3 coat=${female?'vec3(.022,.137,.126)':'vec3(.31,.094,.029)'};
+      vec3 trousers=vec3(.052,.062,.054);
+      vec3 panel=h<.35?leather:h<${female?'.975':'.865'}?trousers:coat;
+      if(h>.965&&h<1.035&&x<.24&&${female?'true':'false'})panel=abs(h-1.)<.003?brass:leather;
+      if(h>1.035&&x<.219){
+        float strap=abs(x-(.105+(h-1.04)*.108));
+        if(strap<.019)panel=strap>.015?vec3(.3,.17,.07):leather;
+        if(strap<.022&&abs(h-1.176)<.018)panel=brass;
+      }
+      if(x>.255&&abs(x-.302)<.033)panel=abs(x-.302)>.027?brass:vec3(.037,.053,.054);
+      if(x>.394)panel=leather;
+      float opening=h-${female?'1.26':'1.38'}-x*2.15;
+      if(z>.004&&h>1.18&&x<.106){
+        if(abs(opening)<.012)panel=brass;
+        if(opening>.012)panel=${female?'vec3(.53,.277,.163)*(.81+.19*smoothstep(.0,.13,opening))/weave':'trousers'};
+      }
+      if(h<1.466 || x>.112)diffuseColor.rgb=panel*weave;
+    `);
+  };
+}
+
+export function fitExpedition(model,bones,id,[gltf,library]){
+  let source,body,gear;
+  model.traverse(o=>{if(o.isSkinnedMesh&&o.material.name.endsWith('_body'))source=o;});
+  model.updateMatrixWorld(true);
+  source.removeFromParent();
+  tailor(source.material,id==='mara');
+  let skeleton;
+  gltf.scene.traverse(o=>{
+    if(!o.isSkinnedMesh)return;
+    const cloth=o.geometry.hasAttribute('uv');
+    const material=cloth?source.material:new T.MeshStandardMaterial({vertexColors:true,roughness:.72,metalness:.1});
+    if(!cloth)material.onBeforeCompile=s=>{
+      s.vertexShader='varying vec3 canvasP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n canvasP=position;');
+      s.fragmentShader='varying vec3 canvasP;\n'+s.fragmentShader.replace('#include <color_fragment>',`
+        #include <color_fragment>
+        float grain=sin(canvasP.y*496.)*cos(canvasP.x*527.);
+        float wear=sin(74.*canvasP.x+2.*sin(canvasP.y*114.));
+        diffuseColor.rgb*=.94+.14*grain+.073*wear;
+      `);
+    };
+    const mesh=new T.SkinnedMesh(o.geometry,material);
+    mesh.name=o.name;
+    mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false;
+    skeleton??=new T.Skeleton(o.skeleton.bones.map(b=>{
+      const joint=bones[b.name];
+      if(!joint)throw Error('Unknown expedition joint '+b.name);
+      return joint;
+    }));
+    mesh.bind(skeleton,new T.Matrix4());
+    model.add(mesh);
+    if(cloth)body=mesh;else gear=mesh;
+  });
+  const lamp=new T.Mesh(new T.CylinderGeometry(.021,.022,.056,12),new T.MeshStandardMaterial({
+    color:0xffe6a1,emissive:0xff922d,emissiveIntensity:1.55,roughness:.28
+  }));
+  lamp.position.set(.137,1.164,-.268);
+  model.add(lamp);bones.Bip01_Spine2.attach(lamp);
+  const identity=new T.Quaternion(),tmp=new T.Quaternion();
+  const joints=new Map();
+  for(const [key,[duration,loop,tracks]] of Object.entries(library)){
+    for(const [part,values] of Object.entries(tracks)){
+      const bone=bones['Bip01_'+part];
+      if(!joints.has(bone))joints.set(bone,{bone,base:bone.quaternion.clone(),offset:identity.clone(),clips:{}});
+      const bind=bone.getWorldQuaternion(new T.Quaternion()),inv=bind.clone().invert();
+      joints.get(bone).clips[key]=values.map(q=>new T.Quaternion().fromArray(q).premultiply(inv).multiply(bind).normalize());
+    }
+  }
+  let action='',elapsed=0,air=0,minVelocity=0,land=0,hard=false,draw=false,release=0;
+  let previousY,velocity=0,shift=0,rate=0;
+  const spine=new T.Vector3();
+  function update(dt,state,gait){
+    const speed=state.horizontalSpeed||0,mode=state.mode||'normal';
+    if(!state.grounded){air+=dt;minVelocity=Math.min(minVelocity,state.verticalSpeed||0);land=0;}
+    else{
+      if(air>.12&&minVelocity< -2){hard=minVelocity< -9;land=hard?.48:.24;}
+      air=0;minVelocity=0;
+    }
+    if(draw&&!state.bowDraw)release=.33;
+    draw=state.bowDraw>0;
+    const next=state.action||({ledge:'hang',mantle:'mantle',interact:'dial',rope:'rope',downed:'downed'})[mode]||
+      (release>0?'release':draw?'draw':state.aiming?'aim':air>.04?'jump':land>0?(hard?'hardLand':'land'):
+        speed<.15?'rest':state.crouching?'stealth':state.wading?'wade':speed>2.65?'sprint':speed>1.65?'jog':'walk');
+    if(next!==action){action=next;elapsed=0;}
+    elapsed+=dt;land-=dt;release-=dt;
+    const [duration,loop]=library[action];
+    const cycle=loop&&gait&&['walk','jog','sprint','wade'].includes(action);
+    const seconds=action==='strike'?.29:action==='roll'?.5:duration;
+    const phase=cycle?gait.time/gait.getClip().duration:action==='draw'?Math.min(1,state.bowDraw):
+      loop?(elapsed/duration)%1:Math.min(1,elapsed/seconds);
+    for(const j of joints.values()){
+      j.base.copy(j.bone.quaternion);
+      const frames=j.clips[action];
+      if(frames){
+        const t=phase*(frames.length-1),i=Math.min(Math.floor(t),frames.length-2);
+        tmp.slerpQuaternions(frames[i],frames[i+1],t-i);
+      }
+      j.offset.slerp(frames?tmp:identity,1-Math.exp(-dt*(land>0?32:17)));
+      j.bone.quaternion.multiply(j.offset);
+    }
+    if(id!=='mara'||!dt)return;
+    // Inertial response driven by vertical acceleration of the actual animated rib cage.
+    // Fixed small integration steps keep the damped support stable after a slow frame.
+    const y=bones.Bip01_Spine2.getWorldPosition(spine).y;
+    const travel=y-(previousY??y);previousY=y;
+    if(Math.abs(travel)>.56){shift=rate=velocity=0;}
+    else{
+      const v=T.MathUtils.clamp(travel/dt,-11,11);
+      const accel=T.MathUtils.clamp((v-velocity)/dt,-65,65);
+      velocity=v;
+      const n=Math.ceil(dt*180),step=dt/n;
+      for(let i=0;i<n;i++){
+        rate+=(-960*shift-29*rate-.39*accel)*step;
+        shift+=rate*step;
+        if(Math.abs(shift)>.016){shift=Math.sign(shift)*.016;rate=0;}
+      }
+    }
+    body.morphTargetInfluences[0]=Math.max(0,shift/.016);
+    body.morphTargetInfluences[1]=Math.max(0,-shift/.016);
+  }
+  return {
+    lamp,update,restore(){for(const j of joints.values())j.bone.quaternion.copy(j.base);},
+    info:()=>({action,offsetMm:shift*1000,actions:Object.keys(library).length,outfit:gear.name}),
+    dispose(){lamp.geometry.dispose();skeleton.dispose();}
+  };
+}

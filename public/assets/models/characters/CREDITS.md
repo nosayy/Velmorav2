@@ -9,3 +9,6 @@ If you use the avatars in research, the original authors ask you to consider cit
 > doi:10.3389/frvir.2020.561558
 
 This project is not affiliated with or endorsed by Microsoft. The conversion pipeline, loader and demo in this repository are MIT licensed separately (see [LICENSE](LICENSE)).
+
+## Build 061
+The expedition GLBs contain modified Rocketbox bodies and new equipment. The game retains the corresponding licensed skeletons, heads, hair, cloth textures and base clips. Each motion JSON contains Velmora's additive joint rotations. The editable Blender actions combine those rotations with the project's licensed base poses. The MIT notice accompanies the derivatives.

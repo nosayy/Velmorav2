@@ -13,7 +13,7 @@ export function pool(scene,renderer,low,bedMap){
   geo.setAttribute('bedDepth',new T.Float32BufferAttribute(depth,1));
   const mat=new T.ShaderMaterial({
     transparent:true,depthWrite:false,
-    uniforms:{bedMap:{value:bedMap},mirrorTex:{value:target.texture},mirrorMatrix:{value:matrix},clock},
+    uniforms:{wake:{value:new T.Vector3()},bedMap:{value:bedMap},mirrorTex:{value:target.texture},mirrorMatrix:{value:matrix},clock},
     vertexShader:`
     uniform mat4 mirrorMatrix;uniform float clock;attribute float bedDepth;
     varying float depth;varying vec3 wp;varying vec4 proj;
@@ -25,7 +25,7 @@ export function pool(scene,renderer,low,bedMap){
       gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
     }`,
     fragmentShader:`
-    uniform sampler2D mirrorTex,bedMap;uniform float clock;
+    uniform vec3 wake;uniform sampler2D mirrorTex,bedMap;uniform float clock;
     varying float depth;varying vec3 wp;varying vec4 proj;
     float waves(vec2 p){
       return sin(p.x*2.7+sin(p.y*6.4+clock)+p.y*7.+clock)*.42+
@@ -70,6 +70,11 @@ export function pool(scene,renderer,low,bedMap){
         c+=vec3(.21,.42,.39)*smoothstep(.4,.96,rim)*(1.-smoothstep(.87,1.18,rim+h*.145));
         c+=vec3(.009,.17,.22)*caustic*exp(-abs(p.x)*.47);
       }
+      if(wake.z>0.){
+        float r=distance(p,wake.xy);
+        float front=sin(21.*r-clock*9.+h*.9);
+        c+=vec3(.11,.29,.26)*wake.z*max(0.,front)*smoothstep(.1,.32,r)*(1.-smoothstep(.34,1.56,r));
+      }
       gl_FragColor=vec4(c,.62+min(depth*.21,.22)+.12*fres);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -84,8 +89,9 @@ export function pool(scene,renderer,low,bedMap){
   const clip=new T.Plane(new T.Vector3(0,1,0),.03);
   const saved=new T.Matrix4();let initialized=false;
   let refresh=-1,passes=0;
-  function update(camera,t,inside){
-    flooded.visible=inside;water.visible=camera.position.z>0;
+  function update(camera,t,inside,upriver,wake){
+    if(wake)mat.uniforms.wake.value.copy(wake);
+    flooded.visible=inside;water.visible=upriver||camera.position.z>0;
     clock.value=t;
     camera.updateMatrixWorld();
     if(initialized&&saved.equals(camera.matrixWorld)&&t<refresh)return;
@@ -102,7 +108,7 @@ export function pool(scene,renderer,low,bedMap){
       renderer.setRenderTarget(target);renderer.render(scene,mirror);
       saved.copy(camera.matrixWorld);initialized=true;
     }finally{
-      renderer.setRenderTarget(null);renderer.clippingPlanes=previous;water.visible=camera.position.z>0;flooded.visible=inside;
+      renderer.setRenderTarget(null);renderer.clippingPlanes=previous;water.visible=upriver||camera.position.z>0;flooded.visible=inside;
     }
   }
   return {update,get passes(){return passes;},resize(){initialized=false;},dispose(){target.dispose();}};

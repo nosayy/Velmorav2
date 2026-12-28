@@ -1,0 +1,110 @@
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const path=require('node:path');
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--enable-unsafe-swiftshader']});
+ try{
+ const page=await browser.newPage({viewport:{width:844,height:390},hasTouch:true});
+ page.setDefaultTimeout(90000);
+ const errors=[];
+ // Deterministic capture using the shipped frame function. Keep idle GPU work
+ // bounded on software GL while Playwright waits for real pointer events.
+ await page.route('**/src/temple/main.js',async route=>{
+   const response=await route.fetch();
+   const body=(await response.text()).replace('renderer.setAnimationLoop(frame);',
+     'window.tick=n=>{for(let i=0;i<n;i++)game.advance(1/60);return game.info()};window.draw=()=>frame(last);');
+   await route.fulfill({response,body});
+ });
+
+
+ page.on('console',m=>{if(m.type()==='error'){errors.push(m.text());console.error(m.text())}});
+ page.on('pageerror',err=>{errors.push(err.message);console.error(err.message)});
+ if(process.env.VELMORA_TEST_DEPS)await page.route('https://cdn.jsdelivr.net/npm/**',r=>{
+   const f=new URL(r.request().url()).pathname.replace(/^\/npm\//,'').replace(/@[0-9.]+\//,'/');
+   assert.match(f,/^(three|jolt-physics)\/[\w./-]+$/);
+   return r.fulfill({path:path.join(process.env.VELMORA_TEST_DEPS,f),contentType:'application/javascript',headers:{'access-control-allow-origin':'*'}});
+ });
+ const tick=n=>page.evaluate(n=>window.tick(n),n);
+ const snap=async name=>{
+   await page.evaluate(()=>window.draw());
+   if(process.env.CAPTURE_DIR)await page.screenshot({path:path.join(process.env.CAPTURE_DIR,name+'.png')});
+ };
+ const tap=async (slot,n=3)=>{
+   await page.tap('#touch-slot-'+slot);
+   return tick(n);
+ };
+ const cd=await page.context().newCDPSession(page);
+ const joy=async on=>{
+   const r=await page.locator('#touch-joystick').boundingBox();
+   await cd.send('Input.dispatchTouchEvent',{type:on?'touchStart':'touchEnd',
+     touchPoints:on?[{x:r.x+r.width/2,y:r.y+r.height/2-48}]:[]});
+ };
+ for(const hero of ['mara','adam']){
+   await page.goto((process.env.VELMORA_TEST_URL||'http://127.0.0.1:8113/')+'temple.html?qa&quality=low&hero='+hero);
+   await page.waitForFunction(()=>window.tick||document.querySelector('output').textContent.includes('zlyhalo'));
+   const initial=await tick(18);
+   console.log(hero,initial);
+   assert.equal(initial.hero,hero);assert.equal(initial.actions,30);
+   assert.equal(initial.checkpoint,false);assert.equal(initial.open,0);
+   await snap(hero+'-start');
+   const jump=await tap('a',12);
+   assert(!jump.grounded&&jump.action==='jump');
+   let peak=0;
+   for(let i=0;i<42;i++){
+     const v=await tick(1);
+     peak=Math.max(peak,Math.abs(v.offsetMm));
+   }
+   assert(peak<=16);assert(hero==='mara'?peak>1:peak===0);
+   console.log('peak mm',peak);
+   assert((await tap('b',14)).crouching);
+   assert(!(await tap('b',15)).crouching);
+   await joy(true);
+   let q=await tick(15);
+   for(let i=0;i<80&&q.z>1;i++)q=await tick(10);
+   await joy(false);
+   q=await tick(12);console.log('gate',q);
+   assert(q.z<1.6&&q.y>1.8);
+   assert((await tap('a')).dial);
+   await snap(hero+'-seal');
+   for(const slot of 'aaabb')q=await tap(slot,22);
+   assert(!q.dial&&q.open>0);
+   assert.equal((await tick(125)).open,1);
+   await page.keyboard.down('w');
+   for(let i=0;i<50&&!q.paused;i++)q=await tick(30);
+   await page.keyboard.up('w');
+   console.log('failed trial',q);
+   assert(q.paused&&q.health===0&&q.checkpoint);
+   if(hero==='mara'){
+     await page.reload();
+     await page.waitForFunction(()=>window.tick);
+   }else await page.tap('#again');
+   q=await tick(5);
+   assert(q.health===100&&q.checkpoint&&q.z< -7&&!q.paused);
+   await page.keyboard.down('w');
+   let lastWave=false;
+   for(let i=0;i<290&&q.z> -24.8;i++){
+     q=await tick(3);
+     if(q.paused)break;
+     if(q.wave!==null&&q.wave<q.z&&q.z-q.wave<2.1&&!lastWave){
+       console.log('dodge',q.high,q.z,q.wave);
+       if(q.high){if(!q.crouching)await tap('b',1);}
+       else await tap('a',1);
+       lastWave=true;
+     }
+     if(lastWave&&q.wave>q.z+.35){
+       lastWave=false;
+       if(q.crouching)await tap('b',1);
+     }
+   }
+   await page.keyboard.up('w');
+   q=await tick(10);console.log('arrival',q);
+   assert(q.health===100&&q.avoided>=2&&q.z< -24.65);
+   await snap(hero+'-relic');
+   assert.equal((await tap('a',65)).ending,'Oko sovy získané');
+   await page.tap('#again');
+   assert((await tick(3)).z>11);
+ }
+ assert.deepEqual(errors,[]);
+ console.log('PASS touch movement, jumps, seal, checkpoint, failure, recovery, tide and relic for both heroes');
+ }finally{await browser.close()}
+})()
