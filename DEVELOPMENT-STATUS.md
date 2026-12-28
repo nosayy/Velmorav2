@@ -401,3 +401,11 @@ The owner confirms that VELMORA is still in active development and that its curr
 - Future menu concept recorded only: Mara holding a bow at an off-screen threat while breathing. Not implemented because enemies and their visual presentation are not ready.
 - Commits for this continuation: `bb7f949adcffd3780bd4ef85a457ea7379dd1c11`, `48306a0c6d6f34eb34bab0e77a44ff181604d277`, `b94184f7218c58ff7e41fcf600a36365cfb4d9ee` plus cache/documentation commits.
 - Next: run regression/browser CI, regenerate and inspect the Blender GLB, then review Mara's breathing and gait on Android.
+
+
+## Mara + campaign menu refinement · 2026-12-28
+- Commit `1c3c041c62a6d495be5bd11212ff3e4c03c0a414`: removed the duplicate legacy “Hlavná kampaň” button and made **Brána zatmenia** the single new-campaign entry in the player-facing menu.
+- Commits `83380966a8c60f1c005ffb8e2ccaa3cb3dcc8811` and `08fa13e739016933e26f6eadfc800a993c18713e`: lowered/widened Mara's shader-based V neckline, increased runtime chest contour to 34 mm, and applied a restrained warm tint to Mara's existing head material while preserving its face texture. Adam is not changed.
+- Cache refresh commits: `439815b82f7f96af1b9d19b5eab2ec5e6ffd1072` and `9d4e4210100c3fecfda91926b12b71824fd774f4`. Character documentation: `de015bdd5af7688dc04cf337593fb369ebfed591`.
+- Important limitation: the current GLB was not regenerated; the editable Blender source still needs a Blender 4.3.2 export. The sleeveless/tank-top appearance is still shader-based rather than a separately modelled garment. Face warmth, neckline and silhouette need browser/Android visual inspection before acceptance. No claim of visual completion or device performance is made.
+- Verification: GitHub Actions regression workflow and browser jobs for these commits are pending at handoff. Next: check the latest workflow, then arrange the Blender export and inspect Mara from front/side in idle, walk, jog, sprint, jump and landing.
