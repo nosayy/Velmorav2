@@ -22,7 +22,7 @@ for hero in ('mara','adam'):
             p=world@v.co
             x,y,z=p
             weight=exp(-((abs(x)-.073)/.078)**2-((z-1.272)/.094)**2)*min(1,max(0,(-y-.008)/.055))
-            p.y-=.042*weight
+            p.y-=.070*weight
             v.co=inv@p
             body.data.shape_keys.key_blocks[0].data[v.index].co=v.co
         for sign,key in [(1,'SupportUp'),(-1,'SupportDown')]:
