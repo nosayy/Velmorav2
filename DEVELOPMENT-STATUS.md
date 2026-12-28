@@ -326,3 +326,13 @@ Základ main 6a7e843. Vstup z hlavného menu cez Hrať · Brána zatmenia spúš
 4. Celá fáza animácií ostáva otvorená. Treba skontrolovať chodidlá pri prudkom otočení a schodoch, dopracovať kontakty rúk, smerové pohyby a prepojiť zostávajúce pohyby s mechanikami. Hrateľná skúška ešte netvorí celú kapitolu. Výkon na fyzickom POCO X7 Pro a plynulosť dlhého hrania zostávajú neoverené.
 
 Lokálne overenie prešlo v Chromiu cez Playwright vrátane chapter, station, temple v nízkom aj vysokom detaile a temple-play. Pri oboch postavách test vykonal dotykový skok, drep, joystick, vyriešenie pečate, prehru, návrat, tri úspešné vyhnutia a zisk relikvie so 100 bodmi zdravia. Samostatne prešlo 242 kontrol Node a npm run build. Po bočnej kontrole pohybu sa opravilo znamienko rotácie kolien a lakťov a zopakovali sa testy oboch postáv. Ďalší krok je prepojiť prechod s príbehom po uzavretí vizuálnej a pohybovej kontroly.
+
+## Gate 0 continuation · CI baseline verified (2026-12-28)
+
+- Reviewed current `main` at `6f26f0a9f23130fe64549d0c5530596263d5e863`. GitHub Actions run [52355798124](https://github.com/nosayy/Velmorav2/actions/runs/52355798124) completed successfully on that exact commit.
+- All five jobs passed: regression, browser chapter, browser station, browser temple (visual route), and browser temple-play (both protagonists).
+- Regression job: `npm run build` passed; `tests/run.mjs` emitted 242 PASS assertions and 0 FAIL assertions (including 42/42 core self-tests).
+- Temple-play browser suite exercised Mara and Adam: touch movement, jump, crouch, seal interaction, gate opening, failure, checkpoint recovery, tide dodges, relic collection and replay. No browser console/page errors were captured.
+- This is automated CI evidence, not a physical Android run. The deterministic browser suite does not establish sustained 60 FPS, thermal stability, natural first-time play duration, or real two-device co-op.
+- Static review of the current temple implementation confirms that the crypt is one generated chamber; the playable trial still uses the existing seal and wave sequence. There is no integrated swim/dive system. The reflection water shader and its render-target pass are existing costs to account for when adding geometry.
+- Gate 0 remains OPEN: complete source/asset provenance review, first-chapter runtime acceptance, physical Android profiling and real co-op acceptance are not evidenced by this CI run. No gameplay changes are authorized by this checkpoint.
