@@ -39,3 +39,10 @@ The player-facing menu now presents **Brána zatmenia** as the single new-campai
 - Mara's expedition GLB now includes a distinct skinned mesh node named `Wayfinder • Jade Tank Top`, with a fitted torso shell, hem edge and two shoulder straps. It follows the existing `Bip01 Spine2` rig and adds no bones or physics bodies.
 - The body mesh retains four named morph targets: `SupportUp`, `SupportDown`, `BreathIn`, and `BreathOut`. Runtime resolves targets by name rather than relying on numeric index order. Breathing remains independent of locomotion and aiming state.
 - Export: Blender 4.3.2, workflow run `52405126432`, model commit `c0ebc26a0d95220c8fb1f6b0d8a3bab19ae6b351`. Visual fit/clip review is still required on the live game and Android.
+
+
+### Mara · Blender bow asset and archery animation · planned
+- Create an original, game-ready 3D bow for Mara in Blender. Fit its grip, limbs, string and arrow attachment to her existing hand rig; keep the bow as a separate reusable skinned/rig-following asset where practical.
+- Author the full archery sequence on the existing Mara rig: reach/draw bow, raise it, nock an arrow, draw the string, aim/hold, release, follow-through and return to relaxed idle. Include clean transitions and a breathing-compatible aim hold.
+- Preserve the existing skeleton and character identity; avoid extra runtime physics bodies. Validate hand contact, string/arrow alignment, animation blending and mobile performance.
+- The bow-and-aiming presentation is a later main-menu milestone, after the enemy and combat presentation are ready. Do not restore the awkward forced-draw menu pose before the authored animation is complete. Adam remains unchanged.
