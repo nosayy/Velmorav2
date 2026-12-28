@@ -286,11 +286,7 @@ Major rendering pass targeting the biggest visual gaps without modifying Jolt co
 - **Verified locally**: `compile_applet` PASS, `lint_applet` PASS, `node --check` on all 4 modified JS modules OK, `node tests/run.mjs` (**242 PASS / 0 FAIL**).
 - **Still honestly open from video**: `crouch_walk` slides legs while playing `crouch_idle` (`0:25–0:27`, missing native clip), low-poly procedural silhouette of camp props/rocks can still be elevated further with real authored GLBs, and camera brushed inside `ford_support` cube side (`0:28–0:29`, now visually boulder-covered; full swept camera collision still pending). Re-record after Build 057 to verify visually on device.
 
-
-
-
-
-
-
-
-
+## QA infrastructure checkpoint — 2026-12-28
+- Workflow instructions streamlined in 24e32fb; existing chapter and station browser suites wired into CI in f3c5489; pinned Playwright container in d1a65c7.
+- Run 52274825301 failed with zero jobs returned by jobs endpoint; root cause not established. Pages run 52274823747 succeeded. No new browser gameplay pass or visual acceptance claimed.
+- Next: inspect workflow validation annotations or run the existing suites in a separate available browser environment. Do not repeat speculative runner configuration changes. Gate 0 remains open. Build 057 gameplay unchanged.
