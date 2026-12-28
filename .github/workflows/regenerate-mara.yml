@@ -5,6 +5,9 @@ on:
   push:
     paths:
       - '.github/workflows/regenerate-mara.yml'
+      - 'tools/expedition.py'
+      - 'tools/motion.py'
+      - 'tools/unpack-heroes.mjs'
 permissions:
   contents: write
 concurrency:
@@ -45,12 +48,14 @@ jobs:
           gltf=json.loads(data[20:20+length].decode('utf-8').rstrip(' \\0'))
           skins=gltf.get('skins',[])
           if not skins or max(len(s.get('joints',[])) for s in skins)<40: raise SystemExit('Mara rig joints missing')
+          nodes=gltf.get('nodes',[])
+          if not any('Jade Tank Top' in n.get('name','') for n in nodes): raise SystemExit('Mara fitted 3D tank-top mesh missing')
           meshes=gltf.get('meshes',[])
           targets=max((len(p.get('targets',[])) for m in meshes for p in m.get('primitives',[])),default=0)
           names={name for m in meshes for name in m.get('extras',{}).get('targetNames',[])}
           required={'SupportUp','SupportDown','BreathIn','BreathOut'}
           if targets<4 or not required.issubset(names): raise SystemExit(f'Missing expected morphs: count={targets}, names={sorted(names)}')
-          print(f'Validated {path}: {len(data)} bytes, {len(skins)} skin(s), morphs={sorted(names)}')
+          print(f'Validated {path}: {len(data)} bytes, {len(skins)} skin(s), tank-top mesh present, morphs={sorted(names)}')
           PY
       - name: Upload exported model for review
         uses: actions/upload-artifact@v4
