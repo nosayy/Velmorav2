@@ -399,5 +399,5 @@ The owner confirms that VELMORA is still in active development and that its curr
 - Added continuous breathing in `src/player/expedition.js`: approximately 3.35-second inhale/exhale, layered across Spine1 and Spine2 while idle, walking, running or aiming. When the regenerated GLB provides the targets, BreathIn/BreathOut morphs animate the whole rib cage; current runtime uses bone motion immediately and checks morph target availability before driving indices 2/3.
 - `tools/expedition.py` now authors BreathIn/BreathOut whole-rib-cage shape keys and increases the chest contour. No extra physics bodies or bones are added. Android performance and final deformation still need device review.
 - Future menu concept recorded only: Mara holding a bow at an off-screen threat while breathing. Not implemented because enemies and their visual presentation are not ready.
-- Commits for this continuation: `bb7f949adcffd3780bd4ef85a457ea7379dd1c11`, `48306a0c6d6f34eb34bab0e77a44ff181604d277` plus cache/documentation commits to follow.
+- Commits for this continuation: `bb7f949adcffd3780bd4ef85a457ea7379dd1c11`, `48306a0c6d6f34eb34bab0e77a44ff181604d277`, `b94184f7218c58ff7e41fcf600a36365cfb4d9ee` plus cache/documentation commits.
 - Next: run regression/browser CI, regenerate and inspect the Blender GLB, then review Mara's breathing and gait on Android.
