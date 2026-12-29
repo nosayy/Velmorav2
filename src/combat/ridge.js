@@ -157,7 +157,6 @@ export function ridge({scene,assets,physics,player,cam,hero,rig,bow,a,b,onVictor
           flight.hit=false;
           flight.remaining=0;
         }
-        actor.arrow.position.addScaledVector(segment,0);
         actor.arrow.lookAt(actor.arrow.position.clone().add(segment));
       }
       if(flight.elapsed>=flight.duration||flight.remaining<=dt){
