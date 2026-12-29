@@ -33,13 +33,15 @@ const path=require('node:path');
   await page.waitForFunction(()=>window.__velmoraCombatLab.state.bowDraw>=0.89,{timeout:15000});
   await page.locator('#fire').dispatchEvent('pointerdown',{pointerId:12,button:0});
   await pointer('pointerup',12);
-  await page.waitForTimeout(360);
+  await page.waitForFunction(()=>window.__velmoraCombatLab.state.enemy.health < 60,{timeout:10000});
   qa=await page.evaluate(()=>({
     arrows:window.__velmoraCombatLab.state.arrows,
-    enemy:window.__velmoraCombatLab.state.enemy.health
+    enemy:window.__velmoraCombatLab.state.enemy.health,
+    projectiles:window.__velmoraCombatLab.state.projectiles.length
   }));
   assert.equal(qa.arrows,11,'Mara fires one real combat-state arrow');
   assert.equal(qa.enemy,30,'projectile impact damages the enemy');
+  assert.equal(qa.projectiles,0,'projectile is removed after impact');
   await pointer('pointerup',11);
   await page.screenshot({path:(process.env.CAPTURE_DIR||'/tmp')+'/Combat-Lab-Mara.png'});
 
