@@ -124,13 +124,17 @@ if (hero === 'mara') {
   weapon.name = 'Mara_Wooden_Bow';
   const hand = rig.bones.Bip01_L_Hand || rig.bones.Bip01_R_Hand || rig.bones.Bip01_Spine2;
   hand.add(weapon);
-  // The character rig is authored in centimeters (0.01 world scale).
-  // Counter-scale the prop so its 1.76 m Blender dimensions stay life-sized.
-  weapon.scale.setScalar(100);
-  weapon.position.set(1.5,.5,4.5);
-  // Blender's Z-up scene is exported as glTF Y-up. Rotate the XZ bow plane
-  // upright into Three.js XY, keeping the draw direction toward local +Z.
-  weapon.rotation.set(-Math.PI / 2, 0, .08);
+  // Match the GLB to the hand's rest orientation and preserve its 1.76 m size.
+  rig.root.updateMatrixWorld(true);
+  const rootQ=rig.root.getWorldQuaternion(new THREE.Quaternion());
+  const handQ=hand.getWorldQuaternion(new THREE.Quaternion());
+  const desiredLocalQ=new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI/2,0,.08));
+  weapon.quaternion.copy(handQ.invert().multiply(rootQ.clone().multiply(desiredLocalQ)));
+  const handScale=hand.getWorldScale(new THREE.Vector3());
+  weapon.scale.setScalar(1/Math.max(1e-6,handScale.x));
+  const gripOffset=new THREE.Vector3(.015,.005,.045).applyQuaternion(rootQ);
+  const gripWorld=hand.getWorldPosition(new THREE.Vector3()).add(gripOffset);
+  weapon.position.copy(hand.worldToLocal(gripWorld));
   weapon.traverse((obj) => {
     if (!obj.isMesh) return;
     obj.castShadow = true;
@@ -326,7 +330,7 @@ function frame(now){
    const rightForearm=rig.bones.Bip01_R_Forearm||rig.bones.Bip01_R_LowerArm;
    const rightUpperArm=rig.bones.Bip01_R_UpperArm||rig.bones.Bip01_R_Arm;
    if(aimingPose && rightHand && rightForearm && rightUpperArm && draw>.08){
-     const target=weapon.localToWorld(new THREE.Vector3(.145,0,-.028+.24*draw));
+     const target=weapon.localToWorld(new THREE.Vector3(.145,.028-.24*draw,0));
      bowRightTarget=target.toArray();
      bowHandError=solveBoneChain(rig.root,rightHand,[rightForearm,rightUpperArm],target,8,.32);
      bowRightHandPosition=rightHand.getWorldPosition(new THREE.Vector3()).toArray();
