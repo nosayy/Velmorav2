@@ -1,6 +1,6 @@
 # VELMORA V2 — World Navigation, Exploration & Pacing Plan
 
-**Status:** PROPOSED — owner review required.  
+**Status:** PROPOSED — GPT-6.3 may evaluate, refine and select the necessary parts autonomously; owner approval is reserved for product-defining or irreversible decisions. This document is design guidance, not a requirement to implement every listed feature.  
 **Scope:** world geography, player navigation, exploration pacing, discovery, traversal routes, time/weather decisions and world activity density.  
 **Related source of truth:** `MASTER-PLAN-WORKING-DRAFT.md` section 4 and AAA gap register. The existing `WORLD.md` is a record of the current catacomb prototype, not this future open-world design.
 
@@ -134,3 +134,11 @@ Post-game content is undecided. Candidate low-cost options include unfinished si
 - Rockstar RDR2 contextual NPC interaction: https://www.rockstargames.com/newswire/article/9k1248838o7545/Red-Dead-Redemption-2-VG247-Interview
 
 References are design inputs, not commitments to AAA map scale or simulation complexity.
+
+
+## GPT-6.3 implementation navigation
+- Start from `GPT-6.3-IMPLEMENTATION-HANDOFF.md` and `PROJECT_STATUS.md`; do not load the entire repository for this domain task.
+- This file owns detailed planning for its named domain. The master plan owns cross-domain direction and approved decisions; do not copy this full specification into another document.
+- Read related documents only when the current task crosses a real dependency: `QUEST-NARRATIVE-PIPELINE.md`, `ENVIRONMENTAL-PUZZLE-FRAMEWORK.md`, `UI-AUDIO-ACCESSIBILITY-PLAN.md`, `PRODUCTION-QA-RELEASE-PLAN.md`.
+- Treat every feature in this document as a candidate until GPT-6.3 selects it for a scoped milestone. Record status as PROPOSED, PLANNED, IN PROGRESS, IMPLEMENTED or VERIFIED. Do not claim implementation from documentation alone.
+- Implement the smallest coherent part that advances the playable game. Preserve existing working systems, test the affected path, update `PROJECT_STATUS.md` and `TEST_RESULTS.md` only with actual evidence, and leave one precise next action.
