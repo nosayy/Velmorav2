@@ -29,13 +29,15 @@ The catacomb section is an existing opening/prototype, not the limit of the inte
 - [x] Replace README's obsolete catacombs-only project description.
 - [x] Add `PROJECT_STATUS.md`, `DECISIONS_LOG.md` and `TEST_RESULTS.md`.
 - [x] Inventory 46 root Markdown files and create `DOCUMENTATION-MIGRATION-MAP.md` with proposed disposition for each.
-- [ ] Consolidate valid design, character, world, co-op, combat, Android and performance information into the master plan.
+- [x] Assemble `MASTER-PLAN-WORKING-DRAFT.md` from owner-confirmed direction and repository evidence; clearly label proposals and open decisions.
+- [ ] Review and approve/revise the working draft with the project owner.
+- [ ] Add dated AAA research references and resolve major architecture/product decisions.
 - [ ] Create and review `VELMORA_V2_MASTER_GAME_PLAN.md`.
 - [ ] Archive or remove superseded planning documents after checking references.
 - [ ] Verify documentation links and branch CI.
 
 ## Current next task
-Use `DOCUMENTATION-MIGRATION-MAP.md` to reconcile the target architecture draft with the existing runtime, save, combat, co-op, asset and test references. Search all repository references before any archival moves or deletions. Separate approved owner decisions, proposed design, existing implementation and verified test evidence. Do not copy stale catacombs-only scope statements into the master plan.
+Review `MASTER-PLAN-WORKING-DRAFT.md`, especially proposed story/world content and the open-decision register. Next, research and resolve mobile packaging/rendering, co-op authority/save ownership and first-release scope. Do not mark the draft final or delete legacy documents yet. Separate approved owner decisions, proposed design, existing implementation and verified test evidence. Do not copy stale catacombs-only scope statements into the master plan.
 
 ## Important constraints
 - Do not claim Android release readiness, sustained performance or working two-device co-op without real evidence.
