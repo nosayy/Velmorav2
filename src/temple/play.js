@@ -10,34 +10,28 @@ import {slotKey,checkpointAt,activeSlot,save,write} from './preferences.js';
 
 const $=s=>document.querySelector(s);
 const fixed=1/60;
-function createMenuBow(){
-  const group=new T.Group();
-  const curve=new T.CatmullRomCurve3([
-    new T.Vector3(-.055,-.48,0),new T.Vector3(-.19,-.25,0),
-    new T.Vector3(-.205,0,0),new T.Vector3(-.19,.25,0),
-    new T.Vector3(-.055,.48,0)
-  ]);
-  const wood=new T.Mesh(new T.TubeGeometry(curve,28,.024,7,false),
-    new T.MeshStandardMaterial({color:0x9a6636,roughness:.72,metalness:.12}));
-  wood.castShadow=true;group.add(wood);
-  const string=new T.Line(new T.BufferGeometry().setFromPoints([
-    new T.Vector3(-.055,-.48,.018),new T.Vector3(.025,0,.018),new T.Vector3(-.055,.48,.018)
-  ]),new T.LineBasicMaterial({color:0xe9ddc2}));
-  group.add(string);
-  const shaft=new T.Mesh(new T.CylinderGeometry(.006,.006,.78,6),
-    new T.MeshStandardMaterial({color:0x5d4931,roughness:.8}));
-  shaft.rotation.x=Math.PI/2;shaft.position.set(.02,0,.31);group.add(shaft);
-  const tip=new T.Mesh(new T.ConeGeometry(.018,.075,6),
-    new T.MeshStandardMaterial({color:0xb8a17a,metalness:.65,roughness:.35}));
-  tip.rotation.x=Math.PI/2;tip.position.set(.02,0,.735);group.add(tip);
-  return group;
-}
 export async function createGame({scene,renderer,canvas,camera,physics,door,params,settings,gallery}){
   const menuMode=params.has('menu');
   const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
   const hero=(params.get('hero')||settings.protagonist)==='adam'?'adam':'mara';
   const assets=new AssetManager(renderer,2);
   const rig=await createCharacterRig(assets,hero);
+  let maraBow=null;
+  if(hero==='mara'){
+    const bowAsset=await assets.loadGLTF('./public/assets/models/weapons/mara_wooden_bow.glb',{
+      role:'mara_wooden_bow',
+      license:'Original VELMORA asset generated with Blender'
+    });
+    maraBow=bowAsset.scene;
+    maraBow.name='Mara_Wooden_Bow';
+    const hand=rig.bones.Bip01_L_Hand||rig.bones.Bip01_R_Hand||rig.bones.Bip01_Spine2;
+    hand.add(maraBow);
+    maraBow.position.set(.015,.005,.045);
+    maraBow.rotation.set(-Math.PI/2,0,.08);
+    maraBow.traverse(obj=>{
+      if(obj.isMesh){obj.castShadow=true;obj.receiveShadow=true;}
+    });
+  }
   const slot=['1','2'].includes(params.get('slot'))?params.get('slot'):activeSlot();
   const key=slotKey(slot,hero);
   const freshStart=!menuMode&&params.has('new');
@@ -77,8 +71,6 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
   if(menuKey){menuKey.position.set(-1.5,4.5,9.5);menuKey.target.position.set(0,1.15,7.4);scene.add(menuKey,menuKey.target);}
   scene.add(rig.root,rig.contactShadow,lamp);
   if(menuFill)scene.add(menuFill);
-  const menuBow=menuMode?createMenuBow():null;
-  if(menuBow){const hand=rig.bones.Bip01_L_Hand||rig.bones.Bip01_R_Hand||rig.bones.Bip01_Spine2;hand.add(menuBow);menuBow.position.set(.015,.005,.045);menuBow.rotation.set(0,0,.08);}
   const menuDust=menuMode?(()=>{
     const count=34,positions=new Float32Array(count*3),phases=new Float32Array(count);
     for(let i=0;i<count;i++){
@@ -279,11 +271,11 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
       ui();
     },
     info:()=>({hero,...p,gallery:gallery.state,grounded:player.grounded,crouching:player.crouching,health:player.health,
-      menuMode,menuPose:menuMode?'idle':'gameplay',dial,sun,moon,open,checkpoint,high,wave:wave.visible?wave.position.z:null,avoided,ending,paused,
+      menuMode,menuPose:menuMode?'idle':'gameplay',bow:maraBow?'mara_wooden_bow':null,dial,sun,moon,open,checkpoint,high,wave:wave.visible?wave.position.z:null,avoided,ending,paused,
       ...rig.getAnimationQA().expedition}),
     dispose(){
       document.removeEventListener('visibilitychange',lost);
-      gallery.dispose();controls.dispose();scene.remove(rig.root,rig.contactShadow);if(menuFill)scene.remove(menuFill);if(menuKey){scene.remove(menuKey,menuKey.target);}if(menuDust){scene.remove(menuDust.points);menuDust.geometry.dispose();menuDust.material.dispose();}rig.dispose();assets.dispose();
+      gallery.dispose();controls.dispose();maraBow?.parent?.remove(maraBow);maraBow?.traverse(obj=>{obj.geometry?.dispose?.();if(obj.material){const mats=Array.isArray(obj.material)?obj.material:[obj.material];mats.forEach(m=>m.dispose?.());}});scene.remove(rig.root,rig.contactShadow);if(menuFill)scene.remove(menuFill);if(menuKey){scene.remove(menuKey,menuKey.target);}if(menuDust){scene.remove(menuDust.points);menuDust.geometry.dispose();menuDust.material.dispose();}rig.dispose();assets.dispose();
     }
   };
 }
