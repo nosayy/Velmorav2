@@ -31,6 +31,7 @@ export function createCombatState(hero = 'mara') {
   return {
     hero,
     health: COMBAT_TUNING.maxHealth,
+    downed: false,
     stamina: COMBAT_TUNING.maxStamina,
     arrows: hero === 'mara' ? COMBAT_TUNING.maxArrows : 0,
     aiming: false,
@@ -47,7 +48,7 @@ export function createCombatState(hero = 'mara') {
 }
 
 export function beginAim(state) {
-  if (state.hero !== 'mara' || state.defeated) return false;
+  if (state.hero !== 'mara' || (state.defeated || state.downed)) return false;
   state.aiming = true;
   return true;
 }
@@ -61,7 +62,7 @@ export function cancelAim(state) {
 
 export function fireArrow(state) {
   if (state.hero !== 'mara' || !state.aiming || state.arrows <= 0 ||
-      state.attackCooldown > 0 || state.defeated) return false;
+      state.attackCooldown > 0 || state.defeated || state.downed) return false;
   const draw = clamp(state.bowDraw / COMBAT_TUNING.bowDrawSeconds, 0, 1);
   const damage = Math.round(COMBAT_TUNING.arrowDamageMin +
     (COMBAT_TUNING.arrowDamageMax - COMBAT_TUNING.arrowDamageMin) * draw);
@@ -74,7 +75,7 @@ export function fireArrow(state) {
 
 export function lightAttack(state) {
   if (state.hero !== 'adam' || state.attackCooldown > 0 || state.defeated ||
-      state.stamina < 8) return false;
+      state.stamina < 8 || state.downed) return false;
   state.stamina -= 8;
   state.attackCooldown = COMBAT_TUNING.lightCooldown;
   applyEnemyDamage(state, COMBAT_TUNING.lightDamage);
@@ -83,14 +84,14 @@ export function lightAttack(state) {
 
 export function beginHeavyAttack(state) {
   if (state.hero !== 'adam' || state.attackCooldown > 0 || state.defeated ||
-      state.stamina < 18 || state.heavyCharging) return false;
+      state.stamina < 18 || state.heavyCharging || state.downed) return false;
   state.heavyCharging = true;
   state.heavyCharge = 0;
   return true;
 }
 
 export function releaseHeavyAttack(state) {
-  if (!state.heavyCharging || state.defeated) return false;
+  if (!state.heavyCharging || state.defeated || state.downed) return false;
   const ratio = clamp(state.heavyCharge / COMBAT_TUNING.heavyChargeSeconds, 0, 1);
   const cost = 18 + Math.round(12 * ratio);
   if (state.stamina < cost) {
@@ -110,7 +111,7 @@ export function releaseHeavyAttack(state) {
 }
 
 export function dodge(state) {
-  if (state.defeated || state.dodgeTime > 0 || state.stamina < COMBAT_TUNING.dodgeCost) return false;
+  if (state.defeated || state.downed || state.dodgeTime > 0 || state.stamina < COMBAT_TUNING.dodgeCost) return false;
   state.stamina -= COMBAT_TUNING.dodgeCost;
   state.dodgeTime = COMBAT_TUNING.dodgeDuration;
   state.invulnerability = COMBAT_TUNING.dodgeInvulnerability;
@@ -118,7 +119,7 @@ export function dodge(state) {
 }
 
 export function startEnemyAttack(state) {
-  if (state.defeated || state.enemy.health <= 0 || state.enemy.attackPhase !== 'ready') return false;
+  if (state.defeated || state.downed || state.enemy.health <= 0 || state.enemy.attackPhase !== 'ready') return false;
   state.enemy.attackPhase = 'windup';
   state.enemy.windup = COMBAT_TUNING.enemyWindupSeconds;
   return true;
@@ -126,7 +127,7 @@ export function startEnemyAttack(state) {
 
 export function stepCombat(state, dt) {
   const delta = clamp(Number(dt) || 0, 0, 0.1);
-  if (state.defeated) return;
+  if (state.defeated || state.downed) return;
   state.attackCooldown = Math.max(0, state.attackCooldown - delta);
   state.dodgeTime = Math.max(0, state.dodgeTime - delta);
   state.invulnerability = Math.max(0, state.invulnerability - delta);
@@ -152,7 +153,15 @@ export function stepCombat(state, dt) {
     state.enemy.windup -= delta;
     if (state.enemy.windup <= 0) {
       state.enemy.attackPhase = 'ready';
-      if (state.invulnerability <= 0) state.health = Math.max(0, state.health - COMBAT_TUNING.enemyDamage);
+      if (state.invulnerability <= 0) {
+        state.health = Math.max(0, state.health - COMBAT_TUNING.enemyDamage);
+        if (state.health === 0) {
+          state.downed = true;
+          state.aiming = false;
+          state.heavyCharging = false;
+          state.projectiles.length = 0;
+        }
+      }
     }
   }
 }
