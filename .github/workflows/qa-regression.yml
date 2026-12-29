@@ -17,6 +17,8 @@ jobs:
         run: node --experimental-default-type=module tests/combat-touch-checks.mjs
       - name: Test deterministic combat rules
         run: node --experimental-default-type=module tests/combat-state-checks.mjs
+      - name: Test isolated 3D combat lab wiring
+        run: node --experimental-default-type=module tests/combat-lab-smoke.mjs
   browser:
     runs-on: ubuntu-latest
     container:
