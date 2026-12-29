@@ -30,3 +30,7 @@ Na terase tá istá skúška kontroluje zatvorenú mrežu, zostup dotykovým joy
 
 - `node tests/survey-checks.mjs` preverí všetkých šesť poradí návštevy troch miest, obnovu príznakov a opakované interakcie.
 - `node tests/vale-browser.cjs` používa rovnaký lokálny server na porte 8113 a premenné `CHROMIUM_PATH`, `VELMORA_TEST_DEPS` a voliteľný `CAPTURE_DIR` ako skúška katakomb. Začína v izolovanom prehliadači s pôvodnou pozíciou `terrace`. Mara ide najprv do ruín (nízky profil), Adam do tábora a k veži (vysoký profil). Po načítaní tábora skúša denník, druhú časť, odmenu, rýchlosť behu a návrat k akvaduktu. Spúšťa sa samostatne.
+
+## Severný hrebeň
+
+Spusti `node tests/ridge-browser.cjs` s rovnakým serverom a premennými ako test údolia. Test používa uložený tábor po prieskume. Pre obe postavy kontroluje zásah, smrť, návrat, zrušenie dotyku a pauzu, ústup, opätovný boj, výhru a obnovenie pozície. V hre pokračuj od ohniska rovno na sever medzi dva horiace stĺpy. Pri náznaku švihu uhni. Marou potiahni z luku na Úskok, pusti a znova podrž luk. Adamom po odkrytí pečate ťukni na Úder alebo ho podrž. Klávesy sú E a F. Trasy k veži a ruinám ostávajú prístupné aj bez súboja.

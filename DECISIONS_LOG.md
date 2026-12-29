@@ -106,3 +106,7 @@ The master draft now links these documents, expands the open-decision register a
 The owner explicitly delegated detailed planning and implementation of the first playable slice to GPT-6.3. GPT-6.3 is the primary technical designer/implementer and should autonomously choose work order, resolve ordinary reversible technical/design details, implement, integrate, test and maintain project documentation. Do not block on routine approval or ask the owner to design the vertical slice. Seek owner input only for product identity, protagonist/core story direction, major scope/budget, commercial/monetisation, legal/privacy, credentials/payments, irreversible deletion/migration or conflict with an explicit approved decision.
 
 The six specialist plans are guidance/proposals, not a requirement to implement every proposed feature. GPT-6.3 must choose a coherent, appropriately scoped game and defer low-value/high-cost systems. The handoff prompt and token-efficiency rules are in `GPT-6.3-IMPLEMENTATION-HANDOFF.md`.
+
+## Gameplay references — owner instruction (2026-12-29)
+
+**APPROVED workflow.** For new gameplay mechanics, check how comparable AAA games and mobile titles handle them using online sources. Record the relevant behaviour, source and the original VELMORA adaptation in the specialist document. Reuse an existing check when it answers the same question. Treat tuning and creative details as proposals unless separately approved. The first combat comparison is in [CRYPTBOUND-SENTINEL.md](CRYPTBOUND-SENTINEL.md).

@@ -1,7 +1,7 @@
 # PROJECT STATUS
 
 **Project:** VELMORA V2  
-**Status:** M1 IN PROGRESS — first free-roaming solo area and local quest<br>
+**Status:** M1 IN PROGRESS — free-roaming solo area, local quest and optional combat<br>
 **Branch:** `docs/open-world-architecture`
 
 ## Current direction
@@ -51,4 +51,8 @@ The catacomb section is an existing opening/prototype, not the limit of the inte
 - **IMPLEMENTED** at `e5e68ddb`. From the quay walk under the central aqueduct arch (x=4, z=−96). No lever required. Explore the camp, western ruins and eastern tower in any order. Collect both survey fragments and assemble them at the fire. Pause from the terrace onwards for the journal and schematic map. The optional shortcut remains session-local.
 - **PROPOSED** geography, quest, XP and balance. This first bounded outdoor slice replaces the previously proposed linear crawl passage following owner direction. It includes local quest progress and one personal perk, no general inventory, level system, NPC simulation or online authority.
 - Source: `src/temple/vale.js`, `survey.js`, `journal.js`, `gallery.js`, `aqueduct.js`, `spillway.js`, `play.js`, `menu.js`, `play.css`, `haze.js`, `temple.html` and `src/player/controller.js`. See `PROGRESSION.md` for saves and `TEST_RESULTS.md` for verification. Physical Android, sustained performance, and two-device CO-OP remain unverified. Check first-entry terrain construction on real hardware.
-- **Next task (PROPOSED)**: integrate one optional encounter near the north ridge in the main game using the existing sentinel and combat adapters. Keep all three survey sites accessible without combat. Check disengagement, checkpoint recovery and both heroes with the two contextual action slots.
+
+### Northern ridge — 2026-12-29
+- **IMPLEMENTED** at `354db2b3`. Walk north from the camp between the beacon pillars. The optional Sentinel patrols the clearing. Mara can dodge with a partial draw, Adam can charge a blade strike. Punish the recovery window or disengage towards camp. Local victory persists at the safe checkpoint and is marked in the journal. Both survey routes remain available without combat.
+- Changed `src/combat/ridge*.js`, shared arm IK and lab import, camera, inputs, Jolt capsule, temple scene, HUD, journal, vale, Blender export, GLB and browser tests. See `CRYPTBOUND-SENTINEL.md` for online references and prototype limits and `TEST_RESULTS.md` for checks. No loot or new XP. Tuning is **PROPOSED**. No physical Android or online authority verification.
+- **Next task (PROPOSED)** — give the clearing an optional discovery. Let players inspect the fallen guardian’s seal to reveal a hidden cache on the existing ridge, with one saved journal clue and a single claim per campaign slot. Check victory before and after the survey, reload, retry and the other slot. Keep the main trail open.

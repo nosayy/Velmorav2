@@ -1,11 +1,11 @@
 # VELMORA V2 — first enemy: Cryptbound Sentinel
 
-**Status:** isolated first-enemy prototype, not yet integrated into the temple runtime.  
+**Status:** IN PROGRESS. Optional solo prototype in the northern clearing of Zelené údolie on the development branch.
 **Design status:** original proposal for the first enemy; final creature identity and art direction remain subject to approval.
 
 ## Identity and gameplay role
 
-The Cryptbound Sentinel is a slow, armoured melee guardian that protects an ancient crypt passage. It teaches players to read enemy intent, manage spacing, dodge a committed swing, and punish recovery. It is not a boss and should be a fair first encounter for both Mara and Adam.
+The Cryptbound Sentinel is a slow, armoured melee guardian that patrols the two beacon pillars north of camp. It teaches players to read enemy intent, manage spacing, dodge a committed swing, and punish recovery. It is not a boss and should be a fair first encounter for both Mara and Adam.
 
 ## Visual direction
 
@@ -23,7 +23,7 @@ Run from the repository root with Blender 4.x:
 blender -b --python tools/blender/create_cryptbound_sentinel.py
 ```
 
-Expected outputs:
+Add `-- --glb-only` for a headless GLB export. The game loads `public/assets/models/enemies/cryptbound_sentinel.glb` on approach. Full export outputs follow.
 - `artifacts/cryptbound_sentinel.blend` — editable Blender scene and rig.
 - `artifacts/cryptbound_sentinel.glb` — character, rig, materials and animation clips.
 - `artifacts/cryptbound_sentinel.png` — preview render.
@@ -51,10 +51,16 @@ States: `patrol`, `alert`, `investigate`, `chase`, `attack_windup`, `attack_reco
 
 These are prototype values, not final balance. The attack is deliberately dodgeable: range and line-of-sight are checked again at release, not only when the wind-up begins.
 
-## Integration gates
+## Combat references checked on 2026-12-29
 
-Before main-game integration: verify the Blender GLB imports through `AssetManager`; inspect all clips on the actual skeleton; add authored collision capsules and weapon hit volume; connect navigation/perception; validate player damage against physics; add death/loot events; and test on a physical Android device. Co-op enemy decisions must later be authoritative on the host/server so both clients observe the same attacks and damage events.
+- [Guerrilla on Horizon Zero Dawn machine design](https://blog.playstation.com/?p=188879) discusses individual components and weak points. [Guerrilla on Horizon Forbidden West combat](https://blog.playstation.com/2021/12/06/horizon-forbidden-west-outsmart-your-enemies/) describes conveying attack intent through poses and movement. VELMORA uses a raised cleaver, a warning arc and a cyan seal after the swing. Both heroes get a timed ×1.5 bonus on a valid hit during recovery. The seal indicates timing. It has no separate precision hitbox.
+- [Monster Hunter Now mobile bow controls](https://scopelyexplore.helpshift.com/hc/en/15-monster-hunter-now/faq/2277-bow/) allow evasion during a draw. In VELMORA, release the bow thumb over Úskok to dodge and keep the partial draw for the next hold. A cancelled pointer or pause discards the draw without spending ammunition. Adam can evade using the same second slot, then tap for a quick cut or hold for a heavy strike.
 
+## Branch prototype and remaining production gates
+
+The solo adapter uses direct pursuit within a cleared patrol area, static sight rays, a Jolt capsule and a weapon volume sampled from the animated cleaver. Mara uses directional aim assistance and travelling arrows. Adam uses facing, range and visibility checks. Retreat past the beacons to disengage. The encounter resets when the guard resumes patrol. Victory emits `enemy:defeated` and stores `sentinelDown` in the current local campaign checkpoint. It grants no personal XP or loot. Survey progress is independent.
+
+Still open before production integration are physical Android checks, final collision and art review, more general navigation and hearing, loot design and authoritative two-device combat. The optional branch prototype does not clear these gates.
 
 ## GPT-6.3 handoff and scope
 Use `GPT-6.3-IMPLEMENTATION-HANDOFF.md` and `PROJECT_STATUS.md` as the entry point. This file is a domain-specific reference; open it only when the current implementation task needs it. The master plan owns cross-domain direction, while this file preserves the detail for its own domain. Do not treat this document as proof that its proposed system is integrated or verified. Inspect current source/assets/tests, preserve working behaviour, implement the smallest relevant increment, and record only real test evidence. Do not reread unrelated plans or repeat completed research.

@@ -51,3 +51,16 @@ Older audit and baseline documents contain test results tied to specific histori
 - PASS `node tests/temple-play-browser.cjs` (separate waterfall-to-quay and return regression, both heroes) and `node tests/menu-browser.cjs` (five profile settings, portrait, slot II resume and pause).
 - Additional development check with emulated touch only, medium, Mara slot II seeded with both fragments and a previously earned reward. Replayed claim without increasing XP above 100. Retry restored camp and retained an extra save field and the other slot. Reviewed browser captures of the fork, camp, ruins, tower pickup and pause journal. No physical device or performance inference.
 - NOT TESTED: physical Android, packaged build, sustained performance, online co-op or backend reward authority. The local perk is derived from one hero-specific event.
+
+## 2026-12-29 — voluntary ridge encounter, gameplay commit `354db2b3`
+
+Local Linux, Node 24.24.0, Playwright 1.62.1, Chromium 138.0.7204.0 with SwiftShader, Three.js 0.170.0 and Jolt 0.29.0 served locally. Browser tests use scripted inputs and a deterministic simulation clock. These checks do not measure frame rate.
+
+- PASS `npm run build`, `node tests/run.mjs` (42/42 self-tests and subsequent assertions), survey, combat-touch, combat-state, combat-lab-smoke and cryptbound-sentinel Node checks. PASS `git diff --cached --check`.
+- PASS Blender 4.3.2 headless GLB export. Three.js loaded all seven clips with 30 tracks each and sampled the animated skeleton and cleaver. Checked the raised blade, recovery seal, drawn bow and close combat in browser captures. Full Blender preview render was outside this check.
+- PASS `node tests/ridge-browser.cjs` on low at 844×390, both heroes from a completed survey camp save. Damage 100 → 82, death and camp retry, touch cancellation, pause during hold, retreat and patrol return. Mara slid from bow to dodge without losing an arrow, resumed the draw and dealt 45 on the seal. Adam dodged, dealt 21 on recovery, then 63 and the remaining 16. Both won, regained traversal controls, reloaded at camp with 100 survey XP and revisited the clearing without respawn. No captured console or page errors.
+- During development an earlier hit in the pause test affected the dodge assertion. Separated the trials by retreating. A constant arrow flight time also missed the short-range recovery window. Flight time now scales with distance. Final run passed both assertions.
+- PASS additional local check on medium, Mara slot II before collecting either fragment, with an emulated gamepad. Disconnect during draw cancelled it with all 12 arrows intact. Victory, journal marker and checkpoint retry persisted with zero XP. Slot I and personal survey claim remained absent.
+- PASS `node tests/vale-browser.cjs` during integration, Mara low and Adam high, both survey orders completed at full health with zero enemy swings. PASS `node tests/combat-lab-browser.cjs` after shared IK extraction, both rigs.
+- PASS `node tests/temple-play-browser.cjs` for both heroes from the waterfall through the temple, terrace and aqueduct, including shortcut, retry and return.
+- NOT TESTED on physical Android, with a physical controller, as a packaged build, under sustained load or online with two players.

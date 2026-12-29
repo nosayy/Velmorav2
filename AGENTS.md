@@ -46,7 +46,7 @@ Pri konflikte: explicitné pokyny vlastníka a schválené rozhodnutia > AGENTS 
 10. Uprednostni funkčný a overený progres pred ďalším rozsiahlym plánovaním.
 
 ## Výskum a technické rozhodnutia
-Použi existujúce AAA a technické výskumy, ak sú stále relevantné. Nový výskum rob iba pri novom/vysokom riziku alebo neuzavretej otázke. Preferuj GDC, SIGGRAPH, oficiálne vývojárske blogy a platformovú dokumentáciu. Prelož poznatky do primeranej Android/2-player mierky; nekopíruj AAA rozsah. Zaznamenaj dôvod rozhodnutia a zdroje, neopakuj rešerš bez príčiny.
+Použi existujúce AAA a technické výskumy, ak sú stále relevantné. Pri novej mechanike over na internete porovnateľné AAA a mobilné hry. Do príslušného odborného dokumentu zapíš zdroj a čo z neho využíva VELMORA. Pri ostatných úlohách doplň výskum pri novom alebo vysokom riziku či neuzavretej otázke. Preferuj GDC, SIGGRAPH, oficiálne vývojárske blogy a platformovú dokumentáciu. Prispôsob poznatky možnostiam Androidu a hre dvoch hráčov. Zaznamenaj dôvod rozhodnutia a zdroje, neopakuj rešerš bez príčiny.
 
 ## Stav a pravdivosť
 Používaj: APPROVED, PROPOSED, PLANNED, IN PROGRESS, IMPLEMENTED, VERIFIED, BLOCKED, DEFERRED. Návrh nie je implementácia; implementácia nie je overenie. Pri VERIFIED uveď presný test, build/commit a zariadenie/prostredie. Nikdy netvrď, že Android packaging, dlhodobý výkon alebo dvojzariadeniový CO-OP funguje bez reálneho testu.
