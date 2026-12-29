@@ -108,6 +108,8 @@ const path=require('node:path');
      const draw=q.ridge.draw;
      assert(q.ridge.armed&&draw>.38&&q.ridge.arrows===12);
      assert(q.bowTransform?.readyBlend>.65,'Mara should smoothly bring the bow from her back into her hands');
+     assert(Number.isFinite(q.ridge.leftGripError)&&q.ridge.leftGripError<.55,'Mara left hand should stay close to the bow grip');
+     assert(Number.isFinite(q.ridge.rightStringError)&&q.ridge.rightStringError<.65,'Mara right hand should stay close to the drawn bowstring');
      assert(q.ridge.bowMorph>.3,'draw morph should visibly tension the bow');
      const r=await page.locator('#touch-slot-b').boundingBox();
      await cd.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:r.x+r.width/2,y:r.y+r.height/2}]});
