@@ -18,4 +18,15 @@ assert.equal(e.state, 'chase');
 const lethal = damageCryptboundSentinel(e, 999);
 assert.equal(lethal.killed, true);
 assert.equal(stepCryptboundSentinel(e, {}, .1).animation, 'Death');
+
+const lostTarget = createCryptboundSentinel();
+let state = stepCryptboundSentinel(lostTarget, { distance: 1.2, hasLineOfSight: true, targetPosition: {x:1,z:0} }, .1);
+for (let i=0;i<8;i++) state = stepCryptboundSentinel(lostTarget, { distance: 1.2, hasLineOfSight: true, targetPosition: {x:1,z:0} }, .1);
+for (let i=0;i<12 && !state.canDealDamage;i++) state = stepCryptboundSentinel(lostTarget, { distance: 1.2, hasLineOfSight: true, targetPosition: {x:1,z:0} }, .1);
+assert.equal(state.state, 'attack_recovery');
+for (let i=0;i<12;i++) state = stepCryptboundSentinel(lostTarget, { distance: 5, hasLineOfSight: false }, .1);
+assert.equal(state.state, 'search');
+for (let i=0;i<30;i++) state = stepCryptboundSentinel(lostTarget, { distance: 5, hasLineOfSight: false }, .1);
+assert.equal(state.state, 'return');
+
 console.log('Cryptbound Sentinel AI checks passed.');
