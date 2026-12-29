@@ -12,6 +12,8 @@ assert.ok(html.includes('type="importmap"'), 'Three.js import map must be presen
 assert.ok(js.includes("import { AssetManager }"), 'combat lab must use shared asset pipeline');
 assert.ok(js.includes('createCharacterRig'), 'combat lab must load production character rigs');
 assert.ok(js.includes('rig.update('), 'combat lab must advance production character animation');
+assert.ok(js.includes('action: state.animationAction'), 'combat lab must pass a valid authored animation action');
+assert.ok(!js.includes("action: state.attackCooldown > 0 ? 'combat'"), 'unknown combat label must not reach the expedition pose library');
 assert.ok(js.includes('new CombatTouchInput'));
 assert.ok(js.includes('createCombatState'));
 assert.ok(js.includes('requestAnimationFrame(frame)'));
