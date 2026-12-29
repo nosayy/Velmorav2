@@ -52,6 +52,8 @@ const metalMat = new THREE.MeshStandardMaterial({color:0x9b8760,metalness:.72,ro
 // pipeline as the temple game. This lab remains isolated from temple gameplay.
 const assets = new AssetManager(renderer, 2);
 const rig = await createCharacterRig(assets, hero);
+// Read-only QA handle used by the isolated Playwright combat-lab suite.
+window.__velmoraCombatLab = { hero, state, rig };
 rig.root.position.set(0, 0, 2.0);
 rig.root.rotation.y = Math.PI;
 scene.add(rig.root, rig.contactShadow);
