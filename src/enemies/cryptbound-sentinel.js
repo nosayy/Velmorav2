@@ -98,7 +98,10 @@ export function stepCryptboundSentinel(enemy, input = {}, dt = 1 / 60) {
     return intent(enemy, 'Attack', 'hold_windup', false);
   }
   if (enemy.state === 'attack_recovery') {
-    if (enemy.recoveryTime <= 0) enemy.state = seesTarget ? 'chase' : 'search';
+    if (enemy.recoveryTime <= 0) {
+      if (seesTarget) enemy.state = 'chase';
+      else { enemy.state = 'search'; enemy.searchTime = 2.8; }
+    }
     return intent(enemy, 'Attack', 'recover', false);
   }
   if (enemy.state === 'search') {
