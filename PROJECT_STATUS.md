@@ -1,7 +1,7 @@
 # PROJECT STATUS
 
 **Project:** VELMORA V2  
-**Status:** M1 IN PROGRESS — solo opening extended to the aqueduct lookout<br>
+**Status:** M1 IN PROGRESS — solo route reaches the foot of the aqueduct<br>
 **Branch:** `docs/open-world-architecture`
 
 ## Current direction
@@ -48,8 +48,7 @@ The catacomb section is an existing opening/prototype, not the limit of the inte
 - [ ] Verify documentation links and branch CI.
 
 ## Current playable checkpoint — 2026-12-29
-- **IMPLEMENTED** and **VERIFIED** in local Chromium at `082eeadf`. Insert the Eye, operate the bronze wheel to its right, walk through the rising sluice to the outdoor terrace. Return through the same passage. The aqueduct is scenery only.
-- **PROPOSED** path and place names. This reversible continuation follows the existing `lit` checkpoint and reuses Jolt lifts, masonry, vegetation and contextual input. There is no new permanent button, profile migration, loot or network state.
-- Source: `src/temple/spillway.js`, `gallery.js`, `play.js`, `menu.js`, `atmosphere.js`, `haze.js`. Save stages: `PROGRESSION.md`. Evidence and build: `TEST_RESULTS.md`.
-- **Unverified** on physical Android and two-device CO-OP. No performance or release claim.
-- **Next task (PROPOSED)**: build one walkable descent from the terrace's east side to the foot of the aqueduct, with a reversible route back. Exercise both heroes starting from `terrace` in `tests/temple-play-browser.cjs`. Keep the old checkpoint safe and avoid extending the campaign schema.
+- **IMPLEMENTED** at `aecb45a8`. The sluice leads to the terrace. Go through the two lights on the east side, descend to the quay, pull the lever at the eastern pier and follow the illuminated inlays to the central bridge. Both routes lead back to the terrace. The upper aqueduct is still scenery.
+- **PROPOSED** layout and temporary shortcut. No new save stage. Retry in the same scene keeps the shortcut open, full reload restores the safe `terrace` checkpoint with the shortcut closed. No reward or CO-OP state was added.
+- Source: `src/temple/aqueduct.js` (route, gate, lever), `spillway.js` (terrain and reservoir), `gallery.js` and `play.js` (interaction and UI). Evidence: `TEST_RESULTS.md`, `tests/temple-play-browser.cjs`. Physical Android, sustained performance and two-device CO-OP remain unverified.
+- **Next task (PROPOSED)**: build a short side passage through the western end of the quay to a dry space beneath the next arch. Use the existing crouch and clearance checks, add one environmental clue about the waterworks and verify the round trip from `terrace` without requiring a second player.

@@ -17,3 +17,7 @@ Počas jednej výpravy sa hráč presúva medzi vodopádom, bránou, Sovou Sieň
 Staré uloženie `open` sa číta ako otvorená brána. Pri rozpracovanej hádanke sa ukladajú oba smery aj po nesprávnom otočení. Obnova začína na bezpečnej podlahe a obnovuje konečnú polohu pohyblivých dverí. Pri zablokovanom úložisku funguje návrat z pauzy len počas otvorenej hry.
 
 Staré pozície `lit` sprístupnia koleso. Samotné natočenie zrkadiel ho neodomkne. Ukladá sa výsledok interakcie, nie rozpracovaná animácia stavidla. Návrat do siene neprepíše kontrolný bod na terase.
+
+### Skratka pri akvadukte
+
+Z terasy vedie popri dvoch svetlách východný chodník k pilierom. Túto cestu možno prejsť oboma smermi. Páka na východnom pilieri spustí mrežu na strednom moste a rozsvieti značky na dlažbe. Skratka ostane otvorená aj po návrate na kontrolný bod z pauzy v rovnakej hre. Po novom načítaní stránky sa mreža zatvorí. Páka nezapisuje do uloženého postupu. Bezpečným bodom zostáva `terrace`.

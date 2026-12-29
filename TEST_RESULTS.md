@@ -32,3 +32,12 @@ Older audit and baseline documents contain test results tied to specific histori
 - PASS `node tests/temple-play-browser.cjs` at 844×390, low. Mara and Adam from waterfall through seal, waves, Owl and mirrors. Locked wheel before insertion, solid gate on restored `lit`, touch opening, Adam reload mid-lift, walk to terrace, reload, walk back and retry. No captured console or page errors. Inspected Mara's gate, passage and terrace frames.
 - PASS `node tests/menu-browser.cjs` including graphics profiles, portrait, both new location labels, Adam slot II terrace resume, pause and settings, legacy Mara slot I left intact.
 - NOT TESTED: physical Android, sustained performance, packaged app or two-device CO-OP.
+
+## 2026-12-29 — aqueduct descent and shortcut, build `aecb45a8714b06ed4e1751b41c4f64416d25cedb`
+
+**VERIFIED locally** on Linux, Node 24.24.0, Playwright, Chromium 138.0.7204.0 with SwiftShader. Same local server and pinned Three/Jolt dependencies as the preceding run.
+
+- PASS `npm run build`, `node tests/run.mjs` (42/42 self-tests and subsequent regression assertions), `git diff --cached --check`.
+- PASS `node tests/temple-play-browser.cjs` at 844×390 low with deterministic steps. Both heroes from waterfall to terrace, closed grate collision, joystick descent, lever, central uphill return at 100 health, unchanged save bytes, retry versus full reload, return to the hall. Adam also walked up the east ramp while the gate was locked. No captured console or page errors.
+- PASS additional local Playwright check on medium, Mara slot II from a seeded terrace save. Touch joystick for the entire new loop, touch lever and camera drag, original save with extra field unchanged. Inspected the illuminated route across the quay. Also inspected Adam on high during development.
+- No physical Android, sustained performance or network test. Automatic CI has a shorter browser route than the local gameplay suite.

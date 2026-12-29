@@ -23,3 +23,5 @@ Pri každom teste uviesť konkrétny príkaz alebo zariadenie, výsledok a otvor
 ## Cesta za Sovou
 
 `tests/temple-play-browser.cjs` používa lokálny server a Playwright. Spúšťa sa samostatne. Pre Maru a Adama overuje vstup z brehu, zlyhanie na vlnách, návrat, prejdenie vĺn, získanie Oka, otvorený priechod, nesprávnu polohu zrkadla, načítanie po čiastočnom otočení, obe interakcie, vloženie Oka, uzamknuté koleso, kolíziu so zatvoreným stavidlom, otvorenie, prechod na terasu a návrat. Adam obnoví stránku počas zdvíhania. Obe postavy obnovia postup aj na terase. Pre vstup využíva dotykový joystick, v sieni smerové klávesy a dotykové akcie. GitHub Actions spúšťa kratší test po pečať v nízkom a vysokom profile.
+
+Na terase tá istá skúška kontroluje zatvorenú mrežu, zostup dotykovým joystickom, výšku podlahy pri pilieroch, páku, návrat stredným mostom bez zranenia a zachovanie obsahu pozície. Adam prejde svah aj smerom nahor pred otvorením skratky. Opakovanie z pauzy ponechá mrežu otvorenú, obnovenie stránky ju zatvorí a zachová otvorené stavidlo.
