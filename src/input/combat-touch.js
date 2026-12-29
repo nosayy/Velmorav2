@@ -28,10 +28,10 @@ export class CombatTouchInput {
     window.addEventListener('pointercancel', this._onPointerCancel, { passive: false });
     window.addEventListener('blur', this._onReset);
     window.addEventListener('orientationchange', this._onReset);
-    document.addEventListener('visibilitychange', this._onVisibility);
     this._onVisibility = () => {
       if (document.visibilityState === 'hidden') this.reset();
     };
+    document.addEventListener('visibilitychange', this._onVisibility);
   }
 
   setEnabled(enabled) {
