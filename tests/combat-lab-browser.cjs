@@ -44,6 +44,9 @@ const path=require('node:path');
   await page.locator('#aim').dispatchEvent('pointerdown',{pointerId:11,button:0});
   await page.waitForFunction(()=>window.__velmoraCombatLab.state.bowDraw>=0.89 &&
     window.__velmoraCombatLab.bowState==='Bow_Hold',null,{timeout:15000});
+  await page.waitForFunction(()=>window.__velmoraCombatLab.aimCamera?.blend>.9,null,{timeout:5000});
+  const aimCamera=await page.evaluate(()=>window.__velmoraCombatLab.aimCamera);
+  assert(aimCamera.distance<6,'Mara aim camera moves into an over-shoulder view');
   qa=await page.evaluate(()=>{
     const lab=window.__velmoraCombatLab;
     return {
@@ -75,6 +78,9 @@ const path=require('node:path');
   await page.screenshot({path:(process.env.CAPTURE_DIR||'/tmp')+'/Combat-Lab-Mara-Aim.png'});
   await page.locator('#fire').dispatchEvent('pointerdown',{pointerId:12,button:0});
   await pointer('pointerup',12);
+  await page.waitForFunction(()=>window.__velmoraCombatLab.lastArrowShot!==undefined,null,{timeout:5000});
+  const shot=await page.evaluate(()=>window.__velmoraCombatLab.lastArrowShot);
+  assert.equal(shot.hit,true,'Arrow trajectory follows the aim ray and hits the centered target');
   await page.waitForFunction(()=>window.__velmoraCombatLab.bowState==='Bow_Release',null,{timeout:5000});
   assert.equal(await page.evaluate(()=>window.__velmoraCombatLab.nockedArrowVisible),false,
     'Nocked arrow leaves the bow when the projectile is released');
