@@ -48,12 +48,13 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
   }catch{}
   const events=new EventBus(),travel=new TraversalSystem(physics,events);
   function spawn(){
-    const z=menuMode?7.4:-18;
+    const z=menuMode?7.4:-12;
     const floor=physics.castRay(0,3,z,0,-1,0,8);
     if(!floor.hit)throw Error('Chýba podlaha pri kontrolnom bode');
     return {x:0,y:floor.y+.035,z};
   }
   const player=new PlayerController(physics,travel,events,spawn()),p=player.pos;
+  if(!menuMode)player.yaw=0;
   const cam=new CameraController(camera,physics);
   cam.sensitivity=settings.sensitivity;cam.shakeEnabled=settings.cameraShake;
   const controls=new InputRouter(canvas,$('#touch-controls'),{
@@ -113,7 +114,7 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
     if(ending==='Oko sovy získané'){
       checkpoint=false;try{localStorage.removeItem(key);}catch{}
     }
-    const s=spawn();player.revive(1);player.teleport(s.x,s.y,s.z,Math.PI);
+    const s=spawn();player.revive(1);player.teleport(s.x,s.y,s.z,0);
     player.crouchIntent=false;player.jumpBufferTimer=0;
     cam.snapBehind(p);solved=checkpoint;open=checkpoint?1:0;door.set(open*7);
     cast=hurt=collect=avoided=0;sun=3;moon=1;dial=high=hit=false;ending='';
