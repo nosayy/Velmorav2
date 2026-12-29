@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {EventBus} from '../core/events.js';
 import {AssetManager} from '../render/assets.js';
-import {createCharacterRig} from '../player/animation.js?v=menu-mara3';
+import {createCharacterRig} from '../player/animation.js?v=mara-archery-pose-2';
 import {PlayerController} from '../player/controller.js';
 import {TraversalSystem} from '../player/traversal.js';
 import {CameraController} from '../camera/controller.js?v=waterfall-3';
