@@ -1,4 +1,4 @@
-name: VELMORA Combat Lab preview (isolated branch)
+name: VELMORA Combat Lab preview link (isolated branch)
 
 on:
   push:
@@ -8,32 +8,27 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages-preview
+  group: combat-lab-preview-link
   cancel-in-progress: true
 
 jobs:
-  deploy:
-    environment:
-      name: velmora-preview
-      url: ${{ steps.deployment.outputs.page_url }}
+  preview:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout preview branch
         uses: actions/checkout@v4
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
-        with:
-          enablement: true
-      - name: Upload static game files
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: .
-      - name: Publish preview
-        id: deployment
-        uses: actions/deploy-pages@v4
-        with:
-          preview: true
+      - name: Validate combat lab entry points
+        run: |
+          test -s combat-lab.html
+          test -s src/combat/combat-lab.js
+          test -s src/combat/combat-state.js
+          test -s src/input/combat-touch.js
+      - name: Publish playable preview link
+        run: |
+          echo "## VELMORA Combat Lab" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "[Open Combat Lab](https://raw.githack.com/nosayy/Velmorav2/docs/open-world-architecture/combat-lab.html)" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "Served from the isolated docs/open-world-architecture branch; main is unchanged." >> "$GITHUB_STEP_SUMMARY"
