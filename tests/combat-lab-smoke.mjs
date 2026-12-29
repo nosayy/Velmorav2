@@ -2,6 +2,12 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 const html = await readFile(new URL('../combat-lab.html', import.meta.url), 'utf8');
 const js = await readFile(new URL('../src/combat/combat-lab.js', import.meta.url), 'utf8');
+for (const hero of ['mara','adam']) {
+  const poses = JSON.parse(await readFile(new URL('../public/assets/models/characters/'+hero+'-motion.json', import.meta.url), 'utf8'));
+  for (const pose of ['aim','draw','release','strike','roll','downed']) {
+    assert.ok(poses[pose], hero+' is missing authored combat pose: '+pose);
+  }
+}
 for (const id of ['combat-look-zone','actions','hero-health','enemy-health','mara-link','adam-link']) {
   assert.ok(html.includes('id="'+id+'"'), 'missing combat lab element: '+id);
 }
