@@ -17,13 +17,16 @@ const advance = (state, seconds) => {
 // Mara: cancelling aim is free; arrows are spent on firing, damage occurs on impact.
 const mara = createCombatState('mara');
 assert.equal(beginAim(mara), true);
+assert.equal(mara.animationAction, 'aim');
 advance(mara, 0.5);
+assert.equal(mara.animationAction, null, 'aim transition should finish before the draw pose');
 assert.equal(cancelAim(mara), true);
 assert.equal(mara.arrows, COMBAT_TUNING.maxArrows);
 assert.equal(mara.bowDraw, 0);
 beginAim(mara);
 advance(mara, 0.9);
 assert.equal(fireArrow(mara), true);
+assert.equal(mara.animationAction, 'release', 'firing triggers the authored release pose');
 assert.equal(mara.arrows, COMBAT_TUNING.maxArrows - 1);
 assert.equal(mara.enemy.health, 60, 'arrow must not deal damage before impact');
 advance(mara, 0.29);
@@ -34,12 +37,14 @@ assert.equal(fireArrow(mara), false, 'bow cooldown must be respected');
 const adam = createCombatState('adam');
 assert.equal(adam.arrows, 0);
 assert.equal(lightAttack(adam), true);
+assert.equal(adam.animationAction, 'strike', 'Adam light attack triggers the authored strike pose');
 assert.equal(adam.enemy.health, 46);
 assert.equal(lightAttack(adam), false, 'melee cooldown must be respected');
 advance(adam, 0.5);
 assert.equal(beginHeavyAttack(adam), true);
 advance(adam, COMBAT_TUNING.heavyChargeSeconds);
 assert.equal(releaseHeavyAttack(adam), true);
+assert.equal(adam.animationAction, 'strike', 'Adam heavy attack triggers the authored strike pose');
 assert.equal(adam.enemy.health, 4);
 assert.ok(adam.stamina < 100);
 
