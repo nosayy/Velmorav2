@@ -302,7 +302,7 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
       while(lag>=fixed&&!paused){tick();lag-=fixed;}
       ui();
     },
-    info:()=>({hero,...p,gallery:gallery.state,grounded:player.grounded,crouching:player.crouching,health:player.health,
+    info:()=>({hero,...p,camera:{position:camera.position.toArray(),followTarget:cam._followTarget.toArray(),yaw:cam.yaw,pitch:cam.pitch},gallery:gallery.state,grounded:player.grounded,crouching:player.crouching,health:player.health,
       menuMode,menuPose:menuMode?'idle':'gameplay',bow:maraBow?'mara_wooden_bow':null,bowTransform:bowInfo(),dial,sun,moon,open,checkpoint,high,wave:wave.visible?wave.position.z:null,avoided,ending,paused,
       ...rig.getAnimationQA().expedition}),
     dispose(){
