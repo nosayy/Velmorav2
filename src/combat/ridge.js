@@ -261,7 +261,7 @@ export function ridge({scene,assets,physics,player,cam,hero,rig,bow,a,b,onVictor
     get animation(){return active?{aiming:state.aiming||state.heavyCharging,bowDraw:state.bowDraw/rules.bowDrawSeconds,
       action:state.animationAction,actionTime:state.animationActionTime}:{};},
     info:()=>({ready:!!actor,active,won,phase:enemy.state,hp:enemy.health,arrows:state.arrows,
-      armed:!!sword&&active||!!actor?.arrow.visible,stamina:state.stamina,draw:state.bowDraw,stored,heavy:state.heavyCharge,dodge:state.dodgeTime,
+      armed:!!sword&&active||!!actor?.arrow.visible,stamina:state.stamina,draw:state.bowDraw,bowMorph:bowMorphValue(state),stored,heavy:state.heavyCharge,dodge:state.dodgeTime,
       serial:enemy.attackSerial,x:pos.x,z:pos.z,clips:actor?.clips}),
     dispose(){disposed=true;controls.dispose();sword?.dispose();body?.dispose();actor?.dispose();}
   };
