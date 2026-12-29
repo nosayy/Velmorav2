@@ -1,6 +1,6 @@
 # VELMORA V2 — Environmental Puzzle Framework
 
-**Status:** PROPOSED — owner review required.  
+**Status:** PROPOSED — GPT-6.3 may evaluate, refine and select the necessary parts autonomously; owner approval is reserved for product-defining or irreversible decisions. This document is design guidance, not a requirement to implement every listed feature.  
 **Scope:** reusable puzzle design and validation rules for temples, ruins and world interactions.  
 **Related:** `WORLD-EXPLORATION-PLAN.md`, existing Owl Eye/temple prototype and `MASTER-PLAN-WORKING-DRAFT.md`.
 
@@ -68,3 +68,11 @@ Hints should be optional and configurable. Avoid time pressure unless the puzzle
 Guerrilla Games GDC 2024 Relic Ruins environmental-puzzle presentation: https://media.gdcvault.com/gdc2024/Slides/GDC%2Bslide%2Bpresentations/Wewerinke_Daniel_CreatingEnvironmentalPuzzles.pdf
 
 The reference is used for environmental setup, player attraction, spatial layout and surprise—not to require every puzzle to be a large ruin.
+
+
+## GPT-6.3 implementation navigation
+- Start from `GPT-6.3-IMPLEMENTATION-HANDOFF.md` and `PROJECT_STATUS.md`; do not load the entire repository for this domain task.
+- This file owns detailed planning for its named domain. The master plan owns cross-domain direction and approved decisions; do not copy this full specification into another document.
+- Read related documents only when the current task crosses a real dependency: `WORLD-EXPLORATION-PLAN.md`, `QUEST-NARRATIVE-PIPELINE.md`, `UI-AUDIO-ACCESSIBILITY-PLAN.md`, `PLAYER-RECOVERY-AND-COOP-EXPERIENCE.md`.
+- Treat every feature in this document as a candidate until GPT-6.3 selects it for a scoped milestone. Record status as PROPOSED, PLANNED, IN PROGRESS, IMPLEMENTED or VERIFIED. Do not claim implementation from documentation alone.
+- Implement the smallest coherent part that advances the playable game. Preserve existing working systems, test the affected path, update `PROJECT_STATUS.md` and `TEST_RESULTS.md` only with actual evidence, and leave one precise next action.
