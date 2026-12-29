@@ -149,6 +149,8 @@ const path=require('node:path');
    assert.equal(await page.textContent('#touch-slot-a'),'Skok');
    const saved=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
    assert(saved.sentinelDown&&saved.survey.complete&&saved.z===-121.5);
+   q=await tick(390);
+   assert(!q.ridge.won&&q.ridge.hp===100&&q.ridge.ready,'sentinel should respawn for repeat combat testing');
    await page.reload();await page.waitForFunction(()=>window.tick);q=await tick(25);
    assert(q.xp===100&&q.ridge.won&&q.ridge.hp===0&&!q.ridge.ready&&q.grounded);
    await approach(true);
