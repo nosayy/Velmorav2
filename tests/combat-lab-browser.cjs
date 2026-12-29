@@ -57,9 +57,11 @@ const path=require('node:path');
   assert.equal(qa.state,'Bow_Hold','Bow transitions from draw into hold');
   assert(qa.stave>.95&&qa.string>.95,'Stave and string morphs reach full draw together');
   assert(Number.isFinite(qa.handError),'Right hand IK tracks the drawn string');
+  await page.screenshot({path:(process.env.CAPTURE_DIR||'/tmp')+'/Combat-Lab-Mara-Aim.png'});
   await page.locator('#fire').dispatchEvent('pointerdown',{pointerId:12,button:0});
   await pointer('pointerup',12);
-  await page.waitForFunction(()=>window.__velmoraCombatLab.state.enemy.health < 60,{timeout:10000});
+  await page.waitForFunction(()=>window.__velmoraCombatLab.bowState==='Bow_Release',null,{timeout:5000});
+  await page.waitForFunction(()=>window.__velmoraCombatLab.state.enemy.health < 60,null,{timeout:10000});
   qa=await page.evaluate(()=>({
     arrows:window.__velmoraCombatLab.state.arrows,
     enemy:window.__velmoraCombatLab.state.enemy.health,
@@ -69,7 +71,7 @@ const path=require('node:path');
   assert.equal(qa.enemy,30,'projectile impact damages the enemy');
   assert.equal(qa.projectiles,0,'projectile is removed after impact');
   await pointer('pointerup',11);
-  await page.waitForFunction(()=>window.__velmoraCombatLab.bowState==='Bow_Idle',{timeout:5000});
+  await page.waitForFunction(()=>window.__velmoraCombatLab.bowState==='Bow_Idle',null,{timeout:5000});
   qa=await page.evaluate(()=>{
     const lab=window.__velmoraCombatLab;
     return {
@@ -100,14 +102,19 @@ const path=require('node:path');
     zone.dispatchEvent(new PointerEvent('pointerdown',{pointerId:31,button:0,clientX:x,clientY:y,bubbles:true}));
     window.dispatchEvent(new PointerEvent('pointermove',{pointerId:31,button:0,clientX:x,clientY:y-100,bubbles:true}));
   });
-  await page.waitForFunction(()=>window.__velmoraCombatLab.state.playerDistance<=2.4,{timeout:10000});
+  await page.waitForTimeout(1200);
+  qa=await page.evaluate(()=>window.__velmoraCombatLab.getMovementQA());
+  console.log('Adam joystick diagnostic:',JSON.stringify(qa));
+  assert.equal(qa.movePointer,31,'Adam movement pointer remains captured');
+  assert(qa.moveY<-.8,'Adam joystick sends forward movement');
+  assert(qa.playerDistance<=2.4,'Adam reaches melee range with the virtual joystick');
   await page.evaluate(()=>window.dispatchEvent(new PointerEvent('pointerup',{pointerId:31,button:0,bubbles:true})));
   await page.locator('#light').dispatchEvent('pointerdown',{pointerId:21,button:0});
   await pointer('pointerup',21);
   await page.waitForTimeout(500);
   await page.locator('#heavy').dispatchEvent('pointerdown',{pointerId:22,button:0});
-  await page.waitForFunction(()=>window.__velmoraCombatLab.state.heavyCharging,{timeout:5000});
-  await page.waitForFunction(()=>window.__velmoraCombatLab.state.heavyCharge>=1.09,{timeout:10000});
+  await page.waitForFunction(()=>window.__velmoraCombatLab.state.heavyCharging,null,{timeout:5000});
+  await page.waitForFunction(()=>window.__velmoraCombatLab.state.heavyCharge>=1.09,null,{timeout:10000});
   qa=await page.evaluate(()=>({
     charging:window.__velmoraCombatLab.state.heavyCharging,
     charge:window.__velmoraCombatLab.state.heavyCharge,
@@ -116,7 +123,7 @@ const path=require('node:path');
   assert.equal(qa.charging,true,'Adam heavy attack remains charged before release');
   assert(qa.charge>=1.09,'Adam heavy attack reaches full charge');
   await pointer('pointerup',22);
-  await page.waitForFunction(()=>window.__velmoraCombatLab.state.enemy.health<46,{timeout:5000});
+  await page.waitForFunction(()=>window.__velmoraCombatLab.state.enemy.health<46,null,{timeout:5000});
   qa=await page.evaluate(()=>({
     enemy:window.__velmoraCombatLab.state.enemy.health,
     stamina:window.__velmoraCombatLab.state.stamina
