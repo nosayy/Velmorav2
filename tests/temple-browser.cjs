@@ -25,6 +25,7 @@ const path=require('node:path');
   for(let now=80;now<=480;now+=80)await advance(now);
   const qa=await page.evaluate(()=>({scene:window.templeQA,game:window.playQA,trial:!document.querySelector('#trial').hidden,nav:!!document.querySelector('nav .stops')}));
   console.log(qa);
+  console.log('Mara bow world transform:',JSON.stringify(qa.game.bowTransform));
   assert(qa.scene,'catacomb renderer QA state exists');
   assert.equal(qa.scene.physics,'jolt');
   assert.equal(qa.game.hero==='mara'||qa.game.hero==='adam',true);
