@@ -5,19 +5,28 @@ import {
   startEnemyAttack, stepCombat
 } from '../src/combat/combat-state.js';
 
+const advance = (state, seconds) => {
+  let left = seconds;
+  while (left > 1e-9) {
+    const dt = Math.min(0.1, left);
+    stepCombat(state, dt);
+    left -= dt;
+  }
+};
+
 // Mara: cancelling aim is free; arrows are spent on firing, damage occurs on impact.
 const mara = createCombatState('mara');
 assert.equal(beginAim(mara), true);
-stepCombat(mara, 0.5);
+advance(mara, 0.5);
 assert.equal(cancelAim(mara), true);
 assert.equal(mara.arrows, COMBAT_TUNING.maxArrows);
 assert.equal(mara.bowDraw, 0);
 beginAim(mara);
-stepCombat(mara, 0.9);
+advance(mara, 0.9);
 assert.equal(fireArrow(mara), true);
 assert.equal(mara.arrows, COMBAT_TUNING.maxArrows - 1);
 assert.equal(mara.enemy.health, 60, 'arrow must not deal damage before impact');
-stepCombat(mara, 0.29);
+advance(mara, 0.29);
 assert.equal(mara.enemy.health, 30, 'fully drawn arrow applies maximum damage on impact');
 assert.equal(fireArrow(mara), false, 'bow cooldown must be respected');
 
@@ -27,9 +36,9 @@ assert.equal(adam.arrows, 0);
 assert.equal(lightAttack(adam), true);
 assert.equal(adam.enemy.health, 46);
 assert.equal(lightAttack(adam), false, 'melee cooldown must be respected');
-stepCombat(adam, 0.5);
+advance(adam, 0.5);
 assert.equal(beginHeavyAttack(adam), true);
-stepCombat(adam, COMBAT_TUNING.heavyChargeSeconds);
+advance(adam, COMBAT_TUNING.heavyChargeSeconds);
 assert.equal(releaseHeavyAttack(adam), true);
 assert.equal(adam.enemy.health, 4);
 assert.ok(adam.stamina < 100);
@@ -37,14 +46,15 @@ assert.ok(adam.stamina < 100);
 // Dodge: stamina is spent and a timed dodge avoids a telegraphed hit.
 const dodger = createCombatState('adam');
 assert.equal(startEnemyAttack(dodger), true);
+advance(dodger, 0.4);
 assert.equal(dodge(dodger), true);
-stepCombat(dodger, COMBAT_TUNING.enemyWindupSeconds);
+advance(dodger, 0.32);
 assert.equal(dodger.health, 100, 'invulnerable dodge should avoid the enemy strike');
 assert.equal(dodge(dodger), false, 'dodge cannot be spammed without stamina');
 
 const hit = createCombatState('adam');
 startEnemyAttack(hit);
-stepCombat(hit, COMBAT_TUNING.enemyWindupSeconds);
+advance(hit, COMBAT_TUNING.enemyWindupSeconds);
 assert.equal(hit.health, 80, 'unavoided enemy attack should deal damage');
 
 // Invalid character and defeat handling.
