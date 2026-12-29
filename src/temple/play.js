@@ -26,7 +26,10 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
     maraBow.name='Mara_Wooden_Bow';
     const hand=rig.bones.Bip01_L_Hand||rig.bones.Bip01_R_Hand||rig.bones.Bip01_Spine2;
     hand.add(maraBow);
-    maraBow.position.set(.015,.005,.045);
+    // The character rig is authored in centimeters (0.01 world scale).
+    // Counter-scale the prop so its 1.76 m Blender dimensions stay life-sized.
+    maraBow.scale.setScalar(100);
+    maraBow.position.set(1.5,.5,4.5);
     maraBow.rotation.set(-Math.PI/2,0,.08);
     maraBow.traverse(obj=>{
       if(obj.isMesh){obj.castShadow=true;obj.receiveShadow=true;}
