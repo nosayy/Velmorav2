@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {spillway,atWheel} from './spillway.js';
 import {masonry} from './stone.js';
 
 const turn=Math.PI/4,floor=1.65;
@@ -6,7 +7,7 @@ const stations=[[-2.4,-47],[2.4,-51.8],[0,-57.2]];
 const initial=[6,2],solution=[1,7];
 const offset=[0,Math.atan2(-2.4,5.4)+turn];
 const mount=(i)=>new T.Vector3(stations[i][0],3.05,stations[i][1]);
-const stageNames=['owl','gallery','lit'];
+const stageNames=['owl','gallery','lit','sluice','terrace'];
 const clampStep=n=>Number.isInteger(n)&&n>=0&&n<8?n:0;
 
 // A raised stone shutter sits behind the owl. The passage and the lamps
@@ -55,7 +56,6 @@ export function gallery(scene,world,m,low,shutter){
     }
     strata(sign*4.05,-1.35,-33.5,2.17,11.7,1.7);
   }
-  for(let i=-3;i<=3;i++)strata(i*1.65,.3,-60.6,1.95,9.3+.68*cos(i*3),1.42);
   for(const [x,z] of stations){
     strata(x,1.57,z,.81,.29,.8,'plinth');
     strata(x,1.77,z,.41,.92,.41,'shaft');
@@ -74,8 +74,8 @@ export function gallery(scene,world,m,low,shutter){
     }
   }
   // Carved pillars flank the niche. A continuous halo surrounds its central socket.
-  const centre=new T.Vector3(0,3.18,-58.56);
-  const halo=new T.Group();halo.position.copy(centre);hall.add(halo);
+  const halo=new T.Group();
+  const exit=spillway(hall,world,m,low,halo);
   const rays=new T.InstancedMesh(new T.ConeGeometry(.092,1.1,8),m.seal.gold,24);
   const pivot=new T.Object3D();
   for(let i=0;i<24;i++){
@@ -132,8 +132,9 @@ export function gallery(scene,world,m,low,shutter){
   function restore(save){
     phase=stageNames.indexOf(save?.stage)+1;
     steps=initial.map((start,i)=>clampStep(save?.mirrors?.[i]??start));
-    if(phase===3)steps=[...solution];
-    eye.visible=phase===3;
+    exit.restore(phase>=4);
+    if(phase>=3)steps=[...solution];
+    eye.visible=phase>=3;
     lift=phase?1:0;delay=0;
     for(let i=0;i<2;i++)desired[i]=angles[i]=steps[i]*turn;
     shutter.set(lift*5.35);hall.visible=phase>0;
@@ -142,6 +143,7 @@ export function gallery(scene,world,m,low,shutter){
     return stations.findIndex(([x,z])=>Math.hypot(p.x-x,p.z-z)<1.9);
   }
   function action(p){
+    if(phase===3&&atWheel(p))return 'Otvoriť';
     if(phase!==2)return null;
     const i=nearby(p);
     if(i===2)return powered()&&!delay?'Vložiť Oko':null;
@@ -149,6 +151,7 @@ export function gallery(scene,world,m,low,shutter){
   }
   function interact(p,reverse){
     if(!action(p)||delay)return false;
+    if(phase===3){phase=4;return true;}
     const i=nearby(p);
     if(i===2){phase=3;return true;}
     const direction=reverse?-1:1;
@@ -165,8 +168,11 @@ export function gallery(scene,world,m,low,shutter){
     hall.visible=p.z< -17;
     if(!hall.visible)return false;
     delay=Math.max(0,delay-dt);
+    exit.update(dt,t,phase,p.z);
     const entered=grounded&&phase===1&&p.z< -42&&p.y>1.3;
+    const arrived=grounded&&phase===4&&exit.open&&p.z< -71&&p.y>1.3;
     if(entered)phase=2;
+    if(arrived)phase=5;
     mirrors.forEach(({group,plate,beam,spot},i)=>{
       const on=!i||aligned(0);
       beam.visible=spot.visible=on;
@@ -185,19 +191,22 @@ export function gallery(scene,world,m,low,shutter){
       }
       line(beam,start,dest);spot.position.copy(dest);
     });
-    band.material=phase===3?lit:m.seal.gold;
+    band.material=phase>=3?lit:m.seal.gold;
     rays.material=band.material;
-    halo.rotation.z=phase===3?.08*t:0;
+    halo.rotation.z=phase>=3?.08*t:0;
     receiver.material=powered()?lit:m.seal.gold;
-    eye.visible=phase===3;eye.rotation.y=t*1.1;
-    lights[2].intensity=phase===3?98:44;
-    return entered;
+    eye.visible=phase>=3;eye.rotation.y=t*1.1;
+    lights[2].intensity=phase>=3?98:44;
+    return entered||arrived;
   }
   function checkpoint(){
-    return {stage:stageNames[phase-1],mirrors:[...steps],x:0,y:1.75,z:phase===1?-30.4:phase===2?-43.6:-55.5,yaw:PI};
+    return {stage:stageNames[phase-1],mirrors:[...steps],x:0,y:1.75,z:phase===1?-30.4:phase===2?-43.6:phase===5?-73:-55.5,yaw:PI};
   }
   function hint(p){
-    if(phase===3)return 'Oko sovy rozžiarilo sieň';
+    if(phase===5)return p.z< -68?'Vyhliadka na starý akvadukt':'Otvorený odtok vedie na terasu';
+    if(phase===4)return exit.open?'Prejdi otvoreným odtokom na denné svetlo':'Stavidlo sa dvíha';
+    if(phase===3)return atWheel(p)?'Otoč kolesom a zdvihni stavidlo':'Nájdi žiariace koleso napravo od Oka';
+    if(phase===2&&atWheel(p))return 'Koleso je zamknuté. Najprv vlož Oko';
     if(p.z> -38&&phase===2)return 'Vráť sa do Siene lúčov';
     if(phase===1)return lift<1?'Oko sovy otvára priechod':'Prejdi popod Sovu do Siene lúčov';
     if(powered())return 'Vlož Oko do zlatého kruhu na konci siene';
@@ -205,6 +214,6 @@ export function gallery(scene,world,m,low,shutter){
     return 'Pravým zrkadlom zasiahni zlatý kruh';
   }
   return {restore,update,interact,action,checkpoint,hint,unlock(){phase=1;},
-    get unlocked(){return phase>0;},get state(){return {phase,steps:[...steps],lift,powered:powered()};},
-    dispose(){shutter.dispose();}};
+    get unlocked(){return phase>0;},get state(){return {phase,steps:[...steps],lift,powered:powered(),sluiceOpen:exit.open};},
+    dispose(){exit.dispose();shutter.dispose();}};
 }

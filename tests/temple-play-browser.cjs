@@ -116,7 +116,7 @@ const path=require('node:path');
      await page.keyboard.up(key);
      q=await tick(8);
      console.log(hero,key,q.x,q.y,q.z,q.gallery);
-     assert(until(q)&&!q.paused,'path to the mirror chamber must be clear');
+     assert(until(q)&&!q.paused,'temple route must be clear');
    };
    await walk('w',q=>q.z< -45.9);
    assert.equal(q.gallery.phase,2);
@@ -136,6 +136,12 @@ const path=require('node:path');
    await walk('w',q=>q.z< -50.61);
    for(let i=0;i<3;i++)q=await tap('b',32);
    assert(q.gallery.powered);
+   // Aligned mirrors alone must not power the wheel.
+   await walk('d',q=>q.x>2.65);
+   await walk('w',q=>q.z< -56.85);
+   assert.match(await page.textContent('#hint'),/zamknuté/);
+   assert.equal(await page.textContent('#touch-slot-a'),'Skok');
+   await walk('s',q=>q.z> -55.4);
    await walk('a',q=>q.x<.24);
    await walk('w',q=>q.z< -56);
    q=await tap('a',38);
@@ -144,8 +150,53 @@ const path=require('node:path');
    await page.reload();await page.waitForFunction(()=>window.tick);
    q=await tick(20);
    assert(q.gallery.phase===3&&q.gallery.powered&&q.z< -55&&!q.paused);
+   // Old lit saves must not open the sluice until the wheel is used.
+   const key='velmora.eclipse.1.'+hero;
+   const stage=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)).stage,key);
+   await walk('d',q=>q.x>1.3);
+   await page.keyboard.down('w');q=await tick(130);await page.keyboard.up('w');
+   q=await tick(10);
+   assert(q.z< -59&&q.z> -60.3&&!q.gallery.sluiceOpen&&q.grounded);
+   assert.equal(await stage(),'lit');
+   await walk('s',q=>q.z> -55.55);
+   await walk('d',q=>q.x>2.65);
+   await walk('w',q=>q.z< -56.85);
+   assert.equal(await page.textContent('#touch-slot-a'),'Otvoriť');
+   await snap(hero+'-wheel');
+   q=await tap('a',12);
+   assert.equal(await stage(),'sluice');
+   assert(!q.gallery.sluiceOpen);
+   if(hero==='adam'){
+     // Recover from interruption while the shutter is still moving.
+     await page.reload();await page.waitForFunction(()=>window.tick);
+     q=await tick(24);
+     assert(q.gallery.sluiceOpen&&q.grounded&&q.gallery.powered);
+     await walk('d',q=>q.x>1.3);
+   }else{
+     q=await tick(115);
+     assert(q.gallery.sluiceOpen);
+     await walk('a',q=>q.x<1.46);
+   }
+   await walk('w',q=>q.z< -64);
+   await snap(hero+'-passage');
+   assert.equal(await stage(),'sluice');
+   await walk('w',q=>q.z< -72);
+   assert(q.grounded&&q.gallery.phase===5&&q.gallery.powered);
+   assert.equal(await stage(),'terrace');
+   await snap(hero+'-terrace');
+   await page.reload();await page.waitForFunction(()=>window.tick);
+   q=await tick(28);
+   assert(q.grounded&&q.gallery.sluiceOpen&&Math.abs(q.z+73)<.15);
+   assert.deepEqual(q.gallery.steps,[1,7]);
+   await snap(hero+'-lookout');
+   await walk('d',q=>q.x>1.28);
+   await walk('s',q=>q.z> -55);
+   assert.equal(await stage(),'terrace');
+   await page.tap('#pause');await page.tap('#again');
+   q=await tick(24);
+   assert(q.grounded&&q.gallery.phase===5&&Math.abs(q.z+73)<.15);
  }
  assert.deepEqual(errors,[]);
- console.log('PASS touch movement, jumps, seal, checkpoint, failure, recovery, tide, owl passage, mirrors and persisted light for both heroes');
+ console.log('PASS touch movement, jumps, seal, checkpoint, failure, recovery, tide, owl passage, mirrors, wheel lock, sluice collision, terrace and return for both heroes');
  }finally{await browser.close()}
 })()

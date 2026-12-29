@@ -61,11 +61,16 @@ const path=require('node:path');
  await page.keyboard.press('Escape');
  await page.setViewportSize({width:390,height:844});await page.waitForFunction(()=>document.querySelector('canvas').width<600);
  await tick(12);await snap('phone');
+ await page.evaluate(()=>{
+   localStorage.setItem('velmora.eclipse.1.adam',JSON.stringify({stage:'sluice',x:0,y:1.75,z:-55.5}));
+   localStorage.setItem('velmora.eclipse.2.adam',JSON.stringify({stage:'terrace',x:0,y:1.75,z:-73}));
+ });
  await page.tap('[data-open=saves]');
  await page.tap('[data-panel=saves] [data-hero=adam]');
+ assert.match(await page.textContent('[data-panel=saves] [data-slot="1"]'),/Otvorený odtok/);
+ assert.match(await page.textContent('[data-panel=saves] [data-slot="2"]'),/Terasa/);
  await page.tap('[data-panel=saves] [data-slot="2"]');
  await page.evaluate(()=>{
-   localStorage.setItem('velmora.eclipse.2.adam',JSON.stringify({x:0,y:2,z:-5.05}));
    localStorage.setItem('velmora.eclipse.1.mara','open');
  });
  await page.tap('[data-panel=saves] [data-new]');
@@ -74,7 +79,7 @@ const path=require('node:path');
  await page.tap('#menu-continue');
  await page.waitForURL(/hero=adam/);
  const restored=await ready();
- assert(restored.hero==='adam'&&restored.checkpoint&&restored.z< -5);
+ assert(restored.hero==='adam'&&restored.checkpoint&&Math.abs(restored.z+73)<.15&&restored.gallery.sluiceOpen&&restored.grounded);
  assert(page.url().includes('slot=2&quality=medium'));
  await page.tap('#pause');await page.tap('#pause-settings');
  assert.equal(await page.inputValue('#setting-quality'),'medium');

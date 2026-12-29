@@ -232,7 +232,7 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
       label($('#rings'),'☀ '+sun%8+'　☾ '+(moon%8+8)%8+'　/ 8');
     }
     const action=player.grounded&&gallery.action(p);
-    label($('#status'),rig.name+' · '+(gallery.unlocked&&p.z< -39?'SIEŇ LÚČOV':solved?'KATAKOMBY':'BRÁNA ZATMENIA'));
+    label($('#status'),rig.name+' · '+(p.z< -68?'TERASA':p.z< -60?'ODTOK':gallery.unlocked&&p.z< -39?'SIEŇ LÚČOV':solved?'KATAKOMBY':'BRÁNA ZATMENIA'));
     label(a,action||(dial?'+1 / +1':atDoor()?'Pečať':atGem()?'Zobrať':'Skok'));
     label(b,action==='Otočiť'?'Opačne':dial?'+1 / −2':player.crouching?'Vstať':'Drep');
     const keys=controls.isTouchDevice?'':'  ·  E '+a.textContent+' / F '+b.textContent;

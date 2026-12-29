@@ -65,12 +65,14 @@ export function atmosphere(scene,renderer,low,room){
   spray.frustumCulled=false;scene.add(spray);
   const interior=subterraneanLight(room,scene,map,low);
   return (t,z,lift)=>{
-    const amount=T.MathUtils.smoothstep(-z,-8,6);
+    const daylight=T.MathUtils.smoothstep(-z,55,66);
+    const amount=T.MathUtils.smoothstep(-z,-8,6)*(1-daylight);
     interior(t,amount);
     sun.intensity=3.38*(1-.955*amount);
     sky.intensity=1.44*(1-.72*amount);
     scene.background.setRGB(.63-.625*amount,.74-.717*amount,.60-.572*amount);
     scene.fog.color.setHex(0x4f9899).multiplyScalar(1-.61*amount);
+    scene.background.r+=.29*daylight;scene.background.g+=.09*daylight;
     seal.position.y=5.37+lift;
     seal.visible=lift<4;
     for(let i=0;i<n;i++){

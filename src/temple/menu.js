@@ -45,7 +45,7 @@ function refresh(){
   const position=id=>id==='1'?'Pozícia I':'Pozícia II';
   const state=id=>{
     const cp=checkpointAt(id,hero);
-    return ({owl:'Oko sovy',gallery:'Sieň lúčov',lit:'Rozžiarená sieň'})[cp?.stage]||(cp?'Katakomby':'Voľná');
+    return ({owl:'Oko sovy',gallery:'Sieň lúčov',lit:'Rozžiarená sieň',sluice:'Otvorený odtok',terrace:'Terasa'})[cp?.stage]||(cp?'Katakomby':'Voľná');
   };
   $('#selection').textContent=name+'  ·  '+position(slot)+'  ·  '+(found?state(slot):'Vodopád');
   root.querySelectorAll('[data-continue]').forEach(b=>b.disabled=!found);
