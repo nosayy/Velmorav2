@@ -79,27 +79,27 @@ jobs:
 
       - name: Publish Mara bow GLB to the game asset tree
         run: |
-          mkdir -p public/assets/models/weapons
-          cp artifacts/bow/velmora_wooden_bow.glb public/assets/models/weapons/mara_wooden_bow.glb
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/assets/models/weapons/mara_wooden_bow.glb
-          if git diff --cached --quiet; then
-            echo "Mara bow GLB is already current."
-          else
+          for attempt in 1 2 3 4 5; do
+            git fetch origin "$GITHUB_REF_NAME"
+            git reset --hard "origin/$GITHUB_REF_NAME"
+            mkdir -p public/assets/models/weapons
+            cp artifacts/bow/velmora_wooden_bow.glb public/assets/models/weapons/mara_wooden_bow.glb
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add public/assets/models/weapons/mara_wooden_bow.glb
+            if git diff --cached --quiet; then
+              echo "Mara bow GLB is already current."
+              exit 0
+            fi
             git commit -m "Publish generated Mara wooden bow GLB"
-            for attempt in 1 2 3 4 5; do
-              git fetch origin "$GITHUB_REF_NAME"
-              git rebase "origin/$GITHUB_REF_NAME"
-              if git push origin "HEAD:$GITHUB_REF_NAME"; then
-                exit 0
-              fi
-              echo "Branch changed during publish (attempt $attempt); retrying."
-              sleep 2
-            done
-            echo "Could not publish bow asset after five attempts."
-            exit 1
-          fi
+            if git push origin "HEAD:$GITHUB_REF_NAME"; then
+              exit 0
+            fi
+            echo "Branch changed during publish (attempt $attempt); retrying from latest branch head."
+            sleep 2
+          done
+          echo "Could not publish bow asset after five attempts."
+          exit 1
 
       - name: Upload enemy asset package
         uses: actions/upload-artifact@v4
