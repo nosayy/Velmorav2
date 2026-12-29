@@ -92,8 +92,11 @@ export function stepCryptboundSentinel(enemy, input = {}, dt = 1 / 60) {
     enemy.attackTime -= delta;
     if (enemy.attackTime <= 0) {
       enemy.state = 'attack_recovery'; enemy.recoveryTime = SENTINEL_TUNING.attackRecovery;
-      enemy.cooldown = SENTINEL_TUNING.attackCooldown; enemy.canDealDamage = true;
-      return intent(enemy, 'Attack', 'apply_melee_hit', true);
+      enemy.cooldown = SENTINEL_TUNING.attackCooldown;
+      // The wind-up is a telegraph, not a guaranteed hit. Revalidate at the
+      // release frame so a player who dodges or breaks line of sight is safe.
+      enemy.canDealDamage = seesTarget && sightDistance <= SENTINEL_TUNING.attackRange;
+      return intent(enemy, 'Attack', enemy.canDealDamage ? 'apply_melee_hit' : 'attack_whiff', enemy.canDealDamage);
     }
     return intent(enemy, 'Attack', 'hold_windup', false);
   }
