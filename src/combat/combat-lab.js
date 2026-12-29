@@ -216,7 +216,7 @@ const input = new CombatTouchInput(document.getElementById('controls'), {
    if(action==='heavy'){if(phase==='start'){if(Math.hypot(playerX-enemy.position.x,playerZ-enemy.position.z)<=2.65)beginHeavyAttack(state);else message('Si príliš ďaleko! Priblíž sa joystickom.',true);}if(phase==='end'){if(Math.hypot(playerX-enemy.position.x,playerZ-enemy.position.z)<=2.65)releaseHeavyAttack(state);else{state.heavyCharging=false;state.heavyCharge=0;message('Silný útok nedosiahol cieľ.',true);}}if(phase==='cancel')state.heavyCharging=false;}
    if(action==='dodge'&&phase==='pressed'&&dodge(state)){
      const len=Math.hypot(moveX,moveY);
-     if(len>.15){dodgeX=(moveX*Math.cos(yaw)+moveY*Math.sin(yaw))/len;dodgeZ=(moveX*Math.sin(yaw)+moveY*Math.cos(yaw))/len;}
+     if(len>.15){dodgeX=(moveX*Math.cos(yaw)+moveY*Math.sin(yaw))/len;dodgeZ=(-moveX*Math.sin(yaw)+moveY*Math.cos(yaw))/len;}
      else{const ax=playerX-enemy.position.x,az=playerZ-enemy.position.z,al=Math.hypot(ax,az)||1;dodgeX=ax/al;dodgeZ=az/al;}
    }
  }
@@ -260,7 +260,7 @@ function frame(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;
  const moving = Math.hypot(moveX,moveY)>.08 && !state.downed && !state.defeated;
  let dx=0,dz=0;
- if(moving){dx=moveX*Math.cos(yaw)+moveY*Math.sin(yaw);dz=moveX*Math.sin(yaw)+moveY*Math.cos(yaw);const len=Math.hypot(dx,dz)||1;dx/=len;dz/=len;}
+ if(moving){dx=moveX*Math.cos(yaw)+moveY*Math.sin(yaw);dz=-moveX*Math.sin(yaw)+moveY*Math.cos(yaw);const len=Math.hypot(dx,dz)||1;dx/=len;dz/=len;}
  if(state.dodgeTime>0){dx=dodgeX;dz=dodgeZ;moveSpeed=6.1;}
  else moveSpeed=moving?3.15:0;
  if(!state.downed&&!state.defeated){playerX=THREE.MathUtils.clamp(playerX+dx*moveSpeed*dt,-8,8);playerZ=THREE.MathUtils.clamp(playerZ+dz*moveSpeed*dt,-8,7);}
