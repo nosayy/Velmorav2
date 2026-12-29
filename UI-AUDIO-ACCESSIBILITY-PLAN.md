@@ -1,6 +1,6 @@
 # VELMORA V2 — UI, Audio & Accessibility Plan
 
-**Status:** PROPOSED — owner review required.  
+**Status:** PROPOSED — GPT-6.3 may evaluate, refine and select the necessary parts autonomously; owner approval is reserved for product-defining or irreversible decisions. This document is design guidance, not a requirement to implement every listed feature.  
 **Scope:** whole-game UI/UX, information architecture, HUD, audio direction and accessibility.  
 **Related specialist reference:** `MOBILE-COMBAT-CONTROLS.md` remains the detailed source for touch combat layout; this document defines the wider product experience and must not duplicate its button-level specification.
 
@@ -121,3 +121,11 @@ Final visual style, fonts, screen layouts, audio middleware, VO languages, music
 - Cyberpunk 2077 GDC — adaptive music/mix authoring: https://www.gdcvault.com/play/1034382/Mixing-Music-and-Mods-Cyberpunk
 
 Use the principles at a scope appropriate to Android and a two-player campaign.
+
+
+## GPT-6.3 implementation navigation
+- Start from `GPT-6.3-IMPLEMENTATION-HANDOFF.md` and `PROJECT_STATUS.md`; do not load the entire repository for this domain task.
+- This file owns detailed planning for its named domain. The master plan owns cross-domain direction and approved decisions; do not copy this full specification into another document.
+- Read related documents only when the current task crosses a real dependency: `MOBILE-COMBAT-CONTROLS.md`, `QUEST-NARRATIVE-PIPELINE.md`, `WORLD-EXPLORATION-PLAN.md`, `PLAYER-RECOVERY-AND-COOP-EXPERIENCE.md`.
+- Treat every feature in this document as a candidate until GPT-6.3 selects it for a scoped milestone. Record status as PROPOSED, PLANNED, IN PROGRESS, IMPLEMENTED or VERIFIED. Do not claim implementation from documentation alone.
+- Implement the smallest coherent part that advances the playable game. Preserve existing working systems, test the affected path, update `PROJECT_STATUS.md` and `TEST_RESULTS.md` only with actual evidence, and leave one precise next action.
