@@ -17,6 +17,7 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
   const assets=new AssetManager(renderer,2);
   const rig=await createCharacterRig(assets,hero);
   let maraBow=null;
+  let bowDesiredLocalQ=null;
   if(hero==='mara'){
     const bowAsset=await assets.loadGLTF('./public/assets/models/weapons/mara_wooden_bow.glb',{
       role:'mara_wooden_bow',
@@ -30,7 +31,7 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
     rig.root.updateMatrixWorld(true);
     const modelQ=(rig.model||rig.root).getWorldQuaternion(new T.Quaternion());
     const handQ=hand.getWorldQuaternion(new T.Quaternion());
-    const bowDesiredLocalQ=new T.Quaternion().setFromEuler(new T.Euler(Math.PI/2,0,.08));
+    bowDesiredLocalQ=new T.Quaternion().setFromEuler(new T.Euler(Math.PI/2,0,.08));
     maraBow.quaternion.copy(handQ.invert().multiply(modelQ.clone().multiply(bowDesiredLocalQ)));
     const handScale=hand.getWorldScale(new T.Vector3());
     maraBow.scale.setScalar(1/Math.max(1e-6,handScale.x));
