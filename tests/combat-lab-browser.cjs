@@ -43,7 +43,7 @@ const path=require('node:path');
   assert.equal(qa.attached,true,'Bow is attached to Mara left hand');
   await page.locator('#aim').dispatchEvent('pointerdown',{pointerId:11,button:0});
   await page.waitForFunction(()=>window.__velmoraCombatLab.state.bowDraw>=0.89 &&
-    window.__velmoraCombatLab.bowState==='Bow_Hold',{timeout:15000});
+    window.__velmoraCombatLab.bowState==='Bow_Hold',null,{timeout:15000});
   qa=await page.evaluate(()=>{
     const lab=window.__velmoraCombatLab;
     return {
