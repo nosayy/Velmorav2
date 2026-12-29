@@ -1,6 +1,6 @@
 # VELMORA V2 — Quest & Narrative Production Plan
 
-**Status:** PROPOSED — owner review required. Nothing in this document is approved canon or implemented merely because it is specified here.  
+**Status:** PROPOSED — GPT-6.3 may evaluate, refine and select the necessary parts autonomously; owner approval is reserved for product-defining or irreversible decisions. This document is design guidance, not a requirement to implement every listed feature. Nothing in this document is approved canon or implemented merely because it is specified here.  
 **Scope:** quest structure, dialogue, narrative delivery, cinematics, VO, localisation and story-state integration.  
 **Related source of truth:** `MASTER-PLAN-WORKING-DRAFT.md` sections 3, 4, 8 and AAA gap register. This file owns detailed quest/narrative workflow; do not duplicate it in the master.
 
@@ -116,3 +116,11 @@ Final canon, branching depth, dialogue volume, VO languages, cinematic frequency
 - CD Projekt RED — The Witcher 3 living world, economy and progression: https://www.gamedeveloper.com/design/video-the-living-world-of-i-the-witcher-3-the-wild-hunt-i-
 
 These sources inform cross-discipline practices; VELMORA's quest volume and cinematic ambition must remain Android/small-team realistic.
+
+
+## GPT-6.3 implementation navigation
+- Start from `GPT-6.3-IMPLEMENTATION-HANDOFF.md` and `PROJECT_STATUS.md`; do not load the entire repository for this domain task.
+- This file owns detailed planning for its named domain. The master plan owns cross-domain direction and approved decisions; do not copy this full specification into another document.
+- Read related documents only when the current task crosses a real dependency: `WORLD-EXPLORATION-PLAN.md`, `ENVIRONMENTAL-PUZZLE-FRAMEWORK.md`, `UI-AUDIO-ACCESSIBILITY-PLAN.md`, `PLAYER-RECOVERY-AND-COOP-EXPERIENCE.md`, `PRODUCTION-QA-RELEASE-PLAN.md`.
+- Treat every feature in this document as a candidate until GPT-6.3 selects it for a scoped milestone. Record status as PROPOSED, PLANNED, IN PROGRESS, IMPLEMENTED or VERIFIED. Do not claim implementation from documentation alone.
+- Implement the smallest coherent part that advances the playable game. Preserve existing working systems, test the affected path, update `PROJECT_STATUS.md` and `TEST_RESULTS.md` only with actual evidence, and leave one precise next action.
