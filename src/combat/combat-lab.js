@@ -106,6 +106,7 @@ const projectileMeshes = new Map();
 let nextEnemyAttack = 1.8;
 let previousHealth = state.health;
 let previousEnemyHealth = state.enemy.health;
+let previousEnemyPhase = state.enemy.attackPhase;
 let flashTime = 0;
 const message = (text,show=true)=>{$('message').textContent=text;$('message').hidden=!show;};
 message(hero==='mara'?'Podrž Mieriť, potom stlač Vystreliť.':'Ťukni Rýchly útok alebo podrž Silný útok.',true);
@@ -116,9 +117,9 @@ const input = new CombatTouchInput(document.getElementById('controls'), {
  onMove:({x,y})=>{moveX=x;moveY=y;},
  onAction:({action,phase})=>{
    if(action==='aim'){if(phase==='start')beginAim(state);else cancelAim(state);}
-   if(action==='fire'&&phase==='pressed')fireArrow(state);
+   if(action==='fire'&&phase==='pressed'){if(Math.hypot(playerX-enemy.position.x,playerZ-enemy.position.z)<=8)fireArrow(state);else message('Nepriateľ je príliš ďaleko na zásah šípom.',true);}
    if(action==='light'&&phase==='pressed'){if(Math.hypot(playerX-enemy.position.x,playerZ-enemy.position.z)<=2.45)lightAttack(state);else message('Si príliš ďaleko! Priblíž sa joystickom.',true);}
-   if(action==='heavy'){if(phase==='start'){if(Math.hypot(playerX-enemy.position.x,playerZ-enemy.position.z)<=2.65)beginHeavyAttack(state);else message('Si príliš ďaleko! Priblíž sa joystickom.',true);}if(phase==='end')releaseHeavyAttack(state);if(phase==='cancel')state.heavyCharging=false;}
+   if(action==='heavy'){if(phase==='start'){if(Math.hypot(playerX-enemy.position.x,playerZ-enemy.position.z)<=2.65)beginHeavyAttack(state);else message('Si príliš ďaleko! Priblíž sa joystickom.',true);}if(phase==='end'){if(Math.hypot(playerX-enemy.position.x,playerZ-enemy.position.z)<=2.65)releaseHeavyAttack(state);else{state.heavyCharging=false;state.heavyCharge=0;message('Silný útok nedosiahol cieľ.',true);}}if(phase==='cancel')state.heavyCharging=false;}
    if(action==='dodge'&&phase==='pressed'&&dodge(state)){
      const len=Math.hypot(moveX,moveY);
      if(len>.15){dodgeX=(moveX*Math.cos(yaw)+moveY*Math.sin(yaw))/len;dodgeZ=(moveX*Math.sin(yaw)+moveY*Math.cos(yaw))/len;}
@@ -158,6 +159,8 @@ function frame(now){
      startEnemyAttack(state);nextEnemyAttack=2.8;
    }
  }
+ if(state.enemy.attackPhase==='windup'&&previousEnemyPhase!=='windup'){message('POZOR! NEPRIATEĽ ÚTOČÍ — UHNI!',true);setTimeout(()=>{if(!state.downed&&!state.defeated)message('',false);},650);}
+ previousEnemyPhase=state.enemy.attackPhase;
  if(state.enemy.health<previousEnemyHealth){flashTime=.18;previousEnemyHealth=state.enemy.health;}
  enemy.rotation.y=Math.atan2(playerX-enemy.position.x,playerZ-enemy.position.z);
  enemyBody.rotation.x=state.enemy.attackPhase==='windup'?-.28+Math.sin(now*.025)*.08:Math.sin(now*.0018)*.025;
