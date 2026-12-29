@@ -59,8 +59,11 @@ const path=require('node:path');
       rightHandPosition:lab.bowRightHandPosition
     };
   });
+  qa.bowAsset=await page.evaluate(()=>window.__velmoraCombatLab.getBowQA());
   console.log('Mara bow draw diagnostic:',JSON.stringify(qa));
   assert.equal(qa.state,'Bow_Hold','Bow transitions from draw into hold');
+  assert.equal(qa.bowAsset.visible,true,'Mara bow asset is visible');
+  assert(qa.bowAsset.boundsSize[1]>1.5,'Mara bow remains life-sized under the character rig scale');
   assert(qa.stave>.95&&qa.string>.95,'Stave and string morphs reach full draw together');
   assert(Number.isFinite(qa.handError),'Right hand IK tracks the drawn string');
   await page.screenshot({path:(process.env.CAPTURE_DIR||'/tmp')+'/Combat-Lab-Mara-Aim.png'});
