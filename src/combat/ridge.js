@@ -16,7 +16,7 @@ export function ridge({scene,assets,physics,player,cam,hero,rig,bow,a,b,onVictor
   const hud=$('ridge-hud'),drawRig=bow?ridgeBow(rig,bow):null;
   let sword;
   let actor,body,loading=false,failed=false,disposed=false,active=false,paused=false;
-  let state,enemy,won=previouslyWon,deadTime=0,dashX=0,dashY=0,pending=0,held=0,stored=0;
+  let state,enemy,won=previouslyWon,respawnAllowed=!previouslyWon,deadTime=0,dashX=0,dashY=0,pending=0,held=0,stored=0;
   let feedback='',messageTime=0,flight=null,visible=false,returning=false;
   function message(text,time=1){feedback=text;messageTime=time;}
   function newFight(){
@@ -193,7 +193,7 @@ export function ridge({scene,assets,physics,player,cam,hero,rig,bow,a,b,onVictor
         if(deadTime>1)actor.root.position.y-=dt*3;
         if(deadTime>=1.6)actor.root.visible=false;
       }
-      if(deadTime>=6.5){
+      if(respawnAllowed&&deadTime>=4){
         won=false;deadTime=0;newFight();
         if(actor){actor.root.visible=true;place(home.x,home.z);actor.root.rotation.y=0;actor.animate('Idle',0,enemy);}
         message('Strážca sa vrátil · môžeš skúšať znova',3);
