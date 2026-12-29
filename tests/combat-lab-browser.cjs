@@ -75,6 +75,9 @@ const path=require('node:path');
   assert(qa.stave>.95&&qa.string>.95,'Stave and string morphs reach full draw together');
   assert.equal(await page.evaluate(()=>window.__velmoraCombatLab.nockedArrowVisible),true,
     'An arrow is nocked during the hold pose');
+  const arrowAxis=qa.bowAsset.nockedArrowAxisLocal;
+  assert(Math.abs(arrowAxis[0])<.001&&Math.abs(arrowAxis[1])<.001&&arrowAxis[2]>.999,
+    'Nocked arrow points along the bow firing axis (+Z), perpendicular to the bow plane');
   assert(Number.isFinite(qa.handError),'Right hand IK tracks the drawn string');
   assert(qa.handError<.08,'Right hand reaches the drawn string within 8 cm');
   await page.screenshot({path:(process.env.CAPTURE_DIR||'/tmp')+'/Combat-Lab-Mara-Aim.png'});
