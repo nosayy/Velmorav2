@@ -110,6 +110,11 @@ let bowMeshes = { stave: null, string: null };
 let bowDrawMorphs = [];
 let bowState = 'Bow_Idle';
 let bowHandError = null;
+let bowLeftHandError = null;
+let bowRightTarget = null;
+let bowRightHandPosition = null;
+let bowLeftTarget = null;
+let bowLeftHandPosition = null;
 if (hero === 'mara') {
   const bowAsset = await assets.loadGLTF('./public/assets/models/weapons/mara_wooden_bow.glb', {
     role: 'mara_wooden_bow',
@@ -298,7 +303,9 @@ function frame(now){
      const left=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
      const leftTarget=new THREE.Vector3(playerX,1.34,playerZ)
        .addScaledVector(forward,.48).addScaledVector(left,.24);
-     solveBoneChain(rig.root,leftHand,[leftForearm,leftUpperArm],leftTarget,6,.28);
+     bowLeftTarget=leftTarget.toArray();
+     bowLeftHandError=solveBoneChain(rig.root,leftHand,[leftForearm,leftUpperArm],leftTarget,8,.32);
+     bowLeftHandPosition=leftHand.getWorldPosition(new THREE.Vector3()).toArray();
    }
    rig.root.updateMatrixWorld(true);
    weapon.updateMatrixWorld(true);
@@ -307,11 +314,18 @@ function frame(now){
    const rightUpperArm=rig.bones.Bip01_R_UpperArm||rig.bones.Bip01_R_Arm;
    if(aimingPose && rightHand && rightForearm && rightUpperArm && draw>.08){
      const target=weapon.localToWorld(new THREE.Vector3(.145,0,-.028+.24*draw));
-     bowHandError=solveBoneChain(rig.root,rightHand,[rightForearm,rightUpperArm],target,6,.28);
-   }else bowHandError=null;
+     bowRightTarget=target.toArray();
+     bowHandError=solveBoneChain(rig.root,rightHand,[rightForearm,rightUpperArm],target,8,.32);
+     bowRightHandPosition=rightHand.getWorldPosition(new THREE.Vector3()).toArray();
+   }else{bowHandError=null;bowRightTarget=null;bowRightHandPosition=null;}
    window.__velmoraCombatLab.bowState=bowState;
    window.__velmoraCombatLab.bowDraw=draw;
    window.__velmoraCombatLab.bowHandError=bowHandError;
+   window.__velmoraCombatLab.bowLeftHandError=bowLeftHandError;
+   window.__velmoraCombatLab.bowLeftTarget=bowLeftTarget;
+   window.__velmoraCombatLab.bowLeftHandPosition=bowLeftHandPosition;
+   window.__velmoraCombatLab.bowRightTarget=bowRightTarget;
+   window.__velmoraCombatLab.bowRightHandPosition=bowRightHandPosition;
  }
  if(state.dodgeTime>0) rig.root.rotation.y += .10;
  if(hero==='mara') weapon.rotation.z = state.aiming ? -.04-(state.bowDraw/.9)*.1 : .08;
