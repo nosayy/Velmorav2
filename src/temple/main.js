@@ -9,6 +9,8 @@ import {crypt} from './crypt.js';
 
 async function boot(){
   const canvas=document.querySelector('canvas'),params=new URLSearchParams(location.search);
+  const mainMenu=document.querySelector('#main-menu');
+  if(mainMenu)mainMenu.hidden=!params.has('menu');
   const low=params.has('quality') ? params.get('quality')==='low' : (navigator.deviceMemory||8)<=4;
   const renderer=new T.WebGLRenderer({canvas,antialias:!low,powerPreference:'high-performance'});
   renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.16;
