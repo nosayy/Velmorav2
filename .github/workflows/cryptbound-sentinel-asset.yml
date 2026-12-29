@@ -5,6 +5,9 @@ on:
     branches: [docs/open-world-architecture]
     paths:
       - 'tools/blender/**'
+      - 'src/combat/combat-lab.js'
+      - 'src/combat/combat-state.js'
+      - 'tests/combat-lab-browser.cjs'
       - 'src/enemies/cryptbound-sentinel.js'
       - 'tests/cryptbound-sentinel-checks.mjs'
       - 'CRYPTBOUND-SENTINEL.md'
