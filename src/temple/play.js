@@ -46,7 +46,9 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
   const slot=['1','2'].includes(params.get('slot'))?params.get('slot'):activeSlot();
   const key=slotKey(slot,hero);
   const freshStart=!menuMode&&params.has('new');
-  const saved=!menuMode&&!freshStart?checkpointAt(slot,hero):null;
+  const resetSentinel=!menuMode&&params.has('resetSentinel');
+  const storedCheckpoint=!menuMode&&!freshStart?checkpointAt(slot,hero):null;
+  const saved=storedCheckpoint&&resetSentinel?{...storedCheckpoint,sentinelDown:false}:storedCheckpoint;
   let checkpoint=!!saved,savedCheckpoint=saved;
   if(!menuMode){
     write('velmora.active-slot',slot);
@@ -55,6 +57,10 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
     if(freshStart){
       try{localStorage.removeItem(key);}catch{}
       params.delete('new');
+      history.replaceState(null,'','?'+params);
+    }else if(resetSentinel){
+      if(saved&&!write(key,JSON.stringify(saved)))saveFailed=true;
+      params.delete('resetSentinel');
       history.replaceState(null,'','?'+params);
     }
   }
