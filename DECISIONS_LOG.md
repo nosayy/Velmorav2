@@ -29,3 +29,12 @@ This file records durable project decisions. Proposed story and gameplay details
 - Android packaging/runtime and rendering backend.
 - Supported device tiers and measured performance budgets.
 - MVP/release scope and post-launch plan.
+
+
+## Technical research — provisional recommendations (2026-12-29)
+These are recommendations for experiments, not approved technology lock-ins:
+1. Test Capacitor first as the lowest-disruption Android packaging route for the current Three.js web runtime. A WebView wrapper is not a native renderer and must pass physical-device performance/lifecycle tests.
+2. Keep the current Three.js WebGL2 renderer for the first packaged vertical slice. WebGPU migration is deferred because current custom shader code may require material/post-processing rewrites and the target WebView/device support must be measured.
+3. Prototype Colyseus first for real-time authoritative rooms because the game client is JavaScript and the project needs only two-player sessions; compare Nakama if account, storage and broader backend features are required early.
+4. Move invitation validation and authoritative progression/combat/loot state to a backend. A client-created PeerJS room code and client-to-client state replication are prototype-only and are not secure invite/server-authoritative co-op.
+5. No production backend, Android packaging or renderer migration is approved until the relevant vertical-slice acceptance tests pass.
