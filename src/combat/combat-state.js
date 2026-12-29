@@ -18,7 +18,8 @@ export const COMBAT_TUNING = Object.freeze({
   heavyChargeSeconds: 1.1,
   dodgeCost: 24,
   dodgeDuration: 0.58,
-  dodgeInvulnerability: 0.34,
+  dodgeInvulnerability: 0.82,
+  enemyAttackRange: 3.15,
   staminaRegenPerSecond: 18,
   enemyWindupSeconds: 0.72,
   enemyDamage: 20
@@ -45,6 +46,7 @@ export function createCombatState(hero = 'mara') {
     attackCooldown: 0,
     projectiles: [],
     enemy: { health: 60, attackPhase: 'ready', windup: 0 },
+    playerDistance: 99,
     defeated: false
   };
 }
@@ -167,7 +169,7 @@ export function stepCombat(state, dt) {
     state.enemy.windup -= delta;
     if (state.enemy.windup <= 0) {
       state.enemy.attackPhase = 'ready';
-      if (state.invulnerability <= 0) {
+      if (state.invulnerability <= 0 && state.playerDistance <= COMBAT_TUNING.enemyAttackRange) {
         state.health = Math.max(0, state.health - COMBAT_TUNING.enemyDamage);
         if (state.health === 0) {
           state.downed = true;
