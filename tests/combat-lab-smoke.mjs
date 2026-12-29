@@ -11,9 +11,11 @@ for (const hero of ['mara','adam']) {
 for (const id of ['combat-look-zone','actions','hero-health','enemy-health','mara-link','adam-link']) {
   assert.ok(html.includes('id="'+id+'"'), 'missing combat lab element: '+id);
 }
-for (const action of ['aim','fire','light','heavy','dodge']) {
+for (const action of ['aim','light','heavy','dodge']) {
   assert.ok(js.includes("'"+action+"'"), 'missing combat action mapping: '+action);
 }
+assert.ok(js.includes('fireArrow(state)'), 'Mara aim release must trigger the bow shot');
+assert.ok(js.includes("phase==='end'"), 'Mara bow control must fire on pointer release');
 assert.ok(html.includes('type="importmap"'), 'Three.js import map must be present for character rig modules');
 assert.ok(js.includes("import { AssetManager }"), 'combat lab must use shared asset pipeline');
 assert.ok(js.includes('createCharacterRig'), 'combat lab must load production character rigs');
