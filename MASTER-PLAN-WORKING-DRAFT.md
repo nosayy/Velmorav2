@@ -246,18 +246,49 @@ This is the intended product flow. The precise backend and security implementati
 - Solo mode remains fully functional without a network connection unless a future platform requirement explicitly changes this.
 - Disconnect must not corrupt the other player's confirmed progress.
 
-### 8.3 Technical requirements
-- Validate invitations server-side; codes must expire and be single-use where specified.
-- Give every session, player and replicated entity stable IDs.
-- Decide host/server authority for world state and physics.
-- Clients submit action intent; they cannot authoritatively award damage, loot or progression.
-- Use bounded, schema-validated messages and idempotent event IDs.
-- Synchronise relevant entities based on distance/visibility; interpolate player movement.
-- Support disconnect, timeout, safe leave and reconnect.
-- Define what happens when the host leaves. Host migration is an open decision; do not assume it exists.
-- Test real devices on different mobile networks, not only local browser peers.
+### 8.3 Existing network prototype — verified by source inspection
+The repository's `src/net/transport.js`, `protocol.js` and `replication.js` are an early PeerJS client-to-client prototype, not a production server-authoritative backend:
+- room IDs are derived from a four-character code generated in the client using `Math.random()`; the code is used as a PeerJS peer ID;
+- the inspected flow does not call an invitation-validation service, persist an expiring one-time invite, or authenticate a player identity;
+- each client can send its own state; the inspected validator does not enforce host-only authority for state, snapshots or gameplay events;
+- snapshot payloads are passed through with only shallow envelope validation;
+- movement validation clamps coordinates to chapter-layout bounds, so it is not yet a region-independent open-world protocol;
+- a newly attached connection replaces the previous connection; reconnect/session recovery is not implemented in this transport;
+- PeerJS/WebRTC connectivity may require configured STUN/TURN traversal. WebRTC requires ICE server configuration; TURN relays traffic when direct NAT traversal fails.
 
-### 8.4 Save ownership — unresolved
+This prototype is useful for local experiments and must not be described as secure invitations, server-authoritative co-op, persistent sessions or verified mobile-network multiplayer.
+
+### 8.4 Target co-op architecture — recommendation, not yet approved
+Preferred candidate for a first production-oriented prototype:
+- Use a dedicated backend room/session service rather than making one player's phone the authority for the shared world.
+- Prototype **Colyseus** first because the current client is JavaScript/Three.js and Colyseus offers Node.js rooms, schema-based server-owned state and client SDKs. Only server room logic mutates authoritative room state; clients send requests and receive state changes.
+- Keep **Nakama** as a serious alternative if integrated account identity, persistent storage, social/friend features and a broader game backend are required early. Its authoritative match mode runs custom server-side match logic on a fixed tick; its relayed mode is not authoritative.
+- Do not select either product permanently until a two-device vertical-slice comparison tests latency, reconnect, deployment complexity, persistence, operating cost and Android WebView compatibility.
+
+Suggested authority split:
+1. Backend owns invite creation/expiry/consumption, room membership, player-to-protagonist assignment, world quest flags, mechanism state, loot claims, rewards, inventory mutations and confirmed save checkpoints.
+2. Clients own rendering, local input, camera and responsive local prediction. Clients send timestamped input/action intent, not trusted final outcomes.
+3. The server validates movement envelopes, action cooldowns, resource costs, interaction eligibility and combat/loot results. A full server-side simulation of the entire open world is not assumed for the first prototype.
+4. Remote movement is interpolated; critical actions/events are acknowledged and idempotent.
+5. The host is a session creator, not a trusted gameplay authority. Host migration is not required for the first vertical slice; on host-player disconnect the server retains the session/world state for a defined reconnect window, then applies a documented timeout policy.
+
+Invitation flow target:
+- Host requests an invite from backend; backend creates a cryptographically random, short-lived, single-use token with a server-side record.
+- Display a human-friendly code derived from that token; rate-limit attempts and avoid exposing internal room IDs.
+- Guest submits code after authentication/guest-session creation; backend validates expiry, use count, session capacity and eligibility atomically.
+- Backend assigns the remaining protagonist and returns a short-lived session credential. Never put backend secrets in the client.
+
+### 8.5 CO-OP acceptance gates
+- two physical Android devices, different networks and a controlled same-network baseline;
+- invite expiry, reuse, brute-force/rate-limit and full-room tests;
+- simultaneous joins and duplicate event/reward prevention;
+- disconnect/reconnect for each player, host-player disconnect and app background/resume;
+- latency, jitter, packet loss and TURN/relay fallback where applicable;
+- server restart and save recovery;
+- verify that a modified client cannot award itself damage, loot, XP or world progression.
+
+
+### 8.6 Save ownership — unresolved
 Need a clear policy for:
 - host-owned world progress;
 - guest character progression;
@@ -330,8 +361,43 @@ Build a representative vertical slice containing environment, vegetation, water,
 
 Suggested performance targets are provisional: 30 FPS sustainable on lower supported devices, 45 FPS on mid-tier and 60 FPS on higher-tier devices. These are targets, not verified guarantees.
 
-### 11.4 Packaging and rendering decisions
-Still open: Android packaging approach (native wrapper/WebView/Capacitor/TWA or another supported route), WebGL2 versus WebGPU, minimum Android/browser requirements, app-store distribution and backend hosting. Do not switch engine or rendering backend without comparative benchmarks and compatibility evidence.
+### 11.4 Android packaging recommendation — test Capacitor first
+The current app is a static ES-module web runtime. **Capacitor is the lowest-disruption candidate to package the existing Three.js game as an Android app**, because it supplies a native Android project and Java/Kotlin bridge while retaining the web runtime. It does not convert Three.js into a native renderer: the game still runs in Android WebView, so GPU/WebGL capability, memory behaviour and frame pacing must be measured on target devices.
+
+Compare:
+- **Capacitor wrapper:** best first candidate for reusing the current code, native lifecycle/orientation/immersive-mode integration and eventual native plugins. It adds a native Android project and WebView dependency.
+- **PWA/TWA:** useful for web distribution and a browser-backed install route, but less suitable as the main game shell if deeper native lifecycle, storage, billing, input or platform integration is needed.
+- **Custom native Android shell:** provides greater control over Activity/WebView configuration and native integrations, but increases maintenance and should only be chosen if Capacitor cannot meet a demonstrated requirement.
+- **Engine/native renderer migration:** highest cost and risk; only consider if a representative benchmark proves the existing WebGL path cannot meet supported-device targets.
+
+Recommended next experiment: create a disposable Capacitor Android wrapper on a dedicated prototype branch or worktree; do not alter the production game entry point. Load the current opening scene and Jolt WASM locally, then test landscape lock, immersive full-screen, app pause/resume, asset loading, offline startup, WebGL2 context creation, touch input, memory and 30–60 minute thermal behaviour on at least a lower- and mid-tier physical device.
+
+Capacitor's current Android guide documents API 26+ and Android System WebView support requirements. This is a framework support floor, not a guarantee that every supported device can render VELMORA at acceptable performance.
+
+### 11.5 Renderer decision — keep WebGL2 for the first vertical slice
+Three.js `WebGLRenderer` uses WebGL 2 (WebGL 1 is no longer supported since r163). Keep the existing WebGL path as the baseline while packaging and profiling. Do not jump to WebGPU solely because it is newer.
+
+Three.js `WebGPURenderer` can fall back to WebGL2, but the current Three.js documentation describes an evolving renderer and documents migration limitations: custom `ShaderMaterial`, `RawShaderMaterial`, `onBeforeCompile` modifications and EffectComposer passes need porting to the node-material/TSL path. VELMORA already relies on custom rendering/shader work, so a renderer switch could create a large regression surface. Revisit only after an isolated compatibility/performance benchmark and a shader migration inventory.
+
+### 11.6 Android acceptance gates
+- verify actual WebGL2 and Jolt WASM startup in the packaged app;
+- verify offline launch and local asset loading;
+- test orientation, safe areas, immersive mode, pause/resume, audio focus and Android back behaviour;
+- compare the same deterministic scene in Chrome and packaged WebView;
+- measure frame-time percentiles, memory, thermal state, battery and loading on physical devices;
+- repeat on the oldest supported Android/WebView combination before setting minimum requirements.
+
+### 11.7 Research sources checked 2026-12-29
+- Capacitor Android runtime, WebView support floor and Android Studio workflow: https://capacitorjs.com/docs/android
+- Three.js WebGLRenderer/WebGL2 requirements: https://threejs.org/docs/pages/WebGLRenderer
+- Three.js WebGPURenderer fallback and migration notes: https://threejs.org/manual/pages/webgpurenderer
+- Android ADPF and thermal-aware optimisation: https://developer.android.com/games/optimize/adpf
+- Colyseus server-owned state synchronisation: https://docs.colyseus.io/state
+- Colyseus rooms/session model: https://docs.colyseus.io/room
+- Nakama authoritative and relayed multiplayer comparison: https://heroiclabs.com/docs/nakama/concepts/multiplayer/authoritative/
+- WebRTC ICE/STUN/TURN connectivity requirements: https://webrtc.org/getting-started/peer-connections and https://developer.mozilla.org/en-US/docs/Web/API/WebRTC_API/Protocols
+
+Research note: sources describe framework capabilities, not a benchmark of VELMORA. All product selections remain provisional until a project-specific vertical slice is tested.
 
 ## 12. AAA research standard
 
@@ -398,13 +464,13 @@ Must be resolved before the master plan is final:
 6. Mara's bow design, ammunition types and skill progression.
 7. Factions, reputation and quest branching.
 8. Day/night and weather gameplay impact.
-9. Host/guest progression, world ownership, reconnect and host migration.
-10. Server architecture, transport, hosting costs and anti-cheat/security boundaries.
+9. Host/guest progression, world ownership, reconnect and host migration policy.
+10. Select and validate a backend: Colyseus prototype versus Nakama or another service; hosting cost and operational ownership.
 11. Final save-slot semantics and cloud/local backup policy.
-12. Android packaging, renderer and minimum device requirements.
-13. Measured performance budgets for all five graphics profiles.
-14. MVP/release content and post-launch scope.
-15. Asset provenance/licence reconciliation and release credits.
+12. Android packaging: Capacitor prototype acceptance versus custom native shell/PWA.
+13. WebGL2 baseline and whether WebGPU is worth a later isolated migration.
+14. Minimum Android/WebView device requirements and measured performance budgets for all five graphics profiles.
+15. MVP/release content, post-launch scope and asset provenance/licence reconciliation.
 
 ## 16. Source documents and retained specialist references
 
