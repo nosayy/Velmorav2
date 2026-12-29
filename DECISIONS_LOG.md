@@ -24,8 +24,10 @@ This file records durable project decisions. Proposed story and gameplay details
 - Final story, lore, names and chapter structure.
 - World regions, geography, traversal and content scope.
 - RPG progression, combat balance, loot, crafting and economy.
-- Save ownership and progression rules for host and guest.
-- Reconnect, host migration and network/server architecture.
+- Final RPG balance: attributes, XP curve, skill nodes/respec, itemisation, crafting, economy and loot.
+- Co-op disconnect/reconnect grace period and host migration policy.
+- Shared resource and one-off world reward distribution in co-op.
+- Network/server architecture and production backend selection.
 - Android packaging/runtime and rendering backend.
 - Supported device tiers and measured performance budgets.
 - MVP/release scope and post-launch plan.
@@ -48,3 +50,15 @@ These are recommendations for experiments, not approved technology lock-ins:
 5. Proposed first-release behaviour: guest disconnect permits host to continue while the absent character is non-interactive and protected; host disconnect pauses the shared session for both players. No host migration in the first release. On timeout, guest returns to their own campaign with committed personal progression; host resumes the latest committed world checkpoint.
 6. **APPROVED:** Two campaign save slots per player; preserve existing prototype save compatibility until migration tests pass.
 7. Guest/host disconnect handling, reconnect grace period and no-host-migration policy remain proposed and require separate review.
+
+
+## RPG progression research — design proposals only (2026-12-29)
+
+The working draft now proposes a player-owned character progression model with separate Mara/Adam trees, tangible skill effects, compact attributes, character-identity-driven equipment, authored key rewards, controlled loot, crafting as a complement to exploration, and idempotent co-op personal rewards.
+
+Research basis:
+- BioWare official design update: https://blog.bioware.com/2023/02/23/bioware-community-update-all-by-design/
+- Guerrilla / PlayStation official Horizon Forbidden West skill and equipment discussion: https://blog.playstation.com/2021/10/25/horizon-forbidden-west-master-aloys-new-abilities/
+- CD Projekt Red Witcher 3 living-world GDC session overview: https://www.gamedeveloper.com/design/video-the-living-world-of-i-the-witcher-3-the-wild-hunt-i-
+
+These sources inform principles only. No XP values, max level, attribute formulas, drop rates, rarity tiers, crafting costs or final skill nodes are approved by this entry.
