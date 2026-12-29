@@ -1,3 +1,5 @@
+> **GPT-6.3 scope note:** This is a legacy/broad architecture proposal, not an independent authority or proof of implementation. Reconcile useful ideas against `MASTER-PLAN-WORKING-DRAFT.md`, `AGENTS.md` and `DECISIONS_LOG.md`. Use `GPT-6.3-IMPLEMENTATION-HANDOFF.md` for read order and autonomy. Do not load this entire file unless the active task requires its specific detail.
+
 # VELMORA V2 — Architektúra otvoreného sveta a herného jadra
 
 > **Stav dokumentu:** pracovný návrh na technické a herné schválenie. Tento dokument nemení existujúci herný runtime ani neoznačuje navrhované systémy za hotové.
