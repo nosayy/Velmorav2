@@ -159,11 +159,18 @@ function frame(now){
  }
  if(state.defeated)message('Nepriateľ porazený! Skús druhú postavu.',true);
  else if(state.health<=0)message('Hrdina padol. Obnov stránku a skús to znova.',true);
- if(state.dodgeTime>0){heroGroup.position.x=Math.sin(now*.025)*.25;heroGroup.rotation.y=.18;}
- else{heroGroup.position.x=0;heroGroup.rotation.y=0;}
- if(state.aiming){weapon.rotation.z=Math.sin(now*.01)*.04;heroGroup.rotation.y=.08;}
- else if(state.heavyCharging){weapon.rotation.z=-.35;}
- else{weapon.rotation.z=0;}
+ rig.root.position.set(0, 0, state.dodgeTime > 0 ? 2.0 + Math.sin(now*.025)*.12 : 2.0);
+ rig.root.rotation.y = Math.PI;
+ const aimingPose = hero === 'mara' ? state.aiming : state.heavyCharging;
+ rig.update(dt, {
+   horizontalSpeed: 0, verticalSpeed: 0, grounded: true, crouching: false,
+   aiming: aimingPose, bowDraw: hero === 'mara' ? state.bowDraw / .9 : 0,
+   mode: 'normal', action: state.attackCooldown > 0 ? 'combat' : null,
+   y: 0, groundY: 0
+ });
+ if(state.dodgeTime>0) rig.root.rotation.y = Math.PI + .12;
+ if(hero==='mara') weapon.rotation.z = state.aiming ? -.04-(state.bowDraw/.9)*.1 : .08;
+ else weapon.rotation.z = state.heavyCharging ? -.48 : -.2;
  updateCamera();updateHud();renderer.render(scene,camera);
  requestAnimationFrame(frame);
 }
