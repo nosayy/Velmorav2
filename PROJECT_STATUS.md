@@ -1,7 +1,7 @@
 # PROJECT STATUS
 
 **Project:** VELMORA V2  
-**Status:** M1 IN PROGRESS — solo route reaches the foot of the aqueduct<br>
+**Status:** M1 IN PROGRESS — first free-roaming solo area and local quest<br>
 **Branch:** `docs/open-world-architecture`
 
 ## Current direction
@@ -48,7 +48,7 @@ The catacomb section is an existing opening/prototype, not the limit of the inte
 - [ ] Verify documentation links and branch CI.
 
 ## Current playable checkpoint — 2026-12-29
-- **IMPLEMENTED** at `aecb45a8`. The sluice leads to the terrace. Go through the two lights on the east side, descend to the quay, pull the lever at the eastern pier and follow the illuminated inlays to the central bridge. Both routes lead back to the terrace. The upper aqueduct is still scenery.
-- **PROPOSED** layout and temporary shortcut. No new save stage. Retry in the same scene keeps the shortcut open, full reload restores the safe `terrace` checkpoint with the shortcut closed. No reward or CO-OP state was added.
-- Source: `src/temple/aqueduct.js` (route, gate, lever), `spillway.js` (terrain and reservoir), `gallery.js` and `play.js` (interaction and UI). Evidence: `TEST_RESULTS.md`, `tests/temple-play-browser.cjs`. Physical Android, sustained performance and two-device CO-OP remain unverified.
-- **Next task (PROPOSED)**: build a short side passage through the western end of the quay to a dry space beneath the next arch. Use the existing crouch and clearance checks, add one environmental clue about the waterworks and verify the round trip from `terrace` without requiring a second player.
+- **IMPLEMENTED** at `e5e68ddb`. From the quay walk under the central aqueduct arch (x=4, z=−96). No lever required. Explore the camp, western ruins and eastern tower in any order. Collect both survey fragments and assemble them at the fire. Pause from the terrace onwards for the journal and schematic map. The optional shortcut remains session-local.
+- **PROPOSED** geography, quest, XP and balance. This first bounded outdoor slice replaces the previously proposed linear crawl passage following owner direction. It includes local quest progress and one personal perk, no general inventory, level system, NPC simulation or online authority.
+- Source: `src/temple/vale.js`, `survey.js`, `journal.js`, `gallery.js`, `aqueduct.js`, `spillway.js`, `play.js`, `menu.js`, `play.css`, `haze.js`, `temple.html` and `src/player/controller.js`. See `PROGRESSION.md` for saves and `TEST_RESULTS.md` for verification. Physical Android, sustained performance, and two-device CO-OP remain unverified. Check first-entry terrain construction on real hardware.
+- **Next task (PROPOSED)**: integrate one optional encounter near the north ridge in the main game using the existing sentinel and combat adapters. Keep all three survey sites accessible without combat. Check disengagement, checkpoint recovery and both heroes with the two contextual action slots.

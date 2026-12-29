@@ -41,3 +41,13 @@ Older audit and baseline documents contain test results tied to specific histori
 - PASS `node tests/temple-play-browser.cjs` at 844×390 low with deterministic steps. Both heroes from waterfall to terrace, closed grate collision, joystick descent, lever, central uphill return at 100 health, unchanged save bytes, retry versus full reload, return to the hall. Adam also walked up the east ramp while the gate was locked. No captured console or page errors.
 - PASS additional local Playwright check on medium, Mara slot II from a seeded terrace save. Touch joystick for the entire new loop, touch lever and camera drag, original save with extra field unchanged. Inspected the illuminated route across the quay. Also inspected Adam on high during development.
 - No physical Android, sustained performance or network test. Automatic CI has a shorter browser route than the local gameplay suite.
+
+## 2026-12-29 — Zelené údolie, build `e5e68ddb3dd4dd16a83f3d78e25a9adb3469ce48`
+
+**VERIFIED locally** during this stage on Linux, Node 24.24.0, Playwright and Chromium 138.0.7204.0 with SwiftShader. Server on port 8113, local three 0.170.0 and jolt-physics 0.29.0, deterministic stepping and mobile viewport 844×390.
+
+- PASS `npm run build`, `node tests/run.mjs` (42/42 self-tests and subsequent assertions), `node tests/survey-checks.mjs` (six visit orders, duplicate actions, restore and invalid flags), `git diff --cached --check`.
+- PASS `node tests/vale-browser.cjs` after aligning terrain samples and tree positions across profiles. Seeded original terrace saves. Mara low visited ruins first, Adam high visited camp then tower. Both used the arch without pulling the shortcut lever, collected in opposite orders, reloaded mid-quest, used the pause journal, completed at camp, reloaded and returned to the quay. Run speed was within 0.08 of 2.35 before the perk and about 2.703 afterwards. No captured console or page errors.
+- PASS `node tests/temple-play-browser.cjs` (separate waterfall-to-quay and return regression, both heroes) and `node tests/menu-browser.cjs` (five profile settings, portrait, slot II resume and pause).
+- Additional development check with emulated touch only, medium, Mara slot II seeded with both fragments and a previously earned reward. Replayed claim without increasing XP above 100. Retry restored camp and retained an extra save field and the other slot. Reviewed browser captures of the fork, camp, ruins, tower pickup and pause journal. No physical device or performance inference.
+- NOT TESTED: physical Android, packaged build, sustained performance, online co-op or backend reward authority. The local perk is derived from one hero-specific event.

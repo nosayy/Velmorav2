@@ -21,3 +21,11 @@ Staré pozície `lit` sprístupnia koleso. Samotné natočenie zrkadiel ho neodo
 ### Skratka pri akvadukte
 
 Z terasy vedie popri dvoch svetlách východný chodník k pilierom. Túto cestu možno prejsť oboma smermi. Páka na východnom pilieri spustí mrežu na strednom moste a rozsvieti značky na dlažbe. Skratka ostane otvorená aj po návrate na kontrolný bod z pauzy v rovnakej hre. Po novom načítaní stránky sa mreža zatvorí. Páka nezapisuje do uloženého postupu. Bezpečným bodom zostáva `terrace`.
+
+### Zelené údolie · Roztrhnutá mapa
+
+Spod hlavného oblúka sa dá vyjsť do údolia aj bez použitia páky. Tábor, Slnečné ruiny a Strážnu vežu možno navštíviť v ľubovoľnom poradí. Pri ohni sa aktivuje kontrolný bod. Po získaní oboch častí sa tam mapu dá spojiť, aj keď hráč tábor predtým nenavštívil. Pauza od terasy zobrazuje schematickú mapu, polohu, smer pohľadu a denník.
+
+- Uloženie `terrace` môže obsahovať `survey` s príznakmi `camp`, `ruin`, `tower`, `complete`. Prvý nález bez táborenia zachová návrat na terasu. Aktivovaný tábor presunie bod obnovy pred oheň. Staré pozície ostávajú platné.
+- Miestny jednorazový záznam `velmora.hero.<postava>.survey.v1` predstavuje 100 XP a schopnosť Krok prieskumníka (+15 % k behu v údolí). Obe pozície tej istej postavy používajú túto odmenu. Ďalšie dokončenie ju nenásobí. Dokončený záznam kampane umožní obnoviť chýbajúci záznam odmeny.
+- Ide o lokálny sólo prototyp. Online účty, serverové odmeny ani všeobecný systém úrovní tu nie sú implementované.
