@@ -45,6 +45,10 @@ const path=require('node:path');
    const initial=await tick(18);
    console.log(hero,initial);
    assert(Math.abs(initial.z-41.5)<.05&&initial.grounded&&initial.y>.3);
+   assert(initial.camera?.position.every(Number.isFinite)&&initial.camera.followTarget.every(Number.isFinite),
+     'third-person camera exposes finite position and follow target');
+   assert(Math.hypot(initial.x-initial.camera.followTarget[0],initial.z-initial.camera.followTarget[2])<.05,
+     'camera follow target initializes exactly on the player');
    assert.equal(initial.hero,hero);assert.equal(initial.actions,30);
    assert.equal(initial.checkpoint,false);assert.equal(initial.open,0);
    await snap(hero+'-start');
@@ -65,6 +69,8 @@ const path=require('node:path');
    await joy(false);
    q=await tick(12);console.log('gate',q);
    assert(q.z<1.6&&q.y>1.8);
+   assert(Math.hypot(q.x-q.camera.followTarget[0],q.z-q.camera.followTarget[2])<.35,
+     'damped camera follow catches up after movement stops');
    assert((await tap('a')).dial);
    await snap(hero+'-seal');
    for(const slot of 'aaabb')q=await tap(slot,22);
