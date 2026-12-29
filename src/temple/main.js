@@ -36,7 +36,7 @@ async function boot(){
   const reflected=[];
   room.traverse(o=>{if(o.isMesh||o.isSprite)reflected.push(o);});
   const water=pool(scene,renderer,low,palette.soil.map);
-  const game=await (await import('./play.js?v=catacombs-menu-2')).createGame({
+  const game=await (await import('./play.js?v=pause-main-menu-1')).createGame({
     scene,renderer,canvas,camera,physics:world.physics,door,params
   });
   const forward=new T.Vector3();
