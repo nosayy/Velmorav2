@@ -169,6 +169,9 @@ if (hero === 'mara') {
     feather.rotation.y=featherIndex*Math.PI*2/3;
     nockedArrow.add(feather);
   }
+  // The bow's plane is XY and its firing axis is +Z. Rotate the shaft's
+  // native +Y axis onto +Z so the nocked arrow points through the bow plane.
+  nockedArrow.rotation.x=Math.PI/2;
   nockedArrow.position.set(-.145,.028,0);
   nockedArrow.visible=false;
   weapon.add(nockedArrow);
@@ -243,7 +246,8 @@ window.__velmoraCombatLab.getBowQA = () => {
     visible:weapon.visible,
     worldPosition:weapon.getWorldPosition(new THREE.Vector3()).toArray(),
     boundsSize:box.getSize(new THREE.Vector3()).toArray(),
-    staveColor:(Array.isArray(bowMeshes.stave.material)?bowMeshes.stave.material[0]:bowMeshes.stave.material).color.toArray()
+    staveColor:(Array.isArray(bowMeshes.stave.material)?bowMeshes.stave.material[0]:bowMeshes.stave.material).color.toArray(),
+    nockedArrowAxisLocal:new THREE.Vector3(0,1,0).applyQuaternion(nockedArrow.quaternion).toArray()
   };
 };
 function updateHud(){
