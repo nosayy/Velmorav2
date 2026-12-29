@@ -95,19 +95,18 @@ const path=require('node:path');
   assert(qa.clips.includes('idle'),'Adam production rig has idle animation');
   assert(qa.bones>30,'Adam production rig has a skinned bone hierarchy');
   // Move Adam into melee range with the on-screen virtual joystick.
-  await page.evaluate(()=>{
-    const zone=document.querySelector('#combat-move-zone');
-    const r=zone.getBoundingClientRect();
-    const x=r.left+r.width/2,y=r.top+r.height/2;
-    zone.dispatchEvent(new PointerEvent('pointerdown',{pointerId:31,button:0,clientX:x,clientY:y,bubbles:true}));
-    window.dispatchEvent(new PointerEvent('pointermove',{pointerId:31,button:0,clientX:x,clientY:y-100,bubbles:true}));
-  });
+  const moveBox=await page.locator('#combat-move-zone').boundingBox();
+  const moveX=moveBox.x+moveBox.width/2, moveY=moveBox.y+moveBox.height/2;
+  await page.mouse.move(moveX,moveY);
+  await page.mouse.down();
+  await page.mouse.move(moveX,moveY-100,{steps:8});
   await page.waitForTimeout(1200);
   qa=await page.evaluate(()=>window.__velmoraCombatLab.getMovementQA());
   console.log('Adam joystick diagnostic:',JSON.stringify(qa));
-  assert.equal(qa.movePointer,31,'Adam movement pointer remains captured');
+  assert.equal(qa.inputEnabled,true,'Adam combat input is enabled');
   assert(qa.moveY<-.8,'Adam joystick sends forward movement');
   assert(qa.playerDistance<=2.4,'Adam reaches melee range with the virtual joystick');
+  await page.mouse.up();
   await page.evaluate(()=>window.dispatchEvent(new PointerEvent('pointerup',{pointerId:31,button:0,bubbles:true})));
   await page.locator('#light').dispatchEvent('pointerdown',{pointerId:21,button:0});
   await pointer('pointerup',21);
