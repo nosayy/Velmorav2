@@ -30,7 +30,7 @@ const path=require('node:path');
   assert(qa.clips.includes('idle'),'Mara production rig has idle animation');
   assert(qa.bones>30,'Mara production rig has a skinned bone hierarchy');
   await page.locator('#aim').dispatchEvent('pointerdown',{pointerId:11,button:0});
-  await page.waitForTimeout(950);
+  await page.waitForFunction(()=>window.__velmoraCombatLab.state.bowDraw>=0.89,{timeout:15000});
   await page.locator('#fire').dispatchEvent('pointerdown',{pointerId:12,button:0});
   await pointer('pointerup',12);
   await page.waitForTimeout(360);
