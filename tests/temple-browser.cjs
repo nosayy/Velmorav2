@@ -22,7 +22,7 @@ const path=require('node:path');
   });
   await page.goto((process.env.VELMORA_TEST_URL||'http://127.0.0.1:8113/')+'temple.html?qa&quality='+(process.env.LOW?'low':'high'));
   await page.waitForFunction(()=>window.templeQA||document.querySelector('output').textContent.includes('zlyhalo'),null,{timeout:60000});
-  await advance(17);
+  for(let now=17;now<=517;now+=17)await advance(now);
   const qa=await page.evaluate(()=>({scene:window.templeQA,game:window.playQA,trial:!document.querySelector('#trial').hidden,nav:!!document.querySelector('nav .stops')}));
   console.log(qa);
   assert(qa.scene,'catacomb renderer QA state exists');
