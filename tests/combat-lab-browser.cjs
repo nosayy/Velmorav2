@@ -108,10 +108,12 @@ const path=require('node:path');
   assert(qa.moveY<-.8,'Adam joystick sends forward movement');
   assert(qa.playerDistance<=2.4,'Adam reaches melee range with the virtual joystick');
   await page.mouse.up();
-  await page.locator('#light').dispatchEvent('pointerdown',{pointerId:21,button:0});
-  await pointer('pointerup',21);
+  const lightBox=await page.locator('#light').boundingBox();
+  await page.mouse.click(lightBox.x+lightBox.width/2,lightBox.y+lightBox.height/2);
   await page.waitForTimeout(500);
-  await page.locator('#heavy').dispatchEvent('pointerdown',{pointerId:22,button:0});
+  const heavyBox=await page.locator('#heavy').boundingBox();
+  await page.mouse.move(heavyBox.x+heavyBox.width/2,heavyBox.y+heavyBox.height/2);
+  await page.mouse.down();
   await page.waitForTimeout(100);
   qa=await page.evaluate(()=>{
     const lab=window.__velmoraCombatLab;
@@ -138,7 +140,7 @@ const path=require('node:path');
   }));
   assert.equal(qa.charging,true,'Adam heavy attack remains charged before release');
   assert(qa.charge>=1.09,'Adam heavy attack reaches full charge');
-  await pointer('pointerup',22);
+  await page.mouse.up();
   await page.waitForFunction(()=>window.__velmoraCombatLab.state.enemy.health<46,null,{timeout:5000});
   qa=await page.evaluate(()=>({
     enemy:window.__velmoraCombatLab.state.enemy.health,
