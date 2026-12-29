@@ -78,7 +78,9 @@ const path=require('node:path');
   assert(Number.isFinite(qa.handError),'Right hand IK tracks the drawn string');
   assert(qa.handError<.08,'Right hand reaches the drawn string within 8 cm');
   await page.screenshot({path:(process.env.CAPTURE_DIR||'/tmp')+'/Combat-Lab-Mara-Aim.png'});
-  await page.mouse.move(aimBox.x+aimBox.width/2-34,aimBox.y+aimBox.height/2-12,{steps:4});
+  // Keep the pointer centered for this trajectory assertion. Drag-to-aim is
+  // covered by the dedicated touch adapter checks; moving here intentionally
+  // changes the camera ray and would correctly move the shot off the target.
   await page.mouse.up();
   await page.waitForFunction(()=>window.__velmoraCombatLab.lastArrowShot!==undefined,null,{timeout:5000});
   const shot=await page.evaluate(()=>window.__velmoraCombatLab.lastArrowShot);
