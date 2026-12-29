@@ -11,6 +11,8 @@ import { EventBus } from '../core/events.js';
 import { QuestSystem, route } from '../game/quests.js?v=042';
 import { InventorySystem } from '../game/inventory.js';
 import { CheckpointSystem } from '../game/checkpoints.js?v=042';
+import * as THREE from 'three';
+import { CameraController } from '../camera/controller.js';
 
 export function runSelfTests(){
   const results=[];
@@ -46,6 +48,25 @@ export function runSelfTests(){
   test('low passage prevents standing',()=>{const t=new TraversalSystem({castRay:()=>({hit:false})},events);t.registerLowPassage({minX:-1,maxX:1,minY:0,maxY:2,minZ:-1,maxZ:1});assert(!t.canStand({x:0,y:0,z:0}));assert(t.canStand({x:2,y:0,z:0}));});
   test('ledge rejects obstructed landing',()=>{const b={active:true,isLedge:true,minX:-2,maxX:2,minZ:0.5,maxZ:3,maxY:1.6};const p={x:0,y:0,z:0};assert(findValidatedLedge({staticBoxes:[b],castRay:()=>({hit:false})},p,0,1));assert(!findValidatedLedge({staticBoxes:[b],castRay:()=>({hit:true})},p,0,1));});
   test('camera retracts on obstruction',()=>assert(sweepCameraDistance({castRay:()=>({hit:true,distance:0.5})},{x:0,y:0,z:0},0,0,1,4)<0.5));
+  test('camera recenters behind moving character after idle delay',()=>{
+    const c=new CameraController(new THREE.PerspectiveCamera(),{castRay:()=>({hit:false})});
+    c.yaw=1.1;c._timeSinceLook=1.7;
+    c.update(1/60,{x:0,y:0,z:0},{playerYaw:Math.PI,movementSpeed:2});
+    assert(c.yaw<1.1&&Math.abs(c.yaw)<1.1);
+  });
+  test('manual camera input pauses automatic recentering',()=>{
+    const c=new CameraController(new THREE.PerspectiveCamera(),{castRay:()=>({hit:false})});
+    c.yaw=0.8;c._timeSinceLook=1.8;c.applyLook(20,0);
+    const manualYaw=c.yaw;
+    c.update(1/60,{x:0,y:0,z:0},{playerYaw:Math.PI,movementSpeed:2});
+    assert(c.yaw===manualYaw);
+  });
+  test('locked traversal prevents automatic camera recentering',()=>{
+    const c=new CameraController(new THREE.PerspectiveCamera(),{castRay:()=>({hit:false})});
+    c.yaw=0.8;c._timeSinceLook=2;
+    c.update(1/60,{x:0,y:0,z:0},{playerYaw:Math.PI,movementSpeed:2,traversalMode:'rope'});
+    assert(c.yaw===0.8);
+  });
   test('adaptive recovery requires five fast samples',()=>{const q=new QualityManager('extreme');q.updateAdaptive(35);const low=q.adaptiveScale;for(let i=0;i<4;i++)q.updateAdaptive(16.7);assert(q.adaptiveScale===low);q.updateAdaptive(16.7);assert(q.adaptiveScale>low);});
   test('adaptive ignores invalid samples',()=>{const q=new QualityManager('extreme');q.updateAdaptive(Infinity);assert(q.adaptiveScale===1);});
   test('sector visibility hysteresis',()=>{const w=new WorldStreaming(),g={visible:true};w.registerSector('a',g,0,10);w.update(61);assert(!g.visible);w.update(53);assert(!g.visible);w.update(51);assert(g.visible);w.update(55);assert(g.visible);assert(w.transitions===2);});
