@@ -3,7 +3,7 @@ import {createCombatState,stepCombat,COMBAT_TUNING as rules,beginAim,cancelAim,f
   beginHeavyAttack,releaseHeavyAttack,lightAttack,dodge} from './combat-state.js';
 import {createCryptboundSentinel,stepCryptboundSentinel,damageCryptboundSentinel,
   SENTINEL_TUNING as tuning} from '../enemies/cryptbound-sentinel.js';
-import {ridgeActor,ridgeBow,fieldBlade} from './ridge-actor.js?v=mara-string-axis-fix-2';
+import {ridgeActor,ridgeBow,fieldBlade} from './ridge-actor.js?v=mara-bow-morph-qa-3';
 import {ridgeInput} from './ridge-input.js';
 
 const home={x:4,z:-155};
