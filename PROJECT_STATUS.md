@@ -34,13 +34,14 @@ The catacomb section is an existing opening/prototype, not the limit of the inte
 - [x] Add an initial dated technical comparison for Android packaging/rendering and two-player backend options; keep choices provisional.
 - [ ] Prototype Capacitor packaging and benchmark on physical Android devices.
 - [ ] Compare Colyseus and Nakama using a two-device co-op vertical slice; choose backend only after tests.
-- [ ] Owner review: approve or revise proposed host-owned world / individually owned character progression, two campaign slots and disconnect rules.
+- [x] Owner approved host-owned world progression, individually owned character progression and two campaign slots per player.
+- [ ] Owner review: guest/host disconnect, reconnect grace period and no-host-migration rules.
 - [ ] Create and review `VELMORA_V2_MASTER_GAME_PLAN.md`.
 - [ ] Archive or remove superseded planning documents after checking references.
 - [ ] Verify documentation links and branch CI.
 
 ## Current next task
-Review the technical recommendations in `MASTER-PLAN-WORKING-DRAFT.md`. Next obtain owner approval or revisions for the proposed co-op save/ownership/disconnect rules in section 8.6–8.8. Then build a disposable Capacitor wrapper benchmark and a minimal Colyseus-vs-Nakama co-op spike; do not change production runtime or select a permanent backend until physical-device and network tests exist. Do not mark the draft final or delete legacy documents yet. Separate approved owner decisions, proposed design, existing implementation and verified test evidence. Do not copy stale catacombs-only scope statements into the master plan.
+Review the proposed RPG progression structure in sections 5.3–5.8. Keep exact balance values open until a playable progression slice can be tested. Then continue with co-op disconnect/reconnect policy and the MVP/release scope. Android packaging and backend prototypes remain separate technical experiments; do not change production runtime or select a permanent backend until physical-device and network tests exist. Do not mark the draft final or delete legacy documents yet. Separate approved owner decisions, proposed design, existing implementation and verified test evidence. Do not copy stale catacombs-only scope statements into the master plan.
 
 ## Important constraints
 - Do not claim Android release readiness, sustained performance or working two-device co-op without real evidence.
