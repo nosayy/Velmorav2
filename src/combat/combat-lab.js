@@ -192,7 +192,9 @@ window.__velmoraCombatLab.getMovementQA = () => ({
   playerX, playerZ, moveX, moveY, moveSpeed,
   playerDistance: state.playerDistance,
   movePointer: input.movePointer,
-  inputEnabled: input.enabled
+  inputEnabled: input.enabled,
+  actionPointers: [...input.actionPointers.entries()],
+  heavyButtonAction: $('heavy')?.dataset.combatAction || null
 });
 function updateHud(){
  $('hero-health').style.width=(state.health)+'%';
