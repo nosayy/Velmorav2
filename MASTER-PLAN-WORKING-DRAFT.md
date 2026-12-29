@@ -288,16 +288,78 @@ Invitation flow target:
 - verify that a modified client cannot award itself damage, loot, XP or world progression.
 
 
-### 8.6 Save ownership — unresolved
-Need a clear policy for:
-- host-owned world progress;
-- guest character progression;
-- whether a guest can retain XP/items earned in another host's world;
-- whether both users can resume the same world independently;
-- save conflict handling and rollback;
-- session recovery after host disconnect.
+### 8.6 Save ownership and co-op progression — proposed default, awaiting owner approval
 
-Do not silently conflate shared world state with individual character state.
+**Campaign/world ownership**
+- The host selects one of their campaign save slots and owns that campaign's persistent world state.
+- Shared quest flags, opened routes, world mechanisms, defeated world bosses and depleted world resources are written to the host's world save.
+- The guest joins the host's world as a visitor. Guest participation does not silently write world unlocks into the guest's own campaign.
+- The guest can later resume their own campaign independently. They do not inherit the host's world state.
+
+**Individual character ownership**
+- Each player retains their own character profile: XP, level, skill unlocks, equipment, inventory and eligible personal rewards.
+- The guest keeps earned personal progression after leaving the host's session.
+- The host's and guest's characters remain distinct; one player's inventory or XP must never overwrite the other's.
+- A reward/quest claim ledger keyed by player ID and reward/event ID prevents duplicate claims when reconnecting or retrying requests.
+- Shared world loot and persistent resource nodes are resolved once by the backend. Personal reward grants are committed independently and idempotently.
+
+**Quest handling**
+- The host world records shared quest completion and world consequences.
+- Each participant can receive their own XP and personal rewards if they were eligible and present for the relevant completion.
+- The guest may record a personal participation/completion history, but the host's world quest flag does not automatically complete the same quest in the guest's campaign.
+- If a quest grants a unique key/story item required for the host world, it belongs to that world state; do not duplicate it as a transferable guest inventory item unless the quest design explicitly says so.
+
+**Save slots**
+- Provisional target: each player has two campaign slots; a host chooses one slot to host.
+- The guest's character progression is saved to their own player profile/character data, not into the host's campaign slot.
+- This is a proposed target model only. The existing prototype's two local positions and per-hero key structure must remain readable until a migration is implemented and tested.
+
+**Checkpoint and persistence**
+- Persist critical changes after accepted quest completion, boss defeat, major mechanism activation, inventory transaction and safe checkpoint.
+- Use periodic server snapshots as a recovery layer, not as the only save mechanism.
+- Save writes carry schema version, campaign ID, player ID, monotonic revision and idempotency/event ID.
+- On conflict, the backend resolves authoritative revision order; clients never overwrite a newer server save with stale local state.
+- Keep a recoverable previous snapshot or transaction log for critical progression writes.
+
+### 8.7 Disconnect and reconnect — proposed behaviour
+
+**Guest disconnects unexpectedly**
+1. Backend marks the guest disconnected and reserves their seat for a configurable grace period.
+2. Their character becomes non-interactive and cannot take damage, deal damage, collect loot or block enemies while absent.
+3. The host may continue playing; the encounter AI ignores the disconnected character.
+4. If the guest reconnects within the grace period, the backend restores the same player identity and sends the current authoritative state.
+5. If the grace period expires, the character is safely removed from the active encounter. Personal rewards already committed remain saved; uncommitted actions are discarded.
+
+**Host disconnects unexpectedly**
+1. The backend marks the host disconnected and pauses the shared world session for both players. This avoids continuing to mutate a campaign whose owner is unavailable.
+2. Both players receive a reconnecting/session-paused state; neither client becomes the authority.
+3. The host may resume within the configured grace period. The server restores the latest committed world snapshot and both player states.
+4. If the grace period expires, the session closes without host migration in the first release. The host resumes their campaign from the latest committed checkpoint. The guest returns to their own game with already committed personal progression.
+5. The backend releases the session only after committed writes and a clean close.
+
+**Intentional leave**
+- Guest may leave at any time through a safe leave action; committed personal rewards remain with them.
+- Host ending the session warns the guest and closes the shared session after a safe checkpoint or a controlled short shutdown.
+- No client may force-save unvalidated world state during a disconnect.
+
+**Reconnection security**
+- Use a server-issued, short-lived, revocable reconnection credential bound to the authenticated player and session.
+- Refresh the credential after successful reconnect; do not use the human invitation code as a reconnection token.
+- A reconnecting player must re-authenticate/validate session ownership; an expired or revoked seat cannot be reclaimed.
+- Reconnection timeout is configurable and should be tuned by real mobile-network testing. Do not hard-code a timeout solely from framework defaults.
+
+Colyseus documents both automatic reconnection and manual reconnect after app reload using a server-held seat and a reconnection token. Its documentation examples use a configurable timeout (including 30 seconds), but VELMORA's grace period must be selected through testing rather than copied blindly. See https://docs.colyseus.io/room/reconnection and https://docs.colyseus.io/sdk/connection.
+
+### 8.8 CO-OP acceptance gates
+- Verify host and guest world-save isolation.
+- Verify individual XP, inventory and equipment persist to the correct player.
+- Verify shared quest flags update only the host campaign.
+- Verify unique reward claims cannot be duplicated by retries or reconnects.
+- Test guest disconnect/reconnect during exploration, combat, loot pickup and quest completion.
+- Test host disconnect/reconnect and grace-period expiry.
+- Test intentional leave, app force-close, network switch and app background/resume.
+- Verify stale client snapshots cannot overwrite newer backend state.
+- Verify session close leaves both player profiles and the host campaign internally consistent.
 
 ## 9. Save and progression data
 
@@ -464,7 +526,7 @@ Must be resolved before the master plan is final:
 6. Mara's bow design, ammunition types and skill progression.
 7. Factions, reputation and quest branching.
 8. Day/night and weather gameplay impact.
-9. Host/guest progression, world ownership, reconnect and host migration policy.
+9. Owner approval of proposed host-owned campaign / individually owned character progression and disconnect rules.
 10. Select and validate a backend: Colyseus prototype versus Nakama or another service; hosting cost and operational ownership.
 11. Final save-slot semantics and cloud/local backup policy.
 12. Android packaging: Capacitor prototype acceptance versus custom native shell/PWA.
