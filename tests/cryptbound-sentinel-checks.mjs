@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import { createCryptboundSentinel, stepCryptboundSentinel, damageCryptboundSentinel } from '../src/enemies/cryptbound-sentinel.js';
+
+const e = createCryptboundSentinel({ patrolPoints: [{x:0,z:0},{x:4,z:0}] });
+let out = stepCryptboundSentinel(e, { distance: 30 }, .1);
+assert.equal(out.state, 'patrol');
+out = stepCryptboundSentinel(e, { distance: 6, hasLineOfSight: true, targetPosition: {x:2,z:1} }, .1);
+assert.equal(out.state, 'alert');
+for (let i=0;i<8;i++) out = stepCryptboundSentinel(e, { distance: 1.2, hasLineOfSight: true, targetPosition: {x:2,z:1} }, .1);
+assert.equal(out.state, 'attack_windup');
+for (let i=0;i<12 && !out.canDealDamage;i++) out = stepCryptboundSentinel(e, { distance: 1.2, hasLineOfSight: true, targetPosition: {x:2,z:1} }, .1);
+assert.equal(out.canDealDamage, true);
+assert.equal(out.movement, 'apply_melee_hit');
+damageCryptboundSentinel(e, 12);
+assert.equal(e.state, 'hit');
+for (let i=0;i<12;i++) stepCryptboundSentinel(e, { distance: 1.2, hasLineOfSight: true }, .1);
+assert.equal(e.state, 'chase');
+const lethal = damageCryptboundSentinel(e, 999);
+assert.equal(lethal.killed, true);
+assert.equal(stepCryptboundSentinel(e, {}, .1).animation, 'Death');
+console.log('Cryptbound Sentinel AI checks passed.');
