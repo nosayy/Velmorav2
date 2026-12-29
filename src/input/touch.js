@@ -98,6 +98,7 @@ export class TouchInput {
     };
 
     const onSlotA = (e) => {
+      if(this.slotAEl.dataset?.combatAction)return;
       e.preventDefault();
       e.stopPropagation();
       if (!this._visible) return;
@@ -105,6 +106,7 @@ export class TouchInput {
     };
 
     const onSlotB = (e) => {
+      if(this.slotBEl.dataset?.combatAction)return;
       e.preventDefault();
       e.stopPropagation();
       if (!this._visible) return;

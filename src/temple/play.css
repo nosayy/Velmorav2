@@ -41,3 +41,12 @@
 @media(max-width:540px){#journal:not([hidden]){grid-template-columns:1fr;gap:8px}#journal svg{max-height:29vh}}
 
 #trial:has(#shade:not([hidden])) #mission{visibility:hidden}
+
+#ridge-hud{position:absolute;top:3.5vh;left:2.5vw;width:clamp(142px,23vw,255px);text-align:left;padding:9px 11px;background:linear-gradient(100deg,#071919e8,#07191980);border-left:3px solid #d6b77f;font-size:clamp(11px,1.55vw,14px)}
+#ridge-hud strong{font-weight:500;line-height:1.35}
+#ridge-hud progress{display:block;width:100%;height:7px;accent-color:#db7546;margin-top:5px}
+#ridge-hud #ridge-stamina{accent-color:#7eddbb;height:5px}
+#ridge-hud.danger{border-color:#ff7243;background:#661f13d9}
+#ridge-hud.open{border-color:#84fffc}
+#trial:has(#ridge-hud:not([hidden])) #mission{width:53%;margin-left:31%}
+#trial:has(#ridge-hud.danger:not([hidden])) #hint{font-weight:bold;color:#ffdd9e}

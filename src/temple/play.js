@@ -6,6 +6,7 @@ import {PlayerController} from '../player/controller.js';
 import {TraversalSystem} from '../player/traversal.js';
 import {CameraController} from '../camera/controller.js?v=waterfall-3';
 import {InputRouter} from '../input/router.js';
+import {ridge} from '../combat/ridge.js';
 import {journal} from './journal.js';
 import {rewardKey,atSite} from './survey.js';
 import {read,slotKey,checkpointAt,activeSlot,save,write} from './preferences.js';
@@ -129,6 +130,16 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
     syncReward();
   }
   const container=$('#trial'),shade=$('#shade'),hint=$('#hint'),a=$('#touch-slot-a'),b=$('#touch-slot-b');
+  let sentinelDown=saved?.sentinelDown===true;
+  const encounter=ridge({scene,assets,physics,player,cam,hero,rig,bow:maraBow,a,b,won:sentinelDown,
+    onDamage(){hurt=.36;cam.addShake(.14);},
+    onVictory(){
+      sentinelDown=true;
+      savedCheckpoint={...savedCheckpoint,sentinelDown:true};
+      if(!write(key,JSON.stringify(savedCheckpoint)))saveFailed=true;
+      events.emit('enemy:defeated',{id:'cryptbound_sentinel',hero});
+    }
+  });
   const needles=document.querySelectorAll('.face i');
   configure();
   $('#switch').textContent=hero==='mara'?'Hrať za Adama':'Hrať za Maru';
@@ -136,7 +147,8 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
   function pause(on){
     paused=on;shade.hidden=!on;
     $('#pause').hidden=on;$('#resume').hidden=!!ending;
-    if(on)journal(p,cam,gallery.survey,earned);
+    encounter.pause(on);
+    if(on)journal(p,cam,gallery.survey,earned,sentinelDown);
     $('#shade h1').textContent=ending||(p.z<=-68?'':'Prestávka');
     $('#again').textContent=checkpoint?'Od kontrolného bodu':'Od vodopádu';
     controls.setGameplayActive(!on);
@@ -145,7 +157,7 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
   $('#pause').onclick=()=>pause(true);
   $('#resume').onclick=()=>pause(false);
   $('#again').onclick=()=>{
-    gallery.restore(savedCheckpoint);
+    gallery.restore(savedCheckpoint);encounter.reset();
     const s=savedCheckpoint||spawn();player.revive(1);player.teleport(s.x,s.y,s.z,s.yaw??Math.PI);
     player.crouchIntent=false;player.jumpBufferTimer=0;
     resetView();solved=checkpoint;open=checkpoint?1:0;door.set(open*7);
@@ -176,6 +188,7 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
   function tick(){
     timer+=fixed;hurt=Math.max(0,hurt-fixed);
     const input=controls.sample(fixed);
+    encounter.commands(input,fixed);
     const action=player.grounded&&gallery.action(p);
     if(action&&(input.slotAPressed||action==='Otočiť'&&input.slotBPressed)){
       const result=gallery.interact(p,input.slotBPressed);
@@ -220,21 +233,23 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
       }
     }
     if(gallery.update(fixed,p,timer,player.grounded))saveGallery();
+    encounter.update(fixed);
     if(player.downed||p.y< -3)ending='Výprava zlyhala';
     rig.root.position.copy(p);rig.root.rotation.y=player.yaw;
     rig.update(fixed,{horizontalSpeed:player.getHorizontalSpeed(),verticalSpeed:player.vel.y,
       grounded:player.grounded,crouching:player.crouching,mode:travel.mode,turnBank:player.turnBank,
-      wading:p.y<-.18,action:collect?'collect':hurt?'hurt':null,y:p.y,groundY:player.groundY});
+      ...encounter.animation,wading:p.y<-.18,action:collect?'collect':hurt?'hurt':encounter.animation.action,y:p.y,groundY:player.groundY});
+    encounter.pose();
     if(maraBow){
       rig.root.updateMatrixWorld(true);
       const hand=rig.bones.Bip01_L_Hand||rig.bones.Bip01_R_Hand||rig.bones.Bip01_Spine2;
       const modelQ=(rig.model||rig.root).getWorldQuaternion(new T.Quaternion());
       const handQ=hand.getWorldQuaternion(new T.Quaternion());
-      const desiredLocalQ=new T.Quaternion().setFromEuler(new T.Euler(Math.PI/2,0,.08));
-      maraBow.quaternion.copy(handQ.invert().multiply(modelQ.multiply(desiredLocalQ)));
+      maraBow.quaternion.copy(handQ.invert().multiply(modelQ.multiply(bowDesiredLocalQ)));
+      encounter.drawBow();
     }
     if(p.y<-.32)cam.pitch=Math.max(.095,cam.pitch);
-    cam.update(fixed,p,{crouching:player.crouching,simTime:timer});
+    cam.update(fixed,p,{combat:encounter.active,crouching:player.crouching,simTime:timer});
     if(ending)pause(true);
   }
   function ui(){
@@ -252,12 +267,13 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
     const action=player.grounded&&gallery.action(p);
     const region=p.z< -96?(atSite(p)?.name.toUpperCase()||'ZELENÉ ÚDOLIE'):null;
     label($('#status'),rig.name+' · '+(region|| (p.z< -87.8?'AKVADUKT':p.z< -80?'NÁDRŽ':p.z< -68?'TERASA':p.z< -60?'ODTOK':gallery.unlocked&&p.z< -39?'SIEŇ LÚČOV':solved?'KATAKOMBY':'BRÁNA ZATMENIA'))+(saveFailed?' · Uloženie zlyhalo':''));
-    label(a,action||(dial?'+1 / +1':atDoor()?'Pečať':atGem()?'Zobrať':'Skok'));
-    label(b,action==='Otočiť'?'Opačne':dial?'+1 / −2':player.crouching?'Vstať':'Drep');
+    encounter.display();
+    label(a,encounter.active?encounter.primary:action||(dial?'+1 / +1':atDoor()?'Pečať':atGem()?'Zobrať':'Skok'));
+    label(b,encounter.active?'Úskok':action==='Otočiť'?'Opačne':dial?'+1 / −2':player.crouching?'Vstať':'Drep');
     const keys=controls.isTouchDevice?'':'  ·  E '+a.textContent+' / F '+b.textContent;
-    label(hint,(gallery.unlocked?gallery.hint(p):dial?'Natoč obe ručičky na sever':atDoor()?'Preskúmaj pečať':p.z>25?'Prebroď sa k skalnému oblúku':p.z>12?'Prejdi pod oblúkom k bráne':!solved?'Vystúp po schodoch k pečati':
+    label(hint,(encounter.hint||(gallery.unlocked?gallery.hint(p):dial?'Natoč obe ručičky na sever':atDoor()?'Preskúmaj pečať':p.z>25?'Prebroď sa k skalnému oblúku':p.z>12?'Prejdi pod oblúkom k bráne':!solved?'Vystúp po schodoch k pečati':
       atGem()?'Získaj Oko sovy':wave.visible&&!hit?(high?'Oranžová vlna · prikrč sa':'Modrá vlna · preskoč ju'):
-      checkpoint?'Dostaň sa k svetlu pod sovou':'Prejdi cez bránu')+keys);
+      checkpoint?'Dostaň sa k svetlu pod sovou':'Prejdi cez bránu'))+keys);
     container.classList.toggle('hit',hurt>0);
     $('progress').value=player.health;
   }
@@ -321,12 +337,12 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
       while(lag>=fixed&&!paused){tick();lag-=fixed;}
       ui();
     },
-    info:()=>({hero,...p,camera:{position:camera.position.toArray(),followTarget:cam._followTarget.toArray(),yaw:cam.yaw,pitch:cam.pitch},gallery:gallery.state,trailStride:earned,xp:earned?100:0,speed:player.getHorizontalSpeed(),grounded:player.grounded,crouching:player.crouching,health:player.health,
+    info:()=>({hero,...p,camera:{position:camera.position.toArray(),followTarget:cam._followTarget.toArray(),yaw:cam.yaw,pitch:cam.pitch},gallery:gallery.state,ridge:encounter.info(),trailStride:earned,xp:earned?100:0,speed:player.getHorizontalSpeed(),grounded:player.grounded,crouching:player.crouching,health:player.health,
       menuMode,menuPose:menuMode?'idle':'gameplay',bow:maraBow?'mara_wooden_bow':null,bowTransform:bowInfo(),dial,sun,moon,open,checkpoint,high,wave:wave.visible?wave.position.z:null,avoided,ending,paused,
       ...rig.getAnimationQA().expedition}),
     dispose(){
       document.removeEventListener('visibilitychange',lost);
-      gallery.dispose();controls.dispose();maraBow?.parent?.remove(maraBow);maraBow?.traverse(obj=>{obj.geometry?.dispose?.();if(obj.material){const mats=Array.isArray(obj.material)?obj.material:[obj.material];mats.forEach(m=>m.dispose?.());}});scene.remove(rig.root,rig.contactShadow);if(menuFill)scene.remove(menuFill);if(menuKey){scene.remove(menuKey,menuKey.target);}if(menuDust){scene.remove(menuDust.points);menuDust.geometry.dispose();menuDust.material.dispose();}rig.dispose();assets.dispose();
+      encounter.dispose();gallery.dispose();controls.dispose();maraBow?.parent?.remove(maraBow);maraBow?.traverse(obj=>{obj.geometry?.dispose?.();if(obj.material){const mats=Array.isArray(obj.material)?obj.material:[obj.material];mats.forEach(m=>m.dispose?.());}});scene.remove(rig.root,rig.contactShadow);if(menuFill)scene.remove(menuFill);if(menuKey){scene.remove(menuKey,menuKey.target);}if(menuDust){scene.remove(menuDust.points);menuDust.geometry.dispose();menuDust.material.dispose();}rig.dispose();assets.dispose();
     }
   };
 }

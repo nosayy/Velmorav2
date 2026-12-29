@@ -93,6 +93,11 @@ output{position:fixed;inset:40% 15% auto;text-align:center;line-height:2}
 </div>
 <div id="trial" hidden>
   <div id="mission"><small id="status"></small><div id="hint"></div><progress max="100" value="100" aria-label="Zdravie"></progress></div>
+  <div id="ridge-hud" hidden>
+    <strong id="ridge-title"></strong>
+    <progress id="ridge-hp" aria-label="Zdravie strážcu" max="100"></progress>
+    <progress id="ridge-stamina" aria-label="Výdrž postavy" max="100"></progress>
+  </div>
   <button id="pause" aria-label="Pauza">Ⅱ</button>
   <div id="seal" hidden><div class="face"><i></i><i></i></div><div id="rings"></div><small>Pohybom odídeš</small></div>
   <div id="touch-controls" class="hidden">
@@ -107,6 +112,7 @@ output{position:fixed;inset:40% 15% auto;text-align:center;line-height:2}
         <path class="tracks" d="M66 64L126 126 186 64H66M126 90V155L143 168V190H114V168H143"/>
         <text x="12" y="18">S ↑</text>
         <text x="82" y="149">Oblúk</text>
+        <g transform="translate(126 30)"><path d="M0 -7L6 0 0 7 -6 0Z" fill="#ff985b"/><text id="ridge-pin" y="-10">Strážca</text></g>
         <g id="pin-ruin"><circle r="5"/><text y="-10">Ruiny</text></g>
         <g id="pin-tower"><circle r="5"/><text y="-10">Veža</text></g>
         <g id="pin-camp"><circle r="5"/><text y="-10">Tábor</text></g>

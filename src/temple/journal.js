@@ -2,11 +2,12 @@ import {sites,objective} from './survey.js';
 
 // North is -Z. Show the real player position and camera bearing, including
 // the approach from the terrace. Unvisited landmarks are leads, not pickups.
-export function journal(p,cam,flags,earned){
+export function journal(p,cam,flags,earned,sentinelDown){
   const root=document.querySelector('#journal');
   root.hidden=p.z> -68;
   if(root.hidden)return;
   const svg=root.querySelector('svg');
+  svg.querySelector('#ridge-pin').textContent=sentinelDown?'Porazený':'Strážca';
   const place=(node,x,z)=>node.setAttribute('transform','translate('+((x+38)*3)+' '+((z+170)*2)+')');
   for(const s of sites){
     const node=svg.querySelector('#pin-'+s.id);

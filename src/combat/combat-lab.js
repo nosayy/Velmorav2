@@ -1,3 +1,4 @@
+import {solveBoneChain} from './arm-ik.js';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 import { AssetManager } from '../render/assets.js';
 import { createCharacterRig } from '../player/animation.js?v=menu-mara3';
@@ -67,34 +68,7 @@ floor.rotation.x=-Math.PI/2; floor.position.y=-.04; floor.receiveShadow=true; sc
 const grid = new THREE.GridHelper(22,22,0x8c9870,0x506452); grid.position.y=-.025; scene.add(grid);
 const metalMat = new THREE.MeshStandardMaterial({color:0x9b8760,metalness:.72,roughness:.3});
 
-function solveBoneChain(root, effector, chain, target, iterations=6, maxStep=.28) {
-  const effectorPos=new THREE.Vector3(),jointPos=new THREE.Vector3();
-  const toEffector=new THREE.Vector3(),toTarget=new THREE.Vector3();
-  const deltaQ=new THREE.Quaternion(),worldQ=new THREE.Quaternion();
-  const parentQ=new THREE.Quaternion(),identityQ=new THREE.Quaternion();
-  for(let iteration=0;iteration<iterations;iteration++){
-    for(const bone of chain){
-      root.updateMatrixWorld(true);
-      effector.getWorldPosition(effectorPos);
-      bone.getWorldPosition(jointPos);
-      toEffector.copy(effectorPos).sub(jointPos);
-      toTarget.copy(target).sub(jointPos);
-      if(toEffector.lengthSq()<1e-8||toTarget.lengthSq()<1e-8)continue;
-      toEffector.normalize();toTarget.normalize();
-      deltaQ.setFromUnitVectors(toEffector,toTarget);
-      const angle=2*Math.acos(THREE.MathUtils.clamp(Math.abs(deltaQ.w),-1,1));
-      if(angle>maxStep)deltaQ.slerp(identityQ,1-maxStep/angle);
-      bone.getWorldQuaternion(worldQ);
-      worldQ.premultiply(deltaQ);
-      if(bone.parent)bone.parent.getWorldQuaternion(parentQ).invert();
-      else parentQ.identity();
-      bone.quaternion.copy(parentQ.multiply(worldQ)).normalize();
-    }
-  }
-  root.updateMatrixWorld(true);
-  effector.getWorldPosition(effectorPos);
-  return effectorPos.distanceTo(target);
-}
+
 
 // Use the same production character rig, expedition outfit and retargeted animation
 // pipeline as the temple game. This lab remains isolated from temple gameplay.

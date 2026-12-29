@@ -18,6 +18,7 @@ export class CameraController {
     this._lookTarget = new THREE.Vector3();
     this._desiredPos = new THREE.Vector3();
     this._followTarget = new THREE.Vector3();
+    this._combat = 0;
     this._followInitialized = false;
     this._shakeStrength = 0;
     this._cinematicOverride = null; // { pos, target }
@@ -47,13 +48,14 @@ export class CameraController {
     this.pitch = 0.2;
     this._curDist = CONFIG.camera.distance;
     this._curHeight = CONFIG.camera.heightStanding;
+    this._combat = 0;
     this._followInitialized = false;
     this.camera.fov = CONFIG.camera.fov;
     this.camera.updateProjectionMatrix();
     this.update(0,targetPos);
   }
 
-  update(dt, targetPos, { crouching = false, aimMode = false, simTime = 0 } = {}) {
+  update(dt, targetPos, { crouching = false, aimMode = false, combat = false, simTime = 0 } = {}) {
     const safeDt = Math.min(Math.max(dt || 0, 0), 0.1);
     if (this._cinematicOverride) {
       const { pos, target, fov } = this._cinematicOverride;
@@ -99,7 +101,10 @@ export class CameraController {
       this._curHeight=baseHeight+sweepCameraDistance(this.physics,this._pivot,0,1,0,this._curHeight-baseHeight);
       this._pivot.y=this._followTarget.y+this._curHeight;
     }
-    const shoulder=sweepCameraDistance(this.physics,this._pivot,rightX,0,rightZ,CONFIG.camera.shoulderOffset);
+    // Give the cleaver and chest seal room beside the hero at melee range.
+    this._combat = THREE.MathUtils.damp(this._combat || 0, combat ? 1 : 0, 7, safeDt);
+    const offset = CONFIG.camera.shoulderOffset + this._combat * 1.65;
+    const shoulder=sweepCameraDistance(this.physics,this._pivot,rightX,0,rightZ,offset);
 
     this._pivot.set(
       this._followTarget.x + rightX * shoulder,
@@ -135,7 +140,10 @@ export class CameraController {
       this._pivot.z - Math.cos(this.yaw) * 4.0
     );
 
-    if (safeDist >= desiredDist - 1e-4 && shoulder >= CONFIG.camera.shoulderOffset - 1e-4) {
+    const center = this._combat * shoulder * 1.25;
+    this._lookTarget.x -= rightX * center;
+    this._lookTarget.z -= rightZ * center;
+    if (safeDist >= desiredDist - 1e-4 && shoulder >= offset - 1e-4) {
       this._applyShake(safeDt, simTime);
       if (this._shakeStrength > 0) {
         this._desiredPos.subVectors(this.camera.position, this._pivot);

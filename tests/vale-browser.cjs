@@ -93,6 +93,7 @@ const path=require('node:path');
    await z(-121);await x(4);await z(-123.1);
    await use('Spojiť');
    assert(q.gallery.survey.complete&&q.trailStride&&q.xp===100);
+   assert(!q.ridge.active&&q.ridge.serial===0&&q.health===100);
    assert.equal(await page.textContent('#touch-slot-a'),'Skok');
    await page.tap('#pause');await snap(hero+'-complete');
    await page.tap('#resume');

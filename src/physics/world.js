@@ -163,6 +163,22 @@ export class PhysicsWorld {
     return bodyId;
   }
 
+  // Moving layer: the player's CharacterVirtual collides with this body, but
+  // static-only ground and sight rays cannot accidentally hit the actor itself.
+  actorCapsule(radius,height) {
+    const J=this.jolt,bi=this.bodyInterface;
+    const pos=new J.RVec3(0,-100,0),q=J.Quat.prototype.sIdentity();
+    const settings=new J.CapsuleShapeSettings(height*.5-radius,radius);
+    const shape=settings.Create().Get();
+    const body=new J.BodyCreationSettings(shape,pos,q,J.EMotionType_Kinematic,LAYER_MOVING);
+    const id=new J.BodyID(bi.CreateAndAddBody(body,J.EActivation_DontActivate).GetIndexAndSequenceNumber());
+    J.destroy(body);J.destroy(settings);J.destroy(q);
+    return {
+      move(x,y,z){pos.Set(x,y+height*.5,z);bi.SetPosition(id,pos,J.EActivation_DontActivate);},
+      dispose(){bi.RemoveBody(id);bi.DestroyBody(id);J.destroy(id);J.destroy(pos);}
+    };
+  }
+
   addStaticBox({ id, cx, cy, cz, hx, hy, hz, active = true, tag = 'solid', isLedge = false }) {
     const entry = {
       id: id || `box_${this.staticBoxes.length}`,

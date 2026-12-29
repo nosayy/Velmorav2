@@ -111,9 +111,21 @@ export function buildVale(parent,world,m,low,block){
        trees.some(a=>hypot(a.x-x,a.z-z)<3.25))continue;
     const y=ground(x,z),scale=.72+random()*.85;
     trees.push({x,y,z,scale});
+    const rock=i%4===0?.85+random():0;
+    if(hypot(x-4,z+155)<10)continue;
     const trunk=new T.CylinderGeometry(.18*scale,.35*scale,5,6);
     trunk.translate(x,y+2.1,z);world.add(trunk,m.bark);
-    if(i%4===0)strata(x+.85,y-.5,z,1.15,.85+random(),1);
+    if(rock)strata(x+.85,y-.5,z,1.15,rock,1);
+  }
+  for(let i=trees.length-1;i>=0;i--)if(hypot(trees[i].x-4,trees[i].z+155)<10)trees.splice(i,1);
+  // Broken cairns flank the approach. The main survey paths stay outside.
+  const beacons=[];
+  for(const x of [-2,10]){
+    const y=ground(x,-146);
+    strata(x,y-.48,-146,.93,1.2,.93,'plinth');
+    strata(x,y+.51,-146,.49,2.52,.49,'shaft');
+    block(x,y+3,-146,.36,.33,.36,m.seal.ember);
+    beacons.push(fire(land,x,y+3.16,-146,.74,1.18,x));
   }
   const {trunkGeo,trunkMat,foliageGeo,foliageMat}=firAssets({isLow:low});
   const trunks=new T.InstancedMesh(trunkGeo,trunkMat,trees.length);
@@ -204,7 +216,7 @@ export function buildVale(parent,world,m,low,block){
   }
   world.finish(land,false);
   return (time,flags)=>{
-    wind(time);updateFirsWind(time);flame(time);
+    wind(time);updateFirsWind(time);flame(time);for(const beacon of beacons)beacon(time);
     glow.intensity=13+2*sin(13*time);
     for(const {id,page,y} of papers){
       page.visible=!flags[id];page.rotation.y=.62*sin(time*1.5);

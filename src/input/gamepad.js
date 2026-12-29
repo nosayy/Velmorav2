@@ -38,6 +38,8 @@ export class GamepadInput {
     if (pressed(6)) out.aim = true;                   // L2
     if (edge(0)) out.jumpPressed = true;              // A / Cross
     if (edge(1)) out.crouchPressed = true;            // B / Circle
+    out.padPrimary = pressed(2);
+    out.padDodge = edge(3);
     if (edge(2)) out.slotAPressed = true;             // X / Square
     if (edge(3)) out.slotBPressed = true;             // Y / Triangle
 
