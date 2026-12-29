@@ -46,6 +46,8 @@ const fill = new THREE.PointLight(0x5cae91,18,14); fill.position.set(4,3,-3); sc
 const floor = new THREE.Mesh(new THREE.CircleGeometry(12,64),new THREE.MeshStandardMaterial({color:0x263b31,roughness:.96}));
 floor.rotation.x=-Math.PI/2; floor.position.y=-.04; floor.receiveShadow=true; scene.add(floor);
 const grid = new THREE.GridHelper(22,22,0x8c9870,0x506452); grid.position.y=-.025; scene.add(grid);
+const metalMat = new THREE.MeshStandardMaterial({color:0x9b8760,metalness:.72,roughness:.3});
+
 // Use the same production character rig, expedition outfit and retargeted animation
 // pipeline as the temple game. This lab remains isolated from temple gameplay.
 const assets = new AssetManager(renderer, 2);
