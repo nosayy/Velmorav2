@@ -237,7 +237,8 @@ window.__velmoraCombatLab.getBowQA = () => {
   return {
     visible:weapon.visible,
     worldPosition:weapon.getWorldPosition(new THREE.Vector3()).toArray(),
-    boundsSize:box.getSize(new THREE.Vector3()).toArray()
+    boundsSize:box.getSize(new THREE.Vector3()).toArray(),
+    staveColor:(Array.isArray(bowMeshes.stave.material)?bowMeshes.stave.material[0]:bowMeshes.stave.material).color.toArray()
   };
 };
 function updateHud(){
