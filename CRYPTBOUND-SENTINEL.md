@@ -34,7 +34,7 @@ Rig bones cover root, pelvis, spine, head, arms, hands, legs and feet. Named cli
 
 `src/enemies/cryptbound-sentinel.js` is a deterministic state machine. The scene adapter supplies distance, line-of-sight, noise, target position and arrival flags. The module returns movement/animation intents; it does not own physics, navigation, hitboxes, player damage, networking or scene objects.
 
-States: `patrol`, `alert`, `investigate`, `chase`, `attack_windup`, `attack_recovery`, `search`, `return`, `hit`, `dead`. Melee damage is signalled at the end of the wind-up. The game adapter must still validate collision, range and line-of-sight before applying actual player damage.
+States: `patrol`, `alert`, `investigate`, `chase`, `attack_windup`, `attack_recovery`, `search`, `return`, `hit`, `dead`. Melee damage is signalled only on the release frame and is revalidated against current range and line-of-sight. A player who dodges out of reach or breaks line-of-sight during the telegraph receives no hit. The game adapter must still validate the actual weapon hit volume and player collision before applying damage.
 
 ## Initial combat tuning
 
@@ -49,7 +49,7 @@ States: `patrol`, `alert`, `investigate`, `chase`, `attack_windup`, `attack_reco
 | Damage | 18 |
 | Lose target / search trigger | 3.2 s |
 
-These are prototype values, not final balance.
+These are prototype values, not final balance. The attack is deliberately dodgeable: range and line-of-sight are checked again at release, not only when the wind-up begins.
 
 ## Integration gates
 
