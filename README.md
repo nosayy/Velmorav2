@@ -1,23 +1,24 @@
 # VELMORA V2
 
-VELMORA V2 is a story-driven 3D open-world action RPG viewed from a third-person perspective. Android is the primary target. The intended game supports both solo play and online co-op for two players, with Mara Voss and Adam Kováč as the playable protagonists.
+VELMORA V2 is a story-driven third-person 3D open-world action RPG. Android is the primary target. The intended game supports solo play and online co-op for two players, with Mara Voss and Adam Kováč as the playable protagonists.
 
-## Current repository state
+## Current repository foundation
 
-The repository contains an existing playable prototype and reusable technical foundations, including the catacomb opening, character assets and rigs, animation work, Jolt physics, movement, camera and touch controls.
+The repository contains an existing playable prototype and reusable technical foundations, including the catacomb opening, character assets and rigs, animation work, a Blender asset pipeline, Three.js runtime, Jolt physics, movement, camera and touch controls.
 
 The catacomb prototype is a starting segment and a source of reusable work. It is **not** the complete target world. Open-world systems, full RPG progression, production Android packaging and two-player online co-op must not be described as complete unless implementation and tests prove that status.
 
-## Development instructions
+## Read this first
 
-- `AGENTS.md` — primary development rules and source-of-truth policy.
-- `GEMINI.md` — concise instructions for Gemini-based agents.
-- `VELMORA_V2_MASTER_GAME_PLAN.md` — the planned authoritative game and technical specification; it is still being prepared.
-- `PROJECT_STATUS.md` — planned short status file for the current task and next step.
-- `DECISIONS_LOG.md` — planned record of approved decisions.
-- `TEST_RESULTS.md` — planned record of tests actually executed and their results.
+1. `AGENTS.md` — primary development rules and source-of-truth policy.
+2. `PROJECT_STATUS.md` — current state and exact next task.
+3. `DECISIONS_LOG.md` — approved durable decisions and unresolved choices.
+4. `TEST_RESULTS.md` — tests actually executed and their results.
+5. `VELMORA_V2_MASTER_GAME_PLAN.md` — authoritative game and technical specification (currently being prepared).
 
-Until the master plan is completed, older documents such as `GDD.md`, `WORLD.md`, `CHAPTERS.md`, `ROADMAP.md` and `IMPLEMENTATION-PLAN.md` are legacy snapshots or technical references. They must not override the VELMORA V2 direction in `AGENTS.md`. Preserve useful implementation facts until they have been safely consolidated.
+## Documentation cleanup
+
+Older root-level design files are being consolidated. Until that work is complete, files such as `GDD.md`, `WORLD.md`, `CHAPTERS.md`, `ROADMAP.md`, `IMPLEMENTATION-PLAN.md`, `STORY.md`, `COMBAT.md` and `COOP-DESIGN.md` are legacy snapshots or technical references. They must not override the VELMORA V2 direction in `AGENTS.md`. Preserve useful implementation facts, research evidence, asset provenance and test history until safely consolidated.
 
 ## Running the current prototype
 
