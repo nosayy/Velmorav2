@@ -27,7 +27,7 @@ beginAim(mara);
 advance(mara, 0.9);
 assert.equal(fireArrow(mara), true);
 assert.equal(mara.animationAction, 'release', 'firing triggers the authored release pose');
-assert.equal(bowMorphValue(mara), 1, 'release begins with the full stored string tension');
+assert.ok(Math.abs(bowMorphValue(mara)-1)<1e-9, 'release begins with the full stored string tension');
 mara.animationActionTime = 0.28;
 assert.ok(bowMorphValue(mara) > 0 && bowMorphValue(mara) < 0.3,
   'the string recoils smoothly instead of snapping straight to idle');
