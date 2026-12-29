@@ -4,7 +4,7 @@ import {AssetManager} from '../render/assets.js';
 import {createCharacterRig} from '../player/animation.js?v=menu-mara3';
 import {PlayerController} from '../player/controller.js';
 import {TraversalSystem} from '../player/traversal.js';
-import {CameraController} from '../camera/controller.js?v=waterfall-3';
+import {CameraController} from '../camera/controller.js?v=waterfall-4';
 import {InputRouter} from '../input/router.js';
 import {slotKey,checkpointAt,activeSlot,save,write} from './preferences.js';
 
@@ -65,7 +65,7 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
   if(!menuMode)player.yaw= savedCheckpoint&&Number.isFinite(savedCheckpoint.yaw)?savedCheckpoint.yaw:Math.PI;
   const cam=new CameraController(camera,physics);
   function configure(){
-    cam.sensitivity=settings.sensitivity;cam.shakeEnabled=settings.cameraShake;
+    cam.sensitivity=settings.sensitivity;cam.shakeEnabled=settings.cameraShake;cam.autoCenterEnabled=settings.cameraAutoCenter;
     $('#switch').href='?hero='+(hero==='mara'?'adam':'mara')+'&slot='+slot+'&quality='+settings.quality;
   }
   const controls=new InputRouter(canvas,$('#touch-controls'),{
@@ -206,7 +206,7 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
       grounded:player.grounded,crouching:player.crouching,mode:travel.mode,turnBank:player.turnBank,
       wading:p.y<-.18,action:collect?'collect':hurt?'hurt':null,y:p.y,groundY:player.groundY});
     if(p.y<-.32)cam.pitch=Math.max(.095,cam.pitch);
-    cam.update(fixed,p,{crouching:player.crouching,simTime:timer});
+    cam.update(fixed,p,{crouching:player.crouching,simTime:timer,playerYaw:player.yaw,movementSpeed:player.getHorizontalSpeed(),traversalMode:travel.mode});
     if(ending)pause(true);
   }
   function ui(){
