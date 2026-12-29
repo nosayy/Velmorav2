@@ -115,5 +115,7 @@ export function pool(scene,renderer,low,bedMap){
       renderer.setRenderTarget(null);renderer.clippingPlanes=previous;water.visible=upriver||camera.position.z>0;flooded.visible=inside;
     }
   }
-  return {update,get passes(){return passes;},resize(){initialized=false;},dispose(){target.dispose();}};
+  return {update,get resolution(){return target.width;},
+    setResolution(width){target.setSize(width,Math.round(width*.6));initialized=false;},
+    get passes(){return passes;},resize(){initialized=false;},dispose(){target.dispose();}};
 }

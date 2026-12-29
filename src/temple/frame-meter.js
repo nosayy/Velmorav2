@@ -1,6 +1,6 @@
 // Display local RAF intervals only when requested. A background tab must not
 // inject a single, arbitrarily long frame into the next sample.
-export function frameMeter(renderer,low){
+export function frameMeter(renderer){
   const label=document.getElementById('meter'),samples=[];
   let previous=null,start=null;
   function reset(){
@@ -8,7 +8,9 @@ export function frameMeter(renderer,low){
     samples.length=0;
   }
   document.addEventListener('visibilitychange',reset);
-  return now=>{
+  let enabled=false,profile,verbose;
+  function update(now){
+    if(!enabled)return;
     if(document.hidden||now===0)return;
     if(previous===null){start=previous=now;return;}
     samples.push(now-previous);previous=now;
@@ -18,7 +20,10 @@ export function frameMeter(renderer,low){
     const p95=samples[Math.ceil(samples.length*.95)-1].toFixed(1);
     const {calls,triangles}=renderer.info.render;
     label.hidden=false;
-    label.textContent=(low?'Low':'High')+' · '+fps+' FPS · p95 '+p95+' ms\n'+calls+' volaní · '+triangles+' trojuholníkov';
+    label.textContent=fps+' FPS'+(verbose?' · '+profile+' · p95 '+p95+' ms\n'+calls+' volaní · '+triangles+' trojuholníkov':'');
     start=now;samples.length=0;
-  };
+  }
+  return {update,configure(on,name,detail){
+    enabled=on;profile=name;verbose=detail;label.hidden=true;reset();
+  },dispose(){document.removeEventListener('visibilitychange',reset);}};
 }

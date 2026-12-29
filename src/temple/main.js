@@ -4,7 +4,8 @@ import {surfaces} from './surfaces.js';
 import {sanctuary} from './sanctuary.js';
 import {atmosphere} from './atmosphere.js';
 import {pool} from './water.js';
-import {frameMeter} from './frame-meter.js';
+import {frameMeter} from './frame-meter.js?v=eclipse-5';
+import {profiles,load} from './preferences.js';
 import {crypt} from './crypt.js';
 import {grove} from './grove.js';
 import {heightMist} from './haze.js';
@@ -15,14 +16,17 @@ async function boot(){
   const canvas=document.querySelector('canvas'),params=new URLSearchParams(location.search);
   const mainMenu=document.querySelector('#main-menu');
   if(mainMenu)mainMenu.hidden=!params.has('menu');
-  const low=params.has('quality') ? params.get('quality')==='low' : (navigator.deviceMemory||8)<=4;
-  const renderer=new T.WebGLRenderer({canvas,antialias:!low,powerPreference:'high-performance'});
+  const settings=load(),requested=params.get('quality');
+  if(Object.hasOwn(profiles,requested))settings.quality=requested;
+  let profile=profiles[settings.quality];
+  const low=!profile.detail;
+  const renderer=new T.WebGLRenderer({canvas,antialias:profile.aa,powerPreference:'high-performance'});
   renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.16;
   renderer.info.autoReset=false;
   renderer.shadowMap.autoUpdate=false;
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(52,1,.08,80);
   const [world,palette]=await Promise.all([createWorld(scene),surfaces()]);
-  const meter=params.has('perf')?frameMeter(renderer,low):null;
+  const meter=frameMeter(renderer);
   const entrance=new T.Group();scene.add(entrance);
   const door=await sanctuary(world,palette,low,entrance);
   // Restore the original river, waterfall, ravine and canopy around the playable sanctuary.
@@ -46,8 +50,8 @@ async function boot(){
   const reflected=[];
   room.traverse(o=>{if(o.isMesh||o.isSprite)reflected.push(o);});
   const water=pool(scene,renderer,low,palette.soil.map);
-  const game=await (await import('./play.js?v=waterfall-3')).createGame({
-    scene,renderer,canvas,camera,physics:world.physics,door,params
+  const game=await (await import('./play.js?v=eclipse-5')).createGame({
+    scene,renderer,canvas,camera,physics:world.physics,door,params,settings
   });
   const forward=new T.Vector3();
   let elapsed=0,last=0;
@@ -79,12 +83,39 @@ async function boot(){
   const clamp=T.MathUtils.clamp;
   function size(){
     const w=canvas.clientWidth,h=canvas.clientHeight;
-    renderer.setPixelRatio(Math.min(devicePixelRatio,low?1:1.5,Math.sqrt((low?670000:1650000)/(w*h))));
+    renderer.setPixelRatio(Math.min(devicePixelRatio,profile.ratio,Math.sqrt(profile.pixels/(w*h))));
     renderer.setSize(w,h,false);camera.aspect=w/h;
     camera.fov=clamp(52/Math.min(1,camera.aspect**.72),52,69);
     camera.updateProjectionMatrix();water.resize();
   }
-  size();window.addEventListener('resize',size);
+  const sun=scene.children.find(o=>o.isDirectionalLight&&o.castShadow);
+  function configure(event){
+    const previous=settings.quality;
+    if(event){
+      Object.assign(settings,event.detail);
+      if(params.has('quality')&&previous!==settings.quality){
+        params.set('quality',settings.quality);
+        history.replaceState(null,'','?'+params);
+      }
+    }
+    profile=profiles[settings.quality];
+    renderer.toneMappingExposure=1.16*settings.brightness/100;
+    document.documentElement.style.setProperty('--hint-size',({sm:13,md:16,lg:19})[settings.subtitleSize]+'px');
+    if(!event||previous!==settings.quality){
+      const resolution=Math.min(profile.shadow,renderer.capabilities.maxTextureSize);
+      if(sun.shadow.mapSize.x!==resolution){
+        sun.shadow.map?.dispose();sun.shadow.map=null;
+        sun.shadow.mapSize.setScalar(resolution);
+        renderer.shadowMap.needsUpdate=true;
+      }
+      water.setResolution(profile.reflection);
+      size();
+    }
+    meter.configure(settings.showFps||params.has('perf'),profile.label,params.has('perf'));
+    game.configure();
+  }
+  window.addEventListener('velmora-settings',configure);
+  configure();window.addEventListener('resize',size);
   const probes=[[0,8,5.75,0,-1,0],[0,8,2.1,0,-1,0],[0,5.37,7,0,0,-1],[0,4,10,0,-1,0],[0,4,14.083333,0,-1,0]]
     .map(args=>world.physics.castRay(...args,20));
   animate();
@@ -97,9 +128,11 @@ async function boot(){
     game.advance(dt);
     animate();
     renderer.render(scene,camera);
-    meter?.(now);
+    meter.update(now);
     if(params.has('qa'))window.playQA=game.info();
     if(params.has('qa'))window.templeQA={
+      quality:settings.quality,shadow:sun.shadow.mapSize.x,reflection:water.resolution,
+      brightness:renderer.toneMappingExposure,ratio:renderer.getPixelRatio(),
       lift:door.height,blocked:world.physics.castRay(0,5.37,7,0,0,-1,12).hit,
       preparation,probes,elapsed,physics:world.physics.backend,
       render:{...renderer.info.render},memory:{...renderer.info.memory}
@@ -110,6 +143,7 @@ async function boot(){
   window.addEventListener('pagehide',e=>{
     if(e.persisted)return;
     renderer.setAnimationLoop(null);
+    window.removeEventListener('velmora-settings',configure);meter.dispose();
     game.dispose();falls.dispose();
     const owned=new Set();
     scene.traverse(o=>{

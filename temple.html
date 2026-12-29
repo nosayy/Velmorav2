@@ -20,19 +20,76 @@ output{position:fixed;inset:40% 15% auto;text-align:center;line-height:2}
 </style>
 <script type="importmap">
 {"imports":{
+"./src/player/expedition.js?v=062mara4":"./src/player/expedition.js?v=eclipse-5",
 "./src/temple/ravine.js":"./src/temple/ravine.js?v=waterfall-3",
 "./src/temple/stone.js":"./src/temple/stone.js?v=waterfall-3",
 "./src/temple/sanctuary.js":"./src/temple/sanctuary.js?v=waterfall-3",
 "./src/temple/spring.js":"./src/temple/spring.js?v=waterfall-3",
-"./src/temple/water.js":"./src/temple/water.js?v=waterfall-3",
+"./src/temple/water.js":"./src/temple/water.js?v=eclipse-5",
 "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","jolt-physics":"https://cdn.jsdelivr.net/npm/jolt-physics@0.29.0/dist/jolt-physics.wasm-compat.js"}}
 </script>
 </head>
 <body>
 <canvas aria-label="VELMORA — katakomby, pohľad a ovládanie postavy"></canvas>
 <link rel="stylesheet" href="./src/temple/play.css">
-<link rel="stylesheet" href="./src/temple/menu.css?v=cinematic-2">
-<div id="main-menu"><div class="menu-shell"><div class="eyebrow">A dark fantasy adventure</div><h1>VELMORA</h1><div class="subtitle">Echoes beneath the stone</div><div class="rule"></div><nav class="menu-actions" aria-label="Hlavné menu"><button data-new>Nová hra</button><button id="menu-continue" data-continue>Pokračovať</button><button data-open="saves">Uložené pozície</button><button data-open="settings">Nastavenia</button><button data-open="credits">Kredity</button></nav><section class="menu-panel" data-panel="saves" hidden><h2>Uložené pozície</h2><p>Vyber si jednu z dvoch pozícií.</p><button data-slot="1">Pozícia I · Prvý zostup</button><button data-slot="2">Pozícia II · Nová výprava</button><div class="slot-note">Výber pozície sa uloží v tomto zariadení.</div><button data-new>Začať novú hru</button><button data-back>Späť</button></section><section class="menu-panel" data-panel="settings" hidden><h2>Nastavenia</h2><label class="setting-row">Citlivosť kamery <input id="setting-sensitivity" type="range" min="0.4" max="2.2" step="0.1"></label><label class="setting-row">Kvalita grafiky <select id="setting-quality"><option value="low">Úsporná</option><option value="high">Vysoká</option></select></label><label class="setting-row"><input id="setting-shake" type="checkbox"> Otrasy kamery</label><p class="slot-note">Nastavenia sa ukladajú v tomto zariadení.</p><button data-back>Späť</button></section><section class="menu-panel" data-panel="credits" hidden><h2>Kredity</h2><p>VELMORA<br>Nezávislý fantasy herný projekt.</p><button data-back>Späť</button></section><div class="menu-foot">KATAKOMBY · PRESS TO DESCEND<br>Dotyk · Myš · Klávesnica</div></div></div>
+<link rel="stylesheet" href="./src/temple/menu.css?v=eclipse-5">
+<div id="main-menu" hidden>
+  <div class="menu-shell">
+    <header>
+      <div class="eyebrow"><span class="sun-mark" aria-hidden="true">☼</span> Brána zatmenia</div>
+      <h1>VELMORA</h1>
+      <div class="rule"></div>
+    </header>
+    <nav class="menu-actions" aria-label="Hlavné menu">
+      <button id="menu-continue" data-continue disabled>Pokračovať</button>
+      <button data-new>Nová hra</button>
+      <button data-open="saves">Uložené pozície</button>
+      <button data-open="settings">Nastavenia</button>
+      <button data-open="credits">Kredity</button>
+    </nav>
+    <div class="menu-foot" id="selection"></div>
+    <section class="menu-panel" data-panel="saves" hidden>
+      <h2>Uložené pozície</h2>
+      <div class="pair"><button data-hero="mara">Mara Voss</button><button data-hero="adam">Adam</button></div>
+      <button data-slot="1"></button><button data-slot="2"></button>
+      <button data-continue>Pokračovať</button>
+      <button data-new>Nová hra</button>
+      <button data-back>Späť</button>
+    </section>
+    <section class="menu-panel" data-panel="new" hidden>
+      <h2>Nová hra</h2>
+      <div class="pair"><button data-hero="mara">Mara Voss</button><button data-hero="adam">Adam</button></div>
+      <div class="pair"><button data-slot="1"></button><button data-slot="2"></button></div>
+      <p id="overwrite" aria-live="polite"></p>
+      <button id="begin"></button>
+      <button data-back>Späť</button>
+    </section>
+    <section class="menu-panel" data-panel="settings" hidden>
+      <h2>Nastavenia</h2>
+      <div class="pair"><button data-tab="graphics">Grafika</button><button data-tab="controls">Ovládanie a HUD</button></div>
+      <div data-group="graphics">
+        <label>Grafický profil<select id="setting-quality"></select></label>
+        <p id="quality-summary" aria-live="polite"></p>
+        <label>Jas <span id="brightness-value"></span><input id="setting-brightness" type="range" min="70" max="130" step="5"></label>
+        <label>Zobraziť FPS<input id="setting-fps" type="checkbox"></label>
+      </div>
+      <div data-group="controls" hidden>
+        <label>Citlivosť <span id="sensitivity-value"></span><input id="setting-sensitivity" type="range" min=".4" max="2.2" step=".1"></label>
+        <label>Otrasy kamery<input id="setting-shake" type="checkbox"></label>
+        <label>Veľkosť pokynov<select id="setting-subsize"><option value="sm">Malé</option><option value="md">Stredné</option><option value="lg">Veľké</option></select></label>
+      </div>
+      <p class="note" id="settings-note"></p>
+      <div class="pair"><button data-back>Späť</button><button id="reset-settings">Obnoviť pôvodné</button></div>
+    </section>
+    <section class="menu-panel" data-panel="credits" hidden>
+      <h2>Kredity</h2>
+      <p>VELMORA · Brána zatmenia</p>
+      <p>Grafika Three.js · Fyzika Jolt<br>Postavy s použitím Microsoft Rocketbox</p>
+      <button data-back>Späť</button>
+    </section>
+    <p id="storage-error" role="status" hidden>Prehliadač nepovolil uloženie zmien.</p>
+  </div>
+</div>
 <div id="trial" hidden>
   <div id="mission"><small id="status"></small><div id="hint"></div><progress max="100" value="100" aria-label="Zdravie"></progress></div>
   <button id="pause" aria-label="Pauza">Ⅱ</button>
@@ -44,6 +101,7 @@ output{position:fixed;inset:40% 15% auto;text-align:center;line-height:2}
   </div>
   <div id="shade" hidden><small>VELMORA · KATAKOMBY</small><h1></h1>
     <button id="resume">Pokračovať</button>
+    <button id="pause-settings">Nastavenia</button>
     <button id="again">Od kontrolného bodu</button>
     <a id="return-menu" href="./temple.html?menu=1">Hlavné menu</a>
     <a id="switch"></a>
@@ -51,7 +109,7 @@ output{position:fixed;inset:40% 15% auto;text-align:center;line-height:2}
 </div>
 <div id="meter" hidden></div>
 <output>VELMORA<br>Načítavam katakomby…</output>
-<script type="module" src="./src/temple/main.js?v=waterfall-3"></script>
-<script type="module" src="./src/temple/menu.js?v=checkpoint-save-2"></script>
+<script type="module" src="./src/temple/main.js?v=eclipse-5"></script>
+<script type="module" src="./src/temple/menu.js?v=eclipse-5"></script>
 </body>
 </html>

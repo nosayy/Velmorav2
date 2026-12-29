@@ -80,6 +80,8 @@ export function fitExpedition(model,bones,id,[gltf,library]){
       `);
     };
     const mesh=new T.SkinnedMesh(o.geometry,material);
+    // GLTFLoader attaches target names to the imported mesh, not its geometry.
+    if(o.morphTargetDictionary)mesh.morphTargetDictionary={...o.morphTargetDictionary};
     mesh.name=o.name;
     mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false;
     skeleton??=new T.Skeleton(o.skeleton.bones.map(b=>{
@@ -114,6 +116,7 @@ export function fitExpedition(model,bones,id,[gltf,library]){
   const spine=new T.Vector3();
   const _breathAxis=new T.Vector3(1,0,0);
   function update(dt,state,gait){
+    if(!(dt>0))return;
     const speed=state.horizontalSpeed||0,mode=state.mode||'normal';
     if(!state.grounded){air+=dt;minVelocity=Math.min(minVelocity,state.verticalSpeed||0);land=0;}
     else{

@@ -6,7 +6,7 @@ import {PlayerController} from '../player/controller.js';
 import {TraversalSystem} from '../player/traversal.js';
 import {CameraController} from '../camera/controller.js?v=waterfall-3';
 import {InputRouter} from '../input/router.js';
-import {SaveStore} from '../save/store.js';
+import {slotKey,checkpointAt,activeSlot,save,write} from './preferences.js';
 
 const $=s=>document.querySelector(s);
 const fixed=1/60;
@@ -32,33 +32,27 @@ function createMenuBow(){
   tip.rotation.x=Math.PI/2;tip.position.set(.02,0,.735);group.add(tip);
   return group;
 }
-export async function createGame({scene,renderer,canvas,camera,physics,door,params}){
-  const settings=new SaveStore().loadSettings();
+export async function createGame({scene,renderer,canvas,camera,physics,door,params,settings}){
   const menuMode=params.has('menu');
-  const hero=menuMode?'mara':(params.get('hero')||settings.protagonist)==='adam'?'adam':'mara';
+  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+  const hero=(params.get('hero')||settings.protagonist)==='adam'?'adam':'mara';
   const assets=new AssetManager(renderer,2);
   const rig=await createCharacterRig(assets,hero);
-  const slot=Math.max(1,Math.min(2,Number(params.get('slot'))||1));
-  const key='velmora.eclipse.'+slot+'.'+hero;
+  const slot=['1','2'].includes(params.get('slot'))?params.get('slot'):activeSlot();
+  const key=slotKey(slot,hero);
   const freshStart=!menuMode&&params.has('new');
-  let checkpoint=false, savedCheckpoint=null;
-  try{
+  const saved=!menuMode&&!freshStart?checkpointAt(slot,hero):null;
+  let checkpoint=!!saved,savedCheckpoint=saved;
+  if(!menuMode){
+    write('velmora.active-slot',slot);
+    settings.protagonist=hero;
+    save(settings);
     if(freshStart){
-      localStorage.removeItem(key);
+      try{localStorage.removeItem(key);}catch{}
       params.delete('new');
       history.replaceState(null,'','?'+params);
     }
-    else{
-      const saved=localStorage.getItem(key);
-      if(saved==='open')checkpoint=true;
-      else if(saved){
-        const data=JSON.parse(saved);
-        if(data&&Number.isFinite(data.x)&&Number.isFinite(data.y)&&Number.isFinite(data.z)){
-          checkpoint=true;savedCheckpoint=data;
-        }
-      }
-    }
-  }catch{}
+  }
   const events=new EventBus(),travel=new TraversalSystem(physics,events);
   function spawn(){
     const [x,z]=menuMode?[1.32,6.65]:[-.65,41.5];
@@ -70,14 +64,17 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
   const player=new PlayerController(physics,travel,events,startPos),p=player.pos;
   if(!menuMode)player.yaw= savedCheckpoint&&Number.isFinite(savedCheckpoint.yaw)?savedCheckpoint.yaw:Math.PI;
   const cam=new CameraController(camera,physics);
-  cam.sensitivity=settings.sensitivity;cam.shakeEnabled=settings.cameraShake;
+  function configure(){
+    cam.sensitivity=settings.sensitivity;cam.shakeEnabled=settings.cameraShake;
+    $('#switch').href='?hero='+(hero==='mara'?'adam':'mara')+'&slot='+slot+'&quality='+settings.quality;
+  }
   const controls=new InputRouter(canvas,$('#touch-controls'),{
-    onLook:(x,y)=>cam.applyLook(x,y),onPause:()=>{if(!ending)pause(!paused);}
+    onLook:(x,y)=>cam.applyLook(x,y),onPause:()=>{if(!menuMode&&!ending&&$('#main-menu').hidden)pause(!paused);}
   });
   const lamp=new T.PointLight(0xffbf73,2,3.8);
   const menuFill=menuMode?new T.HemisphereLight(0xc9e7ed,0x443329,1.15):null;
   const menuKey=menuMode?new T.DirectionalLight(0xffd8ad,1.35):null;
-  if(menuKey){menuKey.position.set(-3.5,5.5,5.0);menuKey.target.position.set(0,1.15,7.4);scene.add(menuKey,menuKey.target);}
+  if(menuKey){menuKey.position.set(-1.5,4.5,9.5);menuKey.target.position.set(0,1.15,7.4);scene.add(menuKey,menuKey.target);}
   scene.add(rig.root,rig.contactShadow,lamp);
   if(menuFill)scene.add(menuFill);
   const menuBow=menuMode?createMenuBow():null;
@@ -111,7 +108,7 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
   door.set(open*7);
   const container=$('#trial'),shade=$('#shade'),hint=$('#hint'),a=$('#touch-slot-a'),b=$('#touch-slot-b');
   const needles=document.querySelectorAll('.face i');
-  $('#switch').href='?hero='+(hero==='mara'?'adam':'mara');
+  configure();
   $('#switch').textContent=hero==='mara'?'Hrať za Adama':'Hrať za Maru';
   canvas.setAttribute('aria-label','Brána zatmenia · ovládanie postavy');
   function pause(on){
@@ -134,7 +131,7 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
     cast=hurt=collect=avoided=0;sun=3;moon=1;dial=high=hit=false;ending='';
     pause(false);
   };
-  const lost=()=>{if(document.hidden)pause(true);};
+  const lost=()=>{if(document.hidden&&!menuMode&&!paused)pause(true);};
   document.addEventListener('visibilitychange',lost);
   function atDoor(){return !solved&&Math.abs(p.x)<2.05&&p.z>=-1.6&&p.z<2.1&&p.y>1.65&&player.grounded;}
   function atGem(){return solved&&Math.hypot(p.x,p.z+26.45)<1.86&&player.grounded;}
@@ -233,7 +230,7 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
     camera.position.set(0,1.75,9.78);camera.lookAt(0,1.04,6.65);
   }else container.hidden=false;
   return {
-    wake,advance(dt){
+    wake,configure,advance(dt){
       if(menuMode){
         timer+=Math.min(.1,dt);
         rig.root.position.copy(p);rig.root.rotation.y=0;
@@ -243,8 +240,10 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
         rig.lanternMesh.getWorldPosition(lamp.position);
         if(menuKey)menuKey.intensity=1.28+.09*Math.sin(t*.72)+.035*Math.sin(t*2.1);
         if(menuFill)menuFill.intensity=1.08+.035*Math.sin(t*.55);
-        camera.position.set(.045*Math.sin(t*.19),1.75+.028*Math.sin(t*.31),9.78);
-        camera.lookAt(.035*Math.sin(t*.16),1.04,6.65);
+        const portrait=camera.aspect<1;
+        const sway=reducedMotion.matches?0:1;
+        camera.position.set((portrait?1.68:.8)+.035*sway*Math.sin(t*.19),1.56+.018*sway*Math.sin(t*.31),portrait?8.38:9.04);
+        camera.lookAt(portrait?1.25:1.32-Math.min(1.42,.51*camera.aspect),portrait?1.09:1.02,6.65);
         if(menuDust){
           const a=menuDust.positions,ph=menuDust.phases;
           for(let i=0;i<ph.length;i++){
