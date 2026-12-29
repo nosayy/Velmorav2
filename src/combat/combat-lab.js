@@ -1,4 +1,6 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+import { AssetManager } from '../render/assets.js';
+import { createCharacterRig } from '../player/animation.js?v=menu-mara3';
 import { CombatTouchInput } from '../input/combat-touch.js';
 import {
   createCombatState, beginAim, cancelAim, fireArrow, lightAttack,
@@ -44,32 +46,44 @@ const fill = new THREE.PointLight(0x5cae91,18,14); fill.position.set(4,3,-3); sc
 const floor = new THREE.Mesh(new THREE.CircleGeometry(12,64),new THREE.MeshStandardMaterial({color:0x263b31,roughness:.96}));
 floor.rotation.x=-Math.PI/2; floor.position.y=-.04; floor.receiveShadow=true; scene.add(floor);
 const grid = new THREE.GridHelper(22,22,0x8c9870,0x506452); grid.position.y=-.025; scene.add(grid);
-const heroGroup = new THREE.Group(); heroGroup.position.set(0,0,2.0); scene.add(heroGroup);
-const bodyMat = new THREE.MeshStandardMaterial({color:hero==='mara'?0x176457:0x704126,roughness:.78});
-const skinMat = new THREE.MeshStandardMaterial({color:0xb98460,roughness:.85});
-const metalMat = new THREE.MeshStandardMaterial({color:0x9b8760,metalness:.72,roughness:.3});
-const torso = new THREE.Mesh(new THREE.CapsuleGeometry(.34,.72,5,10),bodyMat);
-torso.position.y=1.05; torso.castShadow=true; heroGroup.add(torso);
-const head = new THREE.Mesh(new THREE.SphereGeometry(.23,16,12),skinMat);
-head.position.y=1.72; head.castShadow=true; heroGroup.add(head);
-const legs = [];
-for (const x of [-.16,.16]) {
- const leg = new THREE.Mesh(new THREE.CapsuleGeometry(.105,.55,4,8),metalMat);
- leg.position.set(x,.35,0); leg.castShadow=true; heroGroup.add(leg); legs.push(leg);
-}
-let weapon;
-if(hero==='mara'){
- weapon=new THREE.Group();
- const bow=new THREE.Mesh(new THREE.TorusGeometry(.36,.035,8,20,Math.PI*1.35),metalMat);
- bow.rotation.z=Math.PI/2; weapon.add(bow);
- const string=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.88,5),new THREE.MeshBasicMaterial({color:0xe6d7b6}));
- string.position.x=.12; weapon.add(string);
- weapon.position.set(.43,1.25,-.1); heroGroup.add(weapon);
-}else{
- weapon=new THREE.Mesh(new THREE.BoxGeometry(.09,.85,.13),metalMat);
- weapon.position.set(.45,1.2,-.12); weapon.rotation.z=-.22; heroGroup.add(weapon);
-}
+// Use the same production character rig, expedition outfit and retargeted animation
+// pipeline as the temple game. This lab remains isolated from temple gameplay.
+const assets = new AssetManager(renderer, 2);
+const rig = await createCharacterRig(assets, hero);
+rig.root.position.set(0, 0, 2.0);
+rig.root.rotation.y = Math.PI;
+scene.add(rig.root, rig.contactShadow);
 
+// Temporary weapon proxies attach to the real hand bones. Replace with the
+// authored Blender bow/sword assets when those production assets are ready.
+let weapon;
+if (hero === 'mara') {
+  weapon = new THREE.Group();
+  const bowCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-.055,-.48,0), new THREE.Vector3(-.19,-.25,0),
+    new THREE.Vector3(-.205,0,0), new THREE.Vector3(-.19,.25,0),
+    new THREE.Vector3(-.055,.48,0)
+  ]);
+  const bow = new THREE.Mesh(new THREE.TubeGeometry(bowCurve, 24, .022, 7, false), metalMat);
+  weapon.add(bow);
+  const string = new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,.88,5),
+    new THREE.MeshBasicMaterial({color:0xe6d7b6}));
+  string.position.x=.02; weapon.add(string);
+  const hand = rig.bones.Bip01_L_Hand || rig.bones.Bip01_R_Hand || rig.bones.Bip01_Spine2;
+  hand.add(weapon);
+  weapon.position.set(.015,.005,.045);
+  weapon.rotation.set(0,0,.08);
+} else {
+  weapon = new THREE.Group();
+  const blade = new THREE.Mesh(new THREE.BoxGeometry(.075,.78,.045), metalMat);
+  blade.position.y=.38; weapon.add(blade);
+  const guard = new THREE.Mesh(new THREE.BoxGeometry(.25,.055,.09), metalMat);
+  guard.position.y=.025; weapon.add(guard);
+  const hand = rig.bones.Bip01_R_Hand || rig.bones.Bip01_L_Hand || rig.bones.Bip01_Spine2;
+  hand.add(weapon);
+  weapon.position.set(.015,.005,.045);
+  weapon.rotation.z=-.2;
+}
 const enemy = new THREE.Group(); enemy.position.set(0,0,-3.3); scene.add(enemy);
 const enemyMat = new THREE.MeshStandardMaterial({color:0x70463a,roughness:.9});
 const enemyBody = new THREE.Mesh(new THREE.CapsuleGeometry(.48,.85,5,10),enemyMat);
@@ -151,5 +165,5 @@ function frame(now){
 }
 function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));}
 addEventListener('resize',resize);
-addEventListener('pagehide',()=>{input.dispose();renderer.dispose();},{once:true});
+addEventListener('pagehide',()=>{input.dispose();scene.remove(rig.root,rig.contactShadow);rig.dispose();assets.dispose();renderer.dispose();},{once:true});
 requestAnimationFrame(frame);
