@@ -67,28 +67,11 @@ def principled_material(name, color, roughness, metallic=0.0):
 
 
 def wood_material():
-    mat = principled_material(
+    # Keep the base color directly on Principled BSDF so glTF exporters
+    # preserve the walnut tone (procedural Blender node graphs are not portable).
+    return principled_material(
         "MaraBow_Walnut", (0.22, 0.085, 0.032), 0.58
     )
-    nodes = mat.node_tree.nodes
-    links = mat.node_tree.links
-    shader = nodes.get("Principled BSDF")
-    noise = nodes.new("ShaderNodeTexNoise")
-    noise.inputs["Scale"].default_value = 4.5
-    noise.inputs["Detail"].default_value = 5.0
-    noise.inputs["Roughness"].default_value = 0.72
-    ramp = nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].color = (0.055, 0.018, 0.006, 1)
-    ramp.color_ramp.elements[1].color = (0.38, 0.16, 0.055, 1)
-    bump = nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.12
-    bump.inputs["Distance"].default_value = 0.012
-    links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
-    links.new(ramp.outputs["Color"], shader.inputs["Base Color"])
-    links.new(noise.outputs["Fac"], bump.inputs["Height"])
-    links.new(bump.outputs["Normal"], shader.inputs["Normal"])
-    return mat
-
 
 WOOD = wood_material()
 LEATHER = principled_material(
