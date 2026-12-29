@@ -71,6 +71,7 @@ const path=require('node:path');
   assert.equal(await page.evaluate(()=>window.__velmoraCombatLab.nockedArrowVisible),true,
     'An arrow is nocked during the hold pose');
   assert(Number.isFinite(qa.handError),'Right hand IK tracks the drawn string');
+  assert(qa.handError<.08,'Right hand reaches the drawn string within 8 cm');
   await page.screenshot({path:(process.env.CAPTURE_DIR||'/tmp')+'/Combat-Lab-Mara-Aim.png'});
   await page.locator('#fire').dispatchEvent('pointerdown',{pointerId:12,button:0});
   await pointer('pointerup',12);
