@@ -62,6 +62,14 @@ export function ravine(scene,world,m,low){
     const z=44.5-1.44*i,x=2.62+.54*cos(i*.72);
     strata(x,-.75,z,1.44,.95+random()*.35,1.48);
   }
+  // A natural rock escarpment closes the far end of the playable river basin.
+  // Keep the upper rim irregular so the horizon cannot expose an endless water plane.
+  for(let i=0;i<13;i++){
+    const x=-9.2+i*1.53;
+    const h=8.5+1.4*sin(i*1.71)+random()*1.1;
+    strata(x,3.2+h*.38,51.2+random()*.55,1.35+random()*.48,h,1.45+random()*.65);
+    if(i%2===0)strata(x+.35,7.4,49.8+random()*.7,.9,1.2,1.1);
+  }
   world.finish(forest,false);
 
   const rand=rng(731);
