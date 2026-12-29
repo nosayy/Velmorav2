@@ -169,7 +169,7 @@ if (hero === 'mara') {
     feather.rotation.y=featherIndex*Math.PI*2/3;
     nockedArrow.add(feather);
   }
-  nockedArrow.position.set(.145,.028,0);
+  nockedArrow.position.set(-.145,.028,0);
   nockedArrow.visible=false;
   weapon.add(nockedArrow);
 } else {
@@ -364,7 +364,7 @@ function frame(now){
    const rightForearm=rig.bones.Bip01_R_Forearm||rig.bones.Bip01_R_LowerArm;
    const rightUpperArm=rig.bones.Bip01_R_UpperArm||rig.bones.Bip01_R_Arm;
    if(aimingPose && rightHand && rightForearm && rightUpperArm && draw>.08){
-     const target=weapon.localToWorld(new THREE.Vector3(.145,.028-.24*draw,0));
+     const target=weapon.localToWorld(new THREE.Vector3(-.145,.028-.24*draw,0));
      bowRightTarget=target.toArray();
      bowHandError=solveBoneChain(rig.root,rightHand,[rightForearm,rightUpperArm],target,8,.32);
      bowRightHandPosition=rightHand.getWorldPosition(new THREE.Vector3()).toArray();
