@@ -13,6 +13,8 @@ jobs:
           node-version: '22'
       - run: npm run build
       - run: node --experimental-default-type=module tests/run.mjs
+      - name: Test isolated combat touch adapter
+        run: node --experimental-default-type=module tests/combat-touch-checks.mjs
   browser:
     runs-on: ubuntu-latest
     container:
