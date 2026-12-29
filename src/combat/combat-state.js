@@ -39,6 +39,7 @@ export function createCombatState(hero = 'mara') {
     arrows: hero === 'mara' ? COMBAT_TUNING.maxArrows : 0,
     aiming: false,
     bowDraw: 0,
+    releaseDraw: 0,
     heavyCharging: false,
     heavyCharge: 0,
     dodgeTime: 0,
@@ -73,6 +74,7 @@ export function fireArrow(state) {
   const damage = Math.round(COMBAT_TUNING.arrowDamageMin +
     (COMBAT_TUNING.arrowDamageMax - COMBAT_TUNING.arrowDamageMin) * draw);
   state.arrows -= 1;
+  state.releaseDraw = draw;
   state.animationAction = 'release';
   state.animationActionTime = 0.33;
   state.attackCooldown = COMBAT_TUNING.bowCooldown;
