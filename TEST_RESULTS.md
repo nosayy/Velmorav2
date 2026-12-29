@@ -17,3 +17,9 @@ This file records only tests actually executed. Documentation edits are not runt
 
 ## Historical evidence
 Older audit and baseline documents contain test results tied to specific historical commits and environments. Those results are not fresh validation of the current branch and must not be presented as such.
+
+
+## Handoff documentation verification — 2026-12-29
+- Created `GPT-6.3-IMPLEMENTATION-HANDOFF.md` with source-of-truth hierarchy, autonomy rules, specialist routing, incremental workflow, status vocabulary, token-efficiency rules and a copy-ready implementation prompt.
+- Updated `AGENTS.md`, `README.md`, `PROJECT_STATUS.md`, `DECISIONS_LOG.md`, `MASTER-PLAN-WORKING-DRAFT.md` and `DOCUMENTATION-MIGRATION-MAP.md` to point to the same handoff workflow.
+- Documentation content was written and GitHub fetches confirmed the prior specialist plan files. No runtime/build/Android/network tests were run. These edits are not gameplay verification.
