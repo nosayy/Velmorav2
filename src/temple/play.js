@@ -41,20 +41,30 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
   const slot=Math.max(1,Math.min(2,Number(params.get('slot'))||1));
   const key='velmora.eclipse.'+slot+'.'+hero;
   const freshStart=!menuMode&&params.has('new');
-  let checkpoint=false;
+  let checkpoint=false, savedCheckpoint=null;
   try{
     if(freshStart)localStorage.removeItem(key);
-    else checkpoint=localStorage.getItem(key)==='open';
+    else{
+      const saved=localStorage.getItem(key);
+      if(saved==='open')checkpoint=true;
+      else if(saved){
+        const data=JSON.parse(saved);
+        if(data&&Number.isFinite(data.x)&&Number.isFinite(data.y)&&Number.isFinite(data.z)){
+          checkpoint=true;savedCheckpoint=data;
+        }
+      }
+    }
   }catch{}
   const events=new EventBus(),travel=new TraversalSystem(physics,events);
   function spawn(){
-    const z=menuMode?7.4:-12;
-    const floor=physics.castRay(0,3,z,0,-1,0,8);
-    if(!floor.hit)throw Error('Chýba podlaha pri kontrolnom bode');
-    return {x:0,y:floor.y+.035,z};
+    const z=menuMode?7.4:11.2;
+    const floor=physics.castRay(0,6,z,0,-1,0,10);
+    if(!floor.hit)throw Error('Chýba podlaha na nástupe ku schodom');
+    return {x:0,y:floor.y+.045,z};
   }
-  const player=new PlayerController(physics,travel,events,spawn()),p=player.pos;
-  if(!menuMode)player.yaw=0;
+  const startPos=!menuMode&&savedCheckpoint?savedCheckpoint:spawn();
+  const player=new PlayerController(physics,travel,events,startPos),p=player.pos;
+  if(!menuMode)player.yaw= savedCheckpoint&&Number.isFinite(savedCheckpoint.yaw)?savedCheckpoint.yaw:Math.PI;
   const cam=new CameraController(camera,physics);
   cam.sensitivity=settings.sensitivity;cam.shakeEnabled=settings.cameraShake;
   const controls=new InputRouter(canvas,$('#touch-controls'),{
@@ -166,7 +176,7 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
     player.update(fixed,input,cam.yaw);physics.step(fixed);
     if(solved&&!checkpoint&&p.z< -5&&player.grounded){
       checkpoint=true;
-      try{localStorage.setItem(key,'open');}catch{}
+      try{localStorage.setItem(key,JSON.stringify({x:p.x,y:p.y,z:p.z,yaw:player.yaw}));}catch{}
     }
     tide();
     wake.set(p.x,p.z,T.MathUtils.damp(wake.z,p.y<0?Math.min(1,player.getHorizontalSpeed()*.6):0,5,fixed));
