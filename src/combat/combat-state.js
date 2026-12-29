@@ -152,8 +152,6 @@ export function stepCombat(state, dt) {
   }
   state.dodgeTime = Math.max(0, state.dodgeTime - delta);
   state.invulnerability = Math.max(0, state.invulnerability - delta);
-  if (state.dodgeTime === 0 && state.invulnerability > 0) state.invulnerability = 0;
-
   if (state.hero === 'mara' && state.aiming && state.arrows > 0) {
     state.bowDraw = Math.min(COMBAT_TUNING.bowDrawSeconds, state.bowDraw + delta);
   }
