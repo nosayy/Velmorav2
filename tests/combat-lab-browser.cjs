@@ -65,11 +65,15 @@ const path=require('node:path');
   assert.equal(qa.bowAsset.visible,true,'Mara bow asset is visible');
   assert(qa.bowAsset.boundsSize[1]>1.5,'Mara bow remains life-sized under the character rig scale');
   assert(qa.stave>.95&&qa.string>.95,'Stave and string morphs reach full draw together');
+  assert.equal(await page.evaluate(()=>window.__velmoraCombatLab.nockedArrowVisible),true,
+    'An arrow is nocked during the hold pose');
   assert(Number.isFinite(qa.handError),'Right hand IK tracks the drawn string');
   await page.screenshot({path:(process.env.CAPTURE_DIR||'/tmp')+'/Combat-Lab-Mara-Aim.png'});
   await page.locator('#fire').dispatchEvent('pointerdown',{pointerId:12,button:0});
   await pointer('pointerup',12);
   await page.waitForFunction(()=>window.__velmoraCombatLab.bowState==='Bow_Release',null,{timeout:5000});
+  assert.equal(await page.evaluate(()=>window.__velmoraCombatLab.nockedArrowVisible),false,
+    'Nocked arrow leaves the bow when the projectile is released');
   await page.waitForFunction(()=>window.__velmoraCombatLab.state.enemy.health < 60,null,{timeout:10000});
   qa=await page.evaluate(()=>({
     arrows:window.__velmoraCombatLab.state.arrows,
