@@ -64,6 +64,9 @@ const path=require('node:path');
   assert.equal(qa.state,'Bow_Hold','Bow transitions from draw into hold');
   assert.equal(qa.bowAsset.visible,true,'Mara bow asset is visible');
   assert(qa.bowAsset.boundsSize[1]>1.5,'Mara bow remains life-sized under the character rig scale');
+  assert(qa.bowAsset.staveColor[0]>qa.bowAsset.staveColor[1] &&
+    qa.bowAsset.staveColor[1]>qa.bowAsset.staveColor[2] &&
+    qa.bowAsset.staveColor[0]<.6,'Mara bow exports a walnut-brown material, not default white');
   assert(qa.stave>.95&&qa.string>.95,'Stave and string morphs reach full draw together');
   assert.equal(await page.evaluate(()=>window.__velmoraCombatLab.nockedArrowVisible),true,
     'An arrow is nocked during the hold pose');
