@@ -62,3 +62,16 @@ Research basis:
 - CD Projekt Red Witcher 3 living-world GDC session overview: https://www.gamedeveloper.com/design/video-the-living-world-of-i-the-witcher-3-the-wild-hunt-i-
 
 These sources inform principles only. No XP values, max level, attribute formulas, drop rates, rarity tiers, crafting costs or final skill nodes are approved by this entry.
+
+
+## Combat and enemy-design proposals — 2026-12-29
+
+The master draft now summarises encounter composition, boss principles, co-op combat authority and validation gates. Detailed input, adapter, rules and Sentinel specifications remain in their specialist documents; they are referenced rather than copied to reduce drift.
+
+AAA/technical research:
+- Guerrilla Games, Horizon Forbidden West enemy clarity, telegraphs and perception: https://blog.playstation.com/2021/12/06/horizon-forbidden-west-outsmart-your-enemies/
+- Guerrilla Games, machine weak points and tactical approaches: https://blog.playstation.com/2021/11/08/rebuilding-the-awe-inspiring-machines-of-horizon-forbidden-west/
+- GDC, Three States and a Plan: The AI of F.E.A.R.: https://www.gdcvault.com/play/1013282/Three-States-and-a
+- GDC, Evolving Combat in God of War: https://www.youtube.com/watch?v=hE5tWF-Ou2k
+
+**Existing prototype discrepancy (not a design decision):** generic enemy health in `src/combat/combat-state.js` is 60; `CRYPTBOUND-SENTINEL.md` lists 100 for the Sentinel. Both remain prototype values pending explicit enemy configuration and playtesting. No code or balance values were changed.
