@@ -72,6 +72,13 @@
 | `ARCHITECTURE.md` | Reconcile active runtime facts with target architecture; keep as a concise code architecture reference if it remains accurate | Existing runtime structure must not be confused with proposed modules. |
 | `TESTING.md` | Keep as test procedure reference; summarize quality gates in master | Contains concrete browser and Android test instructions. |
 
+| `QUEST-NARRATIVE-PIPELINE.md` | Keep as active specialist plan; link from master | Detailed quest/dialogue/cinematic production rules; proposed, not approved. |
+| `WORLD-EXPLORATION-PLAN.md` | Keep as active specialist plan; link from master | Navigation, exploration pacing, NPC reactivity and world simulation decisions. |
+| `ENVIRONMENTAL-PUZZLE-FRAMEWORK.md` | Keep as active specialist plan; link from master | Reusable puzzle design, hints, solo/co-op and softlock validation. |
+| `UI-AUDIO-ACCESSIBILITY-PLAN.md` | Keep as active specialist plan; link from master | Whole-game UX, audio and accessibility scope; does not replace detailed combat touch spec. |
+| `PLAYER-RECOVERY-AND-COOP-EXPERIENCE.md` | Keep as active specialist plan; link from master | Damage/recovery/difficulty and co-op player-experience rules. |
+| `PRODUCTION-QA-RELEASE-PLAN.md` | Keep as active specialist plan; link from master | Vertical slice, MVP scope, content pipeline, QA, telemetry and release operations. |
+
 ## Additional checks before any archive/move/delete
 
 1. Search every Markdown file for links to each candidate.
@@ -84,8 +91,8 @@
 
 ## Immediate next work
 
-1. Draft the master-plan outline and fill only sections supported by existing decisions/evidence.
-2. Separate owner-approved direction from proposed story/world/gameplay details.
-3. Reconcile save/progression and co-op architecture without assuming the prototypes are integrated.
+1. Review the six new AAA gap specialist plans and resolve overlaps/dependencies; keep all proposed features visibly unapproved.
+2. Choose a minimal integrated vertical slice using `PRODUCTION-QA-RELEASE-PLAN.md`.
+3. Reconcile save/progression and co-op disconnect architecture without assuming the prototypes are integrated.
 4. Establish the Android benchmark and packaging decision process.
-5. Review the outline with the project owner before declaring planning complete or creating the final handoff package.
+5. Check every new internal Markdown link and branch CI before declaring planning complete or creating the final handoff package.
