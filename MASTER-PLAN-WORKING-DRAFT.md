@@ -536,7 +536,7 @@ Separate:
 
 Use schema versions, stable IDs, validation, backup-before-overwrite and tested migration. Restore only safe checkpoints, not transient physics or animation states.
 
-Two save slots are documented in the current prototype. Final target rules for slot ownership and any additional slot are not yet approved for VELMORA V2.
+**Owner-approved target:** each player has two campaign save slots. The host chooses one of their own slots for a co-op session; the guest's personal character progression remains in the guest's player profile. Preserve the existing local prototype keys until a tested migration replaces them.
 
 ## 10. Art, assets and Blender pipeline
 
@@ -708,6 +708,63 @@ The future final master plan should supersede conflicting design snapshots while
 - `PERFORMANCE-RESEARCH.md`, `ASSET-AUDIT.md`, `AUDIT-2026-12-27.md`, `AUDIT-INTEGRATION.md`, `BASELINE-VERIFICATION.md` — dated historical evidence; not current target design authority.
 
 ---
+
+
+## AAA comparison and planning gap register — 2026-12-29
+
+**Purpose:** compare the current VELMORA V2 plan with documented design/production practices from selected AAA games. This is a gap audit, not a promise to reproduce their scope, fidelity, content volume or feature count.
+
+**Comparison set and what it teaches**
+- **Horizon Forbidden West (Guerrilla):** enemy readability and player choice in combat; settlements whose people, objects and culture belong to their environment; close collaboration between Living World, Narrative, Quest and Environment teams; character motivation and performance/cinematics. Sources: https://blog.playstation.com/2021/12/06/horizon-forbidden-west-outsmart-your-enemies/ ; https://blog.playstation.com/2021/11/22/horizon-forbidden-west-an-authentic-world/ ; https://blog.playstation.com/2023/10/04/horizon-forbidden-west-complete-edition-arrives-oct-6-on-ps5-bringing-the-characters-to-life/ ; https://www.guerrilla-games.com/read/guerrilla-spotlight-Idris-Grey-MacChruiteir
+- **God of War Ragnarök (Santa Monica Studio):** accessibility must be designed across combat, camera, navigation, puzzle timing, captions, text/icon scale and motion settings—not just button remapping. Sources: https://www.playstation.com/en-sk/games/god-of-war-ragnarok/accessibility/ ; https://www.gdcvault.com/play/1028726/Breaking-Barriers-Combat-Accessibility-in
+- **The Witcher 3 (CD Projekt RED):** economy, loot and character progression must make non-main-quest play rewarding; open-world production also includes dynamic environment/weather, PBR art pipeline, water/terrain rendering, memory and optimisation. Sources: https://gdcvault.com/play/1023867/The-Living-World-of-The ; https://history.siggraph.org/wp-content/uploads/2022/10/2015-Talks-Krzyscin_Building-the-World-of-The-Witcher-3-Wild-Hunt.pdf
+- **Elden Ring (FromSoftware):** openness creates design challenges around exploration, boss placement, progression order and pacing; region and boss design should be conceived together, not as separate content lists. Source: https://blog.playstation.com/?p=359935
+- **Red Dead Redemption 2 (Rockstar):** NPC interaction can react to contextual world/player state, showing how social interaction can make a world feel responsive. Source: https://www.rockstargames.com/newswire/article/9k1248838o7545/Red-Dead-Redemption-2-VG247-Interview
+- **Cyberpunk 2077 (CD Projekt RED):** adaptive music/mixing needs an authoring system that can react to world regions, quests, scenes and dynamic encounters. Source: https://www.gdcvault.com/play/1034382/Mixing-Music-and-Mods-Cyberpunk
+
+### High-priority gaps — define before production scope is locked
+
+1. **Quest and narrative production system — MAJOR GAP.** The plan names main/side/faction quests but does not yet define a reusable quest structure: objective/state model, prerequisites, failure/abandon/retry, branching choices, consequences, rewards, quest journal/tracking, world-state dependencies, co-op eligibility and save ownership. Also missing is the narrative delivery pipeline: dialogue format, conversation states, cinematic/camera direction, facial/lip-sync expectations, voice-over, subtitles, localisation and skip/replay rules. Horizon's quest designers describe owning quests end-to-end while collaborating with narrative, environment, combat, cinematics and technical teams; VELMORA needs a smaller but explicit version of that pipeline.
+
+2. **World navigation, density and pacing — MAJOR GAP.** Regions and landmarks are named, but the plan lacks a map/compass/navigation UX, landmark and route readability rules, discovery/reveal logic, fast-travel policy, traversal time targets, region gating, encounter/activity density targets and a method to pace exploration against story/boss progression. Elden Ring's own director identifies exploration freedom, boss placement and progression tempo as linked design challenges. Do not decide map size or add fast travel until the first region is greyboxed and playtested.
+
+3. **Player onboarding, tutorials and feedback — MAJOR GAP.** There is no complete first-session/onboarding plan: teach movement, camera, interaction, stealth, bow/melee, puzzles, inventory, quests, co-op invite and save behaviour; teach one concept at a time in safe spaces; provide optional reminders and contextual prompts; define failure recovery and player feedback. The opening chapter exists as a story outline, but that is not yet a tutorial design.
+
+4. **Full UI/UX product specification — MAJOR GAP.** Touch combat controls are documented, but the full game UX is not: title/menu flow, HUD states, map, quest journal, inventory/equipment, skill trees, crafting/vendor screens, dialogue, codex, co-op lobby/invite/party status, reconnect errors, pause/settings, confirmation and destructive-action flows. Define navigation hierarchy, screen states, safe areas, minimum touch targets, text scaling and feedback. Do not duplicate the existing touch-control document; create a product-wide UI/UX spec that links to it.
+
+5. **Audio direction and implementation pipeline — MAJOR GAP.** No dedicated plan for music identity, adaptive music states, regional ambience, combat/boss transitions, spatial sound, weapon/creature Foley, voice-over, dialogue mixing, audio budgets/compression and accessibility captions/directional cues. Cyberpunk's GDC audio pipeline is a useful reference for authoring music and mix transitions tied to quests, scenes and dynamic encounters. Scope a mobile-friendly version, not a large proprietary audio engine.
+
+6. **World reactivity and NPC interaction rules — PARTIAL GAP.** NPC schedules, wildlife, factions and events are mentioned, but their actual rules and consequences are not. Define what NPCs remember/react to (quest state, faction standing, time/weather, player actions), which reactions are authored versus systemic, how settlement routines work, and how the player can read those changes. RDR2 and Horizon show the value of context-sensitive behaviour and settlement identity. Use a small set of high-value reactions rather than simulating every resident deeply.
+
+7. **Core survival/recovery and difficulty rules — MAJOR GAP.** Health exists in prototype combat rules, but the target design does not define healing/consumables, damage types/status effects, stagger/interrupt, downed/death, revive in co-op, checkpoint recovery, boss retry, difficulty options, encounter scaling or accessibility assists. Define these as one coherent damage/recovery/difficulty model before tuning XP and loot.
+
+8. **CO-OP player experience — PARTIAL GAP.** Session creation, invites, player ownership and persistence are covered, but gameplay collaboration is not: shared puzzle roles, synchronized interactions, partner markers, pings/emotes/quick communication, revive/help rules, distance/leash policy, late join restrictions, quest eligibility when a player arrives mid-objective, and how the solo version handles the absent protagonist. Voice chat is optional and should not be assumed for the first release. Add only collaboration features that support two-player play on mobile.
+
+9. **Production/content pipeline and scope — MAJOR GAP.** Milestones exist, but there is no release-sized content budget or repeatable content template for a region, quest, dungeon, enemy, boss, NPC, cinematic and reward. Missing: target counts/ranges, asset reuse rules, ownership/review responsibilities, definition of done, dependency graph, localisation/audio/art lead times, build cadence and a realistic MVP boundary. AAA talks show how cross-discipline teams and production pipelines shape content; VELMORA needs a solo/small-team scale version.
+
+10. **QA, telemetry and live operations — MAJOR GAP.** Existing test notes cover selected browser/Android and co-op checks, but there is no complete QA strategy: test pyramid, regression suite, content validation, save corruption/migration tests, crash/performance telemetry, device compatibility matrix, playtest feedback capture, release candidate gates, rollback/hotfix plan and backend monitoring/backup/incident response. For an online Android game, include privacy/security, data retention and service-cost assumptions. Do not add a live-service cadence unless the product direction requires it.
+
+### Medium-priority gaps — plan after the core loop is proven
+
+11. **World time, weather and environmental simulation.** Day/night and weather are not specified. Decide whether they affect visibility, stealth, NPC schedules, wildlife, traversal and quest availability or are purely visual. If gameplay-relevant, specify performance and readability constraints. The Witcher 3 production talk is a useful reference for dynamic environments/weather, but VELMORA should only implement a limited system if it adds meaningful play.
+
+12. **Environmental puzzle framework.** The Owl Eye, temples and puzzles exist as concepts, but no reusable puzzle grammar is defined: clue language, hint ladder, reset/undo, accessibility options, co-op simultaneity, persistence, softlock prevention and QA validation. Guerrilla's GDC Relic Ruins talk is a strong reference for setup, attraction, radial design and surprise. Source: https://www.guerrilla-games.com/tags/publication (GDC 2024 slides: https://media.gdcvault.com/gdc2024/Slides/GDC%2Bslide%2Bpresentations/Wewerinke_Daniel_CreatingEnvironmentalPuzzles.pdf).
+
+13. **World codex, lore and discovery tracking.** The story has ancient civilisation/lore, but there is no player-facing codex/field journal, clue collection, map annotation or readable record of discovered history. Decide whether this is useful to the narrative and mobile UX before adding it.
+
+14. **Post-story and replay loop.** The ending may permit continued exploration, but post-game state, remaining quests, boss rematches, challenge content, difficulty replay, new game plus or chapter replay are undefined. These are optional; first decide whether VELMORA is a finite premium campaign or needs longer-tail progression.
+
+15. **Commercial and platform release model.** The plan does not state whether the Android release is premium, free-to-play, demo/early access or another model. This affects store compliance, save/account expectations, purchase restoration, privacy policy, age rating, support and patching. Do not design monetisation mechanics until the owner selects a model; avoid pay-to-win assumptions.
+
+### Deliberately not required for VELMORA V2 now
+
+Do not copy AAA scale for its own sake. A huge seamless map, hundreds of deeply simulated NPCs, mounts, procedural quest generation, romance, branching endings, photo mode, New Game Plus, voice chat, live-service seasons and large faction simulation are not automatic requirements. Each needs a clear player benefit, production cost and Android/network budget. The project should choose a polished, cohesive two-player campaign over a broad but shallow feature checklist.
+
+### Audit conclusion
+
+Current coverage is strongest in product identity, high-level world/story, combat principles, character progression proposals, co-op ownership, asset pipeline and Android performance risks. The largest planning holes are quest/narrative production, full UI/UX, onboarding, audio, world navigation/pacing, player recovery/difficulty, co-op collaboration, content production scope and end-to-end QA/release operations.
+
+This register is a **PROPOSED planning backlog**, not owner-approved feature scope. Resolve it by priority and by a representative vertical slice. Keep one specialist document per deep system; the master plan should contain the decisions, scope and links, not duplicate every implementation detail.
 
 ## Review status
 
