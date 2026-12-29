@@ -8,14 +8,16 @@ The repository contains an existing playable prototype and reusable technical fo
 
 The catacomb prototype is a starting segment and a source of reusable work. It is **not** the complete target world. Open-world systems, full RPG progression, production Android packaging and two-player online co-op must not be described as complete unless implementation and tests prove that status.
 
-## Read this first
+## GPT-6.3 implementation handoff — start here
 
-1. `AGENTS.md` — primary development rules and source-of-truth policy.
-2. `PROJECT_STATUS.md` — current state and exact next task.
-3. `DECISIONS_LOG.md` — approved durable decisions and unresolved choices.
-4. `TEST_RESULTS.md` — tests actually executed and their results.
-5. `MASTER-PLAN-WORKING-DRAFT.md` — consolidated working draft for review; not yet final or fully approved.
-6. `VELMORA_V2_MASTER_GAME_PLAN.md` — final authoritative handoff specification; create only after planning and review are complete.
+1. `GPT-6.3-IMPLEMENTATION-HANDOFF.md` — copy-ready prompt, read order, document routing, autonomy and token-efficient workflow.
+2. `AGENTS.md` — mandatory development rules.
+3. `PROJECT_STATUS.md` — current state and exact next task.
+4. Relevant approved entries in `DECISIONS_LOG.md`.
+5. Relevant sections of `MASTER-PLAN-WORKING-DRAFT.md` and only the specialist plans needed for the task.
+6. `TEST_RESULTS.md` — actual test evidence.
+
+GPT-6.3 is expected to choose and implement the first coherent playable slice autonomously. Do not ask the owner to design ordinary technical details. The six specialist plans are scoped design references, not a command to implement every proposed feature.
 
 ## Documentation cleanup
 
