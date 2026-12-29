@@ -28,3 +28,7 @@ Chromium 131 SwiftShader Low, 600 × 320 CSS, drawing buffer 450 × 240, 0.75 pi
 | 042 | 321 | 537472 | 98 | 46 |
 
 Bridge parts share instanced draws. Practical lights reuse three slots on Low or four on other startup profiles. The sky and reflections share the PMREM atlas. Static LOD distances refresh after 0.4 m of displacement. Paused instruments stop scene updates. The diagnostic estimates unique RGBA sources and mesh buffers separately from JS heap. It excludes driver overhead, framebuffer and shadow costs, runtime shader memory and internal allocations. The estimate cannot establish physical VRAM usage. Compare full Extreme runs on POCO using identical paths before drawing any FPS conclusion.
+
+
+## GPT-6.3 handoff and scope
+Use `GPT-6.3-IMPLEMENTATION-HANDOFF.md` and `PROJECT_STATUS.md` as the entry point. This file is a domain-specific reference; open it only when the current implementation task needs it. The master plan owns cross-domain direction, while this file preserves the detail for its own domain. Do not treat this document as proof that its proposed system is integrated or verified. Inspect current source/assets/tests, preserve working behaviour, implement the smallest relevant increment, and record only real test evidence. Do not reread unrelated plans or repeat completed research.
