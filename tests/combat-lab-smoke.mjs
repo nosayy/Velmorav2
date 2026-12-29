@@ -8,6 +8,10 @@ for (const id of ['combat-look-zone','actions','hero-health','enemy-health','mar
 for (const action of ['aim','fire','light','heavy','dodge']) {
   assert.ok(js.includes("'"+action+"'"), 'missing combat action mapping: '+action);
 }
+assert.ok(html.includes('type="importmap"'), 'Three.js import map must be present for character rig modules');
+assert.ok(js.includes("import { AssetManager }"), 'combat lab must use shared asset pipeline');
+assert.ok(js.includes('createCharacterRig'), 'combat lab must load production character rigs');
+assert.ok(js.includes('rig.update('), 'combat lab must advance production character animation');
 assert.ok(js.includes('new CombatTouchInput'));
 assert.ok(js.includes('createCombatState'));
 assert.ok(js.includes('requestAnimationFrame(frame)'));
