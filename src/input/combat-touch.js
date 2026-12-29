@@ -1,19 +1,19 @@
 /**
- * Isolated combat touch adapter.
- *
- * This is intentionally not wired into the temple runtime. It translates
- * Pointer Events into semantic combat intents for a future combat scene.
- * Movement remains owned by the existing TouchInput / InputRouter.
+ * Mobile combat controls: left virtual stick, right camera drag, action buttons.
  */
 export class CombatTouchInput {
-  constructor(rootEl, { onLook, onAction } = {}) {
+  constructor(rootEl, { onLook, onMove, onAction } = {}) {
     this.rootEl = rootEl;
     this.onLook = onLook;
+    this.onMove = onMove;
     this.onAction = onAction;
     this.enabled = false;
     this.lookZone = rootEl.querySelector('#combat-look-zone');
+    this.moveZone = rootEl.querySelector('#combat-move-zone');
     this.lookPointer = null;
+    this.movePointer = null;
     this.lookLast = { x: 0, y: 0 };
+    this.moveCenter = { x: 0, y: 0 };
     this.actionPointers = new Map();
 
     this._onPointerDown = e => this._pointerDown(e);
@@ -51,14 +51,42 @@ export class CombatTouchInput {
       if (held) this.onAction?.({ action, phase: 'start', pointerId: e.pointerId });
       return;
     }
-    if (e.target !== this.lookZone || this.lookPointer !== null) return;
-    e.preventDefault();
-    this.lookPointer = e.pointerId;
-    this.lookLast = { x: e.clientX, y: e.clientY };
+    if (this.moveZone && (e.target === this.moveZone || this.moveZone.contains(e.target)) &&
+        this.movePointer === null) {
+      e.preventDefault();
+      this.movePointer = e.pointerId;
+      const r = this.moveZone.getBoundingClientRect();
+      this.moveCenter = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+      this._updateMove(e.clientX, e.clientY);
+      return;
+    }
+    if ((e.target === this.lookZone || this.lookZone?.contains(e.target)) &&
+        this.lookPointer === null) {
+      e.preventDefault();
+      this.lookPointer = e.pointerId;
+      this.lookLast = { x: e.clientX, y: e.clientY };
+    }
+  }
+
+  _updateMove(x, y) {
+    const radius = Math.max(30, this.moveZone.getBoundingClientRect().width * .34);
+    let dx = (x - this.moveCenter.x) / radius;
+    let dy = (y - this.moveCenter.y) / radius;
+    const length = Math.hypot(dx, dy);
+    if (length > 1) { dx /= length; dy /= length; }
+    this.onMove?.({ x: dx, y: dy });
+    const knob = this.moveZone.querySelector('.stick-knob');
+    if (knob) knob.style.transform = `translate(${dx * radius * .55}px,${dy * radius * .55}px)`;
   }
 
   _pointerMove(e) {
-    if (!this.enabled || e.pointerId !== this.lookPointer) return;
+    if (!this.enabled) return;
+    if (e.pointerId === this.movePointer) {
+      e.preventDefault();
+      this._updateMove(e.clientX, e.clientY);
+      return;
+    }
+    if (e.pointerId !== this.lookPointer) return;
     e.preventDefault();
     const dx = e.clientX - this.lookLast.x;
     const dy = e.clientY - this.lookLast.y;
@@ -68,15 +96,17 @@ export class CombatTouchInput {
 
   _pointerEnd(e, cancelled) {
     if (e.pointerId === this.lookPointer) this.lookPointer = null;
+    if (e.pointerId === this.movePointer) {
+      this.movePointer = null;
+      this.onMove?.({ x: 0, y: 0 });
+      const knob = this.moveZone?.querySelector('.stick-knob');
+      if (knob) knob.style.transform = 'translate(0,0)';
+    }
     const active = this.actionPointers.get(e.pointerId);
     if (!active) return;
     this.actionPointers.delete(e.pointerId);
     if (active.held) {
-      this.onAction?.({
-        action: active.action,
-        phase: cancelled ? 'cancel' : 'end',
-        pointerId: e.pointerId
-      });
+      this.onAction?.({ action: active.action, phase: cancelled ? 'cancel' : 'end', pointerId: e.pointerId });
     } else if (!cancelled) {
       this.onAction?.({ action: active.action, phase: 'pressed', pointerId: e.pointerId });
     }
@@ -84,10 +114,12 @@ export class CombatTouchInput {
 
   reset() {
     this.lookPointer = null;
+    this.movePointer = null;
+    this.onMove?.({ x: 0, y: 0 });
+    const knob = this.moveZone?.querySelector('.stick-knob');
+    if (knob) knob.style.transform = 'translate(0,0)';
     for (const [pointerId, active] of this.actionPointers) {
-      if (active.held) {
-        this.onAction?.({ action: active.action, phase: 'cancel', pointerId });
-      }
+      if (active.held) this.onAction?.({ action: active.action, phase: 'cancel', pointerId });
     }
     this.actionPointers.clear();
   }
