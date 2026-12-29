@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {
-  COMBAT_TUNING, createCombatState, beginAim, cancelAim, fireArrow,
+  COMBAT_TUNING, createCombatState, beginAim, cancelAim, fireArrow, bowMorphValue,
   lightAttack, beginHeavyAttack, releaseHeavyAttack, dodge,
   startEnemyAttack, stepCombat
 } from '../src/combat/combat-state.js';
@@ -27,6 +27,12 @@ beginAim(mara);
 advance(mara, 0.9);
 assert.equal(fireArrow(mara), true);
 assert.equal(mara.animationAction, 'release', 'firing triggers the authored release pose');
+assert.equal(bowMorphValue(mara), 1, 'release begins with the full stored string tension');
+advance(mara, 0.05);
+assert.ok(bowMorphValue(mara) > 0 && bowMorphValue(mara) < 0.3,
+  'the string recoils smoothly instead of snapping straight to idle');
+advance(mara, 0.07);
+assert.equal(bowMorphValue(mara), 0, 'the string finishes its quick release recoil');
 assert.equal(mara.arrows, COMBAT_TUNING.maxArrows - 1);
 assert.equal(mara.enemy.health, 60, 'arrow must not deal damage before impact');
 advance(mara, 0.29);
