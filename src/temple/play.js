@@ -239,6 +239,20 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
     rig.root.position.copy(p);rig.root.rotation.y=0;
     camera.position.set(0,1.75,9.78);camera.lookAt(0,1.04,6.65);
   }else container.hidden=false;
+  function bowInfo(){
+    if(!maraBow)return null;
+    rig.root.updateMatrixWorld(true);
+    const box=new T.Box3().setFromObject(maraBow);
+    const center=box.getCenter(new T.Vector3());
+    const size=box.getSize(new T.Vector3());
+    return {
+      visible:maraBow.visible,
+      handPosition:rig.bones.Bip01_L_Hand?.getWorldPosition(new T.Vector3()).toArray()||null,
+      bowPosition:maraBow.getWorldPosition(new T.Vector3()).toArray(),
+      boundsCenter:center.toArray(),
+      boundsSize:size.toArray()
+    };
+  }
   return {
     wake,configure,advance(dt){
       if(menuMode){
@@ -271,7 +285,7 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
       ui();
     },
     info:()=>({hero,...p,gallery:gallery.state,grounded:player.grounded,crouching:player.crouching,health:player.health,
-      menuMode,menuPose:menuMode?'idle':'gameplay',bow:maraBow?'mara_wooden_bow':null,dial,sun,moon,open,checkpoint,high,wave:wave.visible?wave.position.z:null,avoided,ending,paused,
+      menuMode,menuPose:menuMode?'idle':'gameplay',bow:maraBow?'mara_wooden_bow':null,bowTransform:bowInfo(),dial,sun,moon,open,checkpoint,high,wave:wave.visible?wave.position.z:null,avoided,ending,paused,
       ...rig.getAnimationQA().expedition}),
     dispose(){
       document.removeEventListener('visibilitychange',lost);
