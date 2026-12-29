@@ -27,6 +27,29 @@ export const COMBAT_TUNING = Object.freeze({
 
 const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 
+const BOW_DRAW_KEYS = Object.freeze([[0,0],[.12,.12],[.65,.9],[.9,1]]);
+const BOW_RELEASE_KEYS = Object.freeze([[0,1],[.04,.18],[.10,0],[.33,0]]);
+
+function sampleKeys(keys,time){
+  const t=clamp(time,keys[0][0],keys[keys.length-1][0]);
+  for(let i=1;i<keys.length;i++){
+    const [t1,v1]=keys[i],[t0,v0]=keys[i-1];
+    if(t<=t1)return v0+(v1-v0)*((t-t0)/Math.max(1e-6,t1-t0));
+  }
+  return keys[keys.length-1][1];
+}
+
+/** Normalized bow-string morph value shared by gameplay and the Combat Lab. */
+export function bowMorphValue(state){
+  if(!state||state.hero!=='mara')return 0;
+  if(state.animationAction==='release'){
+    const elapsed=.33-clamp(state.animationActionTime||0,0,.33);
+    return clamp(state.releaseDraw||0,0,1)*sampleKeys(BOW_RELEASE_KEYS,elapsed);
+  }
+  if(state.aiming)return sampleKeys(BOW_DRAW_KEYS,clamp(state.bowDraw||0,0,COMBAT_TUNING.bowDrawSeconds));
+  return 0;
+}
+
 export function createCombatState(hero = 'mara') {
   if (hero !== 'mara' && hero !== 'adam') throw new Error('Unknown VELMORA hero: ' + hero);
   return {
