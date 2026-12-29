@@ -132,3 +132,7 @@ Only after single-player controls are stable: validate host authority, latency, 
 ## 7. Definition of done for the first prototype
 
 The first prototype is complete only when a player can move, rotate the camera, aim or attack, and dodge at the same time on a real Android device; touch cancellation never leaves an action stuck; and the temple regression suite remains green.
+
+
+## GPT-6.3 handoff and scope
+Use `GPT-6.3-IMPLEMENTATION-HANDOFF.md` and `PROJECT_STATUS.md` as the entry point. This file is a domain-specific reference; open it only when the current implementation task needs it. The master plan owns cross-domain direction, while this file preserves the detail for its own domain. Do not treat this document as proof that its proposed system is integrated or verified. Inspect current source/assets/tests, preserve working behaviour, implement the smallest relevant increment, and record only real test evidence. Do not reread unrelated plans or repeat completed research.
