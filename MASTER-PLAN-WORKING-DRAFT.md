@@ -674,7 +674,7 @@ GPT-6.3 is expected to lead technical architecture, implementation, research, op
 | M6 — Further regions/story | additional regions, nodes, chapters and finale | performance, save and regression acceptance for each region |
 | M7 — Release readiness | packaging, store compliance, accessibility, analytics/privacy and QA | signed release candidate and device matrix |
 
-These milestones are a planning proposal. Order may change if dependency analysis or benchmark evidence justifies it.
+These milestones are a planning proposal. Before M3–M5 scope is fixed, create the integrated vertical slice described in `PRODUCTION-QA-RELEASE-PLAN.md`. Validate quest, map/navigation, HUD, one puzzle, one enemy, recovery, audio cues, save/load and two-device CO-OP in a deliberately small area. Order may change if dependency analysis or benchmark evidence justifies it.
 
 ## 15. Open decisions register
 
@@ -694,11 +694,24 @@ Must be resolved before the master plan is final:
 13. WebGL2 baseline and whether WebGPU is worth a later isolated migration.
 14. Minimum Android/WebView device requirements and measured performance budgets for all five graphics profiles.
 15. MVP/release content, post-launch scope and asset provenance/licence reconciliation.
+16. Quest system state model, branching depth, dialogue/cinematic/VO scope and co-op skip/late-join semantics.
+17. World map/compass UX, reveal rules, fast travel, traversal times and regional activity density.
+18. Full UI screen flows, visual design system, accessibility baseline and audio middleware/VO/music scope.
+19. Damage/status vocabulary, healing, downed/revive, death/checkpoint penalties and difficulty/assist presets.
+20. Co-op collaboration features: pings, partner markers, shared puzzle rules, party distance, late join and quick communication.
+21. Puzzle grammar, hint ladder, codex scope, day/night/weather tier and post-story loop.
+22. Vertical-slice content budget, MVP must/should/could scope, QA telemetry/privacy policy and release model.
 
 ## 16. Source documents and retained specialist references
 
 The future final master plan should supersede conflicting design snapshots while linking specialist references that still contain useful implementation detail:
 - `DOCUMENTATION-MIGRATION-MAP.md` — disposition and archive policy for the 46 existing Markdown files.
+- `QUEST-NARRATIVE-PIPELINE.md` — quest data/state model, dialogue, cinematics, VO/localisation, onboarding and co-op quest semantics.
+- `WORLD-EXPLORATION-PLAN.md` — map/navigation, region layout, exploration pacing, fast travel decision, NPC/world reactivity, time/weather, codex and post-story options.
+- `ENVIRONMENTAL-PUZZLE-FRAMEWORK.md` — reusable puzzle grammar, hint ladder, solo/co-op rules, persistence and softlock QA.
+- `UI-AUDIO-ACCESSIBILITY-PLAN.md` — whole-game information architecture, HUD/menus, audio direction, captions and accessibility.
+- `PLAYER-RECOVERY-AND-COOP-EXPERIENCE.md` — damage/healing/death/difficulty and two-player collaboration design.
+- `PRODUCTION-QA-RELEASE-PLAN.md` — vertical slice, MVP tiers, content templates, QA, telemetry, backend operations and release readiness.
 - `CHARACTERS.md` and `CHARACTER-ASSET-PRODUCTION-PLAN.md` — current character assets, rig facts and planned Mara bow production.
 - `BLENDER-ASSET-PIPELINE.md` — detailed asset standards.
 - `MOBILE-COMBAT-CONTROLS.md`, `MOBILE-COMBAT-ADAPTER.md`, `MOBILE-COMBAT-PROTOTYPE-PLAN.md` — mobile combat UX and implementation boundary.
