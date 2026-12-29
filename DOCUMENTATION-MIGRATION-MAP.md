@@ -6,11 +6,13 @@
 
 ## Source-of-truth hierarchy
 
-1. `AGENTS.md` — rules for contributors and implementation agents.
-2. `PROJECT_STATUS.md` — current state and next task.
-3. `DECISIONS_LOG.md` — approved decisions only.
-4. `VELMORA_V2_MASTER_GAME_PLAN.md` — future authoritative design and technical plan; **not created yet**.
-5. `TEST_RESULTS.md` — executed tests and evidence.
+1. `GPT-6.3-IMPLEMENTATION-HANDOFF.md` — primary agent orientation, prompt, routing and context efficiency.
+2. `AGENTS.md` — mandatory contributor/agent rules.
+3. `PROJECT_STATUS.md` — current state and exact next task.
+4. `DECISIONS_LOG.md` — owner-approved decisions; proposed entries clearly separated.
+5. `MASTER-PLAN-WORKING-DRAFT.md` — consolidated working design/technical plan until the final master is intentionally created.
+6. Specialist plans — authoritative detail only within their own domain; linked from master.
+7. `TEST_RESULTS.md` — executed tests and evidence.
 6. Specialist implementation references — only where they contain actionable detail not worth duplicating in the master plan. Their scope and status must be linked from the master plan.
 7. Historical records — evidence only; never current design authority.
 
@@ -96,3 +98,8 @@
 3. Reconcile save/progression and co-op disconnect architecture without assuming the prototypes are integrated.
 4. Establish the Android benchmark and packaging decision process.
 5. Check every new internal Markdown link and branch CI before declaring planning complete or creating the final handoff package.
+
+
+## GPT-6.3 handoff routing
+
+`GPT-6.3-IMPLEMENTATION-HANDOFF.md` is the mandatory entry point for the implementation agent. It contains the read order and a copy-ready prompt. Legacy documents remain preserved as evidence/prototype references; they must not be loaded wholesale or treated as current product scope. GPT-6.3 should open only the specialist document needed for the active task. The owner delegated selection of the first playable slice and ordinary implementation decisions to GPT-6.3; routine owner approval is not a blocker.
