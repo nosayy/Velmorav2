@@ -322,6 +322,7 @@ function frame(now){
      const hit=along>0 && closest.distanceTo(enemyCenter)<=.76;
      const target=start.clone().addScaledVector(aimDirection,hit?along:18);
      projectile.hit=hit;
+     window.__velmoraCombatLab.lastArrowShot={hit,direction:aimDirection.toArray(),target:target.toArray()};
      arrow.position.copy(start);scene.add(arrow);
      projectileMeshes.set(projectile,{mesh:arrow,start,target,hit});
    }
