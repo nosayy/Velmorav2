@@ -187,7 +187,7 @@ function frame(now){
  rig.update(dt, {
    horizontalSpeed: moveSpeed, verticalSpeed: 0, grounded: true, crouching: false,
    aiming: aimingPose, bowDraw: hero === 'mara' ? state.bowDraw / .9 : 0,
-   mode: state.downed ? 'downed' : 'normal', action: state.animationAction,
+   mode: state.downed ? 'downed' : 'normal', action: state.animationAction, actionTime: state.animationActionTime,
    y: 0, groundY: 0
  });
  if(state.dodgeTime>0) rig.root.rotation.y += .10;
