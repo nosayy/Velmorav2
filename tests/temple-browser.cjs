@@ -32,7 +32,7 @@ const path=require('node:path');
   assert.equal(qa.trial,true,'gameplay HUD is visible');
   assert.equal(qa.nav,false,'legacy region selector is absent');
   assert.equal(qa.game.grounded,true,'player starts on a supported surface');
-  assert(Math.abs(qa.game.z-2.3)<0.1,'new game starts on the first sun-seal stair');
+  assert(Math.abs(qa.game.z-44.5)<0.1,'new game starts at the waterfall approach overlook');
   assert.deepEqual(errors,[]);
   await page.screenshot({path:(process.env.CAPTURE_DIR||'/tmp')+'/Katakomby.png'});
   await page.setViewportSize({width:412,height:850});
