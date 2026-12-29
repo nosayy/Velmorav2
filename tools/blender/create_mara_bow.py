@@ -234,6 +234,7 @@ stave["origin_at_grip"] = True
 
 stave.shape_key_add(name="Basis")
 stave_draw = stave.shape_key_add(name="Draw")
+stave_draw.value = 0.0
 for index, vertex in enumerate(stave.data.vertices):
     y_factor = min(1.0, abs(vertex.co.y) / HALF_HEIGHT)
     weight = math.sin(math.pi * y_factor)
@@ -262,6 +263,7 @@ bow_string, string_fractions = create_swept_mesh(
 bow_string["description"] = "Separate braided bowstring; animate Draw morph"
 bow_string.shape_key_add(name="Basis")
 string_draw = bow_string.shape_key_add(name="Draw")
+string_draw.value = 0.0
 for index, vertex in enumerate(bow_string.data.vertices):
     fraction = string_fractions[index]
     pull = math.sin(math.pi * fraction)
