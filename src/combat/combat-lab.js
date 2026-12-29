@@ -35,7 +35,7 @@ $('hero-label').textContent = hero === 'mara' ? 'MARA VOSS · ZDRAVIE' : 'ADAM K
 $('resource-label').textContent = hero === 'mara' ? 'ŠÍPY' : 'STAMINA';
 
 const actionSpecs = hero === 'mara'
-  ? [['aim','Mieriť'],['fire','Vystreliť'],['dodge','Úskok']]
+  ? [['aim','PODRŽ · ŤAHAJ · PUSŤ'] ,['dodge','Úskok']]
   : [['light','Rýchly útok'],['heavy','Silný útok'],['dodge','Úskok']];
 for (const [action,label] of actionSpecs) {
   const button = document.createElement('button');
@@ -210,8 +210,13 @@ const input = new CombatTouchInput(document.getElementById('controls'), {
  onLook:(dx,dy)=>{yaw-=dx*.006;pitch=THREE.MathUtils.clamp(pitch+dy*.004,-.15,.85);},
  onMove:({x,y})=>{moveX=x;moveY=y;},
  onAction:({action,phase})=>{
-   if(action==='aim'){if(phase==='start')beginAim(state);else cancelAim(state);}
-   if(action==='fire'&&phase==='pressed'){if(Math.hypot(playerX-enemy.position.x,playerZ-enemy.position.z)<=8)fireArrow(state);else message('Nepriateľ je príliš ďaleko na zásah šípom.',true);}
+   if(action==='aim'){
+     if(phase==='start')beginAim(state);
+     else if(phase==='end'){
+       if(!fireArrow(state))message('Nemáš šíp alebo luk ešte nie je pripravený.',true);
+       cancelAim(state);
+     }else if(phase==='cancel')cancelAim(state);
+   }
    if(action==='light'&&phase==='pressed'){if(Math.hypot(playerX-enemy.position.x,playerZ-enemy.position.z)<=2.45)lightAttack(state);else message('Si príliš ďaleko! Priblíž sa joystickom.',true);}
    if(action==='heavy'){if(phase==='start'){if(Math.hypot(playerX-enemy.position.x,playerZ-enemy.position.z)<=2.65)beginHeavyAttack(state);else message('Si príliš ďaleko! Priblíž sa joystickom.',true);}if(phase==='end'){if(Math.hypot(playerX-enemy.position.x,playerZ-enemy.position.z)<=2.65)releaseHeavyAttack(state);else{state.heavyCharging=false;state.heavyCharge=0;message('Silný útok nedosiahol cieľ.',true);}}if(phase==='cancel')state.heavyCharging=false;}
    if(action==='dodge'&&phase==='pressed'&&dodge(state)){
