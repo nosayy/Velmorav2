@@ -1,15 +1,17 @@
-# Pokyny pre AI nástroje — VELMORA
+# Pokyny pre AI nástroje — VELMORA V2
 
-`AGENTS.md` je záväzný a nadradený dokument. Pred prácou ho prečítaj celý.
+`AGENTS.md` obsahuje záväzné pravidlá projektu; prečítaj ho pred prácou.
 
-## Aktuálny smer
-Jediným aktuálnym herným prostredím sú katakomby. Nová hra začína na suchom brehu pri vodopáde. Brod a skalný oblúk tvoria prístup ku katakombám. Zachovať existujúce katakomby, Maru, Adama a mechaniky, ktoré už v katakombách fungujú. Starú kampaň, staré prostredia a staré quest systémy nepovažovať za plán.
+VELMORA V2 je príbehové 3D open-world action RPG z pohľadu tretej osoby, primárne pre Android, so sólo režimom a online co-op pre dvoch hráčov. Hrateľné postavy sú Mara Voss a Adam Kováč.
 
-## Práca
-- Pokračovať v už schválenom rozsahu bez opakovaného pýtania na povolenie.
-- Pred odstránením zdrojového súboru skontrolovať všetky importy a testy.
-- Zachovať zdieľané systémy používané katakombovým runtime.
-- Každú koherentnú zmenu commitnúť.
-- Aktualizovať dokumentáciu podľa skutočného stavu.
-- Spustiť relevantné testy a uvádzať ich výsledok pravdivo.
-- Nezamieňať historické audity za aktívny plán.
+Existujúci katakombový úsek je zachovávaný ako súčasť hry a technický základ, nie ako limit celého sveta. Staršie dokumenty, ktoré tvrdia, že katakomby sú jediným a konečným prostredím, sú zastarané a nesmú určovať ďalší smer.
+
+Počas prípravy master plánu:
+- Zachovaj existujúci funkčný kód, assety, postavy, animácie, Jolt fyziku a ovládanie.
+- Nerob rozsiahle prepisy ani deštruktívne mazanie bez kontroly závislostí.
+- Nepovažuj staré roadmapy a implementačné plány za platné zadanie.
+- Pracuj po malých krokoch, šetri tokeny a neopakuj už overenú prácu.
+- Pri významných rozhodnutiach over relevantné AAA/profesionálne prístupy a mobilnú vhodnosť.
+- Testuj iba to, čo si skutočne vykonal; výsledky zaznamenávaj presne.
+
+Po vytvorení master plánu používaj `VELMORA_V2_MASTER_GAME_PLAN.md` ako hlavný zdroj pravdy a `PROJECT_STATUS.md` na zistenie aktuálnej úlohy.
