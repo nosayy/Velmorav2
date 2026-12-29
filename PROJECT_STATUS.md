@@ -41,7 +41,7 @@ The catacomb section is an existing opening/prototype, not the limit of the inte
 - [ ] Verify documentation links and branch CI.
 
 ## Current next task
-Combat/enemy design has been consolidated into sections 6.6–6.9 without duplicating specialist specifications. Next reconcile the co-op disconnect/reconnect proposal with owner-approved save rules, then define MVP/release scope. Keep RPG/combat balance values provisional until a playable vertical slice can be measured. Android packaging and backend prototypes remain separate technical experiments; do not change production runtime or select a permanent backend until physical-device and network tests exist. Do not mark the draft final or delete legacy documents yet. Separate approved owner decisions, proposed design, existing implementation and verified test evidence. Do not copy stale catacombs-only scope statements into the master plan.
+AAA gap audit is recorded in `MASTER-PLAN-WORKING-DRAFT.md`. Prioritise owner review of the proposed missing systems: quest/narrative pipeline, navigation/pacing, onboarding, UI/UX, audio, player recovery/difficulty, co-op collaboration, production scope and QA/release operations. Do not expand all systems at once; choose the smallest vertical slice that validates the core loop. Also resolve co-op disconnect policy and MVP/release model. Do not mark the draft final or delete legacy documents yet. Separate approved owner decisions, proposed design, existing implementation and verified test evidence. Do not copy stale catacombs-only scope statements into the master plan.
 
 ## Important constraints
 - Do not claim Android release readiness, sustained performance or working two-device co-op without real evidence.
