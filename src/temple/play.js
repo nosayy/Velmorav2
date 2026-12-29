@@ -57,10 +57,10 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
   }catch{}
   const events=new EventBus(),travel=new TraversalSystem(physics,events);
   function spawn(){
-    const z=2.3;
-    const floor=physics.castRay(0,6,z,0,-1,0,10);
+    const x=6.5,z=44.5;
+    const floor=physics.castRay(x,6,z,0,-1,0,10);
     if(!floor.hit)throw Error('Chýba podlaha na nástupe ku schodom');
-    return {x:0,y:floor.y+.045,z};
+    return {x,y:floor.y+.045,z};
   }
   const startPos=!menuMode&&savedCheckpoint?savedCheckpoint:spawn();
   const player=new PlayerController(physics,travel,events,startPos),p=player.pos;
