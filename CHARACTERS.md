@@ -46,3 +46,7 @@ The player-facing menu now presents **Brána zatmenia** as the single new-campai
 - Author the full archery sequence on the existing Mara rig: reach/draw bow, raise it, nock an arrow, draw the string, aim/hold, release, follow-through and return to relaxed idle. Include clean transitions and a breathing-compatible aim hold.
 - Preserve the existing skeleton and character identity; avoid extra runtime physics bodies. Validate hand contact, string/arrow alignment, animation blending and mobile performance.
 - The bow-and-aiming presentation is a later main-menu milestone, after the enemy and combat presentation are ready. Do not restore the awkward forced-draw menu pose before the authored animation is complete. Adam remains unchanged.
+
+
+## GPT-6.3 handoff and scope
+Use `GPT-6.3-IMPLEMENTATION-HANDOFF.md` and `PROJECT_STATUS.md` as the entry point. This file is a domain-specific reference; open it only when the current implementation task needs it. The master plan owns cross-domain direction, while this file preserves the detail for its own domain. Do not treat this document as proof that its proposed system is integrated or verified. Inspect current source/assets/tests, preserve working behaviour, implement the smallest relevant increment, and record only real test evidence. Do not reread unrelated plans or repeat completed research.
