@@ -38,3 +38,13 @@ These are recommendations for experiments, not approved technology lock-ins:
 3. Prototype Colyseus first for real-time authoritative rooms because the game client is JavaScript and the project needs only two-player sessions; compare Nakama if account, storage and broader backend features are required early.
 4. Move invitation validation and authoritative progression/combat/loot state to a backend. A client-created PeerJS room code and client-to-client state replication are prototype-only and are not secure invite/server-authoritative co-op.
 5. No production backend, Android packaging or renderer migration is approved until the relevant vertical-slice acceptance tests pass.
+
+
+## Co-op progression policy — proposed, not approved
+1. Host owns the selected campaign/world save; shared world and quest flags persist only to that campaign.
+2. Each player owns their character profile and retains their own XP, skills, equipment, inventory and eligible personal rewards.
+3. Guest participation in the host's campaign does not silently unlock the guest's own campaign.
+4. Backend reward claims are idempotent and keyed by player/event to prevent duplicate rewards on retries.
+5. Proposed first-release behaviour: guest disconnect permits host to continue while the absent character is non-interactive and protected; host disconnect pauses the shared session for both players. No host migration in the first release. On timeout, guest returns to their own campaign with committed personal progression; host resumes the latest committed world checkpoint.
+6. Two campaign slots per player is a proposed target; preserve existing prototype save compatibility until migration tests pass.
+7. These rules require owner approval before they become binding.
