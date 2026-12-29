@@ -1,4 +1,4 @@
-name: VELMORA Combat Lab preview
+name: VELMORA Combat Lab preview (isolated branch)
 
 on:
   push:
