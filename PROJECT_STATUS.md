@@ -28,13 +28,14 @@ The catacomb section is an existing opening/prototype, not the limit of the inte
 - [x] Align `GEMINI.md` with VELMORA V2 direction.
 - [x] Replace README's obsolete catacombs-only project description.
 - [x] Add `PROJECT_STATUS.md`, `DECISIONS_LOG.md` and `TEST_RESULTS.md`.
+- [x] Inventory 46 root Markdown files and create `DOCUMENTATION-MIGRATION-MAP.md` with proposed disposition for each.
 - [ ] Consolidate valid design, character, world, co-op, combat, Android and performance information into the master plan.
 - [ ] Create and review `VELMORA_V2_MASTER_GAME_PLAN.md`.
 - [ ] Archive or remove superseded planning documents after checking references.
 - [ ] Verify documentation links and branch CI.
 
 ## Current next task
-Consolidate the open-world architecture draft and relevant specialist references into one master specification. Separate approved owner decisions, proposed design, existing implementation and verified test evidence. Do not copy stale catacombs-only scope statements into the master plan.
+Use `DOCUMENTATION-MIGRATION-MAP.md` to reconcile the target architecture draft with the existing runtime, save, combat, co-op, asset and test references. Search all repository references before any archival moves or deletions. Separate approved owner decisions, proposed design, existing implementation and verified test evidence. Do not copy stale catacombs-only scope statements into the master plan.
 
 ## Important constraints
 - Do not claim Android release readiness, sustained performance or working two-device co-op without real evidence.
