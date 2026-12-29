@@ -30,7 +30,8 @@ The catacomb section is an existing opening/prototype, not the limit of the inte
 - [x] Add `PROJECT_STATUS.md`, `DECISIONS_LOG.md` and `TEST_RESULTS.md`.
 - [x] Inventory 46 root Markdown files and create `DOCUMENTATION-MIGRATION-MAP.md` with proposed disposition for each.
 - [x] Assemble `MASTER-PLAN-WORKING-DRAFT.md` from owner-confirmed direction and repository evidence; clearly label proposals and open decisions.
-- [ ] Review and approve/revise the working draft with the project owner.
+- [x] Expand AAA gap audit into six linked specialist planning documents (all PROPOSED).
+- [ ] Review and approve/revise the working draft and specialist proposals with the project owner.
 - [x] Add an initial dated technical comparison for Android packaging/rendering and two-player backend options; keep choices provisional.
 - [ ] Prototype Capacitor packaging and benchmark on physical Android devices.
 - [ ] Compare Colyseus and Nakama using a two-device co-op vertical slice; choose backend only after tests.
@@ -41,7 +42,7 @@ The catacomb section is an existing opening/prototype, not the limit of the inte
 - [ ] Verify documentation links and branch CI.
 
 ## Current next task
-AAA gap audit is recorded in `MASTER-PLAN-WORKING-DRAFT.md`. Prioritise owner review of the proposed missing systems: quest/narrative pipeline, navigation/pacing, onboarding, UI/UX, audio, player recovery/difficulty, co-op collaboration, production scope and QA/release operations. Do not expand all systems at once; choose the smallest vertical slice that validates the core loop. Also resolve co-op disconnect policy and MVP/release model. Do not mark the draft final or delete legacy documents yet. Separate approved owner decisions, proposed design, existing implementation and verified test evidence. Do not copy stale catacombs-only scope statements into the master plan.
+The AAA planning gaps have been expanded into six linked specialist plans: `QUEST-NARRATIVE-PIPELINE.md`, `WORLD-EXPLORATION-PLAN.md`, `ENVIRONMENTAL-PUZZLE-FRAMEWORK.md`, `UI-AUDIO-ACCESSIBILITY-PLAN.md`, `PLAYER-RECOVERY-AND-COOP-EXPERIENCE.md` and `PRODUCTION-QA-RELEASE-PLAN.md`. All are PROPOSED and require owner review; none are implemented runtime features. Next reconcile the specialist plans, approve/revise product scope in priority order, then define the smallest integrated vertical slice. Still open: disconnect/reconnect policy, MVP content scope, release/commercial model and technical experiments. Do not create the final master handoff or delete legacy documents yet.
 
 ## Important constraints
 - Do not claim Android release readiness, sustained performance or working two-device co-op without real evidence.
