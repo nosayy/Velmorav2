@@ -123,7 +123,9 @@ const path=require('node:path');
       downed:lab.state.downed,
       defeated:lab.state.defeated,
       enemyHealth:lab.state.enemy.health,
-      playerDistance:lab.state.playerDistance
+      playerDistance:lab.state.playerDistance,
+      actionPointers:lab.getMovementQA().actionPointers,
+      heavyButtonAction:lab.getMovementQA().heavyButtonAction
     };
   });
   console.log('Adam heavy-start diagnostic:',JSON.stringify(qa));
