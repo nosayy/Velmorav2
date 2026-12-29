@@ -145,12 +145,13 @@ export class PlayerController {
     const wishZ = rightZ * mx + fwdZ * mz;
     const wishMag = Math.hypot(wishX, wishZ);
 
+    const stride = intent.trailStride && wishMag > .72 ? 1.15 : 1;
     const targetSpeed = this.crouching
       ? CONFIG.player.crouchSpeed
       : intent.sprint
-        ? CONFIG.player.sprintSpeed
+        ? CONFIG.player.sprintSpeed * stride
         : wishMag > 0.72
-          ? CONFIG.player.jogSpeed
+          ? CONFIG.player.jogSpeed * stride
           : CONFIG.player.walkSpeed;
 
     const targetVx = wishX * targetSpeed;

@@ -33,7 +33,9 @@ export function aqueduct(outside,world,m,block,strata,top){
   block(4.95,quay-.36,-91.8,14.1,.72,7.6,m.steps);
   block(-1.96,1.38,-91.8,.4,2.2,7.8);
   block(11.86,1.38,-91.8,.4,2.2,7.8);
-  block(4.95,1.38,-95.48,14.1,2.2,.47);
+  // The central arch opens directly onto the meadow, with no lever prerequisite.
+  block(-.25,1.38,-95.48,3.7,2.2,.47);
+  block(9.2,1.38,-95.48,5.6,2.2,.47);
   block(4.85,1.38,-88,5.55,2.2,.36);
   for(const x of [0,8]){
     strata(x,.15,-95.7,1.54,1.23,1.56,'plinth');
@@ -100,8 +102,9 @@ export function aqueduct(outside,world,m,block,strata,top){
       if(p.z> -68)return 'Otvorený odtok vedie na terasu';
       if(pulled&&progress<1)return 'Mreža na moste klesá';
       if(p.z< -87.8){
+        if(p.x>1.45&&p.x<6.55)return 'Prejdi pod oblúkom do Zeleného údolia';
         if(pulled)return 'Sleduj svetlá k mostu na terasu';
-        return nearLever(p)?'Potiahni páku a otvor skratku':'Nájdi zlatú páku na východnom pilieri';
+        return nearLever(p)?'Potiahni páku a otvor skratku':'Pod oblúkom je údolie. Páka otvára skratku.';
       }
       if(p.x>6)return pulled?'Po svahu sa vráť na terasu':'Zostúp k pilierom akvaduktu';
       if(pulled)return p.z< -80?'Most vedie priamo na terasu':'Skratka k akvaduktu je otvorená';

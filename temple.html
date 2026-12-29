@@ -100,7 +100,20 @@ output{position:fixed;inset:40% 15% auto;text-align:center;line-height:2}
     <div id="touch-joystick"><div id="touch-knob"></div></div>
     <button id="touch-slot-a">Skok</button><button id="touch-slot-b">Drep</button>
   </div>
-  <div id="shade" hidden><small>VELMORA · KATAKOMBY</small><h1></h1>
+  <div id="shade" hidden><small id="pause-area">VELMORA · KATAKOMBY</small><h1></h1>
+    <section id="journal" hidden aria-label="Denník a mapa údolia">
+      <svg viewBox="0 0 252 205" role="img" aria-label="Mapa údolia so severom hore a polohou hráča">
+        <path class="basin" d="M17 56L31 21 86 13 117 26 171 10 227 24 245 75 224 118 155 140 134 156 112 156 88 132 22 114Z"/>
+        <path class="tracks" d="M66 64L126 126 186 64H66M126 90V155L143 168V190H114V168H143"/>
+        <text x="12" y="18">S ↑</text>
+        <text x="82" y="149">Oblúk</text>
+        <g id="pin-ruin"><circle r="5"/><text y="-10">Ruiny</text></g>
+        <g id="pin-tower"><circle r="5"/><text y="-10">Veža</text></g>
+        <g id="pin-camp"><circle r="5"/><text y="-10">Tábor</text></g>
+        <g id="map-self"><circle r="5" fill="#fdffff"/><path id="bearing" d="M-5 -7L0 -16 5 -7Z" fill="#fff"/></g>
+      </svg>
+      <div><small>DENNÍK · ZELENÉ ÚDOLIE</small><h2></h2><p></p><div data-papers></div><div data-skill></div></div>
+    </section>
     <button id="resume">Pokračovať</button>
     <button id="pause-settings">Nastavenia</button>
     <button id="again">Od kontrolného bodu</button>

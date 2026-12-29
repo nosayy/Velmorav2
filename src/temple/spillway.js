@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {masonry} from './stone.js';
+import {buildVale} from './vale.js';
 import {aqueduct} from './aqueduct.js';
 import {grove} from './grove.js';
 
@@ -93,14 +94,6 @@ export function spillway(hall,world,m,low,halo){
     batches.get(mat).push(g);
   }},m,low,179);
   const {sin,cos}=Math;
-  for(let layer=0;layer<3;layer++){
-    scenery.surface(low?120:200,8,(i,j,s,t)=>{
-      const x=(s-.5)*96,k=x+layer*17;
-      const ridge=12+layer*4+4*sin(k*.21)+2.4*cos(k*.54)+sin(k*1.73)+.5*sin(k*4);
-      const z=-105-10*layer+2.7*sin(k*.32)+sin(k*1.3+t*4)+.44*sin(k*3.1)+5*(1-t);
-      return [x,t*ridge-3,z,x*.23,t*4,.43+.28*t];
-    },m.rock);
-  }
   for(const s of [-1,1]){
     for(let i=0;i<5;i++){
       scenery.strata(s*((s>0?18:10)+i*2),-3,-82-i*3,4,10+4*cos(i*2+s),5);
@@ -195,7 +188,7 @@ export function spillway(hall,world,m,low,halo){
     poseRay.scale.set(i%2?.28:.65,.14,1);poseRay.updateMatrix();rays.setMatrixAt(i,poseRay.matrix);
   }
   paving.add(rays);
-  let progress=0;
+  let progress=0,vale=null;
   function pose(value){
     progress=value;
     wheel.rotation.z=-Math.PI*2.5*value;
@@ -204,13 +197,17 @@ export function spillway(hall,world,m,low,halo){
   return {
     route,
     restore(phase){pose(phase>=4?1:0);outside.visible=phase>=4;route.restore(phase===5);},
-    update(dt,t,phase,z){
+    update(dt,t,phase,z,flags){
       const ready=phase===3;
       hub.material=ready?m.seal.ember:m.seal.jade;
       rim.material=ready?m.seal.moon:m.seal.gold;
       if(phase>=4&&progress<1)pose(Math.min(1,progress+dt*.54));
       outside.visible=phase>=4&&z< -39;
-      if(outside.visible){clock.value=t;wind(t);route.update(dt);}
+      if(outside.visible){
+        clock.value=t;wind(t);route.update(dt);
+        if(z< -62&&!vale)vale=buildVale(outside,world,m,low,block);
+        if(vale&&z< -56)vale(t,flags);
+      }
     },
     get open(){return progress===1;},
     dispose(){lift.dispose();route.dispose();}

@@ -1,4 +1,6 @@
 import * as T from 'three';
+import {atSite,investigate,objective,restoreSurvey,surveyAction} from './survey.js';
+import {ground} from './vale.js';
 import {spillway,atWheel} from './spillway.js';
 import {masonry} from './stone.js';
 
@@ -129,7 +131,10 @@ export function gallery(scene,world,m,low,shutter){
   // Each eighth-turn of the outgoing ray requires a sixteenth-turn of the mirror.
   const aligned=i=>steps[i]===solution[i];
   const powered=()=>aligned(0)&&aligned(1);
+  let survey=restoreSurvey(null),notice='',noticeTime=0;
   function restore(save){
+    survey=restoreSurvey(save?.survey);
+    noticeTime=0;
     phase=stageNames.indexOf(save?.stage)+1;
     steps=initial.map((start,i)=>clampStep(save?.mirrors?.[i]??start));
     exit.restore(phase);
@@ -143,6 +148,7 @@ export function gallery(scene,world,m,low,shutter){
     return stations.findIndex(([x,z])=>Math.hypot(p.x-x,p.z-z)<1.9);
   }
   function action(p){
+    if(phase===5&&p.z< -96)return surveyAction(survey,atSite(p));
     if(phase===5&&exit.route.available(p))return 'Potiahnuť';
     if(phase===3&&atWheel(p))return 'Otvoriť';
     if(phase!==2)return null;
@@ -152,6 +158,16 @@ export function gallery(scene,world,m,low,shutter){
   }
   function interact(p,reverse){
     if(!action(p)||delay)return false;
+    if(phase===5&&p.z< -96){
+      const site=atSite(p);
+      if(!investigate(survey,site))return false;
+      notice=survey.complete?'Mapa je úplná · Krok prieskumníka':
+        site.id==='camp'?'Tábor uložený · Nájdi dva útržky mapy':
+        site.id==='ruin'?'Západný list · Starý chodník vedie popri vode':
+        'Východný list · Stráže značili cestu slnkom';
+      noticeTime=3.5;
+      return 'checkpoint';
+    }
     if(phase===5){exit.route.pull();return 'session';}
     if(phase===3){phase=4;return 'checkpoint';}
     const i=nearby(p);
@@ -170,7 +186,8 @@ export function gallery(scene,world,m,low,shutter){
     hall.visible=p.z< -17;
     if(!hall.visible)return false;
     delay=Math.max(0,delay-dt);
-    exit.update(dt,t,phase,p.z);
+    noticeTime=Math.max(0,noticeTime-dt);
+    exit.update(dt,t,phase,p.z,survey);
     const entered=grounded&&phase===1&&p.z< -42&&p.y>1.3;
     const arrived=grounded&&phase===4&&exit.open&&p.z< -71&&p.y>1.3;
     if(entered)phase=2;
@@ -202,9 +219,22 @@ export function gallery(scene,world,m,low,shutter){
     return entered||arrived;
   }
   function checkpoint(){
+    if(phase===5&&(survey.camp||survey.ruin||survey.tower)){
+      const spawn=survey.camp?{x:4,y:ground(4,-121.5)+.16,z:-121.5}:{x:0,y:1.75,z:-73};
+      return {stage:'terrace',mirrors:[...steps],...spawn,yaw:PI,survey:{...survey}};
+    }
     return {stage:stageNames[phase-1],mirrors:[...steps],x:0,y:1.75,z:phase===1?-30.4:phase===2?-43.6:phase===5?-73:-55.5,yaw:PI};
   }
   function hint(p){
+    if(phase===5&&p.z< -96){
+      if(noticeTime>0)return notice;
+      const site=atSite(p);
+      if(site&&surveyAction(survey,site)){
+        if(site.id==='camp')return survey.ruin&&survey.tower?'Spoj mapu a získaj Krok prieskumníka':'Založ kontrolný bod pri ohni';
+        return site.id==='ruin'?'Vezmi západnú časť mapy':'Vezmi východnú časť mapy';
+      }
+      return objective(survey);
+    }
     if(phase===5)return exit.route.hint(p);
     if(phase===4)return exit.open?'Prejdi otvoreným odtokom na denné svetlo':'Stavidlo sa dvíha';
     if(phase===3)return atWheel(p)?'Otoč kolesom a zdvihni stavidlo':'Nájdi žiariace koleso napravo od Oka';
@@ -215,7 +245,7 @@ export function gallery(scene,world,m,low,shutter){
     if(!aligned(0))return 'Ľavým zrkadlom nasmeruj lúč na pravé';
     return 'Pravým zrkadlom zasiahni zlatý kruh';
   }
-  return {restore,update,interact,action,checkpoint,hint,unlock(){phase=1;},
-    get unlocked(){return phase>0;},get state(){return {phase,steps:[...steps],lift,powered:powered(),sluiceOpen:exit.open,shortcutOpen:exit.route.open};},
+  return {restore,update,interact,action,checkpoint,hint,get survey(){return survey;},unlock(){phase=1;},
+    get unlocked(){return phase>0;},get state(){return {phase,steps:[...steps],lift,powered:powered(),sluiceOpen:exit.open,shortcutOpen:exit.route.open,survey:{...survey}};},
     dispose(){exit.dispose();shutter.dispose();}};
 }

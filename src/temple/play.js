@@ -6,7 +6,9 @@ import {PlayerController} from '../player/controller.js';
 import {TraversalSystem} from '../player/traversal.js';
 import {CameraController} from '../camera/controller.js?v=waterfall-3';
 import {InputRouter} from '../input/router.js';
-import {slotKey,checkpointAt,activeSlot,save,write} from './preferences.js';
+import {journal} from './journal.js';
+import {rewardKey,atSite} from './survey.js';
+import {read,slotKey,checkpointAt,activeSlot,save,write} from './preferences.js';
 
 const $=s=>document.querySelector(s);
 const fixed=1/60;
@@ -109,10 +111,22 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
   let sun=3,moon=1,dial=false,cast=0,high=false,hit=false,hurt=0,collect=0,avoided=0;
   door.set(open*7);
   gallery.restore(savedCheckpoint);
+  const claim=rewardKey(hero);
+  let earned=read(claim)==='1',saveFailed=false;
+  function syncReward(){
+    // Completing a quest in another slot or resuming after a failed write
+    // can only set the same hero event. XP is derived, never incremented.
+    if(gallery.survey.complete&&!earned){
+      earned=true;
+      if(!write(claim,'1'))saveFailed=true;
+    }
+  }
+  syncReward();
   function saveGallery(){
     checkpoint=true;
-    savedCheckpoint=gallery.checkpoint();
-    write(key,JSON.stringify(savedCheckpoint));
+    savedCheckpoint={...savedCheckpoint,...gallery.checkpoint()};
+    if(!write(key,JSON.stringify(savedCheckpoint)))saveFailed=true;
+    syncReward();
   }
   const container=$('#trial'),shade=$('#shade'),hint=$('#hint'),a=$('#touch-slot-a'),b=$('#touch-slot-b');
   const needles=document.querySelectorAll('.face i');
@@ -122,7 +136,8 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
   function pause(on){
     paused=on;shade.hidden=!on;
     $('#pause').hidden=on;$('#resume').hidden=!!ending;
-    $('#shade h1').textContent=ending||'Prestávka';
+    if(on)journal(p,cam,gallery.survey,earned);
+    $('#shade h1').textContent=ending||(p.z<=-68?'':'Prestávka');
     $('#again').textContent=checkpoint?'Od kontrolného bodu':'Od vodopádu';
     controls.setGameplayActive(!on);
     document.activeElement?.blur();
@@ -189,6 +204,7 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
     if(collect||dial){input.moveX=input.moveY=0;input.jumpPressed=false;}
     if(solved&&open<1){open=Math.min(1,open+fixed*.52);door.set(7*T.MathUtils.smoothstep(open,0,1));}
     if(p.y<-.18&&player.grounded){input.moveX*=.82;input.moveY*=.82;input.sprint=false;}
+    input.trailStride=earned&&p.z< -96;
     player.update(fixed,input,cam.yaw);physics.step(fixed);
     if(solved&&!checkpoint&&p.z< -5&&player.grounded){
       checkpoint=true;
@@ -234,7 +250,8 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
       label($('#rings'),'☀ '+sun%8+'　☾ '+(moon%8+8)%8+'　/ 8');
     }
     const action=player.grounded&&gallery.action(p);
-    label($('#status'),rig.name+' · '+(p.z< -87.8?'AKVADUKT':p.z< -80?'NÁDRŽ':p.z< -68?'TERASA':p.z< -60?'ODTOK':gallery.unlocked&&p.z< -39?'SIEŇ LÚČOV':solved?'KATAKOMBY':'BRÁNA ZATMENIA'));
+    const region=p.z< -96?(atSite(p)?.name.toUpperCase()||'ZELENÉ ÚDOLIE'):null;
+    label($('#status'),rig.name+' · '+(region|| (p.z< -87.8?'AKVADUKT':p.z< -80?'NÁDRŽ':p.z< -68?'TERASA':p.z< -60?'ODTOK':gallery.unlocked&&p.z< -39?'SIEŇ LÚČOV':solved?'KATAKOMBY':'BRÁNA ZATMENIA'))+(saveFailed?' · Uloženie zlyhalo':''));
     label(a,action||(dial?'+1 / +1':atDoor()?'Pečať':atGem()?'Zobrať':'Skok'));
     label(b,action==='Otočiť'?'Opačne':dial?'+1 / −2':player.crouching?'Vstať':'Drep');
     const keys=controls.isTouchDevice?'':'  ·  E '+a.textContent+' / F '+b.textContent;
@@ -304,7 +321,7 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
       while(lag>=fixed&&!paused){tick();lag-=fixed;}
       ui();
     },
-    info:()=>({hero,...p,camera:{position:camera.position.toArray(),followTarget:cam._followTarget.toArray(),yaw:cam.yaw,pitch:cam.pitch},gallery:gallery.state,grounded:player.grounded,crouching:player.crouching,health:player.health,
+    info:()=>({hero,...p,camera:{position:camera.position.toArray(),followTarget:cam._followTarget.toArray(),yaw:cam.yaw,pitch:cam.pitch},gallery:gallery.state,trailStride:earned,xp:earned?100:0,speed:player.getHorizontalSpeed(),grounded:player.grounded,crouching:player.crouching,health:player.health,
       menuMode,menuPose:menuMode?'idle':'gameplay',bow:maraBow?'mara_wooden_bow':null,bowTransform:bowInfo(),dial,sun,moon,open,checkpoint,high,wave:wave.visible?wave.position.z:null,avoided,ending,paused,
       ...rig.getAnimationQA().expedition}),
     dispose(){

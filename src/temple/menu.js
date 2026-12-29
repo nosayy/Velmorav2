@@ -45,6 +45,7 @@ function refresh(){
   const position=id=>id==='1'?'Pozícia I':'Pozícia II';
   const state=id=>{
     const cp=checkpointAt(id,hero);
+    if(cp?.stage==='terrace'&&cp.survey?.camp===true)return 'Zelené údolie';
     return ({owl:'Oko sovy',gallery:'Sieň lúčov',lit:'Rozžiarená sieň',sluice:'Otvorený odtok',terrace:'Terasa'})[cp?.stage]||(cp?'Katakomby':'Voľná');
   };
   $('#selection').textContent=name+'  ·  '+position(slot)+'  ·  '+(found?state(slot):'Vodopád');
