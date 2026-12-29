@@ -6,6 +6,10 @@ import {atmosphere} from './atmosphere.js';
 import {pool} from './water.js';
 import {frameMeter} from './frame-meter.js';
 import {crypt} from './crypt.js';
+import {grove} from './grove.js';
+import {heightMist} from './haze.js';
+import {ravine} from './ravine.js';
+import {spring} from './spring.js';
 
 async function boot(){
   const canvas=document.querySelector('canvas'),params=new URLSearchParams(location.search);
@@ -21,6 +25,12 @@ async function boot(){
   const meter=params.has('perf')?frameMeter(renderer,low):null;
   const entrance=new T.Group();scene.add(entrance);
   const door=await sanctuary(world,palette,low,entrance);
+  // Restore the original river, waterfall, ravine and canopy around the playable sanctuary.
+  const gateLeaves=new T.Group();scene.add(gateLeaves);
+  const wind=grove(gateLeaves,palette,low);
+  const reach=ravine(scene,world,palette,low);
+  const falls=spring(reach.forest,reach.cave,low);
+  heightMist(scene);
   const room=await crypt(world,palette,low);
   scene.add(room);
   const deepBed=room.children.find(o=>o.material===palette.soil);
@@ -59,6 +69,10 @@ async function boot(){
       if(z<26&&lift===0)entranceStone.layers.enable(1);
       else entranceStone.layers.disable(1);
     }
+    reach.update(elapsed,z);
+    // These are now part of the playable environment, not camera-tour-only scenery.
+    reach.cave.visible=true;reach.forest.visible=true;
+    wind(elapsed);falls(elapsed);
     light(elapsed,z,lift);
     water.update(camera,elapsed,room.visible,lookingIntoRoom,game.wake);
   }
