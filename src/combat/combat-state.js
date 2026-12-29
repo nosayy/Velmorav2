@@ -166,7 +166,9 @@ export function stepCombat(state, dt) {
   for (const projectile of state.projectiles) projectile.remaining -= delta;
   const impacts = state.projectiles.filter(p => p.remaining <= 0);
   state.projectiles = state.projectiles.filter(p => p.remaining > 0);
-  for (const projectile of impacts) applyEnemyDamage(state, projectile.damage);
+  for (const projectile of impacts) {
+    if (projectile.hit !== false) applyEnemyDamage(state, projectile.damage);
+  }
 
   if (state.enemy.attackPhase === 'windup') {
     state.enemy.windup -= delta;
