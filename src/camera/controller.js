@@ -79,8 +79,8 @@ export class CameraController {
         const delta = Math.atan2(Math.sin(targetYaw - this.yaw), Math.cos(targetYaw - this.yaw));
         this.yaw += delta * (1 - Math.exp(-safeDt * 2.4));
       }
-    } else if (traversalMode !== 'normal' || aimMode || movementSpeed <= 0.65) {
-      this._timeSinceLook = Math.max(0, this._timeSinceLook - safeDt * 0.5);
+    } else {
+      this._timeSinceLook = 0;
     }
 
     const targetFov = aimMode ? 44 : (this.baseFov ?? CONFIG.camera.fov) - (crouching ? 4 : 0);
