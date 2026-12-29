@@ -25,10 +25,17 @@ const path=require('node:path');
   for(let now=80;now<=480;now+=80)await advance(now);
   const qa=await page.evaluate(()=>({scene:window.templeQA,game:window.playQA,trial:!document.querySelector('#trial').hidden,nav:!!document.querySelector('nav .stops')}));
   console.log(qa);
+  console.log('Mara bow world transform:',JSON.stringify(qa.game.bowTransform));
   assert(qa.scene,'catacomb renderer QA state exists');
   assert.equal(qa.scene.physics,'jolt');
   assert.equal(qa.game.hero==='mara'||qa.game.hero==='adam',true);
   assert.equal(qa.game.menuMode,false);
+  assert.equal(qa.game.bow,qa.game.hero==='mara'?'mara_wooden_bow':null,
+    'Mara carries the generated wooden bow in the main game');
+  if(qa.game.hero==='mara'){
+    assert(qa.game.bowTransform.visible,'Mara bow is visible in the main game');
+    assert(qa.game.bowTransform.boundsSize[1]>1.5,'Mara bow is life-sized in the main game');
+  }
   assert.equal(qa.trial,true,'gameplay HUD is visible');
   assert.equal(qa.nav,false,'legacy region selector is absent');
   assert.equal(qa.game.grounded,true,'player starts on a supported surface');

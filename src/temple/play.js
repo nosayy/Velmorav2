@@ -10,34 +10,38 @@ import {slotKey,checkpointAt,activeSlot,save,write} from './preferences.js';
 
 const $=s=>document.querySelector(s);
 const fixed=1/60;
-function createMenuBow(){
-  const group=new T.Group();
-  const curve=new T.CatmullRomCurve3([
-    new T.Vector3(-.055,-.48,0),new T.Vector3(-.19,-.25,0),
-    new T.Vector3(-.205,0,0),new T.Vector3(-.19,.25,0),
-    new T.Vector3(-.055,.48,0)
-  ]);
-  const wood=new T.Mesh(new T.TubeGeometry(curve,28,.024,7,false),
-    new T.MeshStandardMaterial({color:0x9a6636,roughness:.72,metalness:.12}));
-  wood.castShadow=true;group.add(wood);
-  const string=new T.Line(new T.BufferGeometry().setFromPoints([
-    new T.Vector3(-.055,-.48,.018),new T.Vector3(.025,0,.018),new T.Vector3(-.055,.48,.018)
-  ]),new T.LineBasicMaterial({color:0xe9ddc2}));
-  group.add(string);
-  const shaft=new T.Mesh(new T.CylinderGeometry(.006,.006,.78,6),
-    new T.MeshStandardMaterial({color:0x5d4931,roughness:.8}));
-  shaft.rotation.x=Math.PI/2;shaft.position.set(.02,0,.31);group.add(shaft);
-  const tip=new T.Mesh(new T.ConeGeometry(.018,.075,6),
-    new T.MeshStandardMaterial({color:0xb8a17a,metalness:.65,roughness:.35}));
-  tip.rotation.x=Math.PI/2;tip.position.set(.02,0,.735);group.add(tip);
-  return group;
-}
 export async function createGame({scene,renderer,canvas,camera,physics,door,params,settings,gallery}){
   const menuMode=params.has('menu');
   const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
   const hero=(params.get('hero')||settings.protagonist)==='adam'?'adam':'mara';
   const assets=new AssetManager(renderer,2);
   const rig=await createCharacterRig(assets,hero);
+  let maraBow=null;
+  let bowDesiredLocalQ=null;
+  if(hero==='mara'){
+    const bowAsset=await assets.loadGLTF('./public/assets/models/weapons/mara_wooden_bow.glb',{
+      role:'mara_wooden_bow',
+      license:'Original VELMORA asset generated with Blender'
+    });
+    maraBow=bowAsset.scene;
+    maraBow.name='Mara_Wooden_Bow';
+    const hand=rig.bones.Bip01_L_Hand||rig.bones.Bip01_R_Hand||rig.bones.Bip01_Spine2;
+    hand.add(maraBow);
+    // Convert the life-sized GLB to the rig's centimeter-scaled hand space.
+    rig.root.updateMatrixWorld(true);
+    const modelQ=(rig.model||rig.root).getWorldQuaternion(new T.Quaternion());
+    const handQ=hand.getWorldQuaternion(new T.Quaternion());
+    bowDesiredLocalQ=new T.Quaternion().setFromEuler(new T.Euler(Math.PI/2,0,.08));
+    maraBow.quaternion.copy(handQ.invert().multiply(modelQ.clone().multiply(bowDesiredLocalQ)));
+    const handScale=hand.getWorldScale(new T.Vector3());
+    maraBow.scale.setScalar(1/Math.max(1e-6,handScale.x));
+    const gripOffset=new T.Vector3(.015,.005,.045).applyQuaternion(modelQ);
+    const gripWorld=hand.getWorldPosition(new T.Vector3()).add(gripOffset);
+    maraBow.position.copy(hand.worldToLocal(gripWorld));
+    maraBow.traverse(obj=>{
+      if(obj.isMesh){obj.castShadow=true;obj.receiveShadow=true;}
+    });
+  }
   const slot=['1','2'].includes(params.get('slot'))?params.get('slot'):activeSlot();
   const key=slotKey(slot,hero);
   const freshStart=!menuMode&&params.has('new');
@@ -77,8 +81,6 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
   if(menuKey){menuKey.position.set(-1.5,4.5,9.5);menuKey.target.position.set(0,1.15,7.4);scene.add(menuKey,menuKey.target);}
   scene.add(rig.root,rig.contactShadow,lamp);
   if(menuFill)scene.add(menuFill);
-  const menuBow=menuMode?createMenuBow():null;
-  if(menuBow){const hand=rig.bones.Bip01_L_Hand||rig.bones.Bip01_R_Hand||rig.bones.Bip01_Spine2;hand.add(menuBow);menuBow.position.set(.015,.005,.045);menuBow.rotation.set(0,0,.08);}
   const menuDust=menuMode?(()=>{
     const count=34,positions=new Float32Array(count*3),phases=new Float32Array(count);
     for(let i=0;i<count;i++){
@@ -205,6 +207,14 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
     rig.update(fixed,{horizontalSpeed:player.getHorizontalSpeed(),verticalSpeed:player.vel.y,
       grounded:player.grounded,crouching:player.crouching,mode:travel.mode,turnBank:player.turnBank,
       wading:p.y<-.18,action:collect?'collect':hurt?'hurt':null,y:p.y,groundY:player.groundY});
+    if(maraBow){
+      rig.root.updateMatrixWorld(true);
+      const hand=rig.bones.Bip01_L_Hand||rig.bones.Bip01_R_Hand||rig.bones.Bip01_Spine2;
+      const modelQ=(rig.model||rig.root).getWorldQuaternion(new T.Quaternion());
+      const handQ=hand.getWorldQuaternion(new T.Quaternion());
+      const desiredLocalQ=new T.Quaternion().setFromEuler(new T.Euler(Math.PI/2,0,.08));
+      maraBow.quaternion.copy(handQ.invert().multiply(modelQ.multiply(desiredLocalQ)));
+    }
     if(p.y<-.32)cam.pitch=Math.max(.095,cam.pitch);
     cam.update(fixed,p,{crouching:player.crouching,simTime:timer});
     if(ending)pause(true);
@@ -247,6 +257,20 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
     rig.root.position.copy(p);rig.root.rotation.y=0;
     camera.position.set(0,1.75,9.78);camera.lookAt(0,1.04,6.65);
   }else container.hidden=false;
+  function bowInfo(){
+    if(!maraBow)return null;
+    rig.root.updateMatrixWorld(true);
+    const box=new T.Box3().setFromObject(maraBow);
+    const center=box.getCenter(new T.Vector3());
+    const size=box.getSize(new T.Vector3());
+    return {
+      visible:maraBow.visible,
+      handPosition:rig.bones.Bip01_L_Hand?.getWorldPosition(new T.Vector3()).toArray()||null,
+      bowPosition:maraBow.getWorldPosition(new T.Vector3()).toArray(),
+      boundsCenter:center.toArray(),
+      boundsSize:size.toArray()
+    };
+  }
   return {
     wake,configure,advance(dt){
       if(menuMode){
@@ -278,12 +302,12 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
       while(lag>=fixed&&!paused){tick();lag-=fixed;}
       ui();
     },
-    info:()=>({hero,...p,gallery:gallery.state,grounded:player.grounded,crouching:player.crouching,health:player.health,
-      menuMode,menuPose:menuMode?'idle':'gameplay',dial,sun,moon,open,checkpoint,high,wave:wave.visible?wave.position.z:null,avoided,ending,paused,
+    info:()=>({hero,...p,camera:{position:camera.position.toArray(),followTarget:cam._followTarget.toArray(),yaw:cam.yaw,pitch:cam.pitch},gallery:gallery.state,grounded:player.grounded,crouching:player.crouching,health:player.health,
+      menuMode,menuPose:menuMode?'idle':'gameplay',bow:maraBow?'mara_wooden_bow':null,bowTransform:bowInfo(),dial,sun,moon,open,checkpoint,high,wave:wave.visible?wave.position.z:null,avoided,ending,paused,
       ...rig.getAnimationQA().expedition}),
     dispose(){
       document.removeEventListener('visibilitychange',lost);
-      gallery.dispose();controls.dispose();scene.remove(rig.root,rig.contactShadow);if(menuFill)scene.remove(menuFill);if(menuKey){scene.remove(menuKey,menuKey.target);}if(menuDust){scene.remove(menuDust.points);menuDust.geometry.dispose();menuDust.material.dispose();}rig.dispose();assets.dispose();
+      gallery.dispose();controls.dispose();maraBow?.parent?.remove(maraBow);maraBow?.traverse(obj=>{obj.geometry?.dispose?.();if(obj.material){const mats=Array.isArray(obj.material)?obj.material:[obj.material];mats.forEach(m=>m.dispose?.());}});scene.remove(rig.root,rig.contactShadow);if(menuFill)scene.remove(menuFill);if(menuKey){scene.remove(menuKey,menuKey.target);}if(menuDust){scene.remove(menuDust.points);menuDust.geometry.dispose();menuDust.material.dispose();}rig.dispose();assets.dispose();
     }
   };
 }

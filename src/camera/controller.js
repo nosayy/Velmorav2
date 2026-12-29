@@ -17,6 +17,8 @@ export class CameraController {
     this._pivot = new THREE.Vector3();
     this._lookTarget = new THREE.Vector3();
     this._desiredPos = new THREE.Vector3();
+    this._followTarget = new THREE.Vector3();
+    this._followInitialized = false;
     this._shakeStrength = 0;
     this._cinematicOverride = null; // { pos, target }
   }
@@ -45,6 +47,7 @@ export class CameraController {
     this.pitch = 0.2;
     this._curDist = CONFIG.camera.distance;
     this._curHeight = CONFIG.camera.heightStanding;
+    this._followInitialized = false;
     this.camera.fov = CONFIG.camera.fov;
     this.camera.updateProjectionMatrix();
     this.update(0,targetPos);
@@ -73,23 +76,35 @@ export class CameraController {
 
     const height = crouching ? CONFIG.camera.heightCrouching : CONFIG.camera.heightStanding;
     this._curHeight = THREE.MathUtils.lerp(this._curHeight, height, 1 - Math.exp(-safeDt * 10));
+    // Smoothly follow the character's world position while keeping manual
+    // orbit input immediate. Vertical tracking is faster so jumps remain legible.
+    if (!this._followInitialized) {
+      this._followTarget.set(targetPos.x,targetPos.y,targetPos.z);
+      this._followInitialized = true;
+    } else if (safeDt > 0) {
+      const horizontalAlpha = 1 - Math.exp(-safeDt * 13);
+      const verticalAlpha = 1 - Math.exp(-safeDt * 18);
+      this._followTarget.x = THREE.MathUtils.lerp(this._followTarget.x,targetPos.x,horizontalAlpha);
+      this._followTarget.z = THREE.MathUtils.lerp(this._followTarget.z,targetPos.z,horizontalAlpha);
+      this._followTarget.y = THREE.MathUtils.lerp(this._followTarget.y,targetPos.y,verticalAlpha);
+    }
     const rightX = Math.cos(this.yaw);
     const rightZ = -Math.sin(this.yaw);
-    this._pivot.set(targetPos.x,targetPos.y+this._curHeight,targetPos.z);
+    this._pivot.set(this._followTarget.x,this._followTarget.y+this._curHeight,this._followTarget.z);
     // Sweep from inside the capsule before offsetting toward the shoulder.
     // On the first crouch frame the smoothed pivot may still be inside a beam.
     const baseHeight=CONFIG.player.crouchHeight-CONFIG.camera.collisionRadius;
     if(this._curHeight>baseHeight){
-      this._pivot.y=targetPos.y+baseHeight;
+      this._pivot.y=this._followTarget.y+baseHeight;
       this._curHeight=baseHeight+sweepCameraDistance(this.physics,this._pivot,0,1,0,this._curHeight-baseHeight);
-      this._pivot.y=targetPos.y+this._curHeight;
+      this._pivot.y=this._followTarget.y+this._curHeight;
     }
     const shoulder=sweepCameraDistance(this.physics,this._pivot,rightX,0,rightZ,CONFIG.camera.shoulderOffset);
 
     this._pivot.set(
-      targetPos.x + rightX * shoulder,
-      targetPos.y + this._curHeight,
-      targetPos.z + rightZ * shoulder
+      this._followTarget.x + rightX * shoulder,
+      this._followTarget.y + this._curHeight,
+      this._followTarget.z + rightZ * shoulder
     );
 
     const cosP = Math.cos(this.pitch);

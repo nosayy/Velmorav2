@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071512">
+<title>VELMORA · Bojová skúšobňa</title>
+<style>
+:root{color-scheme:dark;font:15px system-ui;color:#f5ead2;background:#071512}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{background:radial-gradient(ellipse at 50% 30%,#23443a,#071512 70%)}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+button,a{font:inherit;color:inherit;text-decoration:none;background:#10251fdd;border:1px solid #d5bd8777;border-radius:999px;min-height:46px;padding:0 16px}
+#top{position:fixed;z-index:3;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none}
+#top>*{pointer-events:auto}#stats{font:12px/1.5 ui-monospace,monospace;background:#06120fdc;padding:8px 12px;border-radius:10px;white-space:pre}
+#back{display:grid;place-items:center}
+#health{position:fixed;z-index:3;top:76px;left:12px;width:min(240px,45vw);font:12px ui-monospace,monospace}
+.bar{height:8px;background:#1a2c25;border:1px solid #9aab8a66;border-radius:8px;overflow:hidden;margin:4px 0 8px}
+.bar i{display:block;height:100%;width:100%;background:#c66b53}
+#enemybar i{background:#d9ad64}
+#controls{position:fixed;inset:0;z-index:2;pointer-events:none}
+#combat-look-zone{position:absolute;inset:18% 0 0 42%;pointer-events:auto;touch-action:none}
+#combat-move-zone{position:absolute;left:max(20px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));width:142px;height:142px;border:1px solid #d5bd8777;border-radius:50%;background:#07151288;display:grid;place-items:center;pointer-events:auto;touch-action:none;box-shadow:inset 0 0 24px #0008}
+.stick-knob{width:58px;height:58px;border:1px solid #ead8aa99;border-radius:50%;background:#b49a6a55;box-shadow:0 3px 14px #0008;pointer-events:none}
+#actions{bottom:max(18px,env(safe-area-inset-bottom));}
+#actions{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(2,minmax(70px,94px));gap:9px;pointer-events:auto}
+#actions button{background:#10251fdd;box-shadow:0 3px 14px #0006;touch-action:none}
+#actions button:active{background:#45614b}
+#aim{grid-column:1 / span 2;min-width:148px;min-height:66px;border-radius:22px;font-weight:800;letter-spacing:.03em;background:#6c4b2ddd;border-color:#e8c98a}#aim:active{background:#a8793e}#dodge{grid-column:2;min-width:78px}
+#message{position:fixed;z-index:4;left:50%;top:44%;transform:translate(-50%,-50%);text-align:center;background:#06120fe8;padding:14px 20px;border:1px solid #d5bd8777;border-radius:12px;max-width:85vw;pointer-events:none}
+#message[hidden]{display:none}
+#hero-switch{position:fixed;z-index:4;left:170px;bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:8px}
+#hero-switch a[aria-current=true]{background:#665039}
+small{opacity:.8}
+@media(orientation:portrait){#message:after{content:"";}#controls:before{content:"Najlepší zážitok: otoč zariadenie na šírku.";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#071512dd;padding:12px;border-radius:10px;max-width:80vw;text-align:center;pointer-events:none}}
+</style>
+</head>
+<body>
+<div id="top"><a id="back" href="./temple.html">← VELMORA</a><div id="stats">ĽAVÝ JOYSTICK · PRAVÁ STRANA = KAMERA</div></div>
+<div id="health"><div id="hero-label">HRDINA</div><div class="bar"><i id="hero-health"></i></div><div id="resource-label">STAMINA</div><div class="bar"><i id="resource"></i></div><div>NEPRIATEĽ</div><div class="bar" id="enemybar"><i id="enemy-health"></i></div></div>
+<div id="controls"><div id="combat-look-zone" aria-label="Potiahnutím otáčaj kameru"></div><div id="combat-move-zone" aria-label="Joystick na pohyb"><div class="stick-knob"></div></div><div id="actions"></div></div>
+<div id="hero-switch"><a id="mara-link">Mara</a><a id="adam-link">Adam</a></div>
+<div id="message" hidden></div>
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+  "./src/player/expedition.js?v=062mara4":"./src/player/expedition.js?v=eclipse-5"
+}}
+</script>
+<script type="module" src="./src/combat/combat-lab.js"></script>
+</body></html>

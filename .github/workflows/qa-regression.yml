@@ -13,6 +13,12 @@ jobs:
           node-version: '22'
       - run: npm run build
       - run: node --experimental-default-type=module tests/run.mjs
+      - name: Test isolated combat touch adapter
+        run: node --experimental-default-type=module tests/combat-touch-checks.mjs
+      - name: Test deterministic combat rules
+        run: node --experimental-default-type=module tests/combat-state-checks.mjs
+      - name: Test isolated 3D combat lab wiring
+        run: node --experimental-default-type=module tests/combat-lab-smoke.mjs
   browser:
     runs-on: ubuntu-latest
     container:
@@ -49,6 +55,7 @@ jobs:
             mkdir -p qa-artifacts/low
             LOW=1 CAPTURE_DIR="$PWD/qa-artifacts/low" VELMORA_TEST_DEPS="$PWD/node_modules" node tests/temple-browser.cjs 2>&1 | tee qa-artifacts/low/gameplay.log
           fi
+          CAPTURE_DIR="$PWD/qa-artifacts" VELMORA_TEST_DEPS="$PWD/node_modules" node tests/combat-lab-browser.cjs 2>&1 | tee qa-artifacts/combat-lab.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:

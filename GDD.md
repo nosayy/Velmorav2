@@ -1,3 +1,5 @@
+> **LEGACY / PROTOTYPE REFERENCE — NOT CURRENT PRODUCT SCOPE.** This file records earlier catacomb-only design or prototype details. Preserve useful facts, but do not let its scope restrictions override VELMORA V2 open-world direction. Current orientation: `AGENTS.md`, `PROJECT_STATUS.md`, `DECISIONS_LOG.md`, `MASTER-PLAN-WORKING-DRAFT.md`. GPT-6.3 should consult `GPT-6.3-IMPLEMENTATION-HANDOFF.md` and read this file only when extracting relevant prototype facts.
+
 # VELMORA — herný dizajn: Katakomby
 
 **Aktuálny záväzný smer · 29. 12. 2026**

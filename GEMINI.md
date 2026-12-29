@@ -1,15 +1,7 @@
-# Pokyny pre AI nástroje — VELMORA
+# Pokyny pre AI nástroje — VELMORA V2
 
-`AGENTS.md` je záväzný a nadradený dokument. Pred prácou ho prečítaj celý.
+`AGENTS.md` obsahuje záväzné pravidlá projektu. Pri práci postupuj podľa `GPT-6.3-IMPLEMENTATION-HANDOFF.md`: najprv `PROJECT_STATUS.md`, relevantné schválené rozhodnutia, handoff a iba potrebné špecializované plány/kód.
 
-## Aktuálny smer
-Jediným aktuálnym herným prostredím sú katakomby. Nová hra začína na suchom brehu pri vodopáde. Brod a skalný oblúk tvoria prístup ku katakombám. Zachovať existujúce katakomby, Maru, Adama a mechaniky, ktoré už v katakombách fungujú. Starú kampaň, staré prostredia a staré quest systémy nepovažovať za plán.
+GPT-6.3 má autonómne navrhovať a implementovať hru po malých overiteľných krokoch. Nežiadaj vlastníka o návrh bežných technických detailov ani o schválenie každej vratnej voľby. Chráň tokeny: nečítaj celý repozitár opakovane, neopakuj rešerše/testy bez dôvodu, aktualizuj stav a presný ďalší krok.
 
-## Práca
-- Pokračovať v už schválenom rozsahu bez opakovaného pýtania na povolenie.
-- Pred odstránením zdrojového súboru skontrolovať všetky importy a testy.
-- Zachovať zdieľané systémy používané katakombovým runtime.
-- Každú koherentnú zmenu commitnúť.
-- Aktualizovať dokumentáciu podľa skutočného stavu.
-- Spustiť relevantné testy a uvádzať ich výsledok pravdivo.
-- Nezamieňať historické audity za aktívny plán.
+VELMORA V2 je príbehové 3D open-world action RPG, Android-first, landscape, sólo a online CO-OP pre dvoch; Mara Voss a Adam Kováč. Katakomby sú existujúci začiatok/prototyp, nie celý svet. Combat Lab je voliteľný. Schválené CO-OP pravidlá a pravdivé testovacie hranice sú v `DECISIONS_LOG.md`, `MASTER-PLAN-WORKING-DRAFT.md` a handoffe.

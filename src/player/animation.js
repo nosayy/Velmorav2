@@ -534,6 +534,42 @@ export async function createCharacterRig(assetManager, protagonistId = 'mara') {
       suit.restore();
       mixer.update(safeDt);
 
+      // Short combat actions are layered procedurally over the retargeted locomotion
+      // clips. The previous lab passed these intents, but the rig ignored them.
+      const combatAction = state.action;
+      const actionDuration = combatAction === 'roll' ? 0.5 : combatAction === 'release' ? 0.33 : 0.55;
+      const actionPhase = THREE.MathUtils.clamp(1 - (state.actionTime || 0) / actionDuration, 0, 1);
+      const actionPulse = Math.sin(Math.PI * actionPhase);
+      if (combatAction === 'strike' || combatAction === 'release') {
+        const rightArm = bones.Bip01_R_UpperArm || bones.Bip01_R_Arm;
+        const rightForearm = bones.Bip01_R_Forearm || bones.Bip01_R_LowerArm;
+        const leftArm = bones.Bip01_L_UpperArm || bones.Bip01_L_Arm;
+        const swing = actionPulse * (combatAction === 'release' ? 0.42 : 1);
+        if (rightArm) rightArm.quaternion.multiply(
+          new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.92 * swing, 0.08 * swing, -0.82 * swing))
+        );
+        if (rightForearm) rightForearm.quaternion.multiply(
+          new THREE.Quaternion().setFromEuler(-1.05 * swing, 0, -0.12 * swing)
+        );
+        if (combatAction === 'release' && leftArm) leftArm.quaternion.multiply(
+          new THREE.Quaternion().setFromEuler(-0.22 * swing, 0, 0.18 * swing)
+        );
+        targetSpineLean = Math.max(targetSpineLean, 0.10 * swing);
+      } else if (combatAction === 'roll') {
+        const dip = actionPulse;
+        pivot.position.y -= 0.22 * dip;
+        pivot.rotation.z += (profile.id === 'mara' ? 1 : -1) * 0.58 * dip;
+        const leftThigh = bones.Bip01_L_Thigh;
+        const rightThigh = bones.Bip01_R_Thigh;
+        const leftCalf = bones.Bip01_L_Calf || bones.Bip01_L_LowerLeg;
+        const rightCalf = bones.Bip01_R_Calf || bones.Bip01_R_LowerLeg;
+        const kneeBend = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.75 * dip, 0, 0));
+        if (leftThigh) leftThigh.quaternion.multiply(kneeBend);
+        if (rightThigh) rightThigh.quaternion.multiply(kneeBend);
+        if (leftCalf) leftCalf.quaternion.multiply(kneeBend);
+        if (rightCalf) rightCalf.quaternion.multiply(kneeBend);
+      }
+
       // Keep feet firmly on y=0 during standing, walking, sprinting, and crouching.
       // Only apply subtle additive upper-body lean on Bip01 Spine / Spine1 (+Z axis = forward).
       pivot.position.y = THREE.MathUtils.lerp(pivot.position.y, targetPivotDip, Math.min(1, safeDt * 8));
