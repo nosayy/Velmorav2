@@ -1,20 +1,25 @@
-# VELMORA — plán vývoja: Katakomby
+# VELMORA · Ďalší smer vývoja
 
-## Aktuálne smerovanie
-Jediným aktuálnym herným prostredím sú katakomby. Hlavný vstup bol presmerovaný na katakombový runtime v `temple.html`.
+## Aktuálny svet
 
-## Poradie práce
-1. Udržať priechodný štart pri vodopáde a brod k pečati.
-2. Odstrániť z menu staré regióny a prezentačné trasy.
-3. Overiť postavy, kameru, pohyb, skok, prikrčenie a dotykové ovládanie.
-4. Overiť bránu, pečať, slnečný/mesačný mechanizmus, vodu, vlny a Oko sovy.
-5. Oddeliť spoločné systémy od starého runtime a bezpečne odstrániť nepoužívanú starú kampaň.
-6. Zjednotiť dokumentáciu, testy a nasadenie.
-7. Až potom navrhovať ďalšie katakombové priestory a príbehové rozšírenia.
+Vodopád → brod → Brána zatmenia → vlny → Oko sovy → Sieň lúčov.
+
+Zachovať funkčný úsek od brehu po artefakt. Za Sovou má hráč meniť stav celého podzemia. Po rozsvietení siene je dnes dostupný návrat po rovnakej trase a obnovenie pozície. Ďalšie vetvy sú návrh.
+
+## Poradie ďalších hrateľných rozšírení
+
+| Blok | Čo pribudne za sieňou | Čo sa zmení v už navštívenom priestore | Podmienka dokončenia |
+|---|---|---|---|
+| A · Zberná nádrž | Dve výšky vody, bočná galéria, prepadový ventil | Pod schodmi siene sa objaví suchá odbočka | Hráč vypustí nádrž, vráti sa a načíta oba stavy |
+| B · Šachta zvonov | Zachytenie rímsy, ručkovanie, vytiahnutie, protizávažie | Spustený rebrík spojí balkón s nádržou | Celý výstup a bezpečný zostup za obe postavy |
+| C · Strážnica | Prvý protivník, rozptýlenie, luk a úskok | Hliadka môže reagovať na hluk z nádrže | Úsek sa dá prejsť potichu aj bojom |
+| D · Klenba prílivu | Spojená vodná a svetelná hádanka, únik po dvoch trasách | Otvorí sa spätný priechod na balkón nad Sovou | Útek, návrat, zber a obnovenie po dokončení |
+
+Podrobnosti sú v [implementačnom pláne](IMPLEMENTATION-PLAN.md). Každý blok má priniesť priechodnú časť sveta, jednu novú schopnosť alebo pravidlo a trvalý výsledok. Čas hrania meriame pri prvom priechode. Dĺžku nevytvárame čakaním, opakovaním rovnakej úlohy ani spomalením postavy.
 
 ## Pravidlá
-- Zachovať Maru a Adama.
-- Zachovať mechaniky, ktoré už v katakombách sú.
-- Neobnovovať staré prostredia ani staré questy.
-- Neoznačovať plánovanú funkciu za hotovú.
-- Zaznamenať každý commit, test a otvorený problém.
+
+- Zachovať Jolt, Maru, Adama, plynulú kameru, jeden joystick a najviac dve kontextové akcie.
+- Staré regióny a úlohy expedície zostávajú mimo tejto hry.
+- Vizuálne oddeliť hlavný smer, voliteľné odbočky a cestu späť. Každú uzáveru musí vysvetliť viditeľná geometria.
+- Pred ďalším blokom skontrolovať funkčnosť predchádzajúceho, aktualizovať stav, uložiť commit a overiť CI a Pages.

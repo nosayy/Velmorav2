@@ -14,7 +14,7 @@ Redizajn sa týka výhradne katakomb. Nejde o prepracovanie starej kapitoly expe
 Klenby, stĺpy, schody, reliéfy, kamenné materiály, osvetlenie, podzemnú vodu, existujúce bránové mechanizmy a aktuálne postavy.
 
 ## Herná sekvencia
-Prebrodiť rieku → pochopiť pečať → nastaviť slnečný a mesačný mechanizmus → otvoriť bránu → zvládnuť vlny → získať Oko sovy.
+Prebrodiť rieku → pochopiť pečať → nastaviť slnečný a mesačný mechanizmus → otvoriť bránu → zvládnuť vlny → získať Oko sovy → nasmerovať lúče → vložiť Oko do kruhu.
 
 ## Akceptácia
 - Štart na suchom brehu pri vodopáde.

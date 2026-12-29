@@ -15,7 +15,8 @@ VELMORA je 3D dobrodružná hra z pohľadu tretej osoby. Aktuálnym a jediným h
 - Brána zatmenia a mechanizmus pečate.
 - Dve ručičky / slnečný a mesačný prvok, ktorých nastavenie súvisí s otvorením brány.
 - Podzemná voda a nebezpečné vlny: oranžová vlna vyžaduje prikrčenie, modrá preskočenie.
-- Oko sovy ako existujúci cieľ/artefakt.
+- Oko sovy otvára ďalší priechod.
+- Sieň lúčov s dvoma otáčacími zrkadlami a zlatým kruhom.
 - Kontrolný bod, zdravie, pauza, opakovanie a dotykové ovládanie.
 
 Tento zoznam opisuje existujúci prototyp, nie potvrdenie, že všetky prvky už majú finálne spracovanie.

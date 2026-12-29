@@ -32,7 +32,7 @@ function createMenuBow(){
   tip.rotation.x=Math.PI/2;tip.position.set(.02,0,.735);group.add(tip);
   return group;
 }
-export async function createGame({scene,renderer,canvas,camera,physics,door,params,settings}){
+export async function createGame({scene,renderer,canvas,camera,physics,door,params,settings,gallery}){
   const menuMode=params.has('menu');
   const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
   const hero=(params.get('hero')||settings.protagonist)==='adam'?'adam':'mara';
@@ -106,6 +106,12 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
   let paused=false,ending='',timer=0,lag=0,open=checkpoint?1:0,solved=checkpoint;
   let sun=3,moon=1,dial=false,cast=0,high=false,hit=false,hurt=0,collect=0,avoided=0;
   door.set(open*7);
+  gallery.restore(savedCheckpoint);
+  function saveGallery(){
+    checkpoint=true;
+    savedCheckpoint=gallery.checkpoint();
+    write(key,JSON.stringify(savedCheckpoint));
+  }
   const container=$('#trial'),shade=$('#shade'),hint=$('#hint'),a=$('#touch-slot-a'),b=$('#touch-slot-b');
   const needles=document.querySelectorAll('.face i');
   configure();
@@ -115,16 +121,14 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
     paused=on;shade.hidden=!on;
     $('#pause').hidden=on;$('#resume').hidden=!!ending;
     $('#shade h1').textContent=ending||'Prestávka';
-    $('#again').textContent=ending==='Oko sovy získané'?'Hrať od začiatku':'Od kontrolného bodu';
+    $('#again').textContent=checkpoint?'Od kontrolného bodu':'Od vodopádu';
     controls.setGameplayActive(!on);
     document.activeElement?.blur();
   }
   $('#pause').onclick=()=>pause(true);
   $('#resume').onclick=()=>pause(false);
   $('#again').onclick=()=>{
-    if(ending==='Oko sovy získané'){
-      checkpoint=false;savedCheckpoint=null;try{localStorage.removeItem(key);}catch{}
-    }
+    gallery.restore(savedCheckpoint);
     const s=savedCheckpoint||spawn();player.revive(1);player.teleport(s.x,s.y,s.z,s.yaw??Math.PI);
     player.crouchIntent=false;player.jumpBufferTimer=0;
     resetView();solved=checkpoint;open=checkpoint?1:0;door.set(open*7);
@@ -134,10 +138,10 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
   const lost=()=>{if(document.hidden&&!menuMode&&!paused)pause(true);};
   document.addEventListener('visibilitychange',lost);
   function atDoor(){return !solved&&Math.abs(p.x)<2.05&&p.z>=-1.6&&p.z<2.1&&p.y>1.65&&player.grounded;}
-  function atGem(){return solved&&Math.hypot(p.x,p.z+26.45)<1.86&&player.grounded;}
+  function atGem(){return !gallery.unlocked&&solved&&Math.hypot(p.x,p.z+26.45)<1.86&&player.grounded;}
   function tide(){
     wave.visible=false;
-    if(!solved||p.z> -9.8||collect){cast=0;return;}
+    if(gallery.unlocked||!solved||p.z> -9.8||p.z< -28||collect){cast=0;return;}
     if(cast===0){high=!high;cast=.01;hit=false;}
     cast+=fixed;
     const z=-28+cast*5.3;
@@ -155,6 +159,13 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
   function tick(){
     timer+=fixed;hurt=Math.max(0,hurt-fixed);
     const input=controls.sample(fixed);
+    const action=player.grounded&&gallery.action(p);
+    if(action&&(input.slotAPressed||action==='Otočiť'&&input.slotBPressed)){
+      if(gallery.interact(p,input.slotBPressed)){
+        travel.triggerInteract(.48);cam.addShake(.05);saveGallery();
+      }
+      input.slotAPressed=input.slotBPressed=false;
+    }
     if(dial&&(Math.hypot(input.moveX,input.moveY)>.2||!atDoor()))dial=false;
     if(dial){
       if(input.slotAPressed||input.slotBPressed){
@@ -182,7 +193,13 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
     }
     tide();
     wake.set(p.x,p.z,T.MathUtils.damp(wake.z,p.y<0?Math.min(1,player.getHorizontalSpeed()*.6):0,5,fixed));
-    if(collect){collect+=fixed;if(collect>.88)ending='Oko sovy získané';}
+    if(collect){
+      collect+=fixed;
+      if(collect>.88){
+        collect=0;gallery.unlock();cam.addShake(.24);saveGallery();
+      }
+    }
+    if(gallery.update(fixed,p,timer,player.grounded))saveGallery();
     if(player.downed||p.y< -3)ending='Výprava zlyhala';
     rig.root.position.copy(p);rig.root.rotation.y=player.yaw;
     rig.update(fixed,{horizontalSpeed:player.getHorizontalSpeed(),verticalSpeed:player.vel.y,
@@ -195,7 +212,7 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
   function ui(){
     rig.lanternMesh.getWorldPosition(lamp.position);
     gem.position.set(0,1+.065*Math.sin(timer*2),-26.45);
-    gem.rotation.y=timer*1.35;gem.visible=collect<.56;
+    gem.rotation.y=timer*1.35;gem.visible=!gallery.unlocked&&collect<.56;
     ring.rotation.y=-timer*1.35;
     $('#seal').hidden=!dial;
     const label=(el,v)=>{if(el.textContent!==v)el.textContent=v;};
@@ -204,11 +221,12 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
       needles[1].style.transform='rotate('+moon*45+'deg)';
       label($('#rings'),'☀ '+sun%8+'　☾ '+(moon%8+8)%8+'　/ 8');
     }
-    label($('#status'),rig.name+' · '+(solved?'KATAKOMBY':'BRÁNA ZATMENIA'));
-    label(a,dial?'+1 / +1':atDoor()?'Pečať':atGem()?'Zobrať':'Skok');
-    label(b,dial?'+1 / −2':player.crouching?'Vstať':'Drep');
+    const action=player.grounded&&gallery.action(p);
+    label($('#status'),rig.name+' · '+(gallery.unlocked&&p.z< -39?'SIEŇ LÚČOV':solved?'KATAKOMBY':'BRÁNA ZATMENIA'));
+    label(a,action||(dial?'+1 / +1':atDoor()?'Pečať':atGem()?'Zobrať':'Skok'));
+    label(b,action==='Otočiť'?'Opačne':dial?'+1 / −2':player.crouching?'Vstať':'Drep');
     const keys=controls.isTouchDevice?'':'  ·  E '+a.textContent+' / F '+b.textContent;
-    label(hint,(dial?'Natoč obe ručičky na sever':atDoor()?'Preskúmaj pečať':p.z>25?'Prebroď sa k skalnému oblúku':p.z>12?'Prejdi pod oblúkom k bráne':!solved?'Vystúp po schodoch k pečati':
+    label(hint,(gallery.unlocked?gallery.hint(p):dial?'Natoč obe ručičky na sever':atDoor()?'Preskúmaj pečať':p.z>25?'Prebroď sa k skalnému oblúku':p.z>12?'Prejdi pod oblúkom k bráne':!solved?'Vystúp po schodoch k pečati':
       atGem()?'Získaj Oko sovy':wave.visible&&!hit?(high?'Oranžová vlna · prikrč sa':'Modrá vlna · preskoč ju'):
       checkpoint?'Dostaň sa k svetlu pod sovou':'Prejdi cez bránu')+keys);
     container.classList.toggle('hit',hurt>0);
@@ -260,12 +278,12 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
       while(lag>=fixed&&!paused){tick();lag-=fixed;}
       ui();
     },
-    info:()=>({hero,...p,grounded:player.grounded,crouching:player.crouching,health:player.health,
+    info:()=>({hero,...p,gallery:gallery.state,grounded:player.grounded,crouching:player.crouching,health:player.health,
       menuMode,menuPose:menuMode?'idle':'gameplay',dial,sun,moon,open,checkpoint,high,wave:wave.visible?wave.position.z:null,avoided,ending,paused,
       ...rig.getAnimationQA().expedition}),
     dispose(){
       document.removeEventListener('visibilitychange',lost);
-      controls.dispose();scene.remove(rig.root,rig.contactShadow);if(menuFill)scene.remove(menuFill);if(menuKey){scene.remove(menuKey,menuKey.target);}if(menuDust){scene.remove(menuDust.points);menuDust.geometry.dispose();menuDust.material.dispose();}rig.dispose();assets.dispose();
+      gallery.dispose();controls.dispose();scene.remove(rig.root,rig.contactShadow);if(menuFill)scene.remove(menuFill);if(menuKey){scene.remove(menuKey,menuKey.target);}if(menuDust){scene.remove(menuDust.points);menuDust.geometry.dispose();menuDust.material.dispose();}rig.dispose();assets.dispose();
     }
   };
 }

@@ -19,3 +19,7 @@ Pri každom teste uviesť konkrétny príkaz alebo zariadenie, výsledok a otvor
 ## Menu a grafické profily
 
 `tests/menu-browser.cjs` overuje živú scénu, dýchanie, päť profilov vrátane rozlíšenia odrazov a tieňov, zmenu orientácie, výber Adama a druhej pozície, potvrdenie prepisu, nastavenia v pauze a návrat do hry. Pri zmene profilu sa meria skutočná konfigurácia renderera. Vyhladzovanie a hustota detailov sa nastavia pri vytvorení scény.
+
+## Cesta za Sovou
+
+`tests/temple-play-browser.cjs` používa lokálny server a Playwright. Spúšťa sa samostatne. Pre Maru a Adama overuje vstup z brehu, zlyhanie na vlnách, návrat, prejdenie vĺn, získanie Oka, otvorený priechod, nesprávnu polohu zrkadla, načítanie po čiastočnom otočení, obe interakcie, vloženie Oka a stav po obnovení stránky. Pre vstup využíva dotykový joystick, v sieni smerové klávesy a dotykové akcie. GitHub Actions spúšťa kratší test po pečať v nízkom a vysokom profile.

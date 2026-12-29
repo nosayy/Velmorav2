@@ -43,7 +43,10 @@ function tab(name){
 function refresh(){
   const found=checkpointAt(slot,hero),name=hero==='mara'?'Mara Voss':'Adam';
   const position=id=>id==='1'?'Pozícia I':'Pozícia II';
-  const state=id=>checkpointAt(id,hero)?'Katakomby':'Voľná';
+  const state=id=>{
+    const cp=checkpointAt(id,hero);
+    return ({owl:'Oko sovy',gallery:'Sieň lúčov',lit:'Rozžiarená sieň'})[cp?.stage]||(cp?'Katakomby':'Voľná');
+  };
   $('#selection').textContent=name+'  ·  '+position(slot)+'  ·  '+(found?state(slot):'Vodopád');
   root.querySelectorAll('[data-continue]').forEach(b=>b.disabled=!found);
   root.querySelectorAll('[data-hero]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.hero===hero));

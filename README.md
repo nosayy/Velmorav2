@@ -4,6 +4,8 @@
 
 VELMORA je 3D dobrodružná hra z pohľadu tretej osoby. Aktuálna verzia sa sústreďuje výhradne na katakomby. Nová hra začína na brehu pri vodopáde. Cesta k Bráne zatmenia vedie cez brod pod skalným oblúkom.
 
+Po získaní Oka sovy cesta pokračuje do **Siene lúčov**. V hlavnom menu aj v pauze sú dostupné nastavenia grafiky vrátane piatich profilov, jasu a zobrazenia FPS. Podrobnosti o pokračovaní sú v [pláne rozšírenia](IMPLEMENTATION-PLAN.md).
+
 ## Čo zachovávame
 - Katakomby a ich existujúce prostredie.
 - Postavy Mara a Adam vrátane modelov, rigov a animácií.

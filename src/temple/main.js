@@ -50,8 +50,8 @@ async function boot(){
   const reflected=[];
   room.traverse(o=>{if(o.isMesh||o.isSprite)reflected.push(o);});
   const water=pool(scene,renderer,low,palette.soil.map);
-  const game=await (await import('./play.js?v=eclipse-5')).createGame({
-    scene,renderer,canvas,camera,physics:world.physics,door,params,settings
+  const game=await (await import('./play.js?v=owl-1')).createGame({
+    scene,renderer,canvas,camera,physics:world.physics,door,params,settings,gallery:room.userData.gallery
   });
   const forward=new T.Vector3();
   let elapsed=0,last=0;

@@ -14,6 +14,10 @@ Nová hra začína na suchom brehu pri vodopáde. Brod a skalný oblúk tvoria p
 ## Aktuálne priestory a prvky
 Hlavná komnata, priestor Brány zatmenia, pečať, podzemná vodná časť a priestor Oka sovy sú prvky existujúcej scény/prototypu. Ich presné hranice, navigácia a finálne rozloženie sa musia overiť priamo v hre.
 
+## Za Sovou
+
+Trinásť kamenných stupňov vedie na plošinu. Reliéf s fyzickým uzáverom sa po získaní Oka zdvihne. Za ním sa chodba rozšíri na klenutú Sieň lúčov. Zrkadlá stoja na protiľahlých stranách a zlatý kruh je na konci osi pri z = −57,2. Návrat vedie pod zdvihnutou Sovou.
+
 ## Rozširovanie sveta
 Ďalšie miestnosti a podzemné oblasti zatiaľ nie sú schválené ako hotový obsah. Môžu sa navrhovať neskôr ako prirodzené pokračovanie katakomb. Neobnovovať starú kampaň ani jej regióny.
 

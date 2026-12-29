@@ -1,10 +1,15 @@
-# Postup hrou — Katakomby
+# Postup a uloženie hry
 
-## Aktuálny prototyp
-Existujúca sekvencia smeruje od vodopádu cez brod, pečať a Bránu zatmenia, vodnú časť a vlny až k Oku sovy.
+Počas jednej výpravy sa hráč presúva medzi vodopádom, bránou, Sovou a Sieňou lúčov bez výberu regiónu. Položka **Pokračovať** používa zvolenú postavu a jednu z dvoch pozícií. Každá dvojica má vlastný kľúč `velmora.eclipse.<pozícia>.<postava>`. Nová hra pri obsadenej pozícii vyžaduje potvrdenie prepisu.
 
-## Ukladanie
-Treba overiť, ktoré stavy checkpointu a dokončenia sa ukladajú. Staré supply, recepty, expedičné misie a questové odmeny nie sú súčasťou nového systému.
+| Stav | Čo ho aktivuje | Obnova |
+|---|---|---|
+| Bez pozície | Nová hra | Suchý breh pri vodopáde |
+| Súradnice za bránou | Prechod cez otvorenú pečať | Poloha pri prvom uzemnení za z = −5 a otvorená brána |
+| `owl` | Získanie Oka | Suchá plošina pred otvorenou Sovou, vlny sú neaktívne |
+| `gallery` | Vstup na podlahu siene | Začiatok siene a posledná poloha oboch zrkadiel |
+| `lit` | Vloženie Oka | Rozsvietený kruh, postava pred ním, otvorená cesta späť |
 
-## Ďalší postup
-Nové katakombové miestnosti, kľúče, hádanky alebo príbehové odhalenia sú budúce návrhy, nie implementované funkcie. Postup má byť založený na prieskume a riešení mechanizmov.
+Staré uloženie `open` sa číta ako otvorená brána. Pri rozpracovanej hádanke sa ukladajú oba smery aj po nesprávnom otočení. Obnova začína na bezpečnej podlahe a obnovuje konečnú polohu pohyblivých dverí. Pri zablokovanom úložisku funguje návrat z pauzy len počas otvorenej hry.
+
+Nasledujúci navrhovaný stav je otvorený odtok do nádrže. Podmienka musí akceptovať aj už existujúcu pozíciu `lit`.

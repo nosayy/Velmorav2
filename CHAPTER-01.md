@@ -9,7 +9,7 @@ Katakomby sú hlavnou a jedinou aktuálnou hernou lokalitou VELMORY. Hráč zač
 - Slnečná a mesačná ručička / mechanizmus.
 - Podzemná voda.
 - Oranžové a modré vlny s požiadavkou prikrčenia alebo skoku.
-- Oko sovy a kontrolný bod.
+- Oko sovy, priechod za reliéfom, Sieň lúčov a stav oboch zrkadiel.
 
 ## Herná čitateľnosť
 Hráč musí vedieť rozpoznať interaktívne prvky, nebezpečenstvo vĺn, bezpečné miesta a ďalší cieľ. Nápovedy majú byť stručné a zrozumiteľné aj na mobilnom displeji.
@@ -17,7 +17,7 @@ Hráč musí vedieť rozpoznať interaktívne prvky, nebezpečenstvo vĺn, bezpe
 ## Otvorené úlohy
 - Pri zmenách terénu preveriť priechod od vodopádu k pečati.
 - Zjednotiť stav brány, pečate a kontrolného bodu.
-- Overiť celý priechod od začiatku po Oko sovy.
+- Pri každej úprave trasy zopakovať priechod až po vloženie Oka do kruhu.
 - Otestovať skok, prikrčenie, kameru a dotykové ovládanie na Androide.
 - Doplniť ďalší obsah až po stabilizácii existujúcej sekvencie.
 

@@ -10,7 +10,8 @@
 | Hádanka | pečať, slnečný a mesačný prvok | reset a stav riešenia |
 | Brána | Brána zatmenia | konzistentné otvorenie |
 | Voda | podzemná voda a vlny | férové časovanie |
-| Cieľ | Oko sovy | zber a checkpoint |
+| Oko sovy | zber a pohyblivý uzáver | kolízie pri návrate |
+| Sieň lúčov | dvojica zrkadiel a kruh | uchovanie oboch uhlov a vloženého Oka |
 | Ukladanie | SaveStore/settings | oddelenie od starej kampane |
 
 Staré systémy tábora, rieky, píly, lomu, tiesňavy, expedičných misií a starej progresie sú vyradené z aktuálneho rozsahu.

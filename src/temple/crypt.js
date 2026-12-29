@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {gallery} from './gallery.js';
 import {bed} from './sanctuary.js';
 import {masonry} from './stone.js';
 import {relief} from './relief.js';
@@ -21,7 +22,10 @@ export async function crypt(world,m,low){
     const y=-1.52+(r+4.96-1.6*wide)*sin(a);
     return [r*cos(a),y,z,s*9.1,t*8.15,.42+.32*cos(a*5+z*.74)];
   },m.rock);
-  for(let i=0;i<9;i++)strata(i*2.7-10.8,-1.7,-37.4+random(),3.4,17+random()*5,3.8);
+  for(let i=0;i<9;i++){
+    const x=i*2.7-10.8;
+    strata(x,Math.abs(x)<4?6.14:-1.7,-37.4+random(),3.4,17+random()*5,3.8);
+  }
   for(const d of [-1,1]){
     for(let i=0;i<11;i++){
       const z=-11-i*2.26;
@@ -88,7 +92,10 @@ export async function crypt(world,m,low){
   }
   world.finish(room,false);
   await relief(world,m.seal,'owl',5.96,-32.3);
-  world.finish(room,false);
+  // A solid sill closes the space between the carved owl and the landing.
+  const shutter=new T.Group();room.add(shutter);room.userData.shutter=shutter;
+  strata(0,.94,-32.84,3.32,4.52,.83,'plinth');
+  room.userData.gallery=gallery(room,world,m,low,world.lift(shutter));
   return room;
 }
 
@@ -101,7 +108,7 @@ export function subterraneanLight(room,scene,glow,low){
     return s;
   }
   for(const side of [-1,1]){
-    halo(side*1.35,6.54,-30.7,2.76,0x56ffe6,.58);
+    room.userData.shutter.add(halo(side*1.35,6.54,-30.7,2.76,0x56ffe6,.58));
     for(const z of [-18.6,-26.4]){
       const x=side*(z===-18.6?3.18:4.08);
       const light=new T.PointLight(0xff8a30,0,9,1.67);
@@ -111,7 +118,7 @@ export function subterraneanLight(room,scene,glow,low){
       fire.push({light,flame,update:gas(room,x,1.84,z,1.47,1.68,x)});
     }
   }
-  halo(0,8.77,-30.91,2.17,0x73fff4,.68);
+  room.userData.shutter.add(halo(0,8.77,-30.91,2.17,0x73fff4,.68));
   const moon=new T.PointLight(0x5de4ff,0,21,1.5);
   moon.position.set(-1.6,9.3,-26);scene.add(moon);
   const shaft=new T.PlaneGeometry(1,1);
