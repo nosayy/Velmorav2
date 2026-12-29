@@ -84,7 +84,7 @@ export function ridgeBow(rig,bow){
   function updateTargets(value){
     bow.updateMatrixWorld(true);
     bow.localToWorld(gripTarget.set(0,0,0));
-    bow.localToWorld(stringTarget.set(-.145,.028-.24*value,0));
+    bow.localToWorld(stringTarget.set(-.145,0,.028-.24*value));
     bow.getWorldQuaternion(bowWorldQ);
     forward.set(0,0,1).applyQuaternion(bowWorldQ).normalize();
   }
