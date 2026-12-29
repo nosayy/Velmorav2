@@ -1,0 +1,425 @@
+# VELMORA V2 — Master Game Plan (Working Draft)
+
+> **Document state:** WORKING DRAFT — NOT FINAL, NOT YET OWNER-APPROVED IN FULL.  
+> **Branch:** `docs/open-world-architecture`  
+> **Purpose:** consolidate the current project direction and reliable repository facts into one reviewable specification. This draft is not yet the final handoff document for GPT-6.3.  
+> **Status vocabulary:** APPROVED = owner-confirmed direction; PROPOSED = design candidate awaiting approval; EXISTING = found in repository; IMPLEMENTED = code/assets exist; VERIFIED = supported by a recorded test.
+
+---
+
+## 1. Product identity
+
+### 1.1 Approved direction
+- **Title:** VELMORA V2.
+- **Genre:** story-driven third-person 3D open-world action RPG.
+- **Primary target:** Android, landscape orientation.
+- **Modes:** solo and online co-op for two players.
+- **Playable protagonists:** Mara Voss and Adam Kováč.
+- **Core pillars:** exploration, action combat, traversal, RPG progression, environmental puzzles, quests and a coherent story.
+- The intended game is not an MMO and is not a puzzle-only catacomb game.
+- The existing catacomb/temple experience is a preserved opening/prototype and reusable technical foundation, not the full intended game.
+
+### 1.2 Design principles
+1. The world must reward curiosity with meaningful discoveries, stories, resources, routes or encounters.
+2. Combat, traversal, puzzles and quests should complement each other; no single activity should carry the whole game.
+3. Both protagonists must remain viable. Character differences should create distinct play styles, not make one character unable to complete ordinary content.
+4. Mobile controls, readability and performance are first-class requirements, not a late porting task.
+5. CO-OP must not compromise solo play or corrupt either player's progression.
+6. Existing working systems are preserved unless an audit and measured evidence justify change.
+7. Do not expand world size faster than content quality, streaming, performance and save systems can support.
+
+## 2. Current repository baseline
+
+### 2.1 Existing technical foundation
+The repository currently contains:
+- Three.js 0.170.0 rendering and ES-module browser runtime.
+- Jolt Physics 0.29 WASM integration.
+- Active temple/catacomb scene and opening route: waterfall shore, ford, Eclipse Gate, water-wave hazards, Owl Eye and Hall of Rays.
+- Mara and Adam character models, rigs, animation assets and Blender production tools.
+- Player movement, jump, crouch, camera, physics and mobile touch input.
+- Menu, five graphics profiles and existing local save/settings behaviour.
+- Isolated combat rules, a separate Combat Lab, combat touch adapter and enemy prototype material.
+
+### 2.2 Critical implementation boundaries
+- The active temple runtime is not yet the target open-world runtime.
+- Combat rules tests do not prove a rendered, integrated, playable combat system.
+- Combat Lab is optional. It is not a mandatory development gate; features may be developed and integrated directly into the main game.
+- The combat touch adapter is currently documented as isolated/not connected to the active temple runtime.
+- Cryptbound Sentinel is a prototype specification/state machine, not a fully integrated enemy.
+- Older network modules and co-op notes do not prove functional two-device co-op.
+- Existing browser/CI checks do not prove production Android packaging, sustained performance or network reliability.
+- Existing save keys and checkpoint behaviour must be migrated safely; do not replace them casually.
+
+### 2.3 Preserve before refactoring
+Keep the existing character rigs and assets, Jolt integration, movement, camera, touch input, temple puzzle sequence, save compatibility and Blender workflow unless a specific defect is demonstrated. Before moving or deleting code, inspect static and dynamic imports, tests, build scripts and runtime entry points.
+
+## 3. Story and narrative
+
+**Status: PROPOSED.** The following narrative direction is a working creative proposal, not a final approved canon.
+
+### 3.1 Central mystery
+An ancient civilisation called the **Aetheri** discovered an energy or phenomenon called the **Source** (working Slovak name: *Prameň*). At first it enabled healing, technology and a close connection between nature, architecture and ancient mechanisms. The Aetheri later discovered that the Source could perceive, learn and react to living minds. Their attempt to control it caused a catastrophe and the civilisation collapsed.
+
+The last guardians sealed the Source using a network of temples and three stabilising nodes. In the present, expeditions and the Meridian Consortium seek to understand and exploit the ancient system. The player initially believes the temples are simply powerful ancient technology. The deeper truth—that the Source is an intelligence seeking to unite living consciousness into one—is revealed gradually.
+
+The central dramatic question: can the world be saved by restoring the ancient network, or would doing so release the very intelligence the guardians imprisoned?
+
+### 3.2 Human conflict
+- **Meridian Consortium** — publicly funds archaeology and research; privately seeks control of ancient technology.
+- **Cassian Vale** — working name for the Consortium director. Intelligent, composed and persuasive. He believes the Source can solve humanity's problems and is willing to sacrifice individuals for what he sees as a greater good. He is not intended as a one-dimensional villain.
+- **Dr. Elena Ward** — expedition leader. She knew activation carried risks but continued, believing controlled study was possible. Morally complicated rather than simply evil.
+- Mara and Adam are members of the same expedition. Their expertise and outlook complement one another.
+
+### 3.3 Protagonists
+**Mara Voss**
+- Archaeologist specialising in symbols, ancient traces and interpretation.
+- Observant, resourceful and cautious about irreversible damage.
+- Primary proposed combat identity: bow, ranged precision and stealth.
+- Existing model/rig and jade expedition outfit are to be preserved.
+- A separate Blender bow and complete archery animation cycle are planned, not yet complete.
+
+**Adam Kováč**
+- Expedition engineer/technician with a practical understanding of mechanisms.
+- Initially trusts instruments more than historical interpretation.
+- Primary proposed combat identity: close-range weapon, defensive timing and physical interaction.
+- Existing model/rig and expedition outfit are to be preserved.
+- Exact weapon, statistics and abilities remain open.
+
+Solo mode lets the player choose one protagonist. The other has a narrative role but need not be a constant AI companion. In co-op, the second player controls the other protagonist.
+
+### 3.4 Three stabilising nodes
+Proposed node concepts:
+1. **Root** — Green Veil; stabilises the relationship between the Source and the living world. Damage affects flora, fauna and natural systems.
+2. **Heart** — Crown of Mountains; regulates energy flow between temples. Damage disrupts mechanisms and causes energy surges.
+3. **Veil** — Valley of the Forgotten; separates the Source from living consciousness. Damage causes memory visions, apparitions and reality distortions.
+
+A key narrative reversal: the player may believe restoring each node is automatically good, but careless activation may help the Source reach the outside world.
+
+### 3.5 Owl Eye
+Existing temple artefact and proposed narrative device:
+- reveals hidden layers of temple networks, energy links, symbols and mechanisms;
+- helps distinguish false memory images created by the Source;
+- activates selected ancient devices;
+- gains new functions over time.
+It must not become a universal key that trivialises every puzzle.
+
+### 3.6 Proposed chapter arc
+1. **Awakening** — cinematic expedition opening, choose protagonist, waterfall, catacombs, Eclipse Gate, Owl Eye, Hall of Rays and escape to the surface.
+2. **Shadows over the Green Veil** — first settlement, local characters and quests, first clear evidence of Meridian, Root node.
+3. **Crown of Secrets** — mountain region, mines, fortresses and Aetheri archives; Elena's role and Heart node.
+4. **Valley of the Forgotten** — Aetheri history, Nareth, true nature of the Source, Cassian's plan and Veil node.
+5. **The Last Light** — central temple, confrontation with Cassian and the Source, final dungeon/boss and a consequential attempt to stabilise or reseal the network.
+
+Chapter names, order, length, narrative outcomes and boss encounters remain proposed. The ending should permit continued exploration and future expansion without making the main resolution meaningless.
+
+## 4. World and exploration
+
+**Status: PROPOSED.** Region names, level ranges and location lists are working ideas; they are not final map data.
+
+### 4.1 World structure
+Prefer a connected world made of authored regions, settlements, wilderness, ruins and dungeons rather than one enormous empty terrain. Each region should contain a strong visual identity, a central settlement, smaller points of interest, meaningful routes, side content and a distinct gameplay rhythm.
+
+### 4.2 Candidate regions
+**Green Veil** — proposed first region, recommended level range 1–15.
+- Eldermoor — first major settlement/safe hub.
+- Maple Settlement — smaller riverside village.
+- Waterfall of the Forgotten — opening location.
+- Whispering Forest, Aetheri ruins, Meridian camp and Shrine of the Root.
+
+**Crown of Mountains** — proposed second region, recommended level range 16–30.
+- Veyrholm — mountain city.
+- Iron Gate fortress, Deep Mines, Frost Pass, Old Archive and Heart of the Mountains.
+
+**Valley of the Forgotten** — proposed third region, recommended level range 31–45.
+- Nareth — last known Aetheri city.
+- City Without Voices, Underground Sea, Hall of the Last and Central Temple/Veil.
+
+Levels 46–50 and maximum level 50 are provisional. Do not hard-code level gates or map sizes until progression and encounter pacing are designed.
+
+### 4.3 World content systems
+Proposed systems:
+- settlements, NPC schedules and contextual interactions;
+- main, side, faction and repeatable quests;
+- merchant, blacksmith, archer, alchemist, hunter, innkeeper and cartographer roles;
+- wildlife with simple ecological behaviours;
+- factions and reputation;
+- authored events and rare dynamic encounters;
+- story, side and challenge dungeons;
+- discoverable landmarks, secrets and shortcuts.
+
+Use simulation LOD: nearby important NPCs can run full behaviour; distant NPCs use simplified updates or sleep. Do not simulate every entity at full fidelity continuously.
+
+### 4.4 Dungeon principles
+A dungeon may combine discovery, traversal, puzzles, combat, secrets, environmental storytelling and a culminating challenge. Not every dungeon requires a boss. Each dungeon should have a clear identity and a reason to exist beyond extending playtime.
+
+## 5. Player systems and progression
+
+**Status: PROPOSED**, except where noted as existing prototype foundations.
+
+### 5.1 Shared foundations
+- Shared movement, camera, interaction, health and base progression infrastructure.
+- Distinct character-specific animation sets, abilities and equipment where approved.
+- XP from story, quests, exploration and combat.
+- Skill points or another transparent unlock currency.
+- Equipment with readable attributes and quality tiers.
+- Crafting complements exploration and loot; it must not make all other rewards irrelevant.
+
+### 5.2 Open design decisions
+Still to define:
+- attributes and derived statistics;
+- level curve, XP thresholds and level cap;
+- skill trees and respec rules;
+- inventory capacity and sorting;
+- equipment slots and item quality/rarity;
+- weapons and damage types;
+- crafting recipes, materials and upgrade costs;
+- economy, vendors and reward pacing;
+- death, recovery and checkpoint penalties.
+
+Do not invent numeric balance values before a combat and progression prototype can be measured.
+
+## 6. Combat, enemies and traversal
+
+### 6.1 Combat principles
+- Readable enemy intent and fair reaction windows.
+- Attacks have explicit startup, active and recovery windows.
+- Damage and hit confirmation are determined by gameplay/physics logic, not by animation visuals alone.
+- Combat remains responsive at low frame rates and on touchscreens.
+- Both protagonists can survive and complete ordinary content.
+
+### 6.2 Mara — bow
+Planned loop:
+1. equip/raise bow;
+2. nock arrow;
+3. draw string;
+4. aim/hold;
+5. release projectile;
+6. follow-through;
+7. return to idle or continue aiming.
+
+The bow is a separate Blender asset. Required animation clips include equip, nock, draw, aim loop, release, follow-through, return-to-idle and cancel. One accepted release creates one projectile and consumes one arrow. Cancel consumes no ammunition. Collision and authoritative game logic determine impact.
+
+### 6.3 Adam — melee
+Proposed actions: light attack, heavy/charged attack, dodge, and possibly block/parry after touch testing. Weapon identity and detailed move set are not yet approved. Do not add a shield or specific weapon by assumption.
+
+### 6.4 Enemies and AI
+Proposed baseline: patrol, suspicion, investigate, chase, attack wind-up, attack, recovery, search, return, hit and dead. Vision should be validated by physics queries; sound awareness may depend on movement, surface and posture. Enemies should communicate attacks clearly and revalidate range/line of sight at impact.
+
+Cryptbound Sentinel is an existing isolated prototype proposal with a state machine and prototype tuning values. It is not yet an integrated production enemy.
+
+### 6.5 Traversal
+Potential capabilities include walking, running, sprinting, jumping, crouching, ledge grab, hanging, shimmying, mantle, safe drop and context-sensitive wading/swimming. Every traversal action requires collision clearance across the full path, interrupt handling and tests for both rigs. Existing Blender poses do not prove those mechanics are playable.
+
+## 7. Mobile controls and accessibility
+
+### 7.1 Approved platform constraint
+Landscape Android is the primary target. Mobile interaction must be designed as the primary control scheme, not a scaled-down PC layout.
+
+### 7.2 Proposed control layout
+- left virtual joystick for movement;
+- right-side drag zone for camera and aiming;
+- small contextual action cluster, generally no more than three primary combat actions visible at once;
+- interaction remains contextual and distinct from combat where needed;
+- aim assistance is optional and adjustable;
+- controls must support simultaneous movement, camera and action input.
+
+Existing temple runtime currently has a joystick, camera-look zone and two contextual actions. Combat input adapter work is separate and not yet integrated.
+
+### 7.3 Accessibility
+Candidate settings: camera sensitivity, vertical inversion, button size/opacity, left-handed layout, aim assistance, vibration, hold/toggle aim and control remapping where feasible. Essential sound cues need visual equivalents.
+
+## 8. Online co-op for two players
+
+### 8.1 Owner-confirmed join flow
+1. Founder/host creates a game session.
+2. Host receives a one-time or time-limited invitation code.
+3. Second player enters the code.
+4. Server validates the invitation and assigns the only remaining playable protagonist.
+5. Both players enter the shared session.
+
+This is the intended product flow. The precise backend and security implementation remain open.
+
+### 8.2 Gameplay rules
+- Shared world and shared world/story state.
+- Each player retains individual XP, abilities, inventory and equipment.
+- One session supports exactly two playable characters.
+- Solo mode remains fully functional without a network connection unless a future platform requirement explicitly changes this.
+- Disconnect must not corrupt the other player's confirmed progress.
+
+### 8.3 Technical requirements
+- Validate invitations server-side; codes must expire and be single-use where specified.
+- Give every session, player and replicated entity stable IDs.
+- Decide host/server authority for world state and physics.
+- Clients submit action intent; they cannot authoritatively award damage, loot or progression.
+- Use bounded, schema-validated messages and idempotent event IDs.
+- Synchronise relevant entities based on distance/visibility; interpolate player movement.
+- Support disconnect, timeout, safe leave and reconnect.
+- Define what happens when the host leaves. Host migration is an open decision; do not assume it exists.
+- Test real devices on different mobile networks, not only local browser peers.
+
+### 8.4 Save ownership — unresolved
+Need a clear policy for:
+- host-owned world progress;
+- guest character progression;
+- whether a guest can retain XP/items earned in another host's world;
+- whether both users can resume the same world independently;
+- save conflict handling and rollback;
+- session recovery after host disconnect.
+
+Do not silently conflate shared world state with individual character state.
+
+## 9. Save and progression data
+
+### 9.1 Existing implementation facts
+The current temple prototype documents two local positions and keys shaped like `velmora.eclipse.<slot>.<hero>`. Existing checkpoint flags include states such as `open`, `owl`, `gallery` and `lit`. Existing position and mirror-angle data must be preserved through any migration.
+
+### 9.2 Proposed target model
+Separate:
+- World Save: region unlocks, quests, bosses, mechanisms, world objects and discoveries.
+- Character Save: XP, level, abilities, inventory, equipment and character state.
+- Player Profile: graphics, input and accessibility settings.
+- Session State: temporary multiplayer connection and transient actions.
+
+Use schema versions, stable IDs, validation, backup-before-overwrite and tested migration. Restore only safe checkpoints, not transient physics or animation states.
+
+Two save slots are documented in the current prototype. Final target rules for slot ownership and any additional slot are not yet approved for VELMORA V2.
+
+## 10. Art, assets and Blender pipeline
+
+### 10.1 Existing character pipeline
+- Existing Mara and Adam models, rigs and export workflow are important project assets.
+- Current character documentation records Blender 4.3.2 workflows and Three.js 0.170.0 runtime use.
+- Mara has a separate skinned mesh named `Wayfinder • Jade Tank Top` and morph targets `SupportUp`, `SupportDown`, `BreathIn`, `BreathOut`.
+- The current Mara bow asset and complete Blender-authored archery cycle are planned work, not complete.
+- Adam's rig and materials must not be changed as a side effect of Mara work.
+
+### 10.2 Asset standards
+- Blender source files are editable sources; the game loads optimised glTF/GLB exports.
+- Preserve scale, orientation, stable names, rig compatibility and repeatable export.
+- Separate visual geometry from collision geometry and gameplay hit volumes.
+- Record source, author, licence, attribution, modifications and validation state for every third-party asset.
+- Keep a manifest aligned with shipped files.
+- Do not silently relabel third-party assets as original work. The asset audit records unresolved attribution/licence and conversion-provenance checks.
+
+### 10.3 LOD and five graphics profiles
+The current temple settings expose Low, Medium, High, Ultra and Extreme. The target world should use measured LOD, culling, texture and effect budgets per profile. No universal triangle/draw-call thresholds are approved yet. Determine them using representative scenes on actual Android devices.
+
+## 11. Android performance and packaging
+
+### 11.1 Current facts
+The current project is a browser-based Three.js/Jolt runtime. The repository evidence reviewed so far does not establish a production Android package or a sustained device benchmark. The owner has reported that the current build runs smoothly on their Android device with occasional minor stutters; this is a qualitative observation, not measured FPS or thermal validation.
+
+### 11.2 Performance requirements
+- World streaming with background loading, prefetch and deterministic unload/disposal.
+- LOD, frustum culling, occlusion culling and instancing where appropriate.
+- Compressed GPU-friendly textures after device compatibility tests.
+- Budgets for draw calls, geometry, textures, materials, lights, shadows, particles, animation and physics.
+- NPC/AI simulation LOD and sleep for distant entities.
+- Avoid synchronous GPU readback and uncontrolled resource retention.
+- Adaptive quality should consider actual frame time and thermal state, not only device RAM.
+
+### 11.3 Benchmark gate
+Build a representative vertical slice containing environment, vegetation, water, both protagonists, enemies and combat. Measure:
+- frame-time distribution, average FPS and 1% lows;
+- CPU and GPU time where measurable;
+- memory/texture allocation;
+- draw calls and visible geometry;
+- loading stutter and streaming behaviour;
+- thermal state and battery over 30–60 minute sessions;
+- touch responsiveness and physics stability.
+
+Suggested performance targets are provisional: 30 FPS sustainable on lower supported devices, 45 FPS on mid-tier and 60 FPS on higher-tier devices. These are targets, not verified guarantees.
+
+### 11.4 Packaging and rendering decisions
+Still open: Android packaging approach (native wrapper/WebView/Capacitor/TWA or another supported route), WebGL2 versus WebGPU, minimum Android/browser requirements, app-store distribution and backend hosting. Do not switch engine or rendering backend without comparative benchmarks and compatibility evidence.
+
+## 12. AAA research standard
+
+Before major mechanic/architecture decisions:
+1. Research relevant professional/AAA approaches.
+2. Prefer GDC, SIGGRAPH, Unreal Fest, official developer blogs, engine documentation, technical talks and credible postmortems.
+3. Compare at least two approaches when useful evidence exists.
+4. Separate verified facts from interpretation.
+5. Select what fits VELMORA's scope and Android constraints; do not copy content/assets.
+6. Record sources, access/verification date and the reason for the chosen approach.
+7. Reuse valid research; do not repeat it without a change in requirements, technology or a concrete new issue.
+
+Potential reference games include Horizon Forbidden West, God of War Ragnarök, Tomb Raider, The Witcher 3, Elden Ring, LifeAfter, Neverness to Everness and Rainbow Six Mobile. These are research references, not promises of equivalent production scope or visual fidelity.
+
+## 13. Development workflow and context efficiency
+
+### 13.1 Required task loop
+1. Read `PROJECT_STATUS.md`.
+2. Read only relevant approved decisions and dependencies.
+3. Inspect only the files needed for the current task.
+4. Reuse existing verified research and test results.
+5. State a short plan and risks.
+6. Implement in small, reviewable steps.
+7. Run the exact relevant tests and report their actual results.
+8. Update only affected documentation.
+9. Record changed files, commits, tests, unresolved issues and the exact next task.
+10. Never describe a planned feature as implemented or a code change as verified without evidence.
+
+### 13.2 Status labels
+- **APPROVED** — owner-confirmed design decision; do not reopen without a concrete reason.
+- **PROPOSED** — candidate awaiting owner approval.
+- **PLANNED** — defined work not yet implemented.
+- **IN PROGRESS** — implementation has started.
+- **IMPLEMENTED** — code/assets exist; tests may still be missing.
+- **VERIFIED** — specific test evidence exists.
+- **BLOCKED** — a dependency or issue prevents progress.
+
+### 13.3 Work ownership
+GPT-6.3 is expected to lead technical architecture, implementation, research, optimisation, testing and bug fixing in small verifiable stages. The project owner and collaborating assistant review results, make important creative/scope decisions, test on real devices and approve significant changes. A stronger model does not remove the need for incremental testing and evidence.
+
+## 14. Proposed production milestones
+
+| Milestone | Outcome | Exit evidence |
+|---|---|---|
+| M0 — Repository truth | current architecture, dependencies, assets, saves and tests audited | current source map and reproducible baseline |
+| M1 — Opening vertical slice | polished opening from existing temple into the first outdoor area | solo play, save/restore, mobile controls and measured performance |
+| M2 — Core traversal/combat | both protagonists, bow, melee, first enemy and responsive mobile combat | physics, animation and combat tests on devices |
+| M3 — RPG foundation | inventory, equipment, XP, abilities, quests and rewards | persistent progression and migration tests |
+| M4 — Co-op vertical slice | invitation code, two characters, shared encounter and reconnect | two physical devices and real network tests |
+| M5 — First complete region | settlement, NPCs, quests, wilderness, dungeons and faction activity | complete region playthrough solo and co-op |
+| M6 — Further regions/story | additional regions, nodes, chapters and finale | performance, save and regression acceptance for each region |
+| M7 — Release readiness | packaging, store compliance, accessibility, analytics/privacy and QA | signed release candidate and device matrix |
+
+These milestones are a planning proposal. Order may change if dependency analysis or benchmark evidence justifies it.
+
+## 15. Open decisions register
+
+Must be resolved before the master plan is final:
+1. Final story canon, character biographies, names and ending.
+2. World map topology, region boundaries, traversal links and content scope.
+3. Full-open-world versus large connected region streaming model.
+4. Level cap, attributes, XP curve, skills, equipment and economy.
+5. Adam's weapon identity and exact combat actions.
+6. Mara's bow design, ammunition types and skill progression.
+7. Factions, reputation and quest branching.
+8. Day/night and weather gameplay impact.
+9. Host/guest progression, world ownership, reconnect and host migration.
+10. Server architecture, transport, hosting costs and anti-cheat/security boundaries.
+11. Final save-slot semantics and cloud/local backup policy.
+12. Android packaging, renderer and minimum device requirements.
+13. Measured performance budgets for all five graphics profiles.
+14. MVP/release content and post-launch scope.
+15. Asset provenance/licence reconciliation and release credits.
+
+## 16. Source documents and retained specialist references
+
+The future final master plan should supersede conflicting design snapshots while linking specialist references that still contain useful implementation detail:
+- `DOCUMENTATION-MIGRATION-MAP.md` — disposition and archive policy for the 46 existing Markdown files.
+- `CHARACTERS.md` and `CHARACTER-ASSET-PRODUCTION-PLAN.md` — current character assets, rig facts and planned Mara bow production.
+- `BLENDER-ASSET-PIPELINE.md` — detailed asset standards.
+- `MOBILE-COMBAT-CONTROLS.md`, `MOBILE-COMBAT-ADAPTER.md`, `MOBILE-COMBAT-PROTOTYPE-PLAN.md` — mobile combat UX and implementation boundary.
+- `COMBAT-RULES-PROTOTYPE.md`, `CRYPTBOUND-SENTINEL.md` — isolated combat/enemy prototypes.
+- `PROGRESSION.md` — current temple save keys and checkpoint compatibility.
+- `ARCHITECTURE.md` and `TESTING.md` — active runtime map and concrete test procedures.
+- `PERFORMANCE-RESEARCH.md`, `ASSET-AUDIT.md`, `AUDIT-2026-12-27.md`, `AUDIT-INTEGRATION.md`, `BASELINE-VERIFICATION.md` — dated historical evidence; not current target design authority.
+
+---
+
+## Review status
+
+This draft consolidates current direction and repository facts, but it is not ready to be declared final. Major design decisions, technical choices, source citations for AAA research, repository link checks and the migration of conflicting legacy documents remain open. No old files should be deleted until their links and unique content are safely handled.
