@@ -75,3 +75,14 @@ AAA/technical research:
 - GDC, Evolving Combat in God of War: https://www.youtube.com/watch?v=hE5tWF-Ou2k
 
 **Existing prototype discrepancy (not a design decision):** generic enemy health in `src/combat/combat-state.js` is 60; `CRYPTBOUND-SENTINEL.md` lists 100 for the Sentinel. Both remain prototype values pending explicit enemy configuration and playtesting. No code or balance values were changed.
+
+
+## AAA comparison gap audit — 2026-12-29
+
+A cross-reference review was recorded in the master draft. Sources include Guerrilla's official Horizon Forbidden West combat, living-world and character-production articles; GDC sessions on Witcher 3 economy/progression and Cyberpunk 2077 adaptive audio; FromSoftware's Elden Ring open-world pacing interview; Santa Monica Studio's God of War Ragnarök accessibility material; Rockstar's RDR2 contextual NPC interaction interview; and Guerrilla's 2024 Relic Ruins environmental-puzzle slides.
+
+The audit identifies missing or under-specified planning areas: quest/narrative pipeline, navigation and exploration pacing, onboarding/tutorials, whole-game UI/UX, audio, NPC/world reactivity, player recovery/difficulty, co-op collaboration, content-production scope, QA/telemetry/release operations, environmental puzzle framework, codex/discovery, post-story loop and commercial release model.
+
+All are **proposed gaps to evaluate**, not approved feature commitments. The audit explicitly rejects copying AAA-scale features without a clear benefit and a realistic Android/co-op cost.
+
+Also corrected a contradiction in master section 9.2: the old wording said the two-slot target was unapproved, despite the owner's explicit approval of two campaign slots per player in section 8.6. Section 9.2 now reflects the approved rule.
