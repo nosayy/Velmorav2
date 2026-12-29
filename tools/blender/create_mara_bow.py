@@ -201,17 +201,17 @@ def create_swept_mesh(name, path_points, width_fn, depth_fn, material,
 
 # Bow stave: smooth, tapered, reflexed limbs with a wider central grip.
 stave_points = [
-    (0.145, -HALF_HEIGHT, 0.0),
-    (0.075, -0.68, 0.0),
-    (-0.075, -0.43, 0.0),
-    (-0.105, -0.22, 0.0),
-    (-0.045, -0.10, 0.0),
+    (-0.145, -HALF_HEIGHT, 0.0),
+    (-0.075, -0.68, 0.0),
+    (0.075, -0.43, 0.0),
+    (0.105, -0.22, 0.0),
+    (0.045, -0.10, 0.0),
     (0.0, 0.0, 0.0),
-    (-0.045, 0.10, 0.0),
-    (-0.105, 0.22, 0.0),
-    (-0.075, 0.43, 0.0),
-    (0.075, 0.68, 0.0),
-    (0.145, HALF_HEIGHT, 0.0),
+    (0.045, 0.10, 0.0),
+    (0.105, 0.22, 0.0),
+    (0.075, 0.43, 0.0),
+    (-0.075, 0.68, 0.0),
+    (-0.145, HALF_HEIGHT, 0.0),
 ]
 stave_path = catmull_rom(stave_points, 10)
 
@@ -243,11 +243,11 @@ for index, vertex in enumerate(stave.data.vertices):
 
 # Separate bowstring mesh. Its Draw key moves the center toward the archer.
 string_points = [
-    (0.145, -HALF_HEIGHT, 0.028),
-    (0.145, -0.48, 0.028),
-    (0.145, 0.0, 0.028),
-    (0.145, 0.48, 0.028),
-    (0.145, HALF_HEIGHT, 0.028),
+    (-0.145, -HALF_HEIGHT, 0.028),
+    (-0.145, -0.48, 0.028),
+    (-0.145, 0.0, 0.028),
+    (-0.145, 0.48, 0.028),
+    (-0.145, HALF_HEIGHT, 0.028),
 ]
 string_path = catmull_rom(string_points, 8)
 
@@ -292,7 +292,7 @@ grip["description"] = "Leather wrapped central handhold"
 def add_nock(name, y):
     bpy.ops.mesh.primitive_uv_sphere_add(
         segments=16, ring_count=8,
-        radius=0.022, location=(0.145, y, 0.0)
+        radius=0.022, location=(-0.145, y, 0.0)
     )
     obj = move_to_collection(bpy.context.object)
     obj.name = name
