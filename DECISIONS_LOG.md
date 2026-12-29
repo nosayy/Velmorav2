@@ -99,3 +99,10 @@ Created six specialist planning documents on `docs/open-world-architecture`:
 - `PRODUCTION-QA-RELEASE-PLAN.md`
 
 The master draft now links these documents, expands the open-decision register and requires an integrated vertical slice before content scope is locked. All six documents are **PROPOSED**; their creation does not approve their features or claim implementation. No game code or runtime assets were changed and no runtime tests were run.
+
+
+## GPT-6.3 implementation delegation — owner instruction (2026-12-29)
+
+The owner explicitly delegated detailed planning and implementation of the first playable slice to GPT-6.3. GPT-6.3 is the primary technical designer/implementer and should autonomously choose work order, resolve ordinary reversible technical/design details, implement, integrate, test and maintain project documentation. Do not block on routine approval or ask the owner to design the vertical slice. Seek owner input only for product identity, protagonist/core story direction, major scope/budget, commercial/monetisation, legal/privacy, credentials/payments, irreversible deletion/migration or conflict with an explicit approved decision.
+
+The six specialist plans are guidance/proposals, not a requirement to implement every proposed feature. GPT-6.3 must choose a coherent, appropriately scoped game and defer low-value/high-cost systems. The handoff prompt and token-efficiency rules are in `GPT-6.3-IMPLEMENTATION-HANDOFF.md`.
