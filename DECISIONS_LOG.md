@@ -40,11 +40,11 @@ These are recommendations for experiments, not approved technology lock-ins:
 5. No production backend, Android packaging or renderer migration is approved until the relevant vertical-slice acceptance tests pass.
 
 
-## Co-op progression policy — proposed, not approved
-1. Host owns the selected campaign/world save; shared world and quest flags persist only to that campaign.
-2. Each player owns their character profile and retains their own XP, skills, equipment, inventory and eligible personal rewards.
-3. Guest participation in the host's campaign does not silently unlock the guest's own campaign.
-4. Backend reward claims are idempotent and keyed by player/event to prevent duplicate rewards on retries.
+## Co-op progression policy — owner-approved core; disconnect details remain proposed
+1. **APPROVED:** Host owns the selected campaign/world save; shared world and quest flags persist only to that campaign.
+2. **APPROVED:** Each player owns their character profile and retains their own XP, skills, equipment, inventory and eligible personal rewards.
+3. **APPROVED:** Guest participation in the host's campaign does not silently unlock the guest's own campaign.
+4. **APPROVED ENGINEERING REQUIREMENT:** Backend reward claims must be idempotent and keyed by player/event to prevent duplicate rewards on retries.
 5. Proposed first-release behaviour: guest disconnect permits host to continue while the absent character is non-interactive and protected; host disconnect pauses the shared session for both players. No host migration in the first release. On timeout, guest returns to their own campaign with committed personal progression; host resumes the latest committed world checkpoint.
-6. Two campaign slots per player is a proposed target; preserve existing prototype save compatibility until migration tests pass.
-7. These rules require owner approval before they become binding.
+6. **APPROVED:** Two campaign save slots per player; preserve existing prototype save compatibility until migration tests pass.
+7. Guest/host disconnect handling, reconnect grace period and no-host-migration policy remain proposed and require separate review.
