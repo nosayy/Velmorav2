@@ -455,13 +455,15 @@ export async function createCharacterRig(assetManager, protagonistId = 'mara') {
         blendRate = 10.0;
         if (speed > 0.22 && actions.stroll) {
           const sScale = THREE.MathUtils.clamp(speed / naturalStroll, 0.65, 1.35);
-          setMix({ work_table: 0.48 + bowDraw * 0.14, stroll: 0.52 - bowDraw * 0.14 }, { work_table: 0.35, stroll: sScale });
+          setMix({ work_table: 0.28 + bowDraw * 0.12, stroll: 0.72 - bowDraw * 0.12 }, { work_table: 0.35, stroll: sScale });
         } else if (crouch && actions.crouch_idle) {
-          setMix({ work_table: 0.5 + bowDraw * 0.15, crouch_idle: 0.5 - bowDraw * 0.15 }, { work_table: 0.3, crouch_idle: 0.7 });
+          setMix({ work_table: 0.24 + bowDraw * 0.10, crouch_idle: 0.76 - bowDraw * 0.10 }, { work_table: 0.3, crouch_idle: 0.7 });
         } else {
-          setMix({ work_table: 0.7 + bowDraw * 0.15, idle: 0.3 - bowDraw * 0.15 }, { work_table: 0.25, idle: 0.7 });
+          setMix({ work_table: 0.28 + bowDraw * 0.12, idle: 0.72 - bowDraw * 0.12 }, { work_table: 0.25, idle: 0.7 });
         }
-        targetSpineLean = 0.08 + bowDraw * 0.08;
+        // Keep the generic work-table clip subordinate: the bow IK owns both
+        // hands, while the natural idle/locomotion keeps the lower body grounded.
+        targetSpineLean = 0.05 + bowDraw * 0.12;
       } else if (!grounded) {
         idleVariantTimer = 0;
         playingLookAround = false;
