@@ -90,7 +90,6 @@ async function boot(){
     };
   }
   frame(0);document.querySelector('output').hidden=true;
-  const nav=document.querySelector('nav');if(nav)nav.remove();
   renderer.setAnimationLoop(frame);
   window.addEventListener('pagehide',e=>{
     if(e.persisted)return;
