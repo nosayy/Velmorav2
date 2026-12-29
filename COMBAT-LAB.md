@@ -4,7 +4,7 @@ A separate Three.js browser scene for testing the first combat loop without chan
 
 ## Open
 
-Serve the repository over HTTP (ES modules and GLB-free CDN import require a web server), then open `/combat-lab.html?hero=mara` or `/combat-lab.html?hero=adam`.
+Serve the repository over HTTP (ES modules and CDN imports require a web server), then open `/combat-lab.html?hero=mara` or `/combat-lab.html?hero=adam`.
 
 ## Controls
 
@@ -13,6 +13,12 @@ Serve the repository over HTTP (ES modules and GLB-free CDN import require a web
 - Adam: tap Light Attack, hold/release Heavy Attack, or Dodge.
 - Switch heroes with the links at bottom left.
 
+## Character assets
+
+The lab now loads Mara and Adam through the same `AssetManager`, `createCharacterRig`, expedition outfit and retargeted animation pipeline as the temple game. This replaces the original primitive hero mannequins with the repository's actual skinned character rigs.
+
+The bow and sword attached to the hand bones are still temporary geometry proxies, not the final Blender weapon assets. Mara's current aiming pose reuses the rig's existing aiming blend; it is not yet the final authored bow-draw animation.
+
 ## Scope and limitations
 
-This is a primitive-mesh combat sandbox. It connects the isolated pointer adapter to deterministic combat rules and visualizes the projectile, enemy health, player health and stamina/arrows. It does not yet load the final Mara/Adam character rigs, bow asset, animation clips, physics collision, hitbox geometry, production enemy AI, audio, save data or co-op authority. The temple runtime remains unchanged.
+The enemy remains a primitive-mesh target. The lab does not yet include production physics collision, real weapon hitboxes, full enemy AI/perception, hit-reaction animation, audio, save data or co-op authority. The temple runtime remains unchanged.
