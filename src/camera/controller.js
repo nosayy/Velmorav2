@@ -19,9 +19,12 @@ export class CameraController {
     this._desiredPos = new THREE.Vector3();
     this._shakeStrength = 0;
     this._cinematicOverride = null; // { pos, target }
+    this.autoCenterEnabled = true;
+    this._timeSinceLook = 0;
   }
 
   applyLook(dx, dy) {
+    if (Math.abs(dx) + Math.abs(dy) > 0.001) this._timeSinceLook = 0;
     const scale = 0.0038 * this.sensitivity;
     this.yaw -= dx * scale;
     this.pitch = Math.max(
@@ -43,6 +46,7 @@ export class CameraController {
     this._cinematicOverride = null;
     this.yaw = yaw;
     this.pitch = 0.2;
+    this._timeSinceLook = 0;
     this._curDist = CONFIG.camera.distance;
     this._curHeight = CONFIG.camera.heightStanding;
     this.camera.fov = CONFIG.camera.fov;
@@ -50,7 +54,7 @@ export class CameraController {
     this.update(0,targetPos);
   }
 
-  update(dt, targetPos, { crouching = false, aimMode = false, simTime = 0 } = {}) {
+  update(dt, targetPos, { crouching = false, aimMode = false, simTime = 0, playerYaw = null, movementSpeed = 0, traversalMode = 'normal' } = {}) {
     const safeDt = Math.min(Math.max(dt || 0, 0), 0.1);
     if (this._cinematicOverride) {
       const { pos, target, fov } = this._cinematicOverride;
@@ -63,6 +67,20 @@ export class CameraController {
       this._applyShake(safeDt, simTime);
       this.camera.lookAt(this._lookTarget);
       return;
+    }
+
+    // Follow the character only after a deliberate idle window. Manual camera input
+    // always wins; aiming and locked traversal never trigger an automatic turn.
+    if (this.autoCenterEnabled && Number.isFinite(playerYaw) && movementSpeed > 0.65 &&
+        traversalMode === 'normal' && !aimMode) {
+      this._timeSinceLook += safeDt;
+      if (this._timeSinceLook >= 1.65) {
+        const targetYaw = playerYaw - Math.PI;
+        const delta = Math.atan2(Math.sin(targetYaw - this.yaw), Math.cos(targetYaw - this.yaw));
+        this.yaw += delta * (1 - Math.exp(-safeDt * 2.4));
+      }
+    } else if (traversalMode !== 'normal' || aimMode || movementSpeed <= 0.65) {
+      this._timeSinceLook = Math.max(0, this._timeSinceLook - safeDt * 0.5);
     }
 
     const targetFov = aimMode ? 44 : (this.baseFov ?? CONFIG.camera.fov) - (crouching ? 4 : 0);
