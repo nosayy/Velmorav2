@@ -86,6 +86,9 @@ export function ridge({scene,assets,physics,player,cam,hero,rig,bow,a,b,onVictor
     // distance per second, so the seal can still be hit after a short dodge.
     flight.duration=flight.remaining=Math.max(1/60,start.distanceTo(target)*rules.arrowTravelSeconds/tuning.sightRange);
     flight.hit=!obstruction.hit&&assisted;
+    flight.start=start.clone();
+    flight.target=target.clone();
+    flight.elapsed=0;
     actor.arrow.visible=true;actor.arrow.position.copy(start);actor.arrow.lookAt(target);
   }
   function commands(input,dt){
@@ -140,9 +143,25 @@ export function ridge({scene,assets,physics,player,cam,hero,rig,bow,a,b,onVictor
   function resolve(dt,d){
     const open=enemy.state==='attack_recovery';
     if(flight){
-      actor.arrow.position.lerpVectors(start,target,1-flight.remaining/flight.duration);
-      if(flight.remaining<=dt){
-        flight.hit=flight.hit&&distance(target,pos)<.83&&Math.abs(target.y-pos.y-1.3)<.98;
+      const previous=actor.arrow.position.clone();
+      flight.elapsed=Math.min(flight.duration,flight.elapsed+dt);
+      const t=flight.elapsed/flight.duration;
+      const arc=4.905*flight.duration*flight.duration*t*(1-t);
+      actor.arrow.position.lerpVectors(flight.start,flight.target,t);
+      actor.arrow.position.y-=arc;
+      const segment=actor.arrow.position.clone().sub(previous);
+      if(segment.lengthSq()>1e-8){
+        const obstruction=physics.castRay(previous.x,previous.y,previous.z,
+          segment.x,segment.y,segment.z,segment.length());
+        if(obstruction.hit&&obstruction.fraction<.995){
+          flight.hit=false;
+          flight.remaining=0;
+        }
+        actor.arrow.position.addScaledVector(segment,0);
+        actor.arrow.lookAt(actor.arrow.position.clone().add(segment));
+      }
+      if(flight.elapsed>=flight.duration||flight.remaining<=dt){
+        flight.hit=flight.hit&&distance(flight.target,pos)<.83&&Math.abs(flight.target.y-pos.y-1.3)<.98;
         if(!flight.hit)message('Vedľa');
         actor.arrow.visible=false;flight=null;
       }
