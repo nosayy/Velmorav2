@@ -32,6 +32,9 @@ scene.background = new THREE.Color(0x10231d);
 scene.fog = new THREE.Fog(0x10231d, 12, 30);
 const camera = new THREE.PerspectiveCamera(48, innerWidth/innerHeight, .1, 80);
 let yaw = 0, pitch = .18, radius = 8;
+let playerX = 0, playerZ = 2.0, moveX = 0, moveY = 0, moveSpeed = 0;
+let dodgeX = 0, dodgeZ = 0;
+const enemyStart = new THREE.Vector3(0, 0, -3.3);
 const renderer = new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
 renderer.setSize(innerWidth,innerHeight);
@@ -88,7 +91,7 @@ if (hero === 'mara') {
   weapon.position.set(.015,.005,.045);
   weapon.rotation.z=-.2;
 }
-const enemy = new THREE.Group(); enemy.position.set(0,0,-3.3); scene.add(enemy);
+const enemy = new THREE.Group(); enemy.position.copy(enemyStart); scene.add(enemy);
 const enemyMat = new THREE.MeshStandardMaterial({color:0x70463a,roughness:.9});
 const enemyBody = new THREE.Mesh(new THREE.CapsuleGeometry(.48,.85,5,10),enemyMat);
 enemyBody.position.y=1.12; enemyBody.castShadow=true; enemy.add(enemyBody);
@@ -110,12 +113,17 @@ setTimeout(()=>message('',false),2800);
 
 const input = new CombatTouchInput(document.getElementById('controls'), {
  onLook:(dx,dy)=>{yaw-=dx*.006;pitch=THREE.MathUtils.clamp(pitch+dy*.004,-.15,.85);},
+ onMove:({x,y})=>{moveX=x;moveY=y;},
  onAction:({action,phase})=>{
    if(action==='aim'){if(phase==='start')beginAim(state);else cancelAim(state);}
    if(action==='fire'&&phase==='pressed')fireArrow(state);
-   if(action==='light'&&phase==='pressed')lightAttack(state);
-   if(action==='heavy'){if(phase==='start')beginHeavyAttack(state);if(phase==='end')releaseHeavyAttack(state);if(phase==='cancel')state.heavyCharging=false;}
-   if(action==='dodge'&&phase==='pressed')dodge(state);
+   if(action==='light'&&phase==='pressed'){if(Math.hypot(playerX-enemy.position.x,playerZ-enemy.position.z)<=2.45)lightAttack(state);else message('Si príliš ďaleko! Priblíž sa joystickom.',true);}
+   if(action==='heavy'){if(phase==='start'){if(Math.hypot(playerX-enemy.position.x,playerZ-enemy.position.z)<=2.65)beginHeavyAttack(state);else message('Si príliš ďaleko! Priblíž sa joystickom.',true);}if(phase==='end')releaseHeavyAttack(state);if(phase==='cancel')state.heavyCharging=false;}
+   if(action==='dodge'&&phase==='pressed'&&dodge(state)){
+     const len=Math.hypot(moveX,moveY);
+     if(len>.15){dodgeX=(moveX*Math.cos(yaw)+moveY*Math.sin(yaw))/len;dodgeZ=(moveX*Math.sin(yaw)+moveY*Math.cos(yaw))/len;}
+     else{const ax=playerX-enemy.position.x,az=playerZ-enemy.position.z,al=Math.hypot(ax,az)||1;dodgeX=ax/al;dodgeZ=az/al;}
+   }
  }
 });
 input.setEnabled(true);
@@ -128,7 +136,7 @@ function updateHud(){
    : 'ADAM · '+Math.round(state.stamina)+' STAMINY · '+(state.heavyCharging?'NABÍJANIE':'');
 }
 function updateCamera(){
- const target=new THREE.Vector3(0,1.05,-.3);
+ const target=new THREE.Vector3(playerX,1.05,playerZ-.3);
  const cp=Math.cos(pitch);
  camera.position.set(target.x+Math.sin(yaw)*cp*radius,target.y+Math.sin(pitch)*radius,target.z+Math.cos(yaw)*cp*radius);
  camera.lookAt(target);
@@ -136,39 +144,50 @@ function updateCamera(){
 let last=performance.now();
 function frame(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;
+ const moving = Math.hypot(moveX,moveY)>.08 && !state.downed && !state.defeated;
+ let dx=0,dz=0;
+ if(moving){dx=moveX*Math.cos(yaw)+moveY*Math.sin(yaw);dz=moveX*Math.sin(yaw)+moveY*Math.cos(yaw);const len=Math.hypot(dx,dz)||1;dx/=len;dz/=len;}
+ if(state.dodgeTime>0){dx=dodgeX;dz=dodgeZ;moveSpeed=6.1;}
+ else moveSpeed=moving?3.15:0;
+ if(!state.downed&&!state.defeated){playerX=THREE.MathUtils.clamp(playerX+dx*moveSpeed*dt,-8,8);playerZ=THREE.MathUtils.clamp(playerZ+dz*moveSpeed*dt,-8,7);}
+ state.playerDistance=Math.hypot(playerX-enemy.position.x,playerZ-enemy.position.z);
  if(!state.defeated){
    stepCombat(state,dt);
    nextEnemyAttack-=dt;
-   if(nextEnemyAttack<=0 && state.enemy.attackPhase==='ready'){
+   if(nextEnemyAttack<=0 && state.enemy.attackPhase==='ready' && state.playerDistance<=3.15){
      startEnemyAttack(state);nextEnemyAttack=2.8;
    }
  }
  if(state.enemy.health<previousEnemyHealth){flashTime=.18;previousEnemyHealth=state.enemy.health;}
+ enemy.rotation.y=Math.atan2(playerX-enemy.position.x,playerZ-enemy.position.z);
+ enemyBody.rotation.x=state.enemy.attackPhase==='windup'?-.28+Math.sin(now*.025)*.08:Math.sin(now*.0018)*.025;
+ enemyBody.scale.y=state.enemy.attackPhase==='windup'?1.08:1;
  if(flashTime>0){flashTime-=dt;enemyBody.material=enemyMat;enemyMat.emissive.setHex(0x7d2418);enemyMat.emissiveIntensity=Math.max(0,flashTime*4);}
  else{enemyMat.emissive.setHex(0x000000);enemyMat.emissiveIntensity=0;}
  if(state.health<previousHealth){previousHealth=state.health;message('Zasiahol ťa útok nepriateľa!',true);setTimeout(()=>message('',false),900);}
  for(const [projectile,mesh] of projectileMeshes){
    if(!state.projectiles.includes(projectile)){scene.remove(mesh);mesh.geometry.dispose();mesh.material.dispose();projectileMeshes.delete(projectile);}
-   else{mesh.position.z=-1.9+(1-projectile.remaining/.28)*-1.1;}
+   else{mesh.position.z=playerZ-.15+(1-projectile.remaining/.28)*-1.1;mesh.position.x=playerX;}
  }
  for(const projectile of state.projectiles){
    if(!projectileMeshes.has(projectile)){
      const mesh=new THREE.Mesh(new THREE.SphereGeometry(.065,10,8),new THREE.MeshStandardMaterial({color:0xe7d2a0,emissive:0x75512b}));
-     mesh.position.set(0,1.35,-1.9);scene.add(mesh);projectileMeshes.set(projectile,mesh);
+     mesh.position.set(playerX,1.35,playerZ-.15);scene.add(mesh);projectileMeshes.set(projectile,mesh);
    }
  }
  if(state.defeated)message('Nepriateľ porazený! Skús druhú postavu.',true);
  else if(state.health<=0)message('Hrdina padol. Obnov stránku a skús to znova.',true);
- rig.root.position.set(0, 0, state.dodgeTime > 0 ? 2.0 + Math.sin(now*.025)*.12 : 2.0);
- rig.root.rotation.y = Math.PI;
+ rig.root.position.set(playerX, 0, playerZ);
+ if(moveSpeed>.1)rig.root.rotation.y=Math.atan2(dx,dz);
+ else if(state.dodgeTime>0)rig.root.rotation.y=Math.atan2(dodgeX,dodgeZ);
  const aimingPose = hero === 'mara' ? state.aiming : state.heavyCharging;
  rig.update(dt, {
-   horizontalSpeed: 0, verticalSpeed: 0, grounded: true, crouching: false,
+   horizontalSpeed: moveSpeed, verticalSpeed: 0, grounded: true, crouching: false,
    aiming: aimingPose, bowDraw: hero === 'mara' ? state.bowDraw / .9 : 0,
    mode: state.downed ? 'downed' : 'normal', action: state.animationAction,
    y: 0, groundY: 0
  });
- if(state.dodgeTime>0) rig.root.rotation.y = Math.PI + .12;
+ if(state.dodgeTime>0) rig.root.rotation.y += .10;
  if(hero==='mara') weapon.rotation.z = state.aiming ? -.04-(state.bowDraw/.9)*.1 : .08;
  else weapon.rotation.z = state.heavyCharging ? -.48 : -.2;
  updateCamera();updateHud();renderer.render(scene,camera);
