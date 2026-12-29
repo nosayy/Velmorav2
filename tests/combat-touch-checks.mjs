@@ -52,6 +52,11 @@ assert.equal(actions[2].action, 'fire');
 assert.equal(actions[2].phase, 'pressed');
 assert.equal(actions.length, 3);
 
+// A cancelled tap must not fire (for example, when the OS interrupts touch).
+root.emit('pointerdown', { target: { dataset: { combatAction: 'fire' } }, pointerId: 15 });
+win.emit('pointercancel', { pointerId: 15 });
+assert.equal(actions.length, 3);
+
 // App focus loss cancels held actions so aim cannot remain stuck.
 root.emit('pointerdown', { target: { dataset: { combatAction: 'heavy' } }, pointerId: 14 });
 win.emit('blur');
