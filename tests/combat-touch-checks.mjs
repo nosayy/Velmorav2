@@ -23,13 +23,30 @@ globalThis.document = doc;
 
 const root = new Target();
 const look = { id: 'combat-look-zone' };
-root.querySelector = selector => selector === '#combat-look-zone' ? look : null;
-const actions = [], looks = [];
+const knob = { style: { transform: '' } };
+const moveZone = {
+  id: 'combat-move-zone',
+  contains: () => false,
+  getBoundingClientRect: () => ({ left: 0, top: 0, width: 142, height: 142 }),
+  querySelector: () => knob
+};
+root.querySelector = selector => selector === '#combat-look-zone' ? look
+  : selector === '#combat-move-zone' ? moveZone : null;
+const actions = [], looks = [], moves = [];
 const input = new CombatTouchInput(root, {
   onLook: (x, y) => looks.push([x, y]),
+  onMove: value => moves.push(value),
   onAction: value => actions.push(value)
 });
 input.setEnabled(true);
+
+// The virtual joystick captures a pointer, clamps its radius, and resets on release.
+root.emit('pointerdown', { target: moveZone, pointerId: 20, clientX: 71, clientY: 71 });
+win.emit('pointermove', { pointerId: 20, clientX: 71, clientY: -40 });
+assert.ok(moves.at(-1).y <= -0.99, 'joystick reports a clamped forward vector');
+assert.equal(knob.style.transform.includes('translate'), true, 'joystick knob follows the pointer');
+win.emit('pointerup', { pointerId: 20 });
+assert.deepEqual(moves.at(-1), { x: 0, y: 0 }, 'joystick releases to neutral');
 
 // Two simultaneous pointers: aim remains held while the camera is dragged.
 root.emit('pointerdown', { target: { dataset: { combatAction: 'aim' } }, pointerId: 11 });
