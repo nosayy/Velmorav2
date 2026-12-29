@@ -128,8 +128,8 @@ if (hero === 'mara') {
   rig.root.updateMatrixWorld(true);
   const modelQ=(rig.model||rig.root).getWorldQuaternion(new THREE.Quaternion());
   const handQ=hand.getWorldQuaternion(new THREE.Quaternion());
-  const desiredLocalQ=new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI/2,0,.08));
-  weapon.quaternion.copy(handQ.invert().multiply(modelQ.clone().multiply(desiredLocalQ)));
+  const bowDesiredLocalQ=new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI/2,0,.08));
+  weapon.quaternion.copy(handQ.invert().multiply(modelQ.clone().multiply(bowDesiredLocalQ)));
   const handScale=hand.getWorldScale(new THREE.Vector3());
   weapon.scale.setScalar(1/Math.max(1e-6,handScale.x));
   const gripOffset=new THREE.Vector3(.015,.005,.045).applyQuaternion(modelQ);
@@ -325,6 +325,11 @@ function frame(now){
      bowLeftHandPosition=leftHand.getWorldPosition(new THREE.Vector3()).toArray();
    }
    rig.root.updateMatrixWorld(true);
+   if(leftHand){
+     const modelQ=(rig.model||rig.root).getWorldQuaternion(new THREE.Quaternion());
+     const handQ=leftHand.getWorldQuaternion(new THREE.Quaternion());
+     weapon.quaternion.copy(handQ.invert().multiply(modelQ.multiply(bowDesiredLocalQ)));
+   }
    weapon.updateMatrixWorld(true);
    const rightHand=rig.bones.Bip01_R_Hand;
    const rightForearm=rig.bones.Bip01_R_Forearm||rig.bones.Bip01_R_LowerArm;
