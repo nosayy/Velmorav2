@@ -12,21 +12,29 @@ Story-driven third-person 3D open-world action RPG; Android-first; solo and onli
 - Mara and Adam models, rigs, animation assets and Blender workflow.
 - Three.js runtime, Jolt Physics, movement, camera and touch controls.
 - Existing save/settings and puzzle mechanisms, subject to source audit.
-- Existing combat and co-op code must be audited before being described as complete.
+- Combat rules prototype, Combat Lab and network modules are foundations only; do not describe them as integrated production systems without proof.
 
 The catacomb section is an existing opening/prototype, not the limit of the intended game.
+
+## Useful documents already inspected
+- `VELMORA-OPEN-WORLD-ARCHITECTURE.md`: broad target architecture draft; consolidate and reconcile before promoting any content to approved status.
+- `BLENDER-ASSET-PIPELINE.md`: detailed asset workflow reference; retain technical value and avoid duplicating it unnecessarily.
+- `CHARACTERS.md` and `CHARACTER-ASSET-PRODUCTION-PLAN.md`: preserve current character facts and Mara's planned Blender bow/archery work.
+- `ASSET-AUDIT.md`, `AUDIT*.md`, `BASELINE-VERIFICATION.md`, `PERFORMANCE-RESEARCH.md`: historical evidence only; retain provenance and limitations.
+- `PROGRESSION.md`: existing two-slot save/checkpoint behaviour; reconcile with target save architecture.
 
 ## Documentation cleanup
 - [x] Align `AGENTS.md` with VELMORA V2 direction.
 - [x] Align `GEMINI.md` with VELMORA V2 direction.
 - [x] Replace README's obsolete catacombs-only project description.
+- [x] Add `PROJECT_STATUS.md`, `DECISIONS_LOG.md` and `TEST_RESULTS.md`.
 - [ ] Consolidate valid design, character, world, co-op, combat, Android and performance information into the master plan.
 - [ ] Create and review `VELMORA_V2_MASTER_GAME_PLAN.md`.
 - [ ] Archive or remove superseded planning documents after checking references.
 - [ ] Verify documentation links and branch CI.
 
 ## Current next task
-Inspect and consolidate existing design/technical documents. Do not delete source code, assets, tests or useful technical records as part of documentation cleanup.
+Consolidate the open-world architecture draft and relevant specialist references into one master specification. Separate approved owner decisions, proposed design, existing implementation and verified test evidence. Do not copy stale catacombs-only scope statements into the master plan.
 
 ## Important constraints
 - Do not claim Android release readiness, sustained performance or working two-device co-op without real evidence.
@@ -38,5 +46,8 @@ Inspect and consolidate existing design/technical documents. Do not delete sourc
 - `3f4ab0c` — AGENTS instructions aligned.
 - `9f8cd0b` — GEMINI instructions aligned.
 - `4a00b5e` — README aligned.
+- `fd869c5` — project status created.
+- `a37ea81` — decisions log created.
+- `60b6025` — test results record created.
 
-No source-code changes or runtime tests were performed as part of these documentation-only commits.
+No source-code changes or runtime tests were performed as part of these documentation-only changes.
