@@ -283,8 +283,8 @@ export function ridge({scene,assets,physics,player,cam,hero,rig,bow,a,b,onVictor
       drawRig.draw(bowMorphValue(state),flight?null:actor.arrow,
         state.aiming||state.animationAction==='release');
     },
-    get animation(){return active?{aiming:state.aiming||state.heavyCharging,bowDraw:state.bowDraw/rules.bowDrawSeconds,
-      action:state.animationAction,actionTime:state.animationActionTime}:{};},
+    get animation(){return active?{aiming:state.aiming||state.heavyCharging||state.animationAction==='release',
+      bowDraw:bowMorphValue(state),action:state.animationAction,actionTime:state.animationActionTime}:{};},
     info:()=>({ready:!!actor,active,won,phase:enemy.state,hp:enemy.health,arrows:state.arrows,
       armed:!!sword&&active||!!actor?.arrow.visible,stamina:state.stamina,draw:state.bowDraw,bowMorph:bowMorphValue(state),stored,heavy:state.heavyCharge,dodge:state.dodgeTime,
       serial:enemy.attackSerial,x:pos.x,z:pos.z,clips:actor?.clips,
