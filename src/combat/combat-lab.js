@@ -106,6 +106,7 @@ scene.add(rig.root, rig.contactShadow);
 
 // Production weapon asset: Mara's separately generated Blender bow.
 let weapon;
+let bowDesiredLocalQ = null;
 let bowMeshes = { stave: null, string: null };
 let bowDrawMorphs = [];
 let bowState = 'Bow_Idle';
@@ -128,7 +129,7 @@ if (hero === 'mara') {
   rig.root.updateMatrixWorld(true);
   const modelQ=(rig.model||rig.root).getWorldQuaternion(new THREE.Quaternion());
   const handQ=hand.getWorldQuaternion(new THREE.Quaternion());
-  const bowDesiredLocalQ=new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI/2,0,.08));
+  bowDesiredLocalQ=new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI/2,0,.08));
   weapon.quaternion.copy(handQ.invert().multiply(modelQ.clone().multiply(bowDesiredLocalQ)));
   const handScale=hand.getWorldScale(new THREE.Vector3());
   weapon.scale.setScalar(1/Math.max(1e-6,handScale.x));
