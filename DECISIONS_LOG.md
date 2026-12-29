@@ -86,3 +86,16 @@ The audit identifies missing or under-specified planning areas: quest/narrative 
 All are **proposed gaps to evaluate**, not approved feature commitments. The audit explicitly rejects copying AAA-scale features without a clear benefit and a realistic Android/co-op cost.
 
 Also corrected a contradiction in master section 9.2: the old wording said the two-slot target was unapproved, despite the owner's explicit approval of two campaign slots per player in section 8.6. Section 9.2 now reflects the approved rule.
+
+
+## AAA gap implementation plans created — 2026-12-29
+
+Created six specialist planning documents on `docs/open-world-architecture`:
+- `QUEST-NARRATIVE-PIPELINE.md`
+- `WORLD-EXPLORATION-PLAN.md`
+- `ENVIRONMENTAL-PUZZLE-FRAMEWORK.md`
+- `UI-AUDIO-ACCESSIBILITY-PLAN.md`
+- `PLAYER-RECOVERY-AND-COOP-EXPERIENCE.md`
+- `PRODUCTION-QA-RELEASE-PLAN.md`
+
+The master draft now links these documents, expands the open-decision register and requires an integrated vertical slice before content scope is locked. All six documents are **PROPOSED**; their creation does not approve their features or claim implementation. No game code or runtime assets were changed and no runtime tests were run.
