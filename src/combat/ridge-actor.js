@@ -65,29 +65,48 @@ export function ridgeBow(rig,bow){
   const b=rig.bones,left=b.Bip01_L_Hand,right=b.Bip01_R_Hand;
   const chain=side=>[b[side+'Forearm']||b[side+'LowerArm'],b[side+'UpperArm']||b[side+'Arm']];
   const l=chain('Bip01_L_'),r=chain('Bip01_R_');
-  const target=new T.Vector3(),drawMeshes=[];
+  const gripTarget=new T.Vector3(),stringTarget=new T.Vector3(),handPosition=new T.Vector3();
+  const forward=new T.Vector3(),bowWorldQ=new T.Quaternion();
+  const drawMeshes=[];
   bow.traverse(mesh=>{
     const i=mesh.morphTargetDictionary?.Draw;
     if(i!==undefined)drawMeshes.push({mesh,i});
   });
-  return {
-    grip(){
-      const yaw=rig.root.rotation.y;
-      target.set(.48*Math.sin(yaw)+.24*Math.cos(yaw),1.34,.48*Math.cos(yaw)-.24*Math.sin(yaw));
-      target.add(rig.root.position);
-      if(left&&l.every(Boolean))solveBoneChain(rig.root,left,l,target,5,.32);
-    },
-    draw(value,arrow){
-      for(const {mesh,i} of drawMeshes)mesh.morphTargetInfluences[i]=value;
-      if(!arrow||value<=0)return;
-      bow.localToWorld(target.set(-.145,.028-.24*value,0));
-      if(right&&value>.08&&r.every(Boolean))solveBoneChain(rig.root,right,r,target,5,.32);
-      arrow.visible=true;
-      arrow.position.copy(target);
-      arrow.rotation.set(0,rig.root.rotation.y,0);
-      arrow.translateZ(.39);
-    }
-  };
+  function updateTargets(value){
+    bow.updateMatrixWorld(true);
+    bow.localToWorld(gripTarget.set(0,0,0));
+    bow.localToWorld(stringTarget.set(-.145,.028-.24*value,0));
+    bow.getWorldQuaternion(bowWorldQ);
+    forward.set(0,0,1).applyQuaternion(bowWorldQ).normalize();
+  }
+  function grip(){
+    updateTargets(0);
+    if(left&&l.every(Boolean))solveBoneChain(rig.root,left,l,gripTarget,7,.34);
+  }
+  function draw(value,arrow,aiming=false){
+    value=T.MathUtils.clamp(value,0,1);
+    for(const {mesh,i} of drawMeshes)mesh.morphTargetInfluences[i]=value;
+    if(!aiming&&value<=.001)return;
+    updateTargets(value);
+    // Both hands solve against the actual bow in world space, not a guessed
+    // shoulder-relative point. This keeps the grip stable while Mara turns.
+    if(left&&l.every(Boolean))solveBoneChain(rig.root,left,l,gripTarget,7,.34);
+    if(right&&r.every(Boolean))solveBoneChain(rig.root,right,r,stringTarget,7,.34);
+    if(!arrow)return;
+    if(!aiming||value<=.015){arrow.visible=false;return;}
+    arrow.visible=true;
+    arrow.position.copy(stringTarget).addScaledVector(forward,.13);
+    arrow.quaternion.copy(bowWorldQ);
+  }
+  function errors(){
+    rig.root.updateMatrixWorld(true);
+    updateTargets(0);
+    const leftError=left?(left.getWorldPosition(handPosition).distanceTo(gripTarget)):null;
+    updateTargets(1);
+    const rightError=right?(right.getWorldPosition(handPosition).distanceTo(stringTarget)):null;
+    return {leftGripError:leftError,rightStringError:rightError};
+  }
+  return {grip,draw,info:errors};
 }
 
 // A short field blade. Follow the animated hand in world units so the
