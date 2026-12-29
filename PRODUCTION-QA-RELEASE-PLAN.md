@@ -1,6 +1,6 @@
 # VELMORA V2 — Production, QA & Release Plan
 
-**Status:** PROPOSED — owner review required.  
+**Status:** PROPOSED — GPT-6.3 may evaluate, refine and select the necessary parts autonomously; owner approval is reserved for product-defining or irreversible decisions. This document is design guidance, not a requirement to implement every listed feature.  
 **Scope:** production sizing, MVP/release scope, content pipeline, QA, telemetry, service operations and platform release.  
 **Related source of truth:** `MASTER-PLAN-WORKING-DRAFT.md` sections 11–15 and AAA gap register.
 
@@ -151,3 +151,11 @@ First-release co-op requirement, campaign length, region/quest/dungeon/enemy/bos
 - Android performance and thermal guidance: https://developer.android.com/games/optimize/adpf
 
 These references inform production discipline; team size, budgets and content volume must be VELMORA-specific.
+
+
+## GPT-6.3 implementation navigation
+- Start from `GPT-6.3-IMPLEMENTATION-HANDOFF.md` and `PROJECT_STATUS.md`; do not load the entire repository for this domain task.
+- This file owns detailed planning for its named domain. The master plan owns cross-domain direction and approved decisions; do not copy this full specification into another document.
+- Read related documents only when the current task crosses a real dependency: `BLENDER-ASSET-PIPELINE.md`, `ARCHITECTURE.md`, `PERFORMANCE-RESEARCH.md`, `TESTING.md`, `TEST_RESULTS.md`.
+- Treat every feature in this document as a candidate until GPT-6.3 selects it for a scoped milestone. Record status as PROPOSED, PLANNED, IN PROGRESS, IMPLEMENTED or VERIFIED. Do not claim implementation from documentation alone.
+- Implement the smallest coherent part that advances the playable game. Preserve existing working systems, test the affected path, update `PROJECT_STATUS.md` and `TEST_RESULTS.md` only with actual evidence, and leave one precise next action.
