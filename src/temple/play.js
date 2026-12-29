@@ -21,6 +21,7 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
   const rig=await createCharacterRig(assets,hero);
   let maraBow=null;
   let bowDesiredLocalQ=null;
+  let bowReady=0;
   if(hero==='mara'){
     const bowAsset=await assets.loadGLTF('./public/assets/models/weapons/mara_wooden_bow.glb',{
       role:'mara_wooden_bow',
@@ -28,19 +29,16 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
     });
     maraBow=bowAsset.scene;
     maraBow.name='Mara_Wooden_Bow';
-    const hand=rig.bones.Bip01_L_Hand||rig.bones.Bip01_R_Hand||rig.bones.Bip01_Spine2;
-    hand.add(maraBow);
-    // Convert the life-sized GLB to the rig's centimeter-scaled hand space.
+    const model=rig.model||rig.root;
+    model.add(maraBow);
+    // Keep the prop life-sized under the avatar's centimeter-scaled model.
     rig.root.updateMatrixWorld(true);
-    const modelQ=(rig.model||rig.root).getWorldQuaternion(new T.Quaternion());
-    const handQ=hand.getWorldQuaternion(new T.Quaternion());
+    const modelQ=model.getWorldQuaternion(new T.Quaternion());
+    const modelScale=model.getWorldScale(new T.Vector3());
     bowDesiredLocalQ=new T.Quaternion().setFromEuler(new T.Euler(Math.PI/2,0,.08));
-    maraBow.quaternion.copy(handQ.invert().multiply(modelQ.clone().multiply(bowDesiredLocalQ)));
-    const handScale=hand.getWorldScale(new T.Vector3());
-    maraBow.scale.setScalar(1/Math.max(1e-6,handScale.x));
-    const gripOffset=new T.Vector3(.015,.005,.045).applyQuaternion(modelQ);
-    const gripWorld=hand.getWorldPosition(new T.Vector3()).add(gripOffset);
-    maraBow.position.copy(hand.worldToLocal(gripWorld));
+    maraBow.scale.setScalar(1/Math.max(1e-6,modelScale.x));
+    maraBow.quaternion.copy(bowDesiredLocalQ);
+    maraBow.position.set(.18,.42,-.16);
     maraBow.traverse(obj=>{
       if(obj.isMesh){obj.castShadow=true;obj.receiveShadow=true;}
     });
@@ -241,11 +239,26 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
       ...encounter.animation,wading:p.y<-.18,action:collect?'collect':hurt?'hurt':encounter.animation.action,y:p.y,groundY:player.groundY});
     encounter.pose();
     if(maraBow){
+      const model=rig.model||rig.root;
       rig.root.updateMatrixWorld(true);
+      const modelQ=model.getWorldQuaternion(new T.Quaternion());
+      const modelScale=model.getWorldScale(new T.Vector3());
       const hand=rig.bones.Bip01_L_Hand||rig.bones.Bip01_R_Hand||rig.bones.Bip01_Spine2;
-      const modelQ=(rig.model||rig.root).getWorldQuaternion(new T.Quaternion());
-      const handQ=hand.getWorldQuaternion(new T.Quaternion());
-      maraBow.quaternion.copy(handQ.invert().multiply(modelQ.multiply(bowDesiredLocalQ)));
+      const spine=rig.bones.Bip01_Spine2||rig.bones.Bip01_Spine||hand;
+      const handWorld=hand.getWorldPosition(new T.Vector3())
+        .add(new T.Vector3(.015,.005,.045).applyQuaternion(modelQ));
+      const backWorld=spine.getWorldPosition(new T.Vector3())
+        .add(new T.Vector3(.18,.22,-.18).applyQuaternion(modelQ));
+      const ready=!!encounter.animation.aiming;
+      bowReady=T.MathUtils.damp(bowReady,ready?1:0,ready?8:5,fixed);
+      const worldPosition=backWorld.lerp(handWorld,bowReady);
+      const backRotation=modelQ.clone().multiply(bowDesiredLocalQ)
+        .multiply(new T.Quaternion().setFromEuler(new T.Euler(0,0,.42)));
+      const handRotation=modelQ.clone().multiply(bowDesiredLocalQ);
+      maraBow.position.copy(model.worldToLocal(worldPosition));
+      maraBow.quaternion.copy(modelQ.clone().invert().multiply(backRotation.slerp(handRotation,bowReady)));
+      maraBow.scale.setScalar(1/Math.max(1e-6,modelScale.x));
+      maraBow.updateMatrixWorld(true);
       encounter.drawBow();
     }
     if(p.y<-.32)cam.pitch=Math.max(.095,cam.pitch);
@@ -303,7 +316,8 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
       handPosition:rig.bones.Bip01_L_Hand?.getWorldPosition(new T.Vector3()).toArray()||null,
       bowPosition:maraBow.getWorldPosition(new T.Vector3()).toArray(),
       boundsCenter:center.toArray(),
-      boundsSize:size.toArray()
+      boundsSize:size.toArray(),
+      readyBlend:bowReady
     };
   }
   return {
