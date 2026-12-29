@@ -55,6 +55,16 @@ const path=require('node:path');
   assert.equal(qa.hero,'adam');
   assert(qa.clips.includes('idle'),'Adam production rig has idle animation');
   assert(qa.bones>30,'Adam production rig has a skinned bone hierarchy');
+  // Move Adam into melee range with the on-screen virtual joystick.
+  await page.evaluate(()=>{
+    const zone=document.querySelector('#combat-move-zone');
+    const r=zone.getBoundingClientRect();
+    const x=r.left+r.width/2,y=r.top+r.height/2;
+    zone.dispatchEvent(new PointerEvent('pointerdown',{pointerId:31,button:0,clientX:x,clientY:y,bubbles:true}));
+    window.dispatchEvent(new PointerEvent('pointermove',{pointerId:31,button:0,clientX:x,clientY:y-100,bubbles:true}));
+  });
+  await page.waitForFunction(()=>window.__velmoraCombatLab.state.playerDistance<=2.4,{timeout:10000});
+  await page.evaluate(()=>window.dispatchEvent(new PointerEvent('pointerup',{pointerId:31,button:0,bubbles:true})));
   await page.locator('#light').dispatchEvent('pointerdown',{pointerId:21,button:0});
   await pointer('pointerup',21);
   await page.waitForTimeout(500);
