@@ -10,13 +10,13 @@ const home={x:4,z:-155};
 const patrolPoints=[{x:2,z:-155},{x:6,z:-155}];
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const $=id=>document.getElementById(id);
-export function ridge({scene,assets,physics,player,cam,hero,rig,bow,a,b,onVictory,onDamage,won}){
+export function ridge({scene,assets,physics,player,cam,hero,rig,bow,a,b,onVictory,onDamage,won:previouslyWon=false}){
   const p=player.pos,archer=hero==='mara',controls=ridgeInput(hero,cam,a,b);
   const pos=new T.Vector3(),bladePos=new T.Vector3(),start=new T.Vector3(),target=new T.Vector3();
   const hud=$('ridge-hud'),drawRig=bow?ridgeBow(rig,bow):null;
   let sword;
   let actor,body,loading=false,failed=false,disposed=false,active=false,paused=false;
-  let state,enemy,deadTime=0,dashX=0,dashY=0,pending=0,held=0,stored=0;
+  let state,enemy,won=previouslyWon,deadTime=0,dashX=0,dashY=0,pending=0,held=0,stored=0;
   let feedback='',messageTime=0,flight=null,visible=false,returning=false;
   function message(text,time=1){feedback=text;messageTime=time;}
   function newFight(){
@@ -178,7 +178,7 @@ export function ridge({scene,assets,physics,player,cam,hero,rig,bow,a,b,onVictor
     state.enemy.health=enemy.health;
     message((open?'Pečať · ':'Zásah · ')+hit.applied,.72);
     if(hit.killed){
-      won=true;engage(false);body.dispose();body=null;
+      won=true;deadTime=0;engage(false);
       actor.animate('Death',0,enemy);
       message('Strážca porazený · severný hrebeň je voľný',4);
       onVictory();
@@ -187,10 +187,16 @@ export function ridge({scene,assets,physics,player,cam,hero,rig,bow,a,b,onVictor
   function update(dt){
     messageTime=Math.max(0,messageTime-dt);
     if(won){
+      deadTime+=dt;
       if(actor&&deadTime<1.6){
-        deadTime+=dt;actor.animate('Death',dt,enemy);
+        actor.animate('Death',dt,enemy);
         if(deadTime>1)actor.root.position.y-=dt*3;
         if(deadTime>=1.6)actor.root.visible=false;
+      }
+      if(deadTime>=6.5){
+        won=false;deadTime=0;newFight();
+        if(actor){actor.root.visible=true;place(home.x,home.z);actor.root.rotation.y=0;actor.animate('Idle',0,enemy);}
+        message('Strážca sa vrátil · môžeš skúšať znova',3);
       }
       return;
     }
