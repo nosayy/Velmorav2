@@ -308,9 +308,9 @@ The bow is a separate Blender asset. Required animation clips include equip, noc
 Proposed actions: light attack, heavy/charged attack, dodge, and possibly block/parry after touch testing. Weapon identity and detailed move set are not yet approved. Do not add a shield or specific weapon by assumption.
 
 ### 6.4 Enemies and AI
-Proposed baseline: patrol, suspicion, investigate, chase, attack wind-up, attack, recovery, search, return, hit and dead. Vision should be validated by physics queries; sound awareness may depend on movement, surface and posture. Enemies should communicate attacks clearly and revalidate range/line of sight at impact.
+**Design principles:** enemies need readable intent, fair perception and attack commitments. Validate vision through physics queries; sound awareness may depend on movement, surface and posture. Revalidate range/line of sight at impact rather than trusting the initial wind-up.
 
-Cryptbound Sentinel is an existing isolated prototype proposal with a state machine and prototype tuning values. It is not yet an integrated production enemy.
+The detailed state machine and first-enemy contract are maintained in `CRYPTBOUND-SENTINEL.md`; do not copy that state list or its tuning table into this master plan. The Sentinel remains an isolated prototype, not an integrated production enemy.
 
 ### 6.5 Traversal
 Potential capabilities include walking, running, sprinting, jumping, crouching, ledge grab, hanging, shimmying, mantle, safe drop and context-sensitive wading/swimming. Every traversal action requires collision clearance across the full path, interrupt handling and tests for both rigs. Existing Blender poses do not prove those mechanics are playable.
