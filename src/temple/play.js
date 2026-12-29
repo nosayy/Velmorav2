@@ -28,13 +28,13 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
     hand.add(maraBow);
     // Convert the life-sized GLB to the rig's centimeter-scaled hand space.
     rig.root.updateMatrixWorld(true);
-    const rootQ=rig.root.getWorldQuaternion(new T.Quaternion());
+    const modelQ=(rig.model||rig.root).getWorldQuaternion(new T.Quaternion());
     const handQ=hand.getWorldQuaternion(new T.Quaternion());
     const desiredLocalQ=new T.Quaternion().setFromEuler(new T.Euler(Math.PI/2,0,.08));
-    maraBow.quaternion.copy(handQ.invert().multiply(rootQ.clone().multiply(desiredLocalQ)));
+    maraBow.quaternion.copy(handQ.invert().multiply(modelQ.clone().multiply(desiredLocalQ)));
     const handScale=hand.getWorldScale(new T.Vector3());
     maraBow.scale.setScalar(1/Math.max(1e-6,handScale.x));
-    const gripOffset=new T.Vector3(.015,.005,.045).applyQuaternion(rootQ);
+    const gripOffset=new T.Vector3(.015,.005,.045).applyQuaternion(modelQ);
     const gripWorld=hand.getWorldPosition(new T.Vector3()).add(gripOffset);
     maraBow.position.copy(hand.worldToLocal(gripWorld));
     maraBow.traverse(obj=>{
