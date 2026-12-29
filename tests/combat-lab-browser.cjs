@@ -59,8 +59,17 @@ const path=require('node:path');
   await pointer('pointerup',21);
   await page.waitForTimeout(500);
   await page.locator('#heavy').dispatchEvent('pointerdown',{pointerId:22,button:0});
-  await page.waitForTimeout(1150);
+  await page.waitForFunction(()=>window.__velmoraCombatLab.state.heavyCharging,{timeout:5000});
+  await page.waitForFunction(()=>window.__velmoraCombatLab.state.heavyCharge>=1.09,{timeout:10000});
+  qa=await page.evaluate(()=>({
+    charging:window.__velmoraCombatLab.state.heavyCharging,
+    charge:window.__velmoraCombatLab.state.heavyCharge,
+    stamina:window.__velmoraCombatLab.state.stamina
+  }));
+  assert.equal(qa.charging,true,'Adam heavy attack remains charged before release');
+  assert(qa.charge>=1.09,'Adam heavy attack reaches full charge');
   await pointer('pointerup',22);
+  await page.waitForFunction(()=>window.__velmoraCombatLab.state.enemy.health<46,{timeout:5000});
   qa=await page.evaluate(()=>({
     enemy:window.__velmoraCombatLab.state.enemy.health,
     stamina:window.__velmoraCombatLab.state.stamina
