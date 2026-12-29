@@ -108,12 +108,26 @@ const path=require('node:path');
   assert(qa.moveY<-.8,'Adam joystick sends forward movement');
   assert(qa.playerDistance<=2.4,'Adam reaches melee range with the virtual joystick');
   await page.mouse.up();
-  await page.evaluate(()=>window.dispatchEvent(new PointerEvent('pointerup',{pointerId:31,button:0,bubbles:true})));
   await page.locator('#light').dispatchEvent('pointerdown',{pointerId:21,button:0});
   await pointer('pointerup',21);
   await page.waitForTimeout(500);
   await page.locator('#heavy').dispatchEvent('pointerdown',{pointerId:22,button:0});
-  await page.waitForFunction(()=>window.__velmoraCombatLab.state.heavyCharging,null,{timeout:5000});
+  await page.waitForTimeout(100);
+  qa=await page.evaluate(()=>{
+    const lab=window.__velmoraCombatLab;
+    return {
+      heavyCharging:lab.state.heavyCharging,
+      heavyCharge:lab.state.heavyCharge,
+      stamina:lab.state.stamina,
+      attackCooldown:lab.state.attackCooldown,
+      downed:lab.state.downed,
+      defeated:lab.state.defeated,
+      enemyHealth:lab.state.enemy.health,
+      playerDistance:lab.state.playerDistance
+    };
+  });
+  console.log('Adam heavy-start diagnostic:',JSON.stringify(qa));
+  assert.equal(qa.heavyCharging,true,'Adam heavy attack starts after joystick approach');
   await page.waitForFunction(()=>window.__velmoraCombatLab.state.heavyCharge>=1.09,null,{timeout:10000});
   qa=await page.evaluate(()=>({
     charging:window.__velmoraCombatLab.state.heavyCharging,
