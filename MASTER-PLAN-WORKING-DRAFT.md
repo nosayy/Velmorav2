@@ -803,3 +803,23 @@ Research limitation: these sources support high-level design principles, not VEL
 - GDC's God of War combat talk is a relevant reference for the relationship between camera perspective, enemy tracking and combat readability. Applied here: test enemy count and threat presentation against the actual mobile camera and screen, rather than importing a console-scale encounter density. https://www.youtube.com/watch?v=hE5tWF-Ou2k
 
 These references support design principles, not a mandate to reproduce AAA systems. VELMORA should use the smallest reliable implementation that meets its two-player Android scope.
+
+
+
+## GPT-6.3 implementation handoff and document routing
+
+**Primary execution guide:** `GPT-6.3-IMPLEMENTATION-HANDOFF.md`. It contains the copy-ready prompt, source-of-truth hierarchy, autonomy boundaries, task-to-document routing and low-token workflow. Read it before beginning implementation.
+
+The owner delegated the detailed first playable slice and ordinary technical/design decisions to GPT-6.3. The implementation agent must choose the slice and proceed; do not wait for the owner to design it or approve routine reversible decisions. Ask only for genuinely product-defining, irreversible, legal/privacy, commercial or conflicting decisions.
+
+Specialist plan routing:
+- Quest, dialogue, cinematics and onboarding → `QUEST-NARRATIVE-PIPELINE.md`.
+- World geography, map, traversal, exploration and simulation → `WORLD-EXPLORATION-PLAN.md`.
+- Environmental puzzles and Owl Eye → `ENVIRONMENTAL-PUZZLE-FRAMEWORK.md`.
+- Menus, HUD, audio and accessibility → `UI-AUDIO-ACCESSIBILITY-PLAN.md`; combat touch detail remains in `MOBILE-COMBAT-CONTROLS.md`.
+- Health, recovery, difficulty and co-op collaboration → `PLAYER-RECOVERY-AND-COOP-EXPERIENCE.md` plus relevant combat specs.
+- Production, scope, QA, telemetry and release → `PRODUCTION-QA-RELEASE-PLAN.md`.
+- Blender assets → `BLENDER-ASSET-PIPELINE.md` and `CHARACTER-ASSET-PRODUCTION-PLAN.md`.
+- Existing runtime/performance → `ARCHITECTURE.md`, `PERFORMANCE-RESEARCH.md` and actual source/tests.
+
+These plans are not a feature shopping list. GPT-6.3 selects what is necessary for a coherent, polished Android-first two-player RPG and defers unjustified complexity. Do not create another broad planning-only stage. All proposed systems remain PROPOSED until selected, implemented and tested.
