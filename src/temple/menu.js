@@ -6,7 +6,7 @@ const settings=load();
 if(Object.hasOwn(profiles,params.get('quality')))settings.quality=params.get('quality');
 let slot=activeSlot(),hero=settings.protagonist,opener=null;
 const controls={
-  quality:$('#setting-quality'),sensitivity:$('#setting-sensitivity'),cameraShake:$('#setting-shake'),
+  quality:$('#setting-quality'),sensitivity:$('#setting-sensitivity'),cameraShake:$('#setting-shake'),cameraAutoCenter:$('#setting-auto-center'),
   brightness:$('#setting-brightness'),showFps:$('#setting-fps'),subtitleSize:$('#setting-subsize')
 };
 for(const [id,p] of Object.entries(profiles))controls.quality.add(new Option(p.label,id));
