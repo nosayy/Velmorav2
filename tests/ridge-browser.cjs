@@ -124,6 +124,7 @@ const path=require('node:path');
      q=await tick(24);await snap('mara-draw');
      await release(1);
      assert(q.ridge.bowMorph>0,'release should begin with string tension still visible');
+     assert(q.bowTransform?.readyBlend>.65,'Mara should keep the bow shouldered through release recoil');
      q=await tick(6);
      assert.equal(q.ridge.bowMorph,0,'bow string should recoil to idle within the release window');
      q=await tick(29);
