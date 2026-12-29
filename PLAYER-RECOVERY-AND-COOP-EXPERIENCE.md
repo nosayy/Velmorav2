@@ -1,6 +1,6 @@
 # VELMORA V2 — Player Recovery, Difficulty & Co-op Experience Plan
 
-**Status:** PROPOSED — owner review required.  
+**Status:** PROPOSED — GPT-6.3 may evaluate, refine and select the necessary parts autonomously; owner approval is reserved for product-defining or irreversible decisions. This document is design guidance, not a requirement to implement every listed feature.  
 **Scope:** damage/recovery, death/downed state, difficulty, co-op collaboration and partner experience.  
 **Related approved rule:** host owns campaign/world state; each player owns their character progression; two campaign slots per player.  
 **Related specialist documents:** `COMBAT-RULES-PROTOTYPE.md`, `MOBILE-COMBAT-CONTROLS.md`, `MASTER-PLAN-WORKING-DRAFT.md` sections 6 and 8.
@@ -113,3 +113,11 @@ Damage/status roster, healing economy, downed/revive policy, death consequences,
 - GDC F.E.A.R. AI talk for tactical coordination principles: https://www.gdcvault.com/play/1013282/Three-States-and-a
 
 These are references for fair combat and readable cooperation, not a requirement to copy their exact systems.
+
+
+## GPT-6.3 implementation navigation
+- Start from `GPT-6.3-IMPLEMENTATION-HANDOFF.md` and `PROJECT_STATUS.md`; do not load the entire repository for this domain task.
+- This file owns detailed planning for its named domain. The master plan owns cross-domain direction and approved decisions; do not copy this full specification into another document.
+- Read related documents only when the current task crosses a real dependency: `MOBILE-COMBAT-CONTROLS.md`, `COMBAT-RULES-PROTOTYPE.md`, `CRYPTBOUND-SENTINEL.md`, `QUEST-NARRATIVE-PIPELINE.md`, `ENVIRONMENTAL-PUZZLE-FRAMEWORK.md`.
+- Treat every feature in this document as a candidate until GPT-6.3 selects it for a scoped milestone. Record status as PROPOSED, PLANNED, IN PROGRESS, IMPLEMENTED or VERIFIED. Do not claim implementation from documentation alone.
+- Implement the smallest coherent part that advances the playable game. Preserve existing working systems, test the affected path, update `PROJECT_STATUS.md` and `TEST_RESULTS.md` only with actual evidence, and leave one precise next action.
