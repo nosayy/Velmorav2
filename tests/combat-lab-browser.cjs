@@ -54,6 +54,7 @@ const path=require('node:path');
       handError:lab.bowHandError
     };
   });
+  console.log('Mara bow draw diagnostic:',JSON.stringify(qa));
   assert.equal(qa.state,'Bow_Hold','Bow transitions from draw into hold');
   assert(qa.stave>.95&&qa.string>.95,'Stave and string morphs reach full draw together');
   assert(Number.isFinite(qa.handError),'Right hand IK tracks the drawn string');
