@@ -48,29 +48,24 @@ assert.equal(knob.style.transform.includes('translate'), true, 'joystick knob fo
 win.emit('pointerup', { pointerId: 20 });
 assert.deepEqual(moves.at(-1), { x: 0, y: 0 }, 'joystick releases to neutral');
 
-// Two simultaneous pointers: aim remains held while the camera is dragged.
-root.emit('pointerdown', { target: { dataset: { combatAction: 'aim' } }, pointerId: 11 });
-root.emit('pointerdown', { target: look, pointerId: 12, clientX: 20, clientY: 30 });
-win.emit('pointermove', { pointerId: 12, clientX: 29, clientY: 26 });
-assert.deepEqual(looks, [[9, -4]]);
+// One right-thumb gesture: hold the aim button, drag to steer the camera, release to fire.
+root.emit('pointerdown', { target: { dataset: { combatAction: 'aim' } }, pointerId: 11, clientX: 100, clientY: 100 });
+win.emit('pointermove', { pointerId: 11, clientX: 109, clientY: 96 });
+assert.deepEqual(looks, [[9, -4]], 'dragging the held aim button steers the camera');
 assert.equal(actions[0].phase, 'start');
 assert.equal(actions[0].action, 'aim');
-
-// Releasing the look finger must not cancel the held aim finger.
-win.emit('pointerup', { pointerId: 12 });
-assert.equal(actions.length, 1);
 win.emit('pointerup', { pointerId: 11 });
-assert.equal(actions[1].phase, 'end');
+assert.equal(actions[1].phase, 'end', 'releasing the aim gesture triggers its release phase');
 
 // A tap action fires once and never becomes a held action.
-root.emit('pointerdown', { target: { dataset: { combatAction: 'fire' } }, pointerId: 13 });
+root.emit('pointerdown', { target: { dataset: { combatAction: 'dodge' } }, pointerId: 13 });
 win.emit('pointerup', { pointerId: 13 });
-assert.equal(actions[2].action, 'fire');
+assert.equal(actions[2].action, 'dodge');
 assert.equal(actions[2].phase, 'pressed');
 assert.equal(actions.length, 3);
 
 // A cancelled tap must not fire (for example, when the OS interrupts touch).
-root.emit('pointerdown', { target: { dataset: { combatAction: 'fire' } }, pointerId: 15 });
+root.emit('pointerdown', { target: { dataset: { combatAction: 'dodge' } }, pointerId: 15 });
 win.emit('pointercancel', { pointerId: 15 });
 assert.equal(actions.length, 3);
 
