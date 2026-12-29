@@ -107,6 +107,7 @@ const path=require('node:path');
      await hold(25);
      const draw=q.ridge.draw;
      assert(q.ridge.armed&&draw>.38&&q.ridge.arrows===12);
+     assert(q.bowTransform?.readyBlend>.65,'Mara should smoothly bring the bow from her back into her hands');
      assert(q.ridge.bowMorph>.3,'draw morph should visibly tension the bow');
      const r=await page.locator('#touch-slot-b').boundingBox();
      await cd.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:r.x+r.width/2,y:r.y+r.height/2}]});
@@ -124,6 +125,7 @@ const path=require('node:path');
      q=await tick(6);
      assert.equal(q.ridge.bowMorph,0,'bow string should recoil to idle within the release window');
      q=await tick(29);
+     assert(q.bowTransform?.readyBlend<.3,'Mara should stow the bow after firing');
      console.log('arrow',q.ridge.hp,q.health,q.ridge.phase);
      assert.equal(q.ridge.hp,55);
      for(let i=0;i<4&&!q.ridge.won;i++){
