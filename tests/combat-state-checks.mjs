@@ -57,6 +57,15 @@ advance(dodger, 0.32);
 assert.equal(dodger.health, 100, 'invulnerable dodge should avoid the enemy strike');
 assert.equal(dodge(dodger), false, 'dodge cannot be spammed without stamina');
 
+// Movement ends before the full configured invulnerability window.
+const timedDodge = createCombatState('adam');
+assert.equal(dodge(timedDodge), true);
+advance(timedDodge, COMBAT_TUNING.dodgeDuration + 0.02);
+assert.equal(timedDodge.dodgeTime, 0, 'dodge movement has ended');
+assert.ok(timedDodge.invulnerability > 0, 'remaining invulnerability survives the movement phase');
+advance(timedDodge, COMBAT_TUNING.dodgeInvulnerability);
+assert.equal(timedDodge.invulnerability, 0, 'invulnerability expires on its own timer');
+
 const hit = createCombatState('adam');
 startEnemyAttack(hit);
 advance(hit, COMBAT_TUNING.enemyWindupSeconds);
