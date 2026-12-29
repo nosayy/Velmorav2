@@ -164,16 +164,121 @@ A dungeon may combine discovery, traversal, puzzles, combat, secrets, environmen
 - Equipment with readable attributes and quality tiers.
 - Crafting complements exploration and loot; it must not make all other rewards irrelevant.
 
+
+### 5.3 Progression architecture — proposed
+
+**Player-owned progression**
+- Each authenticated player has a persistent player profile. The profile owns the player's two campaign slots and the progression of the protagonist they control.
+- Mara and Adam have separate character progression records. XP, level, skill unlocks, equipment and inventory never merge merely because the characters share a co-op session.
+- The player may develop either protagonist in solo play. In co-op, the two participants control different protagonists; the session does not allow both players to claim the same protagonist.
+- A character's progression must remain valid when the player joins a different host campaign. Campaign/world unlocks and personal character progression are separate data domains.
+
+**Level progression**
+- XP is awarded for meaningful play: main and side quests, combat encounters, exploration discoveries, dungeon objectives and selected world events.
+- Avoid rewarding repetitive low-risk actions at a rate that outperforms intended content.
+- Level-ups should communicate a clear reward. A level may grant a skill point, a modest baseline stat increase, or a deliberately paced combination; exact cadence and numbers remain unapproved until tested.
+- Do not use level scaling to erase all sense of growth. Region and encounter difficulty should communicate danger, while allowing player skill and equipment choices to matter.
+- Max level 50 and the proposed regional level bands remain provisional. Build an XP pacing spreadsheet and a vertical-slice curve before locking numbers.
+
+### 5.4 Character identity and skill trees — proposed
+
+**Mara Voss**
+- Core identity: precision, scouting, stealth, ranged control and environmental awareness.
+- Candidate branches: **Pathfinder** (scouting, traversal and weak-point discovery), **Ranger** (bow handling, precision and ammunition efficiency), **Shadow** (stealth, silent takedowns and enemy awareness manipulation).
+- Example meaningful unlocks: a new arrow/shot behaviour, a tactical mark that reveals a target weakness, a stealth approach option, or a traversal interaction. Avoid filling the tree with only tiny percentage bonuses.
+
+**Adam Kováč**
+- Core identity: close-range combat, defence, mechanical expertise and controlled aggression.
+- Candidate branches: **Vanguard** (melee chains and pressure), **Guardian** (guard, counter and survivability), **Tinkerer** (ancient mechanisms, devices and combat utility).
+- Example meaningful unlocks: a new attack follow-up, a timed counter opportunity, a defensive response, or a new way to interact with a mechanism. Do not assume a shield or a final weapon type before the combat design is approved.
+
+**Tree rules**
+- Each branch must change a recognisable player decision or capability. Small numerical perks may support a branch but should not be its only content.
+- The first hours should introduce the tree gradually; avoid presenting a large opaque tree before the player understands the combat loop.
+- Show prerequisites, exact effects, costs and whether an ability is passive, active, contextual or equipment-dependent.
+- Skill points are earned by progression; do not sell power or require grinding to make the base character functional.
+- Respec policy, point refund cost and whether respec is available anywhere or only at a hub remain open.
+- Skills must be tested with touch controls and readable cooldown/resource feedback on a phone screen.
+
+### 5.5 Attributes and derived statistics — proposed
+
+Keep the initial attribute model small and understandable. Candidate core attributes:
+- **Vitality:** maximum health and survivability.
+- **Power:** effectiveness of Adam's physical attacks and selected physical interactions.
+- **Precision:** Mara's ranged effectiveness and handling.
+- **Resolve:** stamina/effort capacity and resistance to selected control effects.
+
+These are design candidates, not approved final stats. Avoid making one attribute mandatory for both characters or creating many hidden derived values. Prefer character-specific scaling where it preserves identity. Exact names, formulas, caps and whether attributes are directly allocated or gained automatically require a prototype and balance test.
+
+### 5.6 Equipment, loot and inventory — proposed
+
+**Equipment identity**
+- Mara's equipment should support bow play, ammunition utility, scouting and stealth.
+- Adam's equipment should support melee style, defence and mechanical utility.
+- Candidate equipment categories: primary weapon, outfit/armour and a small number of accessory/tool slots. Final slot count is open; keep the mobile UI compact.
+- Equipment should offer readable trade-offs, not a single item score that always makes the newest drop an automatic upgrade.
+- Weapon/outfit upgrades may unlock perks or modification slots, but avoid requiring a long upgrade grind before a new item becomes useful.
+
+**Loot principles**
+- Rewards should be authored and predictable for important story discoveries, key progression items and signature boss rewards.
+- Ordinary enemies and containers may provide materials, currency and occasional equipment, with drop rates tuned through playtests.
+- A reward must have a clear source and purpose. Avoid excessive low-value drops and inventory clutter.
+- Rare rewards should be exciting without making ordinary progression depend on luck.
+- Do not scale every reward blindly to player level; preserve the identity of regions, enemies and discoveries.
+
+**Co-op distribution**
+- Personal rewards (XP, character-specific unlocks and eligible personal quest rewards) are granted independently to each eligible player and recorded idempotently.
+- Unique world keys and campaign-critical objects belong to the host campaign/world state, consistent with the owner-approved save policy.
+- Shared resource nodes and one-off world containers are resolved once by the server. Their distribution policy (shared pickup, instanced personal reward or explicit choice) must be defined per reward category before implementation.
+- Never allow two clients to claim the same one-off world item through a race condition.
+
+**Inventory**
+- Separate equipment from consumables, quest items and crafting materials in the UI and data model.
+- Show capacity and category clearly. Prevent silent deletion when capacity is reached; explain whether an item is rejected, sent to storage or requires a choice.
+- Quest-critical items must not be sellable or destructible by mistake.
+- Capacity limits, storage, sorting, stack sizes, weight and overflow handling remain open pending mobile UX tests.
+
+### 5.7 Crafting, upgrades and economy — proposed
+
+- Crafting complements exploration and loot; it must not replace meaningful rewards from quests, bosses or hidden locations.
+- Materials should have clear sources and a limited number of useful sinks. Avoid dozens of near-identical materials.
+- The blacksmith should handle appropriate weapon/equipment upgrades; an alchemist or specialist vendor may handle consumables and selected utility items. Exact vendor roles are subject to world design.
+- Recipes can be discovered through exploration, quests, vendors and selected enemy/region drops.
+- Upgrades should create understandable choices: improve a known strength, reduce a weakness or unlock a new tactical option.
+- Currency sources and sinks must be balanced together. Vendors should not make exploration irrelevant, and selling loot should not become the dominant XP/economy loop.
+- No final currency names, material list, recipe counts, upgrade tiers, costs or drop rates are approved.
+
+### 5.8 Progression validation and acceptance criteria — proposed
+
+Before fixing balance values, build a representative progression slice containing:
+- both playable characters;
+- one early, one mid-tier and one advanced enemy archetype;
+- one quest, one exploration reward, one dungeon reward and one boss reward;
+- at least one upgrade/crafting loop;
+- one co-op session with independently saved character rewards.
+
+Measure and review:
+- time to first level-up and subsequent level-up cadence;
+- whether each skill point creates a visible choice;
+- whether Mara and Adam each have multiple viable playstyles;
+- whether new equipment creates a meaningful decision rather than automatic replacement;
+- whether rewards remain useful without flooding inventory;
+- whether a guest keeps personal progression while host-only world flags remain isolated;
+- whether retry/reconnect cannot duplicate XP, currency, materials or unique rewards.
+
+Do not tune the economy or XP curve from spreadsheet assumptions alone. Use recorded playtest sessions and adjust one variable group at a time.
+
 ### 5.2 Open design decisions
 Still to define:
-- attributes and derived statistics;
-- level curve, XP thresholds and level cap;
-- skill trees and respec rules;
-- inventory capacity and sorting;
-- equipment slots and item quality/rarity;
-- weapons and damage types;
-- crafting recipes, materials and upgrade costs;
-- economy, vendors and reward pacing;
+- final attribute model and derived-stat formulas;
+- XP curve, level-up cadence and level cap;
+- final skill nodes, prerequisites, respec rules and unlock cadence;
+- final inventory capacity, storage and overflow policy;
+- equipment slots, item quality/rarity and modification rules;
+- final weapon roster and damage/status types;
+- crafting recipes, material taxonomy and upgrade costs;
+- economy sources/sinks, vendor inventory and reward pacing;
+- co-op shared-resource distribution by reward category;
 - death, recovery and checkpoint penalties.
 
 Do not invent numeric balance values before a combat and progression prototype can be measured.
@@ -551,3 +656,14 @@ The future final master plan should supersede conflicting design snapshots while
 ## Review status
 
 This draft consolidates current direction and repository facts, but it is not ready to be declared final. Major design decisions, technical choices, source citations for AAA research, repository link checks and the migration of conflicting legacy documents remain open. No old files should be deleted until their links and unique content are safely handled.
+
+
+## AAA progression research notes — 2026-12-29
+
+Research is used as design evidence, not as a requirement to copy another game's structure.
+
+- BioWare's official Dragon Age: Dreadwolf design update describes cross-discipline skill-tree design and the principle that spending a skill point should create a clear, tangible player effect. Applied here: favour meaningful abilities/perks over trees made mostly of invisible percentage increments. https://blog.bioware.com/2023/02/23/bioware-community-update-all-by-design/
+- Guerrilla's official Horizon Forbidden West developer discussion describes player choice across melee, weapons, outfits and skills, plus workbench upgrades that unlock perks/mod slots and synergies between skill-tree and equipment bonuses. Applied here: keep character identity clear and make equipment/skills interact without making one mandatory build. https://blog.playstation.com/2021/10/25/horizon-forbidden-west-master-aloys-new-abilities/
+- CD Projekt Red's GDC 2016 talk on The Witcher 3 living world covers economy, loot and character progression as part of rewarding play beyond the main quest. Applied here: exploration, side content, loot and economy must reinforce each other rather than operate as disconnected reward tracks. https://www.gamedeveloper.com/design/video-the-living-world-of-i-the-witcher-3-the-wild-hunt-i-
+
+Research limitation: these sources support high-level design principles, not VELMORA's exact XP curve, item drop rates, inventory capacity or mobile UI. Those values require a project-specific prototype and playtesting.
