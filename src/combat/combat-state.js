@@ -146,7 +146,10 @@ export function stepCombat(state, dt) {
   if (state.defeated || state.downed) return;
   state.attackCooldown = Math.max(0, state.attackCooldown - delta);
   state.animationActionTime = Math.max(0, state.animationActionTime - delta);
-  if (state.animationActionTime === 0) state.animationAction = null;
+  if (state.animationActionTime === 0) {
+    if (state.animationAction === 'release') state.releaseDraw = 0;
+    state.animationAction = null;
+  }
   state.dodgeTime = Math.max(0, state.dodgeTime - delta);
   state.invulnerability = Math.max(0, state.invulnerability - delta);
   if (state.dodgeTime === 0 && state.invulnerability > 0) state.invulnerability = 0;
