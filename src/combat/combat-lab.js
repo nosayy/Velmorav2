@@ -319,15 +319,32 @@ function frame(now){
        weapon.updateMatrixWorld(true);
        nockedArrow.getWorldPosition(start);
      }
-     const aimDirection=camera.getWorldDirection(new THREE.Vector3()).normalize();
-     const enemyCenter=new THREE.Vector3(enemy.position.x,1.35,enemy.position.z);
-     const toEnemy=enemyCenter.clone().sub(start);
-     const along=toEnemy.dot(aimDirection);
-     const closest=start.clone().addScaledVector(aimDirection,Math.max(0,along));
-     const hit=along>0 && closest.distanceTo(enemyCenter)<=.76;
-     const target=start.clone().addScaledVector(aimDirection,hit?along:18);
+     // Third-person aiming: first resolve the point under the camera's
+     // center ray, then launch the visible arrow from the bow toward that point.
+     // This avoids firing parallel to an offset shoulder camera.
+     const cameraDirection=camera.getWorldDirection(new THREE.Vector3()).normalize();
+     const cameraRay=new THREE.Raycaster(camera.position,cameraDirection,0,40);
+     const cameraHits=cameraRay.intersectObjects(enemy.children,true);
+     const cameraTarget=cameraHits.length
+       ? cameraHits[0].point.clone()
+       : camera.position.clone().addScaledVector(cameraDirection,30);
+     const launchVector=cameraTarget.clone().sub(start);
+     const launchDistance=launchVector.length();
+     const launchDirection=launchVector.normalize();
+     const projectileRay=new THREE.Raycaster(start,launchDirection,0,launchDistance+.04);
+     const projectileHits=projectileRay.intersectObjects(enemy.children,true);
+     const impact=projectileHits[0]||null;
+     const hit=!!impact;
+     const target=hit?impact.point.clone():cameraTarget;
      projectile.hit=hit;
-     window.__velmoraCombatLab.lastArrowShot={hit,direction:aimDirection.toArray(),target:target.toArray()};
+     window.__velmoraCombatLab.lastArrowShot={
+       hit,
+       cameraTarget:cameraTarget.toArray(),
+       start:start.toArray(),
+       direction:launchDirection.toArray(),
+       target:target.toArray(),
+       impactPoint:impact?.point.toArray()||null
+     };
      arrow.position.copy(start);scene.add(arrow);
      projectileMeshes.set(projectile,{mesh:arrow,start,target,hit});
    }
