@@ -47,7 +47,7 @@ export class CombatTouchInput {
       e.stopPropagation?.();
       if (this.actionPointers.has(e.pointerId)) return;
       const held = action === 'aim' || action === 'heavy';
-      this.actionPointers.set(e.pointerId, { action, held });
+      this.actionPointers.set(e.pointerId, { action, held, lastX: e.clientX, lastY: e.clientY });
       if (held) this.onAction?.({ action, phase: 'start', pointerId: e.pointerId });
       return;
     }
@@ -84,6 +84,15 @@ export class CombatTouchInput {
     if (e.pointerId === this.movePointer) {
       e.preventDefault();
       this._updateMove(e.clientX, e.clientY);
+      return;
+    }
+    const active = this.actionPointers.get(e.pointerId);
+    if (active?.action === 'aim') {
+      e.preventDefault();
+      const dx = e.clientX - active.lastX;
+      const dy = e.clientY - active.lastY;
+      active.lastX = e.clientX; active.lastY = e.clientY;
+      if (dx || dy) this.onLook?.(dx, dy);
       return;
     }
     if (e.pointerId !== this.lookPointer) return;
