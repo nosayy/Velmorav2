@@ -32,6 +32,8 @@ export function createCombatState(hero = 'mara') {
     hero,
     health: COMBAT_TUNING.maxHealth,
     downed: false,
+    animationAction: null,
+    animationActionTime: 0,
     stamina: COMBAT_TUNING.maxStamina,
     arrows: hero === 'mara' ? COMBAT_TUNING.maxArrows : 0,
     aiming: false,
@@ -50,6 +52,8 @@ export function createCombatState(hero = 'mara') {
 export function beginAim(state) {
   if (state.hero !== 'mara' || (state.defeated || state.downed)) return false;
   state.aiming = true;
+  state.animationAction = 'aim';
+  state.animationActionTime = 0.34;
   return true;
 }
 
@@ -67,6 +71,8 @@ export function fireArrow(state) {
   const damage = Math.round(COMBAT_TUNING.arrowDamageMin +
     (COMBAT_TUNING.arrowDamageMax - COMBAT_TUNING.arrowDamageMin) * draw);
   state.arrows -= 1;
+  state.animationAction = 'release';
+  state.animationActionTime = 0.33;
   state.attackCooldown = COMBAT_TUNING.bowCooldown;
   state.projectiles.push({ remaining: COMBAT_TUNING.arrowTravelSeconds, damage });
   state.bowDraw = 0;
@@ -77,6 +83,8 @@ export function lightAttack(state) {
   if (state.hero !== 'adam' || state.attackCooldown > 0 || state.defeated ||
       state.stamina < 8 || state.downed) return false;
   state.stamina -= 8;
+  state.animationAction = 'strike';
+  state.animationActionTime = 0.55;
   state.attackCooldown = COMBAT_TUNING.lightCooldown;
   applyEnemyDamage(state, COMBAT_TUNING.lightDamage);
   return true;
@@ -100,6 +108,8 @@ export function releaseHeavyAttack(state) {
     return false;
   }
   state.stamina -= cost;
+  state.animationAction = 'strike';
+  state.animationActionTime = 0.55;
   state.attackCooldown = 0.7;
   state.heavyCharging = false;
   state.heavyCharge = 0;
@@ -113,6 +123,8 @@ export function releaseHeavyAttack(state) {
 export function dodge(state) {
   if (state.defeated || state.downed || state.dodgeTime > 0 || state.stamina < COMBAT_TUNING.dodgeCost) return false;
   state.stamina -= COMBAT_TUNING.dodgeCost;
+  state.animationAction = 'roll';
+  state.animationActionTime = 0.5;
   state.dodgeTime = COMBAT_TUNING.dodgeDuration;
   state.invulnerability = COMBAT_TUNING.dodgeInvulnerability;
   return true;
@@ -129,6 +141,8 @@ export function stepCombat(state, dt) {
   const delta = clamp(Number(dt) || 0, 0, 0.1);
   if (state.defeated || state.downed) return;
   state.attackCooldown = Math.max(0, state.attackCooldown - delta);
+  state.animationActionTime = Math.max(0, state.animationActionTime - delta);
+  if (state.animationActionTime === 0) state.animationAction = null;
   state.dodgeTime = Math.max(0, state.dodgeTime - delta);
   state.invulnerability = Math.max(0, state.invulnerability - delta);
   if (state.dodgeTime === 0 && state.invulnerability > 0) state.invulnerability = 0;
@@ -159,6 +173,8 @@ export function stepCombat(state, dt) {
           state.downed = true;
           state.aiming = false;
           state.heavyCharging = false;
+          state.animationAction = 'downed';
+          state.animationActionTime = 0.69;
           state.projectiles.length = 0;
         }
       }
@@ -173,6 +189,8 @@ function applyEnemyDamage(state, amount) {
     state.defeated = true;
     state.aiming = false;
     state.heavyCharging = false;
+    state.animationAction = 'downed';
+    state.animationActionTime = 0.69;
     state.projectiles.length = 0;
   }
 }
