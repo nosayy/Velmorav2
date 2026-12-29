@@ -14,7 +14,8 @@ The catacomb prototype is a starting segment and a source of reusable work. It i
 2. `PROJECT_STATUS.md` — current state and exact next task.
 3. `DECISIONS_LOG.md` — approved durable decisions and unresolved choices.
 4. `TEST_RESULTS.md` — tests actually executed and their results.
-5. `VELMORA_V2_MASTER_GAME_PLAN.md` — authoritative game and technical specification (currently being prepared).
+5. `MASTER-PLAN-WORKING-DRAFT.md` — consolidated working draft for review; not yet final or fully approved.
+6. `VELMORA_V2_MASTER_GAME_PLAN.md` — final authoritative handoff specification; create only after planning and review are complete.
 
 ## Documentation cleanup
 
