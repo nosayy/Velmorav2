@@ -56,6 +56,7 @@ jobs:
             LOW=1 CAPTURE_DIR="$PWD/qa-artifacts/low" VELMORA_TEST_DEPS="$PWD/node_modules" node tests/temple-browser.cjs 2>&1 | tee qa-artifacts/low/gameplay.log
           fi
           CAPTURE_DIR="$PWD/qa-artifacts" VELMORA_TEST_DEPS="$PWD/node_modules" node tests/combat-lab-browser.cjs 2>&1 | tee qa-artifacts/combat-lab.log
+          CAPTURE_DIR="$PWD/qa-artifacts" VELMORA_TEST_DEPS="$PWD/node_modules" node tests/ridge-browser.cjs 2>&1 | tee qa-artifacts/ridge.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
