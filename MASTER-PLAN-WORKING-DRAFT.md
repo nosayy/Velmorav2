@@ -315,6 +315,62 @@ Cryptbound Sentinel is an existing isolated prototype proposal with a state mach
 ### 6.5 Traversal
 Potential capabilities include walking, running, sprinting, jumping, crouching, ledge grab, hanging, shimmying, mantle, safe drop and context-sensitive wading/swimming. Every traversal action requires collision clearance across the full path, interrupt handling and tests for both rigs. Existing Blender poses do not prove those mechanics are playable.
 
+
+### 6.6 Encounter composition — proposed
+
+This section defines encounter-level design. It does not repeat the combat input layout in section 7, Mara's bow animation sequence in 6.2, or the detailed Sentinel state machine in `CRYPTBOUND-SENTINEL.md`.
+
+- Every enemy type needs a readable combat role, silhouette, attack language, strengths, vulnerabilities and a reason to exist in the encounter.
+- Build encounters from a small number of complementary roles rather than increasing difficulty only through larger health pools.
+- Candidate roles: **Sentinel** (slow armoured space-holder), **Skirmisher** (fast flanker that pressures repositioning), **Ranged Harrier** (forces cover and movement), **Disruptor** (area denial or mechanism interference), and **Beast/Tracker** (closes distance and reacts to scent/noise). These are role templates, not approved enemy roster or final creature names.
+- Introduce one new threat rule at a time. Teach it safely before combining it with other roles.
+- Use terrain, cover, elevation, routes, environmental hazards and stealth opportunities to create tactical choices. Do not rely on enemy damage spikes as the only difficulty lever.
+- Enemy awareness should be legible: investigate a sound or disturbance, signal suspicion, confirm detection, pursue, then search if line of sight is broken. Do not give enemies omniscient knowledge of the player's position.
+- A hit must be justified by current range, facing/attack volume, line of sight where relevant, and the active attack window. Re-check at impact; do not apply damage solely because an enemy started a wind-up.
+- In groups, control how many enemies can pressure the player simultaneously. Use spacing, approach lanes and a soft aggression budget so the player can read threats on a phone screen. This is a design constraint, not a commitment to copy God of War's exact aggression-token implementation.
+- Stealth should remain a legitimate way to avoid or reshape selected encounters, not a universal bypass for every boss or story gate.
+
+### 6.7 Boss encounter principles — proposed
+
+- A boss should test abilities the player has already had a fair chance to learn. New mechanics may be introduced in a safe, clearly signalled phase before they become dangerous.
+- Each boss needs a distinct silhouette, attack vocabulary, readable telegraphs, recovery opportunities and a clear relationship to its location/story.
+- Boss phases should change decisions, spacing or threat patterns; do not create phases that only multiply health or damage.
+- Weak points or breakable components are appropriate only when the boss design supports them and their visual language makes them discoverable.
+- Mara and Adam must each have a viable contribution. A boss may reward different tactics, but must not require a second human player or make one protagonist mandatory in solo.
+- Boss checkpoints and retries must preserve fair progress without allowing reward duplication. The reward is granted once per eligible player/event; world defeat state belongs to the host campaign under the approved co-op save policy.
+- Proposed story boss names elsewhere in the draft remain concepts. No boss roster, phase count, damage values or mandatory character-specific mechanic is approved.
+
+### 6.8 Co-op combat behaviour — proposed
+
+- The server/backend owns authoritative enemy health, attack phase, target eligibility, damage resolution, death and reward events. Clients send action intent and render the accepted result.
+- Both players should see consistent enemy intent and attack outcomes. Use event IDs/sequence numbers to prevent duplicate damage, death or reward events.
+- Enemies may switch attention between both players using distance, visibility, recent damage, noise and encounter role. Do not let an enemy instantly turn or teleport its attack toward a player after a telegraph has begun.
+- Avoid concentrating every enemy on one player. Encounter logic should distribute pressure while preserving readable, dodgeable attack commitments.
+- If one player disconnects, apply the proposed disconnect rules in section 8.7; do not invent a separate combat-only save or authority policy.
+- Personal XP/rewards follow the owner-approved progression rules in section 8.6. Shared enemy/world defeat state is committed once to the host campaign.
+
+### 6.9 Combat validation gates — proposed
+
+Use the existing specialist documents as detailed references instead of copying their full specifications into this master plan:
+- `COMBAT-RULES-PROTOTYPE.md` — deterministic scene-independent combat rules and automated test command.
+- `CRYPTBOUND-SENTINEL.md` — first enemy role, AI state contract, animation names and integration gates.
+- `MOBILE-COMBAT-CONTROLS.md` — detailed landscape touch UX and accessibility proposal.
+- `MOBILE-COMBAT-ADAPTER.md` — isolated touch adapter behaviour and test command.
+- `MOBILE-COMBAT-PROTOTYPE-PLAN.md` — runtime audit and staged integration plan.
+- `COMBAT.md` — current catacomb hazards (orange/blue waves); these are traversal hazards, not a completed enemy combat system.
+
+Before calling combat playable, verify:
+- animation timing and gameplay hit windows agree; visual contact alone never grants damage;
+- player and enemy collision/hit volumes are validated in the live scene;
+- dodge invulnerability, stamina costs, recovery and enemy attack release behave consistently at variable frame rates;
+- touch controls permit simultaneous movement, camera and action without pointer conflicts;
+- both protagonists can complete the encounter with distinct viable tactics;
+- combat remains readable with multiple enemies on a phone-sized screen;
+- enemy state, damage, death and loot remain consistent across two devices;
+- Android performance and thermal behaviour are measured in a representative encounter.
+
+**Prototype-value discrepancy to resolve before integration:** `src/combat/combat-state.js` currently initialises its generic enemy target at 60 health, while `CRYPTBOUND-SENTINEL.md` lists 100 health for the Sentinel prototype. These are not approved balance values and may represent different test targets. Do not silently overwrite either; the encounter integration must use an explicit enemy definition and record the selected test configuration.
+
 ## 7. Mobile controls and accessibility
 
 ### 7.1 Approved platform constraint
@@ -667,3 +723,13 @@ Research is used as design evidence, not as a requirement to copy another game's
 - CD Projekt Red's GDC 2016 talk on The Witcher 3 living world covers economy, loot and character progression as part of rewarding play beyond the main quest. Applied here: exploration, side content, loot and economy must reinforce each other rather than operate as disconnected reward tracks. https://www.gamedeveloper.com/design/video-the-living-world-of-i-the-witcher-3-the-wild-hunt-i-
 
 Research limitation: these sources support high-level design principles, not VELMORA's exact XP curve, item drop rates, inventory capacity or mobile UI. Those values require a project-specific prototype and playtesting.
+
+
+## AAA combat and enemy-design research notes — 2026-12-29
+
+- Guerrilla Games' official Horizon Forbidden West developer discussion describes enemy roles communicated through silhouette, posture, motion and vocalisation; deliberate attack-intent windows; varied ranges, directions and timings; and investigation/search behaviours after disturbances or lost line of sight. Applied here: readable enemy intent, fair response windows, stealth-aware perception and varied encounter roles. https://blog.playstation.com/2021/12/06/horizon-forbidden-west-outsmart-your-enemies/
+- Guerrilla's official machine-design discussion describes readable weak points/components and multiple tactical approaches to enemies, including using their behaviour and environment. Applied here: only add weak points when they are visually communicated and tactically meaningful. https://blog.playstation.com/2021/11/08/rebuilding-the-awe-inspiring-machines-of-horizon-forbidden-west/
+- GDC's F.E.A.R. AI talk explains how a compact state machine can be combined with real-time action planning for squad behaviours such as suppression, flanking and coordinated search. Applied here: begin with the existing simple deterministic Sentinel state machine; add planning or squad coordination only when encounter complexity justifies the cost. https://www.gdcvault.com/play/1013282/Three-States-and-a
+- GDC's God of War combat talk is a relevant reference for the relationship between camera perspective, enemy tracking and combat readability. Applied here: test enemy count and threat presentation against the actual mobile camera and screen, rather than importing a console-scale encounter density. https://www.youtube.com/watch?v=hE5tWF-Ou2k
+
+These references support design principles, not a mandate to reproduce AAA systems. VELMORA should use the smallest reliable implementation that meets its two-player Android scope.
