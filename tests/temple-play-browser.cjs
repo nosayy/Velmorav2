@@ -189,6 +189,55 @@ const path=require('node:path');
    assert(q.grounded&&q.gallery.sluiceOpen&&Math.abs(q.z+73)<.15);
    assert.deepEqual(q.gallery.steps,[1,7]);
    await snap(hero+'-lookout');
+   // The causeway starts barred. Walk around it from a legacy terrace save.
+   const before=await page.evaluate(k=>localStorage.getItem(k),key);
+   await page.keyboard.down('w');q=await tick(190);await page.keyboard.up('w');
+   q=await tick(12);
+   assert(q.z< -79&&q.z> -79.9&&!q.gallery.shortcutOpen&&q.grounded);
+   await walk('s',q=>q.z> -75.35);
+   await walk('d',q=>q.x>9.45);
+   await snap(hero+'-east');
+   await joy(true);
+   for(let i=0;i<64&&q.z> -82.6;i++)q=await tick(5);
+   await joy(false);
+   q=await tick(10);
+   assert(q.z< -82.6);
+   assert(q.grounded&&q.y>.8&&q.y<1.2);
+   await snap(hero+'-descent');
+   await walk('w',q=>q.z< -91);
+   assert(q.grounded&&Math.abs(q.y-.46)<.05&&q.health===100);
+   // The long route is reversible even before the shortcut opens.
+   if(hero==='adam'){
+     await walk('s',q=>q.z> -75.35);
+     assert(q.grounded&&Math.abs(q.y-1.65)<.05&&!q.gallery.shortcutOpen);
+     await walk('w',q=>q.z< -91);
+   }
+   await walk('a',q=>q.x<8.15);
+   await walk('w',q=>q.z< -93);
+   assert.equal(await page.textContent('#touch-slot-a'),'Potiahnuť');
+   await snap(hero+'-lever');
+   q=await tap('a',15);
+   assert(!q.gallery.shortcutOpen);
+   assert.equal(await page.textContent('#touch-slot-a'),'Skok');
+   q=await tick(82);
+   assert(q.gallery.shortcutOpen);
+   await walk('s',q=>q.z> -91.2);
+   await snap(hero+'-trail');
+   await walk('a',q=>q.x<.18);
+   await walk('s',q=>q.z> -84.3);
+   assert(q.grounded&&q.y>.85&&q.y<1.2);
+   await snap(hero+'-causeway');
+   await walk('s',q=>q.z> -74);
+   assert(q.grounded&&Math.abs(q.y-1.65)<.05&&q.health===100);
+   assert.equal(await page.evaluate(k=>localStorage.getItem(k),key),before);
+
+   await page.tap('#pause');await page.tap('#again');
+   q=await tick(24);
+   assert(q.gallery.shortcutOpen&&q.grounded&&Math.abs(q.z+73)<.15);
+   await page.reload();await page.waitForFunction(()=>window.tick);
+   q=await tick(28);
+   assert(!q.gallery.shortcutOpen&&q.gallery.sluiceOpen&&q.grounded&&Math.abs(q.z+73)<.15);
+
    await walk('d',q=>q.x>1.28);
    await walk('s',q=>q.z> -55);
    assert.equal(await stage(),'terrace');
@@ -197,6 +246,6 @@ const path=require('node:path');
    assert(q.grounded&&q.gallery.phase===5&&Math.abs(q.z+73)<.15);
  }
  assert.deepEqual(errors,[]);
- console.log('PASS touch movement, jumps, seal, checkpoint, failure, recovery, tide, owl passage, mirrors, wheel lock, sluice collision, terrace and return for both heroes');
+ console.log('PASS touch movement, jumps, seal, checkpoint, failure, recovery, tide, owl passage, mirrors, wheel lock, sluice collision, terrace, aqueduct, shortcut and return for both heroes');
  }finally{await browser.close()}
 })()

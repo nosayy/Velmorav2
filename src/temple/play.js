@@ -163,8 +163,10 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
     const input=controls.sample(fixed);
     const action=player.grounded&&gallery.action(p);
     if(action&&(input.slotAPressed||action==='Otočiť'&&input.slotBPressed)){
-      if(gallery.interact(p,input.slotBPressed)){
-        travel.triggerInteract(.48);cam.addShake(.05);saveGallery();
+      const result=gallery.interact(p,input.slotBPressed);
+      if(result){
+        travel.triggerInteract(.48);cam.addShake(.05);
+        if(result==='checkpoint')saveGallery();
       }
       input.slotAPressed=input.slotBPressed=false;
     }
@@ -232,7 +234,7 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
       label($('#rings'),'☀ '+sun%8+'　☾ '+(moon%8+8)%8+'　/ 8');
     }
     const action=player.grounded&&gallery.action(p);
-    label($('#status'),rig.name+' · '+(p.z< -68?'TERASA':p.z< -60?'ODTOK':gallery.unlocked&&p.z< -39?'SIEŇ LÚČOV':solved?'KATAKOMBY':'BRÁNA ZATMENIA'));
+    label($('#status'),rig.name+' · '+(p.z< -87.8?'AKVADUKT':p.z< -80?'NÁDRŽ':p.z< -68?'TERASA':p.z< -60?'ODTOK':gallery.unlocked&&p.z< -39?'SIEŇ LÚČOV':solved?'KATAKOMBY':'BRÁNA ZATMENIA'));
     label(a,action||(dial?'+1 / +1':atDoor()?'Pečať':atGem()?'Zobrať':'Skok'));
     label(b,action==='Otočiť'?'Opačne':dial?'+1 / −2':player.crouching?'Vstať':'Drep');
     const keys=controls.isTouchDevice?'':'  ·  E '+a.textContent+' / F '+b.textContent;

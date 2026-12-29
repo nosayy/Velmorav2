@@ -1,21 +1,27 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {masonry} from './stone.js';
+import {aqueduct} from './aqueduct.js';
 import {grove} from './grove.js';
 
 const floor=1.65,axis=[3,2.9,-57.55];
 export const atWheel=p=>Math.hypot(p.x-axis[0],p.z-axis[2])<1.85;
 
 // The sill, passage and parapet share their visible triangles with Jolt.
-// Only the shutter moves. Retries snap its body and art to the same endpoint.
+// Moving barriers use the same lift for their meshes and collision bodies.
 export function spillway(hall,world,m,low,halo){
   const outside=new T.Group(),gate=new T.Group(),wheel=new T.Group();
   hall.add(outside,gate,wheel);
   outside.visible=false;
   wheel.position.set(...axis);
   const {strata}=masonry(world,m,low,4421,true);
-  function block(x,y,z,w,h,d,material=m.carved){
+  function block(x,y,z,w,h,d,material=m.carved,slope=0){
     const g=new T.BoxGeometry(w,h,d);
+    if(slope){
+      const pos=g.attributes.position;
+      for(let i=0;i<pos.count;i++)pos.setY(i,pos.getY(i)+slope*pos.getZ(i));
+      g.computeVertexNormals();
+    }
     g.translate(x,y,z);
     if(material.vertexColors){
       const colors=new T.Float32BufferAttribute(new Float32Array(g.attributes.position.count*3).fill(.84),3);
@@ -59,8 +65,12 @@ export function spillway(hall,world,m,low,halo){
     block(s*2.52,3.38,-64.7,1.04,5.2,7.2);
     block(s*4.05,floor-.31,-74.1,3.9,.62,12,m.steps);
     block(s*4.3,3.86,-68,4.6,5.4,.84);
-    block(s*5.87,2.75,-74,.56,2.7,12);
-    for(let i=0;i<5;i++){
+    if(s<0)block(-5.87,2.75,-74,.56,2.7,12);
+    else{
+      block(5.87,2.75,-70.5,.56,2.7,5);
+      block(5.87,2.75,-78.5,.56,2.7,3);
+    }
+    for(let i=0;i<(s<0?5:1);i++){
       strata(s*(7+.6*Math.sin(i)),.12,-67-i*2.7,2.6,5+4*Math.cos(i*.9+s)+i%2,3.5);
     }
     for(const z of [-68.7,-78.9]){
@@ -69,10 +79,12 @@ export function spillway(hall,world,m,low,halo){
       strata(x,2,z,.58,z===-68.7?5.8:2.4+s,.58,'shaft');
     }
   }
-  block(0,1.79,-79.82,12,.54,.66);
-  for(let i=-9;i<=9;i++)block(i*.63,2.68,-79.82,.17,1.48,.28);
-  block(0,3.43,-79.82,12.2,.19,.68);
-  world.finish(outside,false);
+  for(const s of [-1,1]){
+    block(s*4.05,1.79,-79.82,3.9,.54,.66);
+    for(let i=0;i<=6;i++)block(s*(2.1+i*.6),2.68,-79.82,.17,1.48,.28);
+    block(s*4.05,3.43,-79.82,3.9,.19,.68);
+  }
+  const route=aqueduct(outside,world,m,block,strata,floor);
 
   // Distant scenery is outside the parapet and needs no collision bodies.
   const batches=new Map();
@@ -91,25 +103,67 @@ export function spillway(hall,world,m,low,halo){
   }
   for(const s of [-1,1]){
     for(let i=0;i<5;i++){
-      scenery.strata(s*(10+i*2),-3,-82-i*3,4,10+4*cos(i*2+s),5);
+      scenery.strata(s*((s>0?18:10)+i*2),-3,-82-i*3,4,10+4*cos(i*2+s),5);
     }
   }
-  // Carve the arch openings into one continuous span.
-  scenery.surface(144,1,(i,j,s)=>{
-    const x=(s-.5)*48,arc=Math.sqrt(Math.max(0,1-((x+24)%8/4-1)**2));
-    return [x,j?6.6:1.55+arc*4.2,-96,x*.4,j,.91];
-  },m.carved);
-  for(let i=-3;i<=3;i++)scenery.strata(i*8,-5,-96,.84,11.9,1.36,'shaft');
+  // The deep soffits and the lighter stone rims share the distant stone batch.
+  const springLine=x=>1.55+4.2*Math.sqrt(Math.max(0,1-((x+24)%8/4-1)**2));
+  for(let band=0;band<3;band++){
+    scenery.surface(192,1,(i,j,s)=>{
+      const x=(s-.5)*48,y=springLine(x);
+      if(band===0)return [x,y,-95.2-1.6*j,x*.4,j,.44];
+      if(band===1)return [x,y+.32*j,-95.2,x*.4,j*.15,1.22];
+      return [x,j?6.6:y+.32,-95.2,x*.4,j,.87];
+    },m.carved);
+  }
+  for(let i=-3;i<=3;i++)if(i!==0&&i!==1)scenery.strata(i*8,-5,-96,.84,11.9,1.36,'shaft');
   for(const [mat,parts] of batches){
     outside.add(new T.Mesh(mergeGeometries(parts),mat));
     for(const g of parts)g.dispose();
   }
   batches.clear();
-  const pool=new T.Mesh(new T.PlaneGeometry(72,40),
-    new T.MeshStandardMaterial({color:0x267d79,roughness:.27,metalness:.18}));
+  // Sample existing noise twice for ripples without a second reflection pass.
+  const clock={value:0};
+  const pool=new T.Mesh(new T.PlaneGeometry(72,40),new T.ShaderMaterial({
+    uniforms:{clock,noise:{value:m.rock.normalMap}},
+    vertexShader:`varying vec3 wp;
+      void main(){
+        wp=(modelMatrix*vec4(position,1.)).xyz;
+        gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);
+      }`,
+    fragmentShader:`varying vec3 wp;uniform sampler2D noise;uniform float clock;
+      void main(){
+        vec2 uv=wp.xz*vec2(.09,.28);
+        vec2 wave=texture2D(noise,uv+clock*vec2(.02,.04)).rg+
+                  texture2D(noise,uv.yx*.68-clock*vec2(.03,.01)).gr-1.;
+        vec3 viewDir=normalize(cameraPosition-wp);
+        float glint=smoothstep(.15,.43,wave.y+.2*wave.x);
+        float fresnel=pow(1.-abs(viewDir.y),3.);
+        vec3 water=mix(vec3(.008,.066,.071),vec3(.11,.29,.26),fresnel);
+        gl_FragColor=vec4(water+glint*vec3(.48,.52,.45),1.);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`
+  }));
   pool.rotation.x=-Math.PI/2;pool.position.set(0,.1,-98);outside.add(pool);
 
   const wind=grove(outside,m,low,({cluster,vine})=>{
+    for(let i=0;i<12;i++){
+      const z=-75-i*1.75;
+      cluster(12.55,2.1+Math.sin(i),z,2.5,low?5:9);
+      cluster(11.6,Math.max(.5,floor+.12*(z+77)),z,1.1,4);
+    }
+    for(let i=0;i<15;i++){
+      const x=-5+i*1.35,y=6.56+.16*sin(i*3),drop=1.2+.67*cos(i*2);
+      vine([[x,y,-95.2],[x+.24,y-.54,-95],[x-.16,y-drop,-95.1]],.038);
+      cluster(x,y,-95,1.75,low?4:7,true);
+      cluster(x-.16,y-drop,-95.1,.65,4,true);
+    }
+    for(const x of [0,8]){
+      vine([[x-1,6.4,-94.6],[x-.4,5.3,-94.3],[x-.85,3.6,-94.6]],.05);
+      cluster(x-.85,3.6,-94.6,1.25,6,true);
+      cluster(x+1.1,.5,-94.1,1.38,6);
+    }
     for(const s of [-1,1]){
       vine([[s*6,7.3,-74],[s*4,7.1,-74.7],[s*2.7,6.6,-75.1]],.19);
       for(let i=0;i<7;i++){
@@ -121,7 +175,7 @@ export function spillway(hall,world,m,low,halo){
       vine([[s*6,7,-68],[s*3,6.3,-68.5],[s*2.6,4.7,-68.8]],.065);
       for(let i=0;i<8;i++){
         cluster(s*(2.5+.45*i),5.6+.34*Math.cos(i),-68.6,2.1,5,true);
-        cluster(s*(4.5+.45*Math.sin(i)),floor,-69-i*1.42,1.7,low?5:9);
+        if(s<0||i<2||i>5)cluster(s*(4.5+.45*Math.sin(i)),floor,-69-i*1.42,1.7,low?5:9);
         cluster(s*(2.75+i*.4),3.51,-79.9,1.3,5);
       }
     }
@@ -148,16 +202,17 @@ export function spillway(hall,world,m,low,halo){
     lift.set(4.6*T.MathUtils.smoothstep(value,.16,1));
   }
   return {
-    restore(open){pose(open?1:0);outside.visible=open;},
+    route,
+    restore(phase){pose(phase>=4?1:0);outside.visible=phase>=4;route.restore(phase===5);},
     update(dt,t,phase,z){
       const ready=phase===3;
       hub.material=ready?m.seal.ember:m.seal.jade;
       rim.material=ready?m.seal.moon:m.seal.gold;
       if(phase>=4&&progress<1)pose(Math.min(1,progress+dt*.54));
       outside.visible=phase>=4&&z< -39;
-      if(outside.visible)wind(t);
+      if(outside.visible){clock.value=t;wind(t);route.update(dt);}
     },
     get open(){return progress===1;},
-    dispose:lift.dispose
+    dispose(){lift.dispose();route.dispose();}
   };
 }

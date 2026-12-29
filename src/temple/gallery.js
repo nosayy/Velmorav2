@@ -132,7 +132,7 @@ export function gallery(scene,world,m,low,shutter){
   function restore(save){
     phase=stageNames.indexOf(save?.stage)+1;
     steps=initial.map((start,i)=>clampStep(save?.mirrors?.[i]??start));
-    exit.restore(phase>=4);
+    exit.restore(phase);
     if(phase>=3)steps=[...solution];
     eye.visible=phase>=3;
     lift=phase?1:0;delay=0;
@@ -143,6 +143,7 @@ export function gallery(scene,world,m,low,shutter){
     return stations.findIndex(([x,z])=>Math.hypot(p.x-x,p.z-z)<1.9);
   }
   function action(p){
+    if(phase===5&&exit.route.available(p))return 'Potiahnuť';
     if(phase===3&&atWheel(p))return 'Otvoriť';
     if(phase!==2)return null;
     const i=nearby(p);
@@ -151,13 +152,14 @@ export function gallery(scene,world,m,low,shutter){
   }
   function interact(p,reverse){
     if(!action(p)||delay)return false;
-    if(phase===3){phase=4;return true;}
+    if(phase===5){exit.route.pull();return 'session';}
+    if(phase===3){phase=4;return 'checkpoint';}
     const i=nearby(p);
-    if(i===2){phase=3;return true;}
+    if(i===2){phase=3;return 'checkpoint';}
     const direction=reverse?-1:1;
     steps[i]=(steps[i]+direction+8)%8;
     desired[i]+=direction*turn;delay=.34;
-    return true;
+    return 'checkpoint';
   }
   function update(dt,p,t,grounded){
     if(!phase){hall.visible=p.z< -24;return false;}
@@ -203,7 +205,7 @@ export function gallery(scene,world,m,low,shutter){
     return {stage:stageNames[phase-1],mirrors:[...steps],x:0,y:1.75,z:phase===1?-30.4:phase===2?-43.6:phase===5?-73:-55.5,yaw:PI};
   }
   function hint(p){
-    if(phase===5)return p.z< -68?'Vyhliadka na starý akvadukt':'Otvorený odtok vedie na terasu';
+    if(phase===5)return exit.route.hint(p);
     if(phase===4)return exit.open?'Prejdi otvoreným odtokom na denné svetlo':'Stavidlo sa dvíha';
     if(phase===3)return atWheel(p)?'Otoč kolesom a zdvihni stavidlo':'Nájdi žiariace koleso napravo od Oka';
     if(phase===2&&atWheel(p))return 'Koleso je zamknuté. Najprv vlož Oko';
@@ -214,6 +216,6 @@ export function gallery(scene,world,m,low,shutter){
     return 'Pravým zrkadlom zasiahni zlatý kruh';
   }
   return {restore,update,interact,action,checkpoint,hint,unlock(){phase=1;},
-    get unlocked(){return phase>0;},get state(){return {phase,steps:[...steps],lift,powered:powered(),sluiceOpen:exit.open};},
+    get unlocked(){return phase>0;},get state(){return {phase,steps:[...steps],lift,powered:powered(),sluiceOpen:exit.open,shortcutOpen:exit.route.open};},
     dispose(){exit.dispose();shutter.dispose();}};
 }
