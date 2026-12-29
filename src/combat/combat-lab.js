@@ -204,6 +204,16 @@ window.__velmoraCombatLab.getMovementQA = () => ({
   actionPointers: [...input.actionPointers.entries()],
   heavyButtonAction: $('heavy')?.dataset.combatAction || null
 });
+window.__velmoraCombatLab.getBowQA = () => {
+  if(hero!=='mara')return null;
+  rig.root.updateMatrixWorld(true);
+  const box=new THREE.Box3().setFromObject(weapon);
+  return {
+    visible:weapon.visible,
+    worldPosition:weapon.getWorldPosition(new THREE.Vector3()).toArray(),
+    boundsSize:box.getSize(new THREE.Vector3()).toArray()
+  };
+};
 function updateHud(){
  $('hero-health').style.width=(state.health)+'%';
  $('resource').style.width=((hero==='mara'?state.arrows/12:state.stamina/100)*100)+'%';
