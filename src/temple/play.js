@@ -57,7 +57,7 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
   }catch{}
   const events=new EventBus(),travel=new TraversalSystem(physics,events);
   function spawn(){
-    const z=menuMode?7.4:11.2;
+    const z=7.4;
     const floor=physics.castRay(0,6,z,0,-1,0,10);
     if(!floor.hit)throw Error('Chýba podlaha na nástupe ku schodom');
     return {x:0,y:floor.y+.045,z};
