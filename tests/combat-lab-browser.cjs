@@ -19,18 +19,44 @@ const path=require('node:path');
     new PointerEvent(type,{pointerId:id,button:0,bubbles:true})
   ),{type,id});
   await page.goto(base+'combat-lab.html?hero=mara');
-  await page.waitForFunction(()=>window.__velmoraCombatLab?.rig?.availableClips?.length>0);
-  let qa=await page.evaluate(()=>({
-    hero:window.__velmoraCombatLab.hero,
-    clips:window.__velmoraCombatLab.rig.availableClips,
-    bones:Object.keys(window.__velmoraCombatLab.rig.bones).length,
-    modelChildren:window.__velmoraCombatLab.rig.model.children.length
-  }));
+  await page.waitForFunction(()=>window.__velmoraCombatLab?.rig?.availableClips?.length>0 &&
+    window.__velmoraCombatLab?.weapon?.name==='Mara_Wooden_Bow');
+  let qa=await page.evaluate(()=>{
+    const lab=window.__velmoraCombatLab;
+    return {
+      hero:lab.hero,
+      clips:lab.rig.availableClips,
+      bones:Object.keys(lab.rig.bones).length,
+      modelChildren:lab.rig.model.children.length,
+      bowName:lab.weapon.name,
+      staveMorph:lab.bowMeshes.stave?.morphTargetDictionary?.Draw,
+      stringMorph:lab.bowMeshes.string?.morphTargetDictionary?.Draw,
+      attached:lab.rig.bones.Bip01_L_Hand?.children.includes(lab.weapon)
+    };
+  });
   assert.equal(qa.hero,'mara');
   assert(qa.clips.includes('idle'),'Mara production rig has idle animation');
   assert(qa.bones>30,'Mara production rig has a skinned bone hierarchy');
+  assert.equal(qa.bowName,'Mara_Wooden_Bow','Mara uses the generated Blender bow asset');
+  assert.notEqual(qa.staveMorph,undefined,'Bow stave exports a Draw morph target');
+  assert.notEqual(qa.stringMorph,undefined,'Bow string exports a Draw morph target');
+  assert.equal(qa.attached,true,'Bow is attached to Mara left hand');
   await page.locator('#aim').dispatchEvent('pointerdown',{pointerId:11,button:0});
-  await page.waitForFunction(()=>window.__velmoraCombatLab.state.bowDraw>=0.89,{timeout:15000});
+  await page.waitForFunction(()=>window.__velmoraCombatLab.state.bowDraw>=0.89 &&
+    window.__velmoraCombatLab.bowState==='Bow_Hold',{timeout:15000});
+  qa=await page.evaluate(()=>{
+    const lab=window.__velmoraCombatLab;
+    return {
+      state:lab.bowState,
+      draw:lab.bowDraw,
+      stave:lab.bowMeshes.stave.morphTargetInfluences[lab.bowMeshes.stave.morphTargetDictionary.Draw],
+      string:lab.bowMeshes.string.morphTargetInfluences[lab.bowMeshes.string.morphTargetDictionary.Draw],
+      handError:lab.bowHandError
+    };
+  });
+  assert.equal(qa.state,'Bow_Hold','Bow transitions from draw into hold');
+  assert(qa.stave>.95&&qa.string>.95,'Stave and string morphs reach full draw together');
+  assert(Number.isFinite(qa.handError),'Right hand IK tracks the drawn string');
   await page.locator('#fire').dispatchEvent('pointerdown',{pointerId:12,button:0});
   await pointer('pointerup',12);
   await page.waitForFunction(()=>window.__velmoraCombatLab.state.enemy.health < 60,{timeout:10000});
@@ -43,6 +69,17 @@ const path=require('node:path');
   assert.equal(qa.enemy,30,'projectile impact damages the enemy');
   assert.equal(qa.projectiles,0,'projectile is removed after impact');
   await pointer('pointerup',11);
+  await page.waitForFunction(()=>window.__velmoraCombatLab.bowState==='Bow_Idle',{timeout:5000});
+  qa=await page.evaluate(()=>{
+    const lab=window.__velmoraCombatLab;
+    return {
+      state:lab.bowState,
+      stave:lab.bowMeshes.stave.morphTargetInfluences[lab.bowMeshes.stave.morphTargetDictionary.Draw],
+      string:lab.bowMeshes.string.morphTargetInfluences[lab.bowMeshes.string.morphTargetDictionary.Draw]
+    };
+  });
+  assert.equal(qa.state,'Bow_Idle','Bow returns to idle after release');
+  assert(qa.stave<.02&&qa.string<.02,'Bow and string return to neutral after release');
   await page.screenshot({path:(process.env.CAPTURE_DIR||'/tmp')+'/Combat-Lab-Mara.png'});
 
   await page.goto(base+'combat-lab.html?hero=adam');
