@@ -12,9 +12,10 @@ export function ravine(scene,world,m,low){
   const cave=new T.Group(),forest=new T.Group();
   scene.add(cave,forest);
   const {surface,strata,random}=masonry(world,m,low,9531);
-  surface(54,36,(i,j,s,t)=>{
+  surface(54,56,(i,j,s,t)=>{
     const x=(s-.5)*36,z=50-28*t;
-    return [x,bed(x,z),z,x*.3,z*.3,.8+.2*sin(x+z)];
+    const y=bed(x,z);
+    return [x,y,z,x*.3,z*.3,.8+.2*sin(x+z)+.47*T.MathUtils.smoothstep(y,-.15,.42)];
   },m.soil);
 
   // The vault folds over its own mouth. The inner winding faces down and
@@ -62,13 +63,31 @@ export function ravine(scene,world,m,low){
     const z=44.5-1.44*i,x=2.62+.54*cos(i*.72);
     strata(x,-.75,z,1.44,.95+random()*.35,1.48);
   }
+  // Continuous inward-facing fold behind the boulders. It is rooted below
+  // the river bed and turns down both banks, with no gaps at water level.
+  const bank=new T.CatmullRomCurve3([
+    [6.9,0,24],[6.36,0,35],[6.4,0,44],[4.3,0,47.6],
+    [-.4,0,48.1],[-4.7,0,47.3],[-6.3,0,44],[-6.7,0,34],[-6.6,0,24]
+  ].map(p=>new T.Vector3(...p)));
+  const cols=low?74:112;
+  const spine=bank.getSpacedPoints(cols),length=bank.getLength();
+  surface(cols,low?10:16,(i,j,s,t)=>{
+    const {x,z}=spine[i],u=s*length;
+    const nx=spine[Math.min(i+1,cols)].z-spine[Math.max(0,i-1)].z;
+    const nz=spine[Math.max(0,i-1)].x-spine[Math.min(i+1,cols)].x;
+    const h=12+1.6*sin(.76*u)+1.2*sin(1.43*u)+.56*cos(4.8*u);
+    const y=-2+t*h+.18*sin(u*1.8+t*4);
+    const ledge=.36*sin(1.41*u+.45*y)+.19*cos(2.6*y+.52*u)+.09*sin(6.7*y+u);
+    const k=ledge/Math.hypot(nx,nz);
+    return [x+k*nx,y,z+k*nz,u*.38,y*.38,.7+.18*sin(u*2+y*.54)];
+  },m.rock);
   // A natural rock escarpment closes the far end of the playable river basin.
   // Keep the upper rim irregular so the horizon cannot expose an endless water plane.
   for(let i=0;i<13;i++){
     const x=-9.2+i*1.53;
     const h=8.5+1.4*sin(i*1.71)+random()*1.1;
-    strata(x,3.2+h*.38,51.2+random()*.55,1.35+random()*.48,h,1.45+random()*.65);
-    if(i%2===0)strata(x+.35,7.4,49.8+random()*.7,.9,1.2,1.1);
+    strata(x,-1.7,48.6+random()*.55,1.35+random()*.48,h+4,1.45+random()*.65);
+    if(i%2===0)strata(x+.35,6.4,48.2+random()*.7,.9,1.2,1.1);
   }
   world.finish(forest,false);
 
@@ -129,13 +148,24 @@ export function ravine(scene,world,m,low){
           vine([[bx,by,bz],[bx+.11,by-1.3,bz+.27],[bx-.29,by-2.7,bz-.04],[bx,by-3.7,bz]],.026);
           cluster(bx-.29,by-2.7,bz-.04,.82,4,true);
         }
-        cluster(x,2.8,z,1.77,8);
+        cluster(x+.08,2.75,z-.27,1.77,8);
       }
       for(let i=0;i<46;i++){
         const z=26+rand()*21;
         if(sign<0&&z>29.7&&z<35)continue;
         cluster(sign*(3.53+rand()),.34+rand()*.86,z,1+rand()*1.12,low?3:6);
       }
+    }
+    for(let i=0;i<9;i++){
+      const side=i%2?1:-1,z=39+.82*i;
+      const x=side<0?-1.35:2.17;
+      cluster(x,bed(x,z)-.1,z,.64+.34*rand(),low?4:7);
+    }
+    for(let i=0;i<11;i++){
+      const x=-5+i,z=46.95-.083*x*x,y=6.5+1.45*sin(i*1.9);
+      cluster(x,y,z,1.8,low?4:7,true);
+      vine([[x,y+.6,z+.5],[x+.25,y-.3,z],[x+.16,y-1.6-rand()*2,z-.38]],.04);
+      cluster(x,y-.8,z-.2,.86,4,true);
     }
     for(let i=0;i<8;i++){
       const dz=i*.63;

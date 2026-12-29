@@ -3,8 +3,8 @@
 Testy sa sústreďujú na jedinú aktívnu lokalitu: katakomby. Staré testy kampane a expedičných misií treba odstrániť alebo nahradiť po kontrole závislostí.
 
 ## Povinné kontroly
-1. Hlavný vstup otvorí katakomby.
-2. Hra sa začne v hlavnej miestnosti.
+1. Hlavný vstup otvorí živé menu pri chrámových schodoch.
+2. Nová hra sa začne na brehu pri vodopáde. Otočením kamery o 180° preveriť súvislý útes a potom prejsť brod k pečati.
 3. Mara aj Adam sa načítajú bez chyby.
 4. Jolt fyzika, podlaha a kolízie fungujú.
 5. Pohyb, skok, prikrčenie a kamera fungujú.

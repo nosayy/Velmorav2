@@ -19,7 +19,13 @@ output{position:fixed;inset:40% 15% auto;text-align:center;line-height:2}
 @media(max-width:620px){#meter{top:72px}}
 </style>
 <script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","jolt-physics":"https://cdn.jsdelivr.net/npm/jolt-physics@0.29.0/dist/jolt-physics.wasm-compat.js"}}
+{"imports":{
+"./src/temple/ravine.js":"./src/temple/ravine.js?v=waterfall-3",
+"./src/temple/stone.js":"./src/temple/stone.js?v=waterfall-3",
+"./src/temple/sanctuary.js":"./src/temple/sanctuary.js?v=waterfall-3",
+"./src/temple/spring.js":"./src/temple/spring.js?v=waterfall-3",
+"./src/temple/water.js":"./src/temple/water.js?v=waterfall-3",
+"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","jolt-physics":"https://cdn.jsdelivr.net/npm/jolt-physics@0.29.0/dist/jolt-physics.wasm-compat.js"}}
 </script>
 </head>
 <body>
@@ -45,7 +51,7 @@ output{position:fixed;inset:40% 15% auto;text-align:center;line-height:2}
 </div>
 <div id="meter" hidden></div>
 <output>VELMORA<br>Načítavam katakomby…</output>
-<script type="module" src="./src/temple/main.js?v=river-start-2"></script>
+<script type="module" src="./src/temple/main.js?v=waterfall-3"></script>
 <script type="module" src="./src/temple/menu.js?v=checkpoint-save-2"></script>
 </body>
 </html>

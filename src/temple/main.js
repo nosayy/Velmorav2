@@ -46,7 +46,7 @@ async function boot(){
   const reflected=[];
   room.traverse(o=>{if(o.isMesh||o.isSprite)reflected.push(o);});
   const water=pool(scene,renderer,low,palette.soil.map);
-  const game=await (await import('./play.js?v=stair-checkpoint-2')).createGame({
+  const game=await (await import('./play.js?v=waterfall-3')).createGame({
     scene,renderer,canvas,camera,physics:world.physics,door,params
   });
   const forward=new T.Vector3();
@@ -110,7 +110,7 @@ async function boot(){
   window.addEventListener('pagehide',e=>{
     if(e.persisted)return;
     renderer.setAnimationLoop(null);
-    game.dispose();
+    game.dispose();falls.dispose();
     const owned=new Set();
     scene.traverse(o=>{
       if(o.geometry)owned.add(o.geometry);

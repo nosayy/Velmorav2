@@ -4,8 +4,8 @@
 Aktuálna verzia nemá starú viac-kapitolovú kampaň. Jediným aktívnym prostredím sú katakomby.
 
 ## Aktuálna hrateľná sekvencia prototypu
-1. Začiatok v priestore katakomb.
-2. Prieskum a prístup k Bráne zatmenia.
+1. Začiatok na brehu pri vodopáde.
+2. Brod pod skalným oblúkom a schody k Bráne zatmenia.
 3. Aktivácia / vyriešenie pečate pomocou slnečného a mesačného mechanizmu.
 4. Otvorenie brány.
 5. Prechod cez vodnú časť a zvládnutie vĺn (prikrčenie alebo skok podľa typu vlny).

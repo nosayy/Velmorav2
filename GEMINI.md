@@ -3,7 +3,7 @@
 `AGENTS.md` je záväzný a nadradený dokument. Pred prácou ho prečítaj celý.
 
 ## Aktuálny smer
-Jediným aktuálnym herným prostredím sú katakomby. Hra sa začína v hlavnej miestnosti katakomb. Zachovať existujúce katakomby, Maru, Adama a mechaniky, ktoré už v katakombách fungujú. Starú kampaň, staré prostredia a staré quest systémy nepovažovať za plán.
+Jediným aktuálnym herným prostredím sú katakomby. Nová hra začína na suchom brehu pri vodopáde. Brod a skalný oblúk tvoria prístup ku katakombám. Zachovať existujúce katakomby, Maru, Adama a mechaniky, ktoré už v katakombách fungujú. Starú kampaň, staré prostredia a staré quest systémy nepovažovať za plán.
 
 ## Práca
 - Pokračovať v už schválenom rozsahu bez opakovaného pýtania na povolenie.

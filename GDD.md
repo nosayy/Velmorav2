@@ -3,7 +3,7 @@
 **Aktuálny záväzný smer · 29. 12. 2026**
 
 ## Základ hry
-VELMORA je 3D dobrodružná hra z pohľadu tretej osoby. Aktuálnym a jediným herným prostredím sú **katakomby**. Hra sa začína v hlavnej katakombovej miestnosti. Staré prostredia a stará kampaň nie sú súčasťou nového smerovania.
+VELMORA je 3D dobrodružná hra z pohľadu tretej osoby. Aktuálnym a jediným herným prostredím sú **katakomby**. Nová hra začína na brehu pri vodopáde. Cesta k Bráne zatmenia vedie cez brod pod skalným oblúkom. Staré prostredia a stará kampaň nie sú súčasťou nového smerovania.
 
 ## Postavy
 - **Mara Voss** – zachovať existujúci model, tvár, vlasy, výstroj, rig a animácie.

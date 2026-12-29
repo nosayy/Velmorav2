@@ -2,7 +2,7 @@
 
 **Aktuálny smer: Katakomby.**
 
-VELMORA je 3D dobrodružná hra z pohľadu tretej osoby. Aktuálna verzia sa sústreďuje výhradne na katakomby. Hra sa začína v hlavnej katakombovej miestnosti.
+VELMORA je 3D dobrodružná hra z pohľadu tretej osoby. Aktuálna verzia sa sústreďuje výhradne na katakomby. Nová hra začína na brehu pri vodopáde. Cesta k Bráne zatmenia vedie cez brod pod skalným oblúkom.
 
 ## Čo zachovávame
 - Katakomby a ich existujúce prostredie.
@@ -11,10 +11,10 @@ VELMORA je 3D dobrodružná hra z pohľadu tretej osoby. Aktuálna verzia sa sú
 - Mechaniky katakomb: Bránu zatmenia, pečať, slnečný/mesačný mechanizmus, vodu, vlny a Oko sovy.
 
 ## Čo už nie je aktuálny smer
-Stará kampaň, tábor, les, rieka, píla, lom, tiesňava, staré expedičné úlohy a starý systém progresie.
+Stará kampaň, tábor, píla, lom, staré expedičné úlohy a starý systém progresie.
 
 ## Spustenie
-GitHub Pages používa `index.html`, ktorý presmeruje na `temple.html?hero=mara`. Priamy vstup do prototypu je `temple.html`.
+GitHub Pages používa `index.html`, ktorý presmeruje na `temple.html?menu=1`. Priamy vstup do prototypu je `temple.html`.
 
 ## Dokumentácia
 - [GDD.md](GDD.md) — aktuálny herný dizajn.

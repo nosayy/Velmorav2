@@ -1,9 +1,10 @@
 # Svet VELMORY — Katakomby
 
 ## Jediné aktuálne prostredie
-Hra sa začína v hlavnej miestnosti katakomb. Katakomby sú jediným aktívnym herným svetom aktuálnej verzie. Starý horský svet, údolie, les, rieka, tábor, píla, lom a tiesňava sa nepoužívajú ako plán nového sveta.
+Nová hra začína na suchom brehu pri vodopáde. Brod a skalný oblúk tvoria prístup ku katakombám. Katakomby sú jediným aktívnym herným svetom aktuálnej verzie. Starý horský svet, údolie, tábor, píla a lom sa nepoužívajú ako plán nového sveta.
 
 ## Vizuálna identita
+- Vonkajší brod s machovým útesom, vodopádom a vegetáciou vedie priamo ku chrámu.
 - Starobylá podzemná kamenná architektúra.
 - Klenby, kamenné stĺpy, schody, reliéfy a opracované kamenné povrchy.
 - Tlmené podzemné osvetlenie, teplé plamene a kontrast svetla s tmou.

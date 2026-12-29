@@ -3,8 +3,16 @@ import {relief} from './relief.js';
 import {masonry} from './stone.js';
 const {sin,cos,PI}=Math,TAU=2*PI;
 export function bed(x,z){
-  return -.89+.12*sin(2*x+z)+.12*cos(x-z*1.7)+.09*sin(z*3)
+  const floor=-.89+.12*sin(2*x+z)+.12*cos(x-z*1.7)+.09*sin(z*3)
     +Math.max(0,Math.abs(x)-4.5)*.51+Math.max(0,Math.min(1.3-z,4.35,z+9))*.72;
+  if(z<34)return floor;
+  // A low, eroded spit runs down into the pool. Share its profile with the
+  // depth shader, the bank mesh and Jolt so the foam follows the shoreline.
+  const bankEdge=-2.08+.22*sin(z*1.9)+.12*sin(z*4.1);
+  const inland=T.MathUtils.smoothstep(x,bankEdge-1,bankEdge+.75);
+  const rise=T.MathUtils.smoothstep(z+.24*x+.16*sin(x*3),34.8,40.5);
+  const shelf=.48+.045*sin(x*3.1+z)+.036*cos(z*2.7-x)+.11*sin(z*.49+x*.68);
+  return T.MathUtils.lerp(floor,Math.max(floor,shelf),rise*inland);
 }
 export async function sanctuary(world,m,low,exterior){
   const {surface,strata,random}=masonry(world,m,low,521);
@@ -83,10 +91,12 @@ export async function sanctuary(world,m,low,exterior){
       return [x,top+[-.48,-.04,0,0,0][b]+.014*sin(a*3+i),front+[0,0,-.045,-.36,-.68][b]+.018*sin(a*4),s*2,b*.12];
     },m.steps);
   }
-  // The shattered landing places the boots above the surface at the start.
-  approach.strata(0,-1.47,12.15,1.96,1.7,1.38,'plinth');
-  approach.strata(.12,-1.4,11.02,1.72,1.31,.84,'plinth');
-  approach.strata(-.06,-1.4,10.36,1.58,1.01,.71,'plinth');
+  // The former starting platform is broken in two along the ford.
+  for(const side of [-1,1]){
+    approach.strata(side*2.88,-1.47,12.15,1.16,1.7,1.38,'plinth');
+    approach.strata(side*2.68,-1.4,11.02,1.02,1.31,.84,'plinth');
+    approach.strata(side*2.54,-1.4,10.36,.98,1.01,.71,'plinth');
+  }
   world.finish(exterior);
   const door=new T.Group();
   exterior.add(door);

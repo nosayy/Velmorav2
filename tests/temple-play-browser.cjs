@@ -9,7 +9,7 @@ const path=require('node:path');
  const errors=[];
  // Deterministic capture using the shipped frame function. Keep idle GPU work
  // bounded on software GL while Playwright waits for real pointer events.
- await page.route('**/src/temple/main.js',async route=>{
+ await page.route('**/src/temple/main.js*',async route=>{
    const response=await route.fetch();
    const body=(await response.text()).replace('renderer.setAnimationLoop(frame);',
      'window.tick=n=>{for(let i=0;i<n;i++)game.advance(1/60);return game.info()};window.draw=()=>frame(last);');
@@ -44,6 +44,7 @@ const path=require('node:path');
    await page.waitForFunction(()=>window.tick||document.querySelector('output').textContent.includes('zlyhalo'));
    const initial=await tick(18);
    console.log(hero,initial);
+   assert(Math.abs(initial.z-41.5)<.05&&initial.grounded&&initial.y>.3);
    assert.equal(initial.hero,hero);assert.equal(initial.actions,30);
    assert.equal(initial.checkpoint,false);assert.equal(initial.open,0);
    await snap(hero+'-start');
@@ -60,7 +61,7 @@ const path=require('node:path');
    assert(!(await tap('b',15)).crouching);
    await joy(true);
    let q=await tick(15);
-   for(let i=0;i<80&&q.z>1;i++)q=await tick(10);
+   for(let i=0;i<170&&q.z>1.3;i++)q=await tick(10);
    await joy(false);
    q=await tick(12);console.log('gate',q);
    assert(q.z<1.6&&q.y>1.8);
@@ -79,7 +80,7 @@ const path=require('node:path');
      await page.waitForFunction(()=>window.tick);
    }else await page.tap('#again');
    q=await tick(5);
-   assert(q.health===100&&q.checkpoint&&q.z< -7&&!q.paused);
+   assert(q.health===100&&q.checkpoint&&Math.abs(q.z+5)<.2&&!q.paused);
    await page.keyboard.down('w');
    let lastWave=false;
    for(let i=0;i<290&&q.z> -24.8;i++){
@@ -102,7 +103,7 @@ const path=require('node:path');
    await snap(hero+'-relic');
    assert.equal((await tap('a',65)).ending,'Oko sovy získané');
    await page.tap('#again');
-   assert((await tick(3)).z>11);
+   assert(Math.abs((await tick(3)).z-41.5)<.05);
  }
  assert.deepEqual(errors,[]);
  console.log('PASS touch movement, jumps, seal, checkpoint, failure, recovery, tide and relic for both heroes');

@@ -6,7 +6,7 @@ Všetky nové zmeny musia smerovať k jedinej aktuálnej lokalite: katakombám. 
 ## Fáza 1 — hlavný vstup a štart
 - Hlavný vstup aplikácie smeruje do katakomb.
 - Odstrániť prepínače starých regiónov z používateľského rozhrania.
-- Hra sa začína v hlavnej miestnosti katakomb.
+- Nová hra začína na suchom brehu pri vodopáde. Brod a skalný oblúk tvoria prístup ku katakombám.
 - Zachovať výber/načítanie postavy podľa možností aktuálneho runtime.
 
 ## Fáza 2 — stabilizácia existujúcej hry

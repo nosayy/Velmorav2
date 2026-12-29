@@ -65,7 +65,7 @@ export class CameraController {
       return;
     }
 
-    const targetFov = aimMode ? 44 : crouching ? 50 : CONFIG.camera.fov;
+    const targetFov = aimMode ? 44 : (this.baseFov ?? CONFIG.camera.fov) - (crouching ? 4 : 0);
     if (Math.abs(this.camera.fov - targetFov) > 0.15) {
       this.camera.fov = THREE.MathUtils.lerp(this.camera.fov, targetFov, Math.min(1, safeDt * 7));
       this.camera.updateProjectionMatrix();

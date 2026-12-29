@@ -4,7 +4,7 @@ import {AssetManager} from '../render/assets.js';
 import {createCharacterRig} from '../player/animation.js?v=menu-mara3';
 import {PlayerController} from '../player/controller.js';
 import {TraversalSystem} from '../player/traversal.js';
-import {CameraController} from '../camera/controller.js';
+import {CameraController} from '../camera/controller.js?v=waterfall-3';
 import {InputRouter} from '../input/router.js';
 import {SaveStore} from '../save/store.js';
 
@@ -43,7 +43,11 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
   const freshStart=!menuMode&&params.has('new');
   let checkpoint=false, savedCheckpoint=null;
   try{
-    if(freshStart)localStorage.removeItem(key);
+    if(freshStart){
+      localStorage.removeItem(key);
+      params.delete('new');
+      history.replaceState(null,'','?'+params);
+    }
     else{
       const saved=localStorage.getItem(key);
       if(saved==='open')checkpoint=true;
@@ -57,10 +61,10 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
   }catch{}
   const events=new EventBus(),travel=new TraversalSystem(physics,events);
   function spawn(){
-    const x=6.5,z=44.5;
+    const [x,z]=menuMode?[1.32,6.65]:[-.65,41.5];
     const floor=physics.castRay(x,6,z,0,-1,0,10);
-    if(!floor.hit)throw Error('Chýba podlaha na nástupe ku schodom');
-    return {x,y:floor.y+.045,z};
+    if(!floor.hit)throw Error('Chýba breh pri vodopáde');
+    return {x,y:floor.y+(menuMode?0:.045),z};
   }
   const startPos=!menuMode&&savedCheckpoint?savedCheckpoint:spawn();
   const player=new PlayerController(physics,travel,events,startPos),p=player.pos;
@@ -122,11 +126,11 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
   $('#resume').onclick=()=>pause(false);
   $('#again').onclick=()=>{
     if(ending==='Oko sovy získané'){
-      checkpoint=false;try{localStorage.removeItem(key);}catch{}
+      checkpoint=false;savedCheckpoint=null;try{localStorage.removeItem(key);}catch{}
     }
-    const s=spawn();player.revive(1);player.teleport(s.x,s.y,s.z,0);
+    const s=savedCheckpoint||spawn();player.revive(1);player.teleport(s.x,s.y,s.z,s.yaw??Math.PI);
     player.crouchIntent=false;player.jumpBufferTimer=0;
-    cam.snapBehind(p);solved=checkpoint;open=checkpoint?1:0;door.set(open*7);
+    resetView();solved=checkpoint;open=checkpoint?1:0;door.set(open*7);
     cast=hurt=collect=avoided=0;sun=3;moon=1;dial=high=hit=false;ending='';
     pause(false);
   };
@@ -176,7 +180,8 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
     player.update(fixed,input,cam.yaw);physics.step(fixed);
     if(solved&&!checkpoint&&p.z< -5&&player.grounded){
       checkpoint=true;
-      try{localStorage.setItem(key,JSON.stringify({x:p.x,y:p.y,z:p.z,yaw:player.yaw}));}catch{}
+      savedCheckpoint={x:p.x,y:p.y,z:p.z,yaw:player.yaw};
+      try{localStorage.setItem(key,JSON.stringify(savedCheckpoint));}catch{}
     }
     tide();
     wake.set(p.x,p.z,T.MathUtils.damp(wake.z,p.y<0?Math.min(1,player.getHorizontalSpeed()*.6):0,5,fixed));
@@ -206,17 +211,26 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
     label(a,dial?'+1 / +1':atDoor()?'Pečať':atGem()?'Zobrať':'Skok');
     label(b,dial?'+1 / −2':player.crouching?'Vstať':'Drep');
     const keys=controls.isTouchDevice?'':'  ·  E '+a.textContent+' / F '+b.textContent;
-    label(hint,(dial?'Natoč obe ručičky na sever':atDoor()?'Preskúmaj pečať':!solved?'Vystúp po schodoch k pečati':
+    label(hint,(dial?'Natoč obe ručičky na sever':atDoor()?'Preskúmaj pečať':p.z>25?'Prebroď sa k skalnému oblúku':p.z>12?'Prejdi pod oblúkom k bráne':!solved?'Vystúp po schodoch k pečati':
       atGem()?'Získaj Oko sovy':wave.visible&&!hit?(high?'Oranžová vlna · prikrč sa':'Modrá vlna · preskoč ju'):
       checkpoint?'Dostaň sa k svetlu pod sovou':'Prejdi cez bránu')+keys);
     container.classList.toggle('hit',hurt>0);
     $('progress').value=player.health;
   }
-  cam.snapBehind(p);wave.visible=false;pause(false);ui();
+  function resetView(){
+    cam.snapBehind(p);
+    if(p.z>34){
+      cam.pitch=.074;
+      cam.update(0,p);
+    }
+    rig.root.position.copy(p);
+    rig.root.rotation.y=player.yaw;
+  }
+  resetView();wave.visible=false;pause(false);ui();
   if(menuMode){
     container.hidden=true;controls.setGameplayActive(false);player.yaw=0;
     rig.root.position.copy(p);rig.root.rotation.y=0;
-    camera.position.set(0,1.92,11.65);camera.lookAt(0,.82,7.4);
+    camera.position.set(0,1.75,9.78);camera.lookAt(0,1.04,6.65);
   }else container.hidden=false;
   return {
     wake,advance(dt){
@@ -229,8 +243,8 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
         rig.lanternMesh.getWorldPosition(lamp.position);
         if(menuKey)menuKey.intensity=1.28+.09*Math.sin(t*.72)+.035*Math.sin(t*2.1);
         if(menuFill)menuFill.intensity=1.08+.035*Math.sin(t*.55);
-        camera.position.set(.045*Math.sin(t*.19),1.92+.028*Math.sin(t*.31),11.65);
-        camera.lookAt(.035*Math.sin(t*.16),.82,7.4);
+        camera.position.set(.045*Math.sin(t*.19),1.75+.028*Math.sin(t*.31),9.78);
+        camera.lookAt(.035*Math.sin(t*.16),1.04,6.65);
         if(menuDust){
           const a=menuDust.positions,ph=menuDust.phases;
           for(let i=0;i<ph.length;i++){
@@ -242,6 +256,7 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
         return;
       }
       if(paused)return;
+      cam.baseFov=Math.min(71,54/Math.sqrt(Math.min(1,camera.aspect)));
       lag+=Math.min(.1,dt);
       while(lag>=fixed&&!paused){tick();lag-=fixed;}
       ui();

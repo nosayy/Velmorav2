@@ -4,7 +4,7 @@
 Jediným aktuálnym herným prostredím sú katakomby. Hlavný vstup bol presmerovaný na katakombový runtime v `temple.html`.
 
 ## Poradie práce
-1. Presunúť spawn do hlavnej katakombovej miestnosti a overiť štart.
+1. Udržať priechodný štart pri vodopáde a brod k pečati.
 2. Odstrániť z menu staré regióny a prezentačné trasy.
 3. Overiť postavy, kameru, pohyb, skok, prikrčenie a dotykové ovládanie.
 4. Overiť bránu, pečať, slnečný/mesačný mechanizmus, vodu, vlny a Oko sovy.

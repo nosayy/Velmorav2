@@ -3,7 +3,7 @@ import {rng} from './surfaces.js';
 const {sin,cos,PI}=Math,TAU=2*PI;
 export function masonry(world,m,low,seed,interior=false){
   const random=rng(seed);
-  function surface(cols,rows,sample,material=m.carved,cap=false){
+  function surface(cols,rows,sample,material=m.carved,cap=false,project=false){
     const p=[],uv=[],colors=[],indices=[];
     for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
       if(cap&&j===rows&&i===0){
@@ -26,6 +26,7 @@ export function masonry(world,m,low,seed,interior=false){
     const g=new T.BufferGeometry();
     for(const [key,a,d] of [['position',p,3],['uv',uv,2],['color',colors,3]])g.setAttribute(key,new T.Float32BufferAttribute(a,d));
     g.setIndex(indices);g.computeVertexNormals();
+    if(project)projectRock(g);
     world.add(g,material);
   }
   // Weathered closed profiles. Horizontal slices pinch into ledges along strata.
@@ -46,7 +47,43 @@ export function masonry(world,m,low,seed,interior=false){
       const wear=cliff ? (.055*h*sin(a+phase)+.1*cos(3*a+j))*sin(t*PI) : .015*sin(3*a+phase)*sin(t*PI);
       if(cliff)r*=Math.pow(sin(PI*t),.17);
       return [x+rx*r*sin(a)+(cliff?.25*t*sin(phase):0),y+Y*h+wear,z+rz*r*cos(a),s*(rx+rz)*1.3,Y*h*.34,.67+.27*Y+.07*sin(5*a+phase)];
-    },cliff?m.rock:m.carved,style==='plinth');
+    },cliff?m.rock:m.carved,style==='plinth',cliff);
   }
   return {surface,strata,random};
+}
+
+// Project each face onto its broadest plane. UV seams share positions and
+// smooth normals, so upper ledges and vertical edges keep the same texel scale.
+function projectRock(g){
+  const {position,normal,color}=g.attributes;
+  const attributes=[position,normal,color],out=[[],[],[]],uv=[],indices=[];
+  const cache=new Int32Array(position.count*3).fill(-1);
+  const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3();
+  const ids=g.index.array;
+  for(let i=0;i<ids.length;i+=3){
+    a.fromBufferAttribute(position,ids[i]);
+    b.fromBufferAttribute(position,ids[i+1]).sub(a);
+    c.fromBufferAttribute(position,ids[i+2]).sub(a);
+    const n=b.cross(c);
+    const x=Math.abs(n.x),y=Math.abs(n.y),z=Math.abs(n.z);
+    const axis=y>=x&&y>=z?1:x>=z?0:2;
+    for(let k=i;k<i+3;k++){
+      const id=ids[k],slot=id*3+axis;
+      if(cache[slot]===-1){
+        cache[slot]=uv.length/2;
+        for(let l=0;l<3;l++){
+          const attr=attributes[l];
+          out[l].push(attr.getX(id),attr.getY(id),attr.getZ(id));
+        }
+        uv.push((axis===0?position.getZ(id):position.getX(id))*.46,
+                (axis===1?position.getZ(id):position.getY(id))*.46);
+      }
+      indices.push(cache[slot]);
+    }
+  }
+  g.setIndex(indices);
+  for(const [i,name] of ['position','normal','color'].entries()){
+    g.setAttribute(name,new T.Float32BufferAttribute(out[i],3));
+  }
+  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
 }

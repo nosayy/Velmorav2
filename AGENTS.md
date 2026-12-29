@@ -1,7 +1,7 @@
 # VELMORA — povinné pokyny pre vývoj
 
 ## Záväzné smerovanie vlastníka
-Jediným aktuálnym herným prostredím sú **katakomby**. Hra sa začína v hlavnej miestnosti katakomb. Zachovať katakomby, Maru, Adama a existujúce mechaniky katakomb. Starý svet, stará kampaň, staré prostredia a staré quest/progression systémy nie sú súčasťou nového smerovania.
+Jediným aktuálnym herným prostredím sú **katakomby**. Nová hra začína na suchom brehu pri vodopáde. Brod a skalný oblúk tvoria prístup ku katakombám. Zachovať katakomby, Maru, Adama a existujúce mechaniky katakomb. Starý svet, stará kampaň, staré prostredia a staré quest/progression systémy nie sú súčasťou nového smerovania.
 
 ## Zachovať
 - Modely, identitu, rigy a animácie Mary a Adama.
@@ -10,7 +10,7 @@ Jediným aktuálnym herným prostredím sú **katakomby**. Hra sa začína v hla
 - Zdieľané nastavenia a ukladanie po oddelení od starej kampane.
 
 ## Odstrániť po kontrole závislostí
-Staré údolie, les, rieku, tábor, pílu, lom, tiesňavu, staré kapitoly, staré úlohy, starú mapu a starú kampaň. Nevymazávať súbory bez kontroly importov, dynamických načítaní, assetov a testov.
+Staré údolie, pôvodný les a rieku mimo prístupu ku katakombám, tábor, pílu, lom, tiesňavu, staré kapitoly, staré úlohy, starú mapu a starú kampaň. Nevymazávať súbory bez kontroly importov, dynamických načítaní, assetov a testov.
 
 ## Pravidlá práce
 1. Pokračovať samostatne v už schválenom rozsahu; nežiadať opätovné schválenie.

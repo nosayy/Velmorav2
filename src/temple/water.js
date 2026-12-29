@@ -54,8 +54,12 @@ export function pool(scene,renderer,low,bedMap){
       vec2 spray=p-vec2(-3.28,32.2);
       float impact=length(vec2(spray.x+.34*spray.y,spray.y*.36));
       float wash=1.-smoothstep(.22,1.43,impact+.39*h);
-      float rings=.5+.5*cos(24.*impact-clock*6.3+2.*h);
-      c+=vec3(.44,.65,.62)*(wash*(.95+.56*h)+.19*rings*exp(-impact));
+      // Turbulent whitewater breaks into streaks aligned with the impact line.
+      float churn=waves(spray*2.2+vec2(-clock*.41,0.));
+      float lace=smoothstep(.26,.65,abs(churn)+.24*h);
+      float rings=.5+.5*cos(18.*impact-clock*6.3+3.*h+churn);
+      c+=vec3(.61,.8,.74)*(wash*(.88+.38*h+.67*lace)+
+        (.37*rings+.4*lace)*exp(-impact*1.1));
       float shade=smoothstep(16.,20.,p.y)*(1.-smoothstep(24.,29.,p.y));
       float rippleLight=.5+.5*cos(p.x*3.+p.y*2.6+sin(p.y*6.));
       c*=mix(1.,.36+.2*rippleLight,shade);

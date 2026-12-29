@@ -9,7 +9,7 @@ const path=require('node:path');
   const errors=[];
   await page.route('**/src/temple/main.js*',async route=>{
    const response=await route.fetch();
-   const body=(await response.text()).replace('renderer.setAnimationLoop(frame);','window.frameForTest=frame;');
+   const body=(await response.text()).replace('renderer.setAnimationLoop(frame);','window.frameForTest=frame;window.walkForTest=()=>{ for(let i=0;i<1700&&game.info().z>1.3;i++)game.advance(1/60);return game.info(); };');
    await route.fulfill({response,body});
   });
   async function advance(now){await page.evaluate(now=>window.frameForTest(now),now);}
@@ -22,7 +22,7 @@ const path=require('node:path');
   });
   await page.goto((process.env.VELMORA_TEST_URL||'http://127.0.0.1:8113/')+'temple.html?qa&quality='+(process.env.LOW?'low':'high'));
   await page.waitForFunction(()=>window.templeQA||document.querySelector('output').textContent.includes('zlyhalo'),null,{timeout:60000});
-  for(let now=17;now<=517;now+=17)await advance(now);
+  for(let now=80;now<=480;now+=80)await advance(now);
   const qa=await page.evaluate(()=>({scene:window.templeQA,game:window.playQA,trial:!document.querySelector('#trial').hidden,nav:!!document.querySelector('nav .stops')}));
   console.log(qa);
   assert(qa.scene,'catacomb renderer QA state exists');
@@ -32,11 +32,28 @@ const path=require('node:path');
   assert.equal(qa.trial,true,'gameplay HUD is visible');
   assert.equal(qa.nav,false,'legacy region selector is absent');
   assert.equal(qa.game.grounded,true,'player starts on a supported surface');
-  assert(Math.abs(qa.game.z-44.5)<0.1,'new game starts at the waterfall approach overlook');
+  assert(Math.abs(qa.game.z-41.5)<.05&&Math.abs(qa.game.x+.65)<.05&&qa.game.y>.3,
+    'new game starts on dry ground facing the ford');
   assert.deepEqual(errors,[]);
   await page.screenshot({path:(process.env.CAPTURE_DIR||'/tmp')+'/Katakomby.png'});
   await page.setViewportSize({width:412,height:850});
   await page.waitForFunction(()=>document.querySelector('canvas').width<700);
+  await advance(560);
+  await page.screenshot({path:(process.env.CAPTURE_DIR||'/tmp')+'/Waterfall-portrait.png'});
+  const cd=await page.context().newCDPSession(page);
+  const r=await page.locator('#touch-joystick').boundingBox();
+  await cd.send('Input.dispatchTouchEvent',{type:'touchStart',
+    touchPoints:[{x:r.x+r.width/2,y:r.y+r.height/2-48}]});
+  await page.evaluate(()=>window.walkForTest());
+  await cd.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await advance(640);
+  const gate=await page.evaluate(()=>window.playQA);
+  console.log('Seal approach',gate.x,gate.y,gate.z);
+  assert(gate.grounded&&gate.z<1.6&&gate.y>1.8&&Math.abs(gate.x)<2.05,
+    'straight joystick route reaches the seal from the waterfall');
+  await page.tap('#touch-slot-a');
+  await advance(720);
+  assert(await page.evaluate(()=>window.playQA.dial),'seal can be used after the ford');
   assert.deepEqual(errors,[]);
  }finally{await browser.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});
