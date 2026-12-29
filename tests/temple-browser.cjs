@@ -29,6 +29,8 @@ const path=require('node:path');
   assert.equal(qa.scene.physics,'jolt');
   assert.equal(qa.game.hero==='mara'||qa.game.hero==='adam',true);
   assert.equal(qa.game.menuMode,false);
+  assert.equal(qa.game.bow,qa.game.hero==='mara'?'mara_wooden_bow':null,
+    'Mara carries the generated wooden bow in the main game');
   assert.equal(qa.trial,true,'gameplay HUD is visible');
   assert.equal(qa.nav,false,'legacy region selector is absent');
   assert.equal(qa.game.grounded,true,'player starts on a supported surface');
