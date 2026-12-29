@@ -55,31 +55,44 @@ const metalMat = new THREE.MeshStandardMaterial({color:0x9b8760,metalness:.72,ro
 // pipeline as the temple game. This lab remains isolated from temple gameplay.
 const assets = new AssetManager(renderer, 2);
 const rig = await createCharacterRig(assets, hero);
-// Read-only QA handle used by the isolated Playwright combat-lab suite.
-window.__velmoraCombatLab = { hero, state, rig };
 rig.root.position.set(0, 0, 2.0);
 rig.root.rotation.y = Math.PI;
 scene.add(rig.root, rig.contactShadow);
 
-// Temporary weapon proxies attach to the real hand bones. Replace with the
-// authored Blender bow/sword assets when those production assets are ready.
+// Production weapon asset: Mara's separately generated Blender bow.
 let weapon;
+let bowMeshes = { stave: null, string: null };
+let bowDrawMorphs = [];
+let bowState = 'Bow_Idle';
+let bowHandError = null;
 if (hero === 'mara') {
-  weapon = new THREE.Group();
-  const bowCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-.055,-.48,0), new THREE.Vector3(-.19,-.25,0),
-    new THREE.Vector3(-.205,0,0), new THREE.Vector3(-.19,.25,0),
-    new THREE.Vector3(-.055,.48,0)
-  ]);
-  const bow = new THREE.Mesh(new THREE.TubeGeometry(bowCurve, 24, .022, 7, false), metalMat);
-  weapon.add(bow);
-  const string = new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,.88,5),
-    new THREE.MeshBasicMaterial({color:0xe6d7b6}));
-  string.position.x=.02; weapon.add(string);
+  const bowAsset = await assets.loadGLTF('./public/assets/models/weapons/mara_wooden_bow.glb', {
+    role: 'mara_wooden_bow',
+    license: 'Original VELMORA asset generated with Blender'
+  });
+  weapon = bowAsset.scene;
+  weapon.name = 'Mara_Wooden_Bow';
   const hand = rig.bones.Bip01_L_Hand || rig.bones.Bip01_R_Hand || rig.bones.Bip01_Spine2;
   hand.add(weapon);
   weapon.position.set(.015,.005,.045);
-  weapon.rotation.set(0,0,.08);
+  // Blender's Z-up scene is exported as glTF Y-up. Rotate the XZ bow plane
+  // upright into Three.js XY, keeping the draw direction toward local +Z.
+  weapon.rotation.set(-Math.PI / 2, 0, .08);
+  weapon.traverse((obj) => {
+    if (!obj.isMesh) return;
+    obj.castShadow = true;
+    obj.receiveShadow = true;
+    if (obj.name === 'Bow_Stave') bowMeshes.stave = obj;
+    if (obj.name === 'Bow_String') bowMeshes.string = obj;
+    const index = obj.morphTargetDictionary?.Draw;
+    if (index !== undefined && obj.morphTargetInfluences) {
+      bowDrawMorphs.push({ mesh: obj, index });
+      obj.morphTargetInfluences[index] = 0;
+    }
+  });
+  if (!bowMeshes.stave || !bowMeshes.string || bowDrawMorphs.length !== 2) {
+    throw new Error('Mara bow GLB is missing Bow_Stave/Bow_String Draw morph targets.');
+  }
 } else {
   weapon = new THREE.Group();
   const blade = new THREE.Mesh(new THREE.BoxGeometry(.075,.78,.045), metalMat);
@@ -91,6 +104,8 @@ if (hero === 'mara') {
   weapon.position.set(.015,.005,.045);
   weapon.rotation.z=-.2;
 }
+// Read-only QA handle used by the isolated Playwright combat-lab suite.
+window.__velmoraCombatLab = { hero, state, rig, weapon, bowMeshes };
 const enemy = new THREE.Group(); enemy.position.copy(enemyStart); scene.add(enemy);
 const enemyMat = new THREE.MeshStandardMaterial({color:0x70463a,roughness:.9});
 const enemyBody = new THREE.Mesh(new THREE.CapsuleGeometry(.48,.85,5,10),enemyMat);
@@ -168,14 +183,30 @@ function frame(now){
  if(flashTime>0){flashTime-=dt;enemyBody.material=enemyMat;enemyMat.emissive.setHex(0x7d2418);enemyMat.emissiveIntensity=Math.max(0,flashTime*4);}
  else{enemyMat.emissive.setHex(0x000000);enemyMat.emissiveIntensity=0;}
  if(state.health<previousHealth){previousHealth=state.health;message('Zasiahol ťa útok nepriateľa!',true);setTimeout(()=>message('',false),900);}
- for(const [projectile,mesh] of projectileMeshes){
-   if(!state.projectiles.includes(projectile)){scene.remove(mesh);mesh.geometry.dispose();mesh.material.dispose();projectileMeshes.delete(projectile);}
-   else{mesh.position.z=playerZ-.15+(1-projectile.remaining/.28)*-1.1;mesh.position.x=playerX;}
+ for(const [projectile,record] of projectileMeshes){
+   if(!state.projectiles.includes(projectile)){
+     scene.remove(record.mesh);
+     record.mesh.traverse(obj=>{obj.geometry?.dispose?.();if(obj.material){const mats=Array.isArray(obj.material)?obj.material:[obj.material];mats.forEach(m=>m.dispose?.());}});
+     projectileMeshes.delete(projectile);
+   } else {
+     const progress=THREE.MathUtils.clamp(1-projectile.remaining/.28,0,1);
+     record.mesh.position.lerpVectors(record.start,record.target,progress);
+     record.mesh.lookAt(record.target);
+   }
  }
  for(const projectile of state.projectiles){
    if(!projectileMeshes.has(projectile)){
-     const mesh=new THREE.Mesh(new THREE.SphereGeometry(.065,10,8),new THREE.MeshStandardMaterial({color:0xe7d2a0,emissive:0x75512b}));
-     mesh.position.set(playerX,1.35,playerZ-.15);scene.add(mesh);projectileMeshes.set(projectile,mesh);
+     const arrow=new THREE.Group();
+     const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.009,.009,.72,7),
+       new THREE.MeshStandardMaterial({color:0x80613b,roughness:.78}));
+     shaft.rotation.x=Math.PI/2;arrow.add(shaft);
+     const head=new THREE.Mesh(new THREE.ConeGeometry(.026,.11,7),
+       new THREE.MeshStandardMaterial({color:0xb8a17a,metalness:.62,roughness:.34}));
+     head.rotation.x=Math.PI/2;head.position.z=.405;arrow.add(head);
+     const start=new THREE.Vector3(playerX,1.35,playerZ-.15);
+     const target=new THREE.Vector3(enemy.position.x,1.35,enemy.position.z);
+     arrow.position.copy(start);scene.add(arrow);
+     projectileMeshes.set(projectile,{mesh:arrow,start,target});
    }
  }
  if(state.defeated)message('Nepriateľ porazený! Skús druhú postavu.',true);
@@ -190,6 +221,55 @@ function frame(now){
    mode: state.downed ? 'downed' : 'normal', action: state.animationAction, actionTime: state.animationActionTime,
    y: 0, groundY: 0
  });
+ if(hero==='mara'){
+   const releaseProgress=state.animationAction==='release'
+     ? THREE.MathUtils.clamp(1-state.animationActionTime/.33,0,1) : 0;
+   const draw=state.aiming
+     ? THREE.MathUtils.clamp(state.bowDraw/.9,0,1)
+     : state.animationAction==='release'
+       ? state.releaseDraw*Math.max(0,1-releaseProgress*12) : 0;
+   for(const item of bowDrawMorphs)item.mesh.morphTargetInfluences[item.index]=draw;
+   bowState=state.animationAction==='release'?'Bow_Release'
+     : state.aiming?(draw>=.995?'Bow_Hold':'Bow_Draw'):'Bow_Idle';
+   weapon.updateMatrixWorld(true);
+   const rightHand=rig.bones.Bip01_R_Hand;
+   const rightForearm=rig.bones.Bip01_R_Forearm||rig.bones.Bip01_R_LowerArm;
+   const rightUpperArm=rig.bones.Bip01_R_UpperArm||rig.bones.Bip01_R_Arm;
+   if(aimingPose && rightHand && rightForearm && rightUpperArm && draw>.08){
+     const target=weapon.localToWorld(new THREE.Vector3(.145,0,-.028+.24*draw));
+     const chain=[rightForearm,rightUpperArm];
+     const effectorPos=new THREE.Vector3(),jointPos=new THREE.Vector3();
+     const toEffector=new THREE.Vector3(),toTarget=new THREE.Vector3();
+     const deltaQ=new THREE.Quaternion(),worldQ=new THREE.Quaternion(),parentQ=new THREE.Quaternion();
+     const identityQ=new THREE.Quaternion();
+     for(let iteration=0;iteration<5;iteration++){
+       for(const bone of chain){
+         rig.root.updateMatrixWorld(true);
+         rightHand.getWorldPosition(effectorPos);
+         bone.getWorldPosition(jointPos);
+         toEffector.copy(effectorPos).sub(jointPos);
+         toTarget.copy(target).sub(jointPos);
+         if(toEffector.lengthSq()<1e-8||toTarget.lengthSq()<1e-8)continue;
+         toEffector.normalize();toTarget.normalize();
+         deltaQ.setFromUnitVectors(toEffector,toTarget);
+         const angle=2*Math.acos(THREE.MathUtils.clamp(Math.abs(deltaQ.w),-1,1));
+         const maxStep=.28;
+         if(angle>maxStep)deltaQ.slerp(identityQ,1-maxStep/angle);
+         bone.getWorldQuaternion(worldQ);
+         worldQ.premultiply(deltaQ);
+         if(bone.parent)bone.parent.getWorldQuaternion(parentQ).invert();
+         else parentQ.identity();
+         bone.quaternion.copy(parentQ.multiply(worldQ)).normalize();
+       }
+     }
+     rig.root.updateMatrixWorld(true);
+     rightHand.getWorldPosition(effectorPos);
+     bowHandError=effectorPos.distanceTo(target);
+   }else bowHandError=null;
+   window.__velmoraCombatLab.bowState=bowState;
+   window.__velmoraCombatLab.bowDraw=draw;
+   window.__velmoraCombatLab.bowHandError=bowHandError;
+ }
  if(state.dodgeTime>0) rig.root.rotation.y += .10;
  if(hero==='mara') weapon.rotation.z = state.aiming ? -.04-(state.bowDraw/.9)*.1 : .08;
  else weapon.rotation.z = state.heavyCharging ? -.48 : -.2;
