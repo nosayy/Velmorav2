@@ -1,7 +1,7 @@
 # PROJECT STATUS
 
 **Project:** VELMORA V2  
-**Status:** GPT-6.3 IMPLEMENTATION HANDOFF PREPARED — DESIGN/IMPLEMENTATION TRANSITION  
+**Status:** M1 IN PROGRESS — solo opening extended to the aqueduct lookout<br>
 **Branch:** `docs/open-world-architecture`
 
 ## Current direction
@@ -47,29 +47,9 @@ The catacomb section is an existing opening/prototype, not the limit of the inte
 - [ ] Archive or remove superseded planning documents after checking references.
 - [ ] Verify documentation links and branch CI.
 
-## GPT-6.3 handoff status
-The owner has delegated detailed planning of the first playable slice, technical choices and implementation sequencing to GPT-6.3. Do not block on routine owner approval. Make reversible decisions, label unapproved scope PROPOSED, document rationale and continue. Ask only for product-defining or irreversible decisions described in `GPT-6.3-IMPLEMENTATION-HANDOFF.md`.
-
-Six specialist plans exist and are linked from the master: quest/narrative, world exploration, puzzle framework, UI/audio/accessibility, player recovery/CO-OP experience and production/QA/release. They are proposals, not implemented features. GPT-6.3 should select the smallest coherent slice itself; do not create another planning-only phase.
-
-**Exact next task for GPT-6.3:** follow `GPT-6.3-IMPLEMENTATION-HANDOFF.md`, verify the current repository baseline from status and relevant code/tests, choose the first smallest valuable end-to-end implementation task, state acceptance criteria, then implement and test it. Preserve the current branch until instructed otherwise.
-
-## Important constraints
-- Do not claim Android release readiness, sustained performance or working two-device co-op without real evidence.
-- Do not rewrite the engine or stable systems without benchmark evidence and an explicit technical rationale.
-- Combat Lab is optional; gameplay may be developed and integrated directly into the main game.
-- Mark every design item as approved, proposed, implemented or verified. Never conflate these states.
-
-## Last documentation commits
-- `3f4ab0c` — AGENTS instructions aligned.
-- `9f8cd0b` — GEMINI instructions aligned.
-- `4a00b5e` — README aligned.
-- `fd869c5` — project status created.
-- `a37ea81` — decisions log created.
-- `60b6025` — test results record created.
-
-No source-code changes or runtime tests were performed as part of these documentation-only changes.
-
-
-## Current handoff limitation
-This update changes documentation only. No game code, assets, Android package or runtime behaviour was changed. Build/runtime/Android/two-device CO-OP tests remain unrun by this documentation task.
+## Current playable checkpoint — 2026-12-29
+- **IMPLEMENTED** and **VERIFIED** in local Chromium at `082eeadf`. Insert the Eye, operate the bronze wheel to its right, walk through the rising sluice to the outdoor terrace. Return through the same passage. The aqueduct is scenery only.
+- **PROPOSED** path and place names. This reversible continuation follows the existing `lit` checkpoint and reuses Jolt lifts, masonry, vegetation and contextual input. There is no new permanent button, profile migration, loot or network state.
+- Source: `src/temple/spillway.js`, `gallery.js`, `play.js`, `menu.js`, `atmosphere.js`, `haze.js`. Save stages: `PROGRESSION.md`. Evidence and build: `TEST_RESULTS.md`.
+- **Unverified** on physical Android and two-device CO-OP. No performance or release claim.
+- **Next task (PROPOSED)**: build one walkable descent from the terrace's east side to the foot of the aqueduct, with a reversible route back. Exercise both heroes starting from `terrace` in `tests/temple-play-browser.cjs`. Keep the old checkpoint safe and avoid extending the campaign schema.

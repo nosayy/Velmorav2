@@ -8,7 +8,7 @@ This file records only tests actually executed. Documentation edits are not runt
 - Updated `README.md` to describe the intended VELMORA V2 project and label the master plan as in preparation.
 - Re-fetched all three files from `docs/open-world-architecture` and inspected their returned contents.
 
-## Test status
+## Test status at the documentation handoff
 - Runtime/build tests: **NOT RUN**.
 - Browser tests: **NOT RUN**.
 - Physical Android tests: **NOT RUN**.
@@ -23,3 +23,12 @@ Older audit and baseline documents contain test results tied to specific histori
 - Created `GPT-6.3-IMPLEMENTATION-HANDOFF.md` with source-of-truth hierarchy, autonomy rules, specialist routing, incremental workflow, status vocabulary, token-efficiency rules and a copy-ready implementation prompt.
 - Updated `AGENTS.md`, `README.md`, `PROJECT_STATUS.md`, `DECISIONS_LOG.md`, `MASTER-PLAN-WORKING-DRAFT.md` and `DOCUMENTATION-MIGRATION-MAP.md` to point to the same handoff workflow.
 - Documentation content was written and GitHub fetches confirmed the prior specialist plan files. No runtime/build/Android/network tests were run. These edits are not gameplay verification.
+
+## 2026-12-29 — sluice and terrace, build `082eeadf45d617068b4f6d090dd33a2953353da6`
+
+**VERIFIED locally** on Linux, Node 24.24.0, Playwright + Chromium 138.0.7204.0 with SwiftShader. Server: `PORT=8113 node server.js`. Browser suites used `CHROMIUM_PATH` and `VELMORA_TEST_DEPS` pointing to Chromium and local three 0.170.0 / jolt-physics 0.29.0 packages. Deterministic gameplay steps, touch emulation and keyboard movement, no live-device performance measurement.
+
+- PASS `npm run build` and `node tests/run.mjs` (42/42 self-tests and subsequent regression assertions passed). Node 24 rejects the Node 22 CI flag `--experimental-default-type=module`, so the suite ran directly.
+- PASS `node tests/temple-play-browser.cjs` at 844×390, low. Mara and Adam from waterfall through seal, waves, Owl and mirrors. Locked wheel before insertion, solid gate on restored `lit`, touch opening, Adam reload mid-lift, walk to terrace, reload, walk back and retry. No captured console or page errors. Inspected Mara's gate, passage and terrace frames.
+- PASS `node tests/menu-browser.cjs` including graphics profiles, portrait, both new location labels, Adam slot II terrace resume, pause and settings, legacy Mara slot I left intact.
+- NOT TESTED: physical Android, sustained performance, packaged app or two-device CO-OP.

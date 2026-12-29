@@ -2,7 +2,7 @@
 
 # Postup a uloženie hry
 
-Počas jednej výpravy sa hráč presúva medzi vodopádom, bránou, Sovou a Sieňou lúčov bez výberu regiónu. Položka **Pokračovať** používa zvolenú postavu a jednu z dvoch pozícií. Každá dvojica má vlastný kľúč `velmora.eclipse.<pozícia>.<postava>`. Nová hra pri obsadenej pozícii vyžaduje potvrdenie prepisu.
+Počas jednej výpravy sa hráč presúva medzi vodopádom, bránou, Sovou Sieňou lúčov a terasou bez výberu regiónu. Položka **Pokračovať** používa zvolenú postavu a jednu z dvoch pozícií. Každá dvojica má vlastný kľúč `velmora.eclipse.<pozícia>.<postava>`. Nová hra pri obsadenej pozícii vyžaduje potvrdenie prepisu.
 
 | Stav | Čo ho aktivuje | Obnova |
 |---|---|---|
@@ -11,7 +11,9 @@ Počas jednej výpravy sa hráč presúva medzi vodopádom, bránou, Sovou a Sie
 | `owl` | Získanie Oka | Suchá plošina pred otvorenou Sovou, vlny sú neaktívne |
 | `gallery` | Vstup na podlahu siene | Začiatok siene a posledná poloha oboch zrkadiel |
 | `lit` | Vloženie Oka | Rozsvietený kruh, postava pred ním, otvorená cesta späť |
+| `sluice` | Otočenie kolesa napravo od vloženého Oka | Suchá podlaha pred Okom, úplne zdvihnuté stavidlo |
+| `terrace` | Prvý uzemnený vstup za ústie odtoku (z < −71) | Stred terasy, otvorená cesta späť do siene |
 
 Staré uloženie `open` sa číta ako otvorená brána. Pri rozpracovanej hádanke sa ukladajú oba smery aj po nesprávnom otočení. Obnova začína na bezpečnej podlahe a obnovuje konečnú polohu pohyblivých dverí. Pri zablokovanom úložisku funguje návrat z pauzy len počas otvorenej hry.
 
-Nasledujúci navrhovaný stav je otvorený odtok do nádrže. Podmienka musí akceptovať aj už existujúcu pozíciu `lit`.
+Staré pozície `lit` sprístupnia koleso. Samotné natočenie zrkadiel ho neodomkne. Ukladá sa výsledok interakcie, nie rozpracovaná animácia stavidla. Návrat do siene neprepíše kontrolný bod na terase.
