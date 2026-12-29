@@ -16,7 +16,7 @@ import { PhysicsWorld } from '../physics/world.js?v=052';
 import { createCharacterRig } from '../player/animation.js?v=062mara3';
 import { TraversalSystem } from '../player/traversal.js?v=049';
 import { PlayerController } from '../player/controller.js?v=049';
-import { CameraController } from '../camera/controller.js?v=058';
+import { CameraController } from '../camera/controller.js?v=059';
 import { InputRouter } from '../input/router.js';
 import { WorldStreaming } from '../world/streaming.js?v=034';
 import { InteractionResolver } from '../world/interactions.js?v=049';
@@ -748,7 +748,7 @@ async function boot() {
           });
         }
 
-        camCtrl.update(dt, interpPos, { aimMode:preview&&world.bow.aiming, crouching: player.crouching, simTime });
+        camCtrl.update(dt, interpPos, { aimMode:preview&&world.bow.aiming, crouching: player.crouching, simTime, playerYaw: player.yaw, movementSpeed: player.getHorizontalSpeed(), traversalMode: traversal.mode });
         activeSector = world.update(dt, simTime, interpPos);
         // Match storm intensity to active campaign geometry (legacy valley vs A–H preview).
         if(preview){
