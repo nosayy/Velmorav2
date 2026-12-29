@@ -237,15 +237,15 @@ stave_draw = stave.shape_key_add(name="Draw")
 for index, vertex in enumerate(stave.data.vertices):
     y_factor = min(1.0, abs(vertex.co.y) / HALF_HEIGHT)
     weight = math.sin(math.pi * y_factor)
-    stave_draw.data[index].co.x += STAVE_FLEX * weight
+    stave_draw.data[index].co.z -= STAVE_FLEX * weight
 
 
 # Separate bowstring mesh. Its Draw key moves the center toward the archer.
 string_points = [
     (0.145, -HALF_HEIGHT, 0.028),
-    (0.235, -0.48, 0.028),
-    (0.275, 0.0, 0.028),
-    (0.235, 0.48, 0.028),
+    (0.145, -0.48, 0.028),
+    (0.145, 0.0, 0.028),
+    (0.145, 0.48, 0.028),
     (0.145, HALF_HEIGHT, 0.028),
 ]
 string_path = catmull_rom(string_points, 8)
@@ -265,7 +265,7 @@ string_draw = bow_string.shape_key_add(name="Draw")
 for index, vertex in enumerate(bow_string.data.vertices):
     fraction = string_fractions[index]
     pull = math.sin(math.pi * fraction)
-    string_draw.data[index].co.x -= STRING_DRAW * pull
+    string_draw.data[index].co.z -= STRING_DRAW * pull
 
 
 # Grip leather sleeve centered exactly on the asset origin.
