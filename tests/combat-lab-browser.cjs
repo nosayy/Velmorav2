@@ -51,7 +51,12 @@ const path=require('node:path');
       draw:lab.bowDraw,
       stave:lab.bowMeshes.stave.morphTargetInfluences[lab.bowMeshes.stave.morphTargetDictionary.Draw],
       string:lab.bowMeshes.string.morphTargetInfluences[lab.bowMeshes.string.morphTargetDictionary.Draw],
-      handError:lab.bowHandError
+      handError:lab.bowHandError,
+      leftHandError:lab.bowLeftHandError,
+      leftTarget:lab.bowLeftTarget,
+      leftHandPosition:lab.bowLeftHandPosition,
+      rightTarget:lab.bowRightTarget,
+      rightHandPosition:lab.bowRightHandPosition
     };
   });
   console.log('Mara bow draw diagnostic:',JSON.stringify(qa));
