@@ -288,7 +288,7 @@ Invitation flow target:
 - verify that a modified client cannot award itself damage, loot, XP or world progression.
 
 
-### 8.6 Save ownership and co-op progression — proposed default, awaiting owner approval
+### 8.6 Save ownership and co-op progression — OWNER-APPROVED
 
 **Campaign/world ownership**
 - The host selects one of their campaign save slots and owns that campaign's persistent world state.
@@ -310,9 +310,9 @@ Invitation flow target:
 - If a quest grants a unique key/story item required for the host world, it belongs to that world state; do not duplicate it as a transferable guest inventory item unless the quest design explicitly says so.
 
 **Save slots**
-- Provisional target: each player has two campaign slots; a host chooses one slot to host.
+- Owner-approved rule: each player has two campaign save slots; a host chooses one slot to host.
 - The guest's character progression is saved to their own player profile/character data, not into the host's campaign slot.
-- This is a proposed target model only. The existing prototype's two local positions and per-hero key structure must remain readable until a migration is implemented and tested.
+- Preserve the existing prototype's two local positions and per-hero key structure until a migration is implemented and tested.
 
 **Checkpoint and persistence**
 - Persist critical changes after accepted quest completion, boss defeat, major mechanism activation, inventory transaction and safe checkpoint.
@@ -526,7 +526,7 @@ Must be resolved before the master plan is final:
 6. Mara's bow design, ammunition types and skill progression.
 7. Factions, reputation and quest branching.
 8. Day/night and weather gameplay impact.
-9. Owner approval of proposed host-owned campaign / individually owned character progression and disconnect rules.
+9. Host-owned campaign/world state and individually owned player progression; two save slots per player (owner-approved).
 10. Select and validate a backend: Colyseus prototype versus Nakama or another service; hosting cost and operational ownership.
 11. Final save-slot semantics and cloud/local backup policy.
 12. Android packaging: Capacitor prototype acceptance versus custom native shell/PWA.
