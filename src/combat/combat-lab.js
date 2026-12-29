@@ -159,6 +159,12 @@ const input = new CombatTouchInput(document.getElementById('controls'), {
  }
 });
 input.setEnabled(true);
+window.__velmoraCombatLab.getMovementQA = () => ({
+  playerX, playerZ, moveX, moveY, moveSpeed,
+  playerDistance: state.playerDistance,
+  movePointer: input.movePointer,
+  inputEnabled: input.enabled
+});
 function updateHud(){
  $('hero-health').style.width=(state.health)+'%';
  $('resource').style.width=((hero==='mara'?state.arrows/12:state.stamina/100)*100)+'%';
