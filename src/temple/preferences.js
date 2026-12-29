@@ -9,7 +9,7 @@ export const profiles={
   extreme:{label:'Extrémna',  ratio:2,   pixels:3200000, shadow:2048, reflection:960, detail:true,  aa:true}
 };
 export const defaults={quality:(globalThis.navigator?.deviceMemory||8)<=4?'low':'high',
-  sensitivity:1,cameraShake:true,brightness:100,showFps:false,subtitleSize:'md',protagonist:'mara'};
+  sensitivity:1,cameraShake:true,cameraAutoCenter:true,brightness:100,showFps:false,subtitleSize:'md',protagonist:'mara'};
 export function read(key){
   try{return localStorage.getItem(key);}catch{return null;}
 }
@@ -23,6 +23,7 @@ export function load(){
   if(!Object.hasOwn(profiles,s.quality))s.quality=defaults.quality;
   if(!['sm','md','lg'].includes(s.subtitleSize))s.subtitleSize='md';
   if(s.protagonist!=='adam')s.protagonist='mara';
+  if(typeof s.cameraAutoCenter!=='boolean')s.cameraAutoCenter=true;
   s.sensitivity=Math.max(.4,Math.min(2.2,Number(s.sensitivity)||1));
   s.brightness=Math.max(70,Math.min(130,Number(s.brightness)||100));
   return s;
