@@ -22,7 +22,7 @@ jobs:
       - name: Install Blender
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender
+          sudo apt-get install -y blender python3-numpy
       - name: Run deterministic AI checks
         run: node tests/cryptbound-sentinel-checks.mjs
       - name: Build editable Blender scene, GLB and preview
