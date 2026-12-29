@@ -64,6 +64,10 @@ export function ridge({scene,assets,physics,player,cam,hero,rig,bow,a,b,onVictor
       console.error('Ridge encounter unavailable',error);
     }
   }
+  // Preload the Sentinel while the player explores the valley. Loading only
+  // after crossing z=-100 made the encounter miss its approach window on
+  // slower mobile devices and after camera/terrain traversal delays.
+  load();
   function clear(from,to,height=1.1){
     const dx=to.x-from.x,dy=to.y-from.y,dz=to.z-from.z;
     return !physics.castRay(from.x,from.y+height,from.z,dx,dy,dz,Math.hypot(dx,dy,dz)).hit;
