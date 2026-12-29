@@ -124,7 +124,10 @@ if (hero === 'mara') {
   weapon.name = 'Mara_Wooden_Bow';
   const hand = rig.bones.Bip01_L_Hand || rig.bones.Bip01_R_Hand || rig.bones.Bip01_Spine2;
   hand.add(weapon);
-  weapon.position.set(.015,.005,.045);
+  // The character rig is authored in centimeters (0.01 world scale).
+  // Counter-scale the prop so its 1.76 m Blender dimensions stay life-sized.
+  weapon.scale.setScalar(100);
+  weapon.position.set(1.5,.5,4.5);
   // Blender's Z-up scene is exported as glTF Y-up. Rotate the XZ bow plane
   // upright into Three.js XY, keeping the draw direction toward local +Z.
   weapon.rotation.set(-Math.PI / 2, 0, .08);
