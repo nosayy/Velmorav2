@@ -252,3 +252,82 @@ Tieto body sa nemajú potichu považovať za hotové rozhodnutia:
 7. Následne otestovať dva klienty na dvoch fyzických zariadeniach.
 
 **Pravidlo zmien:** každá fáza má mať vlastný malý commit, testy, aktualizovaný stav vývoja a jasný dôkaz, že predchádzajúca funkčnosť zostala zachovaná.
+
+
+## 14. Blender pipeline a päť grafických profilov
+
+### 14.1 Tvorba obsahu v Blenderi
+
+Väčšina 3D obsahu VELMORY sa bude modelovať a pripravovať v Blenderi. Platí to najmä pre:
+- postavy, oblečenie, zbrane a doplnky;
+- nepriateľov a zvieratá;
+- budovy, ruiny, interiéry a dungeonové prvky;
+- terénne objekty, vegetáciu a rekvizity;
+- rigy, kostry a animačné klipy.
+
+Blender bude zdrojový nástroj pre tvorbu a kontrolu aktív. Herný runtime nebude načítavať pracovné `.blend` súbory priamo. Exportované herné aktíva budú používať dohodnutý formát a exportné nastavenia; pre Three.js pipeline sa má ako prvá voľba overiť glTF/GLB.
+
+Každý asset má mať:
+- čistú topológiu a primeranú hustotu polygonov;
+- správnu mierku, orientáciu, pivot a názvy;
+- optimalizované UV a textúry;
+- zdieľané materiály, kde je to vhodné;
+- LOD varianty alebo možnosť automatického zjednodušenia pre vzdialené zobrazenie;
+- správne rigovanie a pomenované animačné klipy, ak ide o animovaný objekt;
+- kontrolu kolízií oddelenú od vizuálnej geometrie, ak detailná sieť nie je vhodná pre fyziku.
+
+Pracovné zdrojové súbory Blenderu sa majú verzovať oddelene od optimalizovaných exportov. Export musí byť opakovateľný a kontrolovaný, aby sa rovnaký asset dal znovu zostaviť bez ručných opráv v hre.
+
+### 14.2 Päť grafických profilov
+
+Hra má päť grafických profilov, ktoré už existujú v aktuálnom chrámovom nastavení:
+1. Low
+2. Medium
+3. High
+4. Ultra
+5. Extreme
+
+Tieto profily musia ovplyvňovať nielen tiene a efekty, ale aj geometriu a hustotu vykresľovaných detailov. Základným nástrojom bude LOD (Level of Detail), vzdialenostné prepínanie, frustum/occlusion culling a rozpočty pre geometriu.
+
+### 14.3 Geometria a trojuholníkové rozpočty
+
+Počet trojuholníkov nie je jediným ukazovateľom výkonu. Spolu s ním sa musia merať draw calls, materiály, veľkosť textúr, tiene, animované kosti, častice, fyzikálne kolízie, pamäť a čas GPU/CPU.
+
+Pre každý grafický profil sa zavedie samostatný rozpočet:
+- maximálny počet viditeľných trojuholníkov v typickej scéne;
+- maximálny počet trojuholníkov pre blízke postavy a nepriateľov;
+- limity pre vzdialené objekty a vegetáciu;
+- počet aktívnych tieňových svetiel a rozlíšenie tieňov;
+- rozpočty textúr, draw calls, častíc a animovaných objektov.
+
+Konkrétne číselné limity sa **nesmú odhadnúť naslepo**. Najprv sa zmerajú reprezentatívne scény na cieľových Android zariadeniach. Z nameraných výsledkov sa určia bezpečné limity pre každý profil a následne sa zaznamenajú do konfiguračných dát.
+
+Očakávané správanie profilov:
+- **Low:** najnižšie LOD, agresívnejšie zjednodušenie vzdialených objektov, obmedzené tiene a efekty;
+- **Medium:** vyvážené LOD a obmedzené dynamické tiene;
+- **High:** kvalitnejšie modely v strednej vzdialenosti a viac efektov;
+- **Ultra:** vysoké LOD na väčšiu vzdialenosť, kvalitnejšie tiene a efekty;
+- **Extreme:** najvyššia dostupná kvalita aktív, tieňov a efektov v rámci meraného rozpočtu zariadenia.
+
+Profil nesmie meniť herné pravidlá, hitboxy, kolízie ani výsledky súbojov. Zmena profilu môže meniť iba vizuálnu kvalitu a výkonové nastavenia.
+
+### 14.4 LOD pravidlá a konzistentnosť
+
+- Blízka postava používa plný model a potrebné animačné detaily.
+- So vzdialenosťou sa prepínajú ľahšie modely a zjednodušené materiály.
+- Veľmi vzdialené objekty môžu používať impostory alebo sa vôbec nevykresľovať, ak nie sú viditeľné.
+- LOD prepnutie nesmie meniť kolíznu geometriu ani polohu objektu.
+- Pri animovaných postavách sa LOD musí testovať s rigom, skinningom a všetkými dôležitými animáciami.
+- Všetkých päť profilov musí používať rovnaký herný stav a rovnaké sieťové dáta v CO-OP.
+
+### 14.5 Grafické a obsahové testy
+
+Pre každý profil sa otestuje tá istá reprezentatívna scéna:
+- detailná postava Mary s lukom a animačným cyklom;
+- Adam v boji;
+- skupina nepriateľov;
+- hustá vegetácia a vzdialený terén;
+- dungeon s dynamickými svetlami;
+- otvorený výhľad cez región.
+
+Zaznamenať treba FPS a 1 % low, čas CPU/GPU, počet vykreslených trojuholníkov, draw calls, pamäť textúr, celkovú pamäť a zahrievanie. Profily sa schvália až po testoch na skutočných zariadeniach.
