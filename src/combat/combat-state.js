@@ -46,7 +46,7 @@ export function createCombatState(hero = 'mara') {
     attackCooldown: 0,
     projectiles: [],
     enemy: { health: 60, attackPhase: 'ready', windup: 0 },
-    playerDistance: 99,
+    playerDistance: 0,
     defeated: false
   };
 }
