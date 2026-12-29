@@ -95,7 +95,7 @@ export class CameraController {
     // On the first crouch frame the smoothed pivot may still be inside a beam.
     const baseHeight=CONFIG.player.crouchHeight-CONFIG.camera.collisionRadius;
     if(this._curHeight>baseHeight){
-      this._pivot.y=targetPos.y+baseHeight;
+      this._pivot.y=this._followTarget.y+baseHeight;
       this._curHeight=baseHeight+sweepCameraDistance(this.physics,this._pivot,0,1,0,this._curHeight-baseHeight);
       this._pivot.y=this._followTarget.y+this._curHeight;
     }
