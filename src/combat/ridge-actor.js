@@ -115,7 +115,7 @@ export function ridgeBow(rig,bow){
     const rightError=right?(right.getWorldPosition(handPosition).distanceTo(stringTarget)):null;
     return {leftGripError:leftError,rightStringError:rightError};
   }
-  return {grip,draw,info:errors};
+  return {grip,draw,info:()=>({...errors(),drawMeshCount:drawMeshes.length})};
 }
 
 // A short field blade. Follow the animated hand in world units so the
