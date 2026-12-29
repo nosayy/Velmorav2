@@ -26,7 +26,7 @@ button,a{font:inherit;color:inherit;text-decoration:none;background:#10251fdd;bo
 #actions{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(2,minmax(70px,94px));gap:9px;pointer-events:auto}
 #actions button{background:#10251fdd;box-shadow:0 3px 14px #0006;touch-action:none}
 #actions button:active{background:#45614b}
-#aim{grid-column:1}#fire{grid-column:2}
+#aim{grid-column:1 / span 2;min-width:148px;min-height:66px;border-radius:22px;font-weight:800;letter-spacing:.03em;background:#6c4b2ddd;border-color:#e8c98a}#aim:active{background:#a8793e}#dodge{grid-column:2;min-width:78px}
 #message{position:fixed;z-index:4;left:50%;top:44%;transform:translate(-50%,-50%);text-align:center;background:#06120fe8;padding:14px 20px;border:1px solid #d5bd8777;border-radius:12px;max-width:85vw;pointer-events:none}
 #message[hidden]{display:none}
 #hero-switch{position:fixed;z-index:4;left:170px;bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:8px}
