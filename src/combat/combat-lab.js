@@ -7,6 +7,22 @@ import {
   beginHeavyAttack, releaseHeavyAttack, dodge, startEnemyAttack, stepCombat
 } from './combat-state.js';
 
+const BOW_KEYFRAMES = Object.freeze({
+  Bow_Idle: Object.freeze([[0,0],[0.4,0]]),
+  Bow_Draw: Object.freeze([[0,0],[0.12,0.12],[0.65,0.9],[0.9,1]]),
+  Bow_Hold: Object.freeze([[0,1],[0.4,1]]),
+  Bow_Release: Object.freeze([[0,1],[0.04,0.18],[0.10,0],[0.33,0]])
+});
+function sampleBowKeyframes(name, time) {
+  const keys=BOW_KEYFRAMES[name]||BOW_KEYFRAMES.Bow_Idle;
+  const t=THREE.MathUtils.clamp(time,keys[0][0],keys[keys.length-1][0]);
+  for(let i=1;i<keys.length;i++){
+    const [t1,v1]=keys[i], [t0,v0]=keys[i-1];
+    if(t<=t1)return THREE.MathUtils.lerp(v0,v1,(t-t0)/Math.max(1e-6,t1-t0));
+  }
+  return keys[keys.length-1][1];
+}
+
 const params = new URLSearchParams(location.search);
 const hero = params.get('hero') === 'adam' ? 'adam' : 'mara';
 const state = createCombatState(hero);
@@ -105,7 +121,7 @@ if (hero === 'mara') {
   weapon.rotation.z=-.2;
 }
 // Read-only QA handle used by the isolated Playwright combat-lab suite.
-window.__velmoraCombatLab = { hero, state, rig, weapon, bowMeshes };
+window.__velmoraCombatLab = { hero, state, rig, weapon, bowMeshes, bowAnimationClips: BOW_KEYFRAMES };
 const enemy = new THREE.Group(); enemy.position.copy(enemyStart); scene.add(enemy);
 const enemyMat = new THREE.MeshStandardMaterial({color:0x70463a,roughness:.9});
 const enemyBody = new THREE.Mesh(new THREE.CapsuleGeometry(.48,.85,5,10),enemyMat);
@@ -222,15 +238,20 @@ function frame(now){
    y: 0, groundY: 0
  });
  if(hero==='mara'){
-   const releaseProgress=state.animationAction==='release'
-     ? THREE.MathUtils.clamp(1-state.animationActionTime/.33,0,1) : 0;
-   const draw=state.aiming
-     ? THREE.MathUtils.clamp(state.bowDraw/.9,0,1)
-     : state.animationAction==='release'
-       ? state.releaseDraw*Math.max(0,1-releaseProgress*12) : 0;
+   let draw=0;
+   if(state.animationAction==='release'){
+     bowState='Bow_Release';
+     const elapsed=THREE.MathUtils.clamp(.33-state.animationActionTime,0,.33);
+     draw=state.releaseDraw*sampleBowKeyframes('Bow_Release',elapsed);
+   }else if(state.aiming){
+     const elapsed=THREE.MathUtils.clamp(state.bowDraw,0,.9);
+     bowState=elapsed>=.9?'Bow_Hold':'Bow_Draw';
+     draw=sampleBowKeyframes(bowState==='Bow_Hold'?'Bow_Hold':'Bow_Draw',elapsed);
+   }else{
+     bowState='Bow_Idle';
+     draw=sampleBowKeyframes('Bow_Idle',0);
+   }
    for(const item of bowDrawMorphs)item.mesh.morphTargetInfluences[item.index]=draw;
-   bowState=state.animationAction==='release'?'Bow_Release'
-     : state.aiming?(draw>=.995?'Bow_Hold':'Bow_Draw'):'Bow_Idle';
    weapon.updateMatrixWorld(true);
    const rightHand=rig.bones.Bip01_R_Hand;
    const rightForearm=rig.bones.Bip01_R_Forearm||rig.bones.Bip01_R_LowerArm;
