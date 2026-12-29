@@ -13,7 +13,7 @@ if(root){
  root.querySelectorAll('[data-continue]').forEach(b=>b.addEventListener('click',()=>start(false)));
  root.querySelectorAll('[data-new]').forEach(b=>b.addEventListener('click',()=>{try{localStorage.removeItem('velmora.eclipse.'+activeSlot()+'.mara')}catch{}start(true)}));
  root.querySelectorAll('[data-slot]').forEach(b=>b.addEventListener('click',()=>{localStorage.setItem('velmora.active-slot',b.dataset.slot);root.querySelectorAll('[data-slot]').forEach(x=>x.classList.toggle('selected',x===b));refreshContinue()}));
- const refreshContinue=()=>{let found=false;try{found=localStorage.getItem('velmora.eclipse.'+activeSlot()+'.mara')==='open'}catch{}const b=document.querySelector('#menu-continue');if(b){b.disabled=!found;b.title=found?'Pokračovať v katakombách':'V tejto pozícii zatiaľ nie je postup'}};
+ const refreshContinue=()=>{let found=false;try{const saved=localStorage.getItem('velmora.eclipse.'+activeSlot()+'.mara');if(saved==='open')found=true;else if(saved){const data=JSON.parse(saved);found=!!data&&Number.isFinite(data.x)&&Number.isFinite(data.y)&&Number.isFinite(data.z)}}catch{}const b=document.querySelector('#menu-continue');if(b){b.disabled=!found;b.title=found?'Pokračovať od uloženého kontrolného bodu':'V tejto pozícii zatiaľ nie je postup'}};
  root.querySelectorAll('[data-slot]').forEach(b=>b.classList.toggle('selected',b.dataset.slot===activeSlot()));
  const sensitivity=document.querySelector('#setting-sensitivity'),quality=document.querySelector('#setting-quality'),shake=document.querySelector('#setting-shake');
  if(sensitivity)sensitivity.value=settings.sensitivity;
