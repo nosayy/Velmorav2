@@ -31,13 +31,15 @@ The catacomb section is an existing opening/prototype, not the limit of the inte
 - [x] Inventory 46 root Markdown files and create `DOCUMENTATION-MIGRATION-MAP.md` with proposed disposition for each.
 - [x] Assemble `MASTER-PLAN-WORKING-DRAFT.md` from owner-confirmed direction and repository evidence; clearly label proposals and open decisions.
 - [ ] Review and approve/revise the working draft with the project owner.
-- [ ] Add dated AAA research references and resolve major architecture/product decisions.
+- [x] Add an initial dated technical comparison for Android packaging/rendering and two-player backend options; keep choices provisional.
+- [ ] Prototype Capacitor packaging and benchmark on physical Android devices.
+- [ ] Compare Colyseus and Nakama using a two-device co-op vertical slice; choose backend only after tests.
 - [ ] Create and review `VELMORA_V2_MASTER_GAME_PLAN.md`.
 - [ ] Archive or remove superseded planning documents after checking references.
 - [ ] Verify documentation links and branch CI.
 
 ## Current next task
-Review `MASTER-PLAN-WORKING-DRAFT.md`, especially proposed story/world content and the open-decision register. Next, research and resolve mobile packaging/rendering, co-op authority/save ownership and first-release scope. Do not mark the draft final or delete legacy documents yet. Separate approved owner decisions, proposed design, existing implementation and verified test evidence. Do not copy stale catacombs-only scope statements into the master plan.
+Review the technical recommendations in `MASTER-PLAN-WORKING-DRAFT.md`. Next build a disposable Capacitor wrapper benchmark and a minimal Colyseus-vs-Nakama co-op spike; do not change production runtime or select a permanent backend until physical-device and network tests exist. Do not mark the draft final or delete legacy documents yet. Separate approved owner decisions, proposed design, existing implementation and verified test evidence. Do not copy stale catacombs-only scope statements into the master plan.
 
 ## Important constraints
 - Do not claim Android release readiness, sustained performance or working two-device co-op without real evidence.
