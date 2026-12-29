@@ -8,7 +8,7 @@ const path=require('node:path');
   page.setDefaultTimeout(90000);
   const errors=[];
   page.on('console',m=>{if(m.type()==='error'){errors.push(m.text());console.error(m.text());}});
-  page.on('pageerror',err=>{errors.push(err.message);console.error(err.message);});
+  page.on('pageerror',err=>{errors.push(err.stack||err.message);console.error(err.stack||err.message);});
   if(process.env.VELMORA_TEST_DEPS)await page.route('https://cdn.jsdelivr.net/npm/**',r=>{
    const f=new URL(r.request().url()).pathname.replace(/^\/npm\//,'').replace(/@[0-9.]+\//,'/');
    assert.match(f,/^(three|jolt-physics)\/[\w./-]+$/);
