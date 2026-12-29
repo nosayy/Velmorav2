@@ -40,8 +40,12 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
   const rig=await createCharacterRig(assets,hero);
   const slot=Math.max(1,Math.min(2,Number(params.get('slot'))||1));
   const key='velmora.eclipse.'+slot+'.'+hero;
+  const freshStart=!menuMode&&params.has('new');
   let checkpoint=false;
-  try{checkpoint=localStorage.getItem(key)==='open';}catch{}
+  try{
+    if(freshStart)localStorage.removeItem(key);
+    else checkpoint=localStorage.getItem(key)==='open';
+  }catch{}
   const events=new EventBus(),travel=new TraversalSystem(physics,events);
   function spawn(){
     const z=menuMode?7.4:-18;
