@@ -54,3 +54,7 @@ These are prototype values, not final balance. The attack is deliberately dodgea
 ## Integration gates
 
 Before main-game integration: verify the Blender GLB imports through `AssetManager`; inspect all clips on the actual skeleton; add authored collision capsules and weapon hit volume; connect navigation/perception; validate player damage against physics; add death/loot events; and test on a physical Android device. Co-op enemy decisions must later be authoritative on the host/server so both clients observe the same attacks and damage events.
+
+
+## GPT-6.3 handoff and scope
+Use `GPT-6.3-IMPLEMENTATION-HANDOFF.md` and `PROJECT_STATUS.md` as the entry point. This file is a domain-specific reference; open it only when the current implementation task needs it. The master plan owns cross-domain direction, while this file preserves the detail for its own domain. Do not treat this document as proof that its proposed system is integrated or verified. Inspect current source/assets/tests, preserve working behaviour, implement the smallest relevant increment, and record only real test evidence. Do not reread unrelated plans or repeat completed research.
