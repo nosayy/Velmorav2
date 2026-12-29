@@ -1,31 +1,26 @@
-# VELMORA
+# VELMORA V2
 
-**Aktuálny smer: Katakomby.**
+VELMORA V2 is a story-driven 3D open-world action RPG viewed from a third-person perspective. Android is the primary target. The intended game supports both solo play and online co-op for two players, with Mara Voss and Adam Kováč as the playable protagonists.
 
-VELMORA je 3D dobrodružná hra z pohľadu tretej osoby. Aktuálna verzia sa sústreďuje výhradne na katakomby. Nová hra začína na brehu pri vodopáde. Cesta k Bráne zatmenia vedie cez brod pod skalným oblúkom.
+## Current repository state
 
-Po získaní Oka sovy cesta pokračuje do **Siene lúčov**. V hlavnom menu aj v pauze sú dostupné nastavenia grafiky vrátane piatich profilov, jasu a zobrazenia FPS. Podrobnosti o pokračovaní sú v [pláne rozšírenia](IMPLEMENTATION-PLAN.md).
+The repository contains an existing playable prototype and reusable technical foundations, including the catacomb opening, character assets and rigs, animation work, Jolt physics, movement, camera and touch controls.
 
-## Čo zachovávame
-- Katakomby a ich existujúce prostredie.
-- Postavy Mara a Adam vrátane modelov, rigov a animácií.
-- Jolt fyziku, pohyb, kameru, skok, prikrčenie a dotykové ovládanie.
-- Mechaniky katakomb: Bránu zatmenia, pečať, slnečný/mesačný mechanizmus, vodu, vlny a Oko sovy.
+The catacomb prototype is a starting segment and a source of reusable work. It is **not** the complete target world. Open-world systems, full RPG progression, production Android packaging and two-player online co-op must not be described as complete unless implementation and tests prove that status.
 
-## Čo už nie je aktuálny smer
-Stará kampaň, tábor, píla, lom, staré expedičné úlohy a starý systém progresie.
+## Development instructions
 
-## Spustenie
-GitHub Pages používa `index.html`, ktorý presmeruje na `temple.html?menu=1`. Priamy vstup do prototypu je `temple.html`.
+- `AGENTS.md` — primary development rules and source-of-truth policy.
+- `GEMINI.md` — concise instructions for Gemini-based agents.
+- `VELMORA_V2_MASTER_GAME_PLAN.md` — the planned authoritative game and technical specification; it is still being prepared.
+- `PROJECT_STATUS.md` — planned short status file for the current task and next step.
+- `DECISIONS_LOG.md` — planned record of approved decisions.
+- `TEST_RESULTS.md` — planned record of tests actually executed and their results.
 
-## Dokumentácia
-- [GDD.md](GDD.md) — aktuálny herný dizajn.
-- [WORLD.md](WORLD.md) — katakombový svet.
-- [CHAPTERS.md](CHAPTERS.md) — aktuálna sekvencia.
-- [IMPLEMENTATION-PLAN.md](IMPLEMENTATION-PLAN.md) — poradie implementácie.
-- [ROADMAP.md](ROADMAP.md) — plán vývoja.
-- [CHARACTERS.md](CHARACTERS.md) — postavy.
-- [TESTING.md](TESTING.md) — testovací plán.
-- [ARCHITECTURE.md](ARCHITECTURE.md) — technická architektúra.
+Until the master plan is completed, older documents such as `GDD.md`, `WORLD.md`, `CHAPTERS.md`, `ROADMAP.md` and `IMPLEMENTATION-PLAN.md` are legacy snapshots or technical references. They must not override the VELMORA V2 direction in `AGENTS.md`. Preserve useful implementation facts until they have been safely consolidated.
 
-Dokumenty s dátumom starších auditov sú historické záznamy, nie platný plán novej hry.
+## Running the current prototype
+
+GitHub Pages uses `index.html`, which redirects to `temple.html?menu=1`. The direct prototype entry point is `temple.html`.
+
+Do not treat browser availability, CI success or a prototype scene as proof of Android release readiness, sustained mobile performance or working online co-op. Record the exact tests and devices used.
