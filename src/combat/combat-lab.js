@@ -107,6 +107,7 @@ scene.add(rig.root, rig.contactShadow);
 // Production weapon asset: Mara's separately generated Blender bow.
 let weapon;
 let bowDesiredLocalQ = null;
+let nockedArrow = null;
 let bowMeshes = { stave: null, string: null };
 let bowDrawMorphs = [];
 let bowState = 'Bow_Idle';
@@ -151,6 +152,26 @@ if (hero === 'mara') {
   if (!bowMeshes.stave || !bowMeshes.string || bowDrawMorphs.length !== 2) {
     throw new Error('Mara bow GLB is missing Bow_Stave/Bow_String Draw morph targets.');
   }
+  nockedArrow=new THREE.Group();
+  nockedArrow.name='Mara_Nocked_Arrow';
+  const arrowWood=new THREE.MeshStandardMaterial({color:0x76502e,roughness:.78});
+  const arrowSteel=new THREE.MeshStandardMaterial({color:0xb9a77d,metalness:.62,roughness:.34});
+  const arrowFeather=new THREE.MeshStandardMaterial({color:0x873a32,roughness:.8});
+  const arrowShaft=new THREE.Mesh(new THREE.CylinderGeometry(.007,.007,.88,7),arrowWood);
+  arrowShaft.position.y=.44;
+  nockedArrow.add(arrowShaft);
+  const arrowHead=new THREE.Mesh(new THREE.ConeGeometry(.022,.12,7),arrowSteel);
+  arrowHead.position.y=.94;
+  nockedArrow.add(arrowHead);
+  for(let featherIndex=0;featherIndex<3;featherIndex++){
+    const feather=new THREE.Mesh(new THREE.BoxGeometry(.012,.14,.004),arrowFeather);
+    feather.position.set(Math.cos(featherIndex*Math.PI*2/3)*.014,.09,Math.sin(featherIndex*Math.PI*2/3)*.014);
+    feather.rotation.y=featherIndex*Math.PI*2/3;
+    nockedArrow.add(feather);
+  }
+  nockedArrow.position.set(.145,.028,0);
+  nockedArrow.visible=false;
+  weapon.add(nockedArrow);
 } else {
   weapon = new THREE.Group();
   const blade = new THREE.Mesh(new THREE.BoxGeometry(.075,.78,.045), metalMat);
@@ -163,7 +184,7 @@ if (hero === 'mara') {
   weapon.rotation.z=-.2;
 }
 // Read-only QA handle used by the isolated Playwright combat-lab suite.
-window.__velmoraCombatLab = { hero, state, rig, weapon, bowMeshes, bowAnimationClips: BOW_KEYFRAMES };
+window.__velmoraCombatLab = { hero, state, rig, weapon, bowMeshes, nockedArrow, bowAnimationClips: BOW_KEYFRAMES };
 const enemy = new THREE.Group(); enemy.position.copy(enemyStart); scene.add(enemy);
 const enemyMat = new THREE.MeshStandardMaterial({color:0x70463a,roughness:.9});
 const enemyBody = new THREE.Mesh(new THREE.CapsuleGeometry(.48,.85,5,10),enemyMat);
@@ -280,6 +301,11 @@ function frame(now){
        new THREE.MeshStandardMaterial({color:0xb8a17a,metalness:.62,roughness:.34}));
      head.rotation.x=Math.PI/2;head.position.z=.405;arrow.add(head);
      const start=new THREE.Vector3(playerX,1.35,playerZ-.15);
+     if(hero==='mara'&&nockedArrow){
+       rig.root.updateMatrixWorld(true);
+       weapon.updateMatrixWorld(true);
+       nockedArrow.getWorldPosition(start);
+     }
      const target=new THREE.Vector3(enemy.position.x,1.35,enemy.position.z);
      arrow.position.copy(start);scene.add(arrow);
      projectileMeshes.set(projectile,{mesh:arrow,start,target});
@@ -312,6 +338,8 @@ function frame(now){
      draw=sampleBowKeyframes('Bow_Idle',0);
    }
    for(const item of bowDrawMorphs)item.mesh.morphTargetInfluences[item.index]=draw;
+   nockedArrow.position.y=.028-.24*draw;
+   nockedArrow.visible=state.aiming&&state.arrows>0&&draw>.05&&state.animationAction!=='release';
    const leftHand=rig.bones.Bip01_L_Hand;
    const leftForearm=rig.bones.Bip01_L_Forearm||rig.bones.Bip01_L_LowerArm;
    const leftUpperArm=rig.bones.Bip01_L_UpperArm||rig.bones.Bip01_L_Arm;
@@ -343,6 +371,7 @@ function frame(now){
    }else{bowHandError=null;bowRightTarget=null;bowRightHandPosition=null;}
    window.__velmoraCombatLab.bowState=bowState;
    window.__velmoraCombatLab.bowDraw=draw;
+   window.__velmoraCombatLab.nockedArrowVisible=nockedArrow.visible;
    window.__velmoraCombatLab.bowHandError=bowHandError;
    window.__velmoraCombatLab.bowLeftHandError=bowLeftHandError;
    window.__velmoraCombatLab.bowLeftTarget=bowLeftTarget;
