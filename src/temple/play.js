@@ -6,7 +6,7 @@ import {PlayerController} from '../player/controller.js';
 import {TraversalSystem} from '../player/traversal.js';
 import {CameraController} from '../camera/controller.js?v=waterfall-3';
 import {InputRouter} from '../input/router.js';
-import {ridge} from '../combat/ridge.js?v=mara-arrow-detail-1';
+import {ridge} from '../combat/ridge.js?v=mara-bow-morph-qa-3';
 import {journal} from './journal.js';
 import {rewardKey,atSite} from './survey.js';
 import {read,slotKey,checkpointAt,activeSlot,save,write} from './preferences.js';
