@@ -26,11 +26,17 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
     maraBow.name='Mara_Wooden_Bow';
     const hand=rig.bones.Bip01_L_Hand||rig.bones.Bip01_R_Hand||rig.bones.Bip01_Spine2;
     hand.add(maraBow);
-    // The character rig is authored in centimeters (0.01 world scale).
-    // Counter-scale the prop so its 1.76 m Blender dimensions stay life-sized.
-    maraBow.scale.setScalar(100);
-    maraBow.position.set(1.5,.5,4.5);
-    maraBow.rotation.set(-Math.PI/2,0,.08);
+    // Convert the life-sized GLB to the rig's centimeter-scaled hand space.
+    rig.root.updateMatrixWorld(true);
+    const rootQ=rig.root.getWorldQuaternion(new T.Quaternion());
+    const handQ=hand.getWorldQuaternion(new T.Quaternion());
+    const desiredLocalQ=new T.Quaternion().setFromEuler(new T.Euler(Math.PI/2,0,.08));
+    maraBow.quaternion.copy(handQ.invert().multiply(rootQ.clone().multiply(desiredLocalQ)));
+    const handScale=hand.getWorldScale(new T.Vector3());
+    maraBow.scale.setScalar(1/Math.max(1e-6,handScale.x));
+    const gripOffset=new T.Vector3(.015,.005,.045).applyQuaternion(rootQ);
+    const gripWorld=hand.getWorldPosition(new T.Vector3()).add(gripOffset);
+    maraBow.position.copy(hand.worldToLocal(gripWorld));
     maraBow.traverse(obj=>{
       if(obj.isMesh){obj.castShadow=true;obj.receiveShadow=true;}
     });
