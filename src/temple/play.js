@@ -30,8 +30,8 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
     rig.root.updateMatrixWorld(true);
     const modelQ=(rig.model||rig.root).getWorldQuaternion(new T.Quaternion());
     const handQ=hand.getWorldQuaternion(new T.Quaternion());
-    const desiredLocalQ=new T.Quaternion().setFromEuler(new T.Euler(Math.PI/2,0,.08));
-    maraBow.quaternion.copy(handQ.invert().multiply(modelQ.clone().multiply(desiredLocalQ)));
+    const bowDesiredLocalQ=new T.Quaternion().setFromEuler(new T.Euler(Math.PI/2,0,.08));
+    maraBow.quaternion.copy(handQ.invert().multiply(modelQ.clone().multiply(bowDesiredLocalQ)));
     const handScale=hand.getWorldScale(new T.Vector3());
     maraBow.scale.setScalar(1/Math.max(1e-6,handScale.x));
     const gripOffset=new T.Vector3(.015,.005,.045).applyQuaternion(modelQ);
@@ -206,6 +206,14 @@ export async function createGame({scene,renderer,canvas,camera,physics,door,para
     rig.update(fixed,{horizontalSpeed:player.getHorizontalSpeed(),verticalSpeed:player.vel.y,
       grounded:player.grounded,crouching:player.crouching,mode:travel.mode,turnBank:player.turnBank,
       wading:p.y<-.18,action:collect?'collect':hurt?'hurt':null,y:p.y,groundY:player.groundY});
+    if(maraBow){
+      rig.root.updateMatrixWorld(true);
+      const hand=rig.bones.Bip01_L_Hand||rig.bones.Bip01_R_Hand||rig.bones.Bip01_Spine2;
+      const modelQ=(rig.model||rig.root).getWorldQuaternion(new T.Quaternion());
+      const handQ=hand.getWorldQuaternion(new T.Quaternion());
+      const desiredLocalQ=new T.Quaternion().setFromEuler(new T.Euler(Math.PI/2,0,.08));
+      maraBow.quaternion.copy(handQ.invert().multiply(modelQ.multiply(desiredLocalQ)));
+    }
     if(p.y<-.32)cam.pitch=Math.max(.095,cam.pitch);
     cam.update(fixed,p,{crouching:player.crouching,simTime:timer});
     if(ending)pause(true);
