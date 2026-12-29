@@ -29,8 +29,17 @@ export function ridgeActor(scene,asset){
   const arrow=new T.Group();
   const shaft=new T.Mesh(new T.CylinderGeometry(.019,.019,.78,6),new T.MeshBasicMaterial({color:0xffdb8b}));
   shaft.rotation.x=Math.PI/2;arrow.add(shaft);
-  const tip=new T.Mesh(new T.ConeGeometry(.053,.17,6),new T.MeshBasicMaterial({color:0xfff3d9}));
+  const tip=new T.Mesh(new T.ConeGeometry(.053,.17,6),new T.MeshStandardMaterial({color:0xc9d2d0,metalness:.62,roughness:.3}));
   tip.rotation.x=Math.PI/2;tip.position.z=.45;arrow.add(tip);
+  const fletchMat=new T.MeshStandardMaterial({color:0x9b5938,roughness:.78,side:T.DoubleSide});
+  for(let i=0;i<3;i++){
+    const feather=new T.Mesh(new T.BoxGeometry(.012,.055,.14),fletchMat);
+    feather.position.z=-.31;
+    feather.rotation.z=i*Math.PI*2/3;
+    arrow.add(feather);
+  }
+  const nock=new T.Mesh(new T.TorusGeometry(.023,.006,5,12),new T.MeshStandardMaterial({color:0xd9c69a,roughness:.6}));
+  nock.position.z=-.405;arrow.add(nock);
   scene.add(root,arrow);arrow.visible=false;
   let previous=null;
   function animate(name,dt,enemy){
