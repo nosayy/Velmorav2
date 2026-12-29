@@ -64,4 +64,13 @@ lethal.enemy.health = 14;
 assert.equal(lightAttack(lethal), true);
 assert.equal(lethal.defeated, true);
 assert.equal(lightAttack(lethal), false);
+
+const defeatedPlayer = createCombatState('adam');
+defeatedPlayer.health = 20;
+assert.equal(startEnemyAttack(defeatedPlayer), true);
+advance(defeatedPlayer, COMBAT_TUNING.enemyWindupSeconds);
+assert.equal(defeatedPlayer.health, 0);
+assert.equal(defeatedPlayer.downed, true);
+assert.equal(lightAttack(defeatedPlayer), false, 'downed player cannot attack');
+assert.equal(dodge(defeatedPlayer), false, 'downed player cannot dodge');
 console.log('Combat state checks passed.');
