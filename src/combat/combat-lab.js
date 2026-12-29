@@ -47,7 +47,7 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x10231d);
 scene.fog = new THREE.Fog(0x10231d, 12, 30);
 const camera = new THREE.PerspectiveCamera(48, innerWidth/innerHeight, .1, 80);
-let yaw = 0, pitch = .18, radius = 8;
+let yaw = 0, pitch = .18, radius = 8, aimBlend = 0;
 let playerX = 0, playerZ = 2.0, moveX = 0, moveY = 0, moveSpeed = 0;
 let dodgeX = 0, dodgeZ = 0;
 const enemyStart = new THREE.Vector3(0, 0, -3.3);
@@ -250,10 +250,17 @@ function updateHud(){
    : 'ADAM · '+Math.round(state.stamina)+' STAMINY · '+(state.heavyCharging?'NABÍJANIE':'');
 }
 function updateCamera(){
- const target=new THREE.Vector3(playerX,1.05,playerZ-.3);
+ const target=new THREE.Vector3(playerX,1.42,playerZ-.12);
  const cp=Math.cos(pitch);
- camera.position.set(target.x+Math.sin(yaw)*cp*radius,target.y+Math.sin(pitch)*radius,target.z+Math.cos(yaw)*cp*radius);
- camera.lookAt(target);
+ const distance=THREE.MathUtils.lerp(8,4.85,aimBlend);
+ const shoulder=THREE.MathUtils.lerp(0,.48,aimBlend);
+ const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
+ target.addScaledVector(right,shoulder);
+ camera.position.set(target.x+Math.sin(yaw)*cp*distance,target.y+Math.sin(pitch)*distance,target.z+Math.cos(yaw)*cp*distance);
+ const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
+ camera.lookAt(target.clone().addScaledVector(forward,5));
+ const nextFov=THREE.MathUtils.lerp(48,42,aimBlend);
+ if(Math.abs(camera.fov-nextFov)>.05){camera.fov=nextFov;camera.updateProjectionMatrix();}
 }
 let last=performance.now();
 function frame(now){
@@ -307,15 +314,23 @@ function frame(now){
        weapon.updateMatrixWorld(true);
        nockedArrow.getWorldPosition(start);
      }
-     const target=new THREE.Vector3(enemy.position.x,1.35,enemy.position.z);
+     const aimDirection=camera.getWorldDirection(new THREE.Vector3()).normalize();
+     const enemyCenter=new THREE.Vector3(enemy.position.x,1.35,enemy.position.z);
+     const toEnemy=enemyCenter.clone().sub(start);
+     const along=toEnemy.dot(aimDirection);
+     const closest=start.clone().addScaledVector(aimDirection,Math.max(0,along));
+     const hit=along>0 && closest.distanceTo(enemyCenter)<=.76;
+     const target=start.clone().addScaledVector(aimDirection,hit?along:18);
+     projectile.hit=hit;
      arrow.position.copy(start);scene.add(arrow);
-     projectileMeshes.set(projectile,{mesh:arrow,start,target});
+     projectileMeshes.set(projectile,{mesh:arrow,start,target,hit});
    }
  }
  if(state.defeated)message('Nepriateľ porazený! Skús druhú postavu.',true);
  else if(state.health<=0)message('Hrdina padol. Obnov stránku a skús to znova.',true);
  rig.root.position.set(playerX, 0, playerZ);
- if(moveSpeed>.1)rig.root.rotation.y=Math.atan2(dx,dz);
+ if(state.aiming){rig.root.rotation.y=Math.atan2(-Math.sin(yaw),-Math.cos(yaw));}
+ else if(moveSpeed>.1)rig.root.rotation.y=Math.atan2(dx,dz);
  else if(state.dodgeTime>0)rig.root.rotation.y=Math.atan2(dodgeX,dodgeZ);
  const aimingPose = hero === 'mara' ? state.aiming : state.heavyCharging;
  rig.update(dt, {
@@ -383,6 +398,8 @@ function frame(now){
  if(state.dodgeTime>0) rig.root.rotation.y += .10;
  if(hero==='mara') weapon.rotation.z = state.aiming ? -.04-(state.bowDraw/.9)*.1 : .08;
  else weapon.rotation.z = state.heavyCharging ? -.48 : -.2;
+ aimBlend=THREE.MathUtils.damp(aimBlend,state.aiming?1:0,7,dt);
+ window.__velmoraCombatLab.aimCamera={blend:aimBlend,distance:THREE.MathUtils.lerp(8,4.85,aimBlend),fov:camera.fov};
  updateCamera();updateHud();renderer.render(scene,camera);
  requestAnimationFrame(frame);
 }
