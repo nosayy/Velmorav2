@@ -17,7 +17,7 @@ Serve the repository over HTTP (ES modules and CDN imports require a web server)
 
 The lab now loads Mara and Adam through the same `AssetManager`, `createCharacterRig`, expedition outfit and retargeted animation pipeline as the temple game. This replaces the original primitive hero mannequins with the repository's actual skinned character rigs.
 
-The bow and sword attached to the hand bones are still temporary geometry proxies, not the final Blender weapon assets. Mara's current aiming pose reuses the rig's existing aiming blend; it is not yet the final authored bow-draw animation.
+The bow and sword attached to the hand bones are still temporary geometry proxies, not the final Blender weapon assets. The lab now drives the existing authored pose library for Mara's aim/draw/release sequence and Adam's strike, plus the roll dodge and downed state. These are the current project pose clips sampled onto the production rigs; they are not yet new Blender-authored weapon-specific animations.
 
 ## Scope and limitations
 
