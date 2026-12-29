@@ -126,13 +126,13 @@ if (hero === 'mara') {
   hand.add(weapon);
   // Match the GLB to the hand's rest orientation and preserve its 1.76 m size.
   rig.root.updateMatrixWorld(true);
-  const rootQ=rig.root.getWorldQuaternion(new THREE.Quaternion());
+  const modelQ=(rig.model||rig.root).getWorldQuaternion(new THREE.Quaternion());
   const handQ=hand.getWorldQuaternion(new THREE.Quaternion());
   const desiredLocalQ=new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI/2,0,.08));
-  weapon.quaternion.copy(handQ.invert().multiply(rootQ.clone().multiply(desiredLocalQ)));
+  weapon.quaternion.copy(handQ.invert().multiply(modelQ.clone().multiply(desiredLocalQ)));
   const handScale=hand.getWorldScale(new THREE.Vector3());
   weapon.scale.setScalar(1/Math.max(1e-6,handScale.x));
-  const gripOffset=new THREE.Vector3(.015,.005,.045).applyQuaternion(rootQ);
+  const gripOffset=new THREE.Vector3(.015,.005,.045).applyQuaternion(modelQ);
   const gripWorld=hand.getWorldPosition(new THREE.Vector3()).add(gripOffset);
   weapon.position.copy(hand.worldToLocal(gripWorld));
   weapon.traverse((obj) => {
