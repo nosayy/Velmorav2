@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {createCombatState,stepCombat,COMBAT_TUNING as rules,beginAim,cancelAim,fireArrow,
+import {createCombatState,stepCombat,COMBAT_TUNING as rules,beginAim,cancelAim,fireArrow,bowMorphValue,
   beginHeavyAttack,releaseHeavyAttack,lightAttack,dodge} from './combat-state.js';
 import {createCryptboundSentinel,stepCryptboundSentinel,damageCryptboundSentinel,
   SENTINEL_TUNING as tuning} from '../enemies/cryptbound-sentinel.js';
@@ -256,7 +256,7 @@ export function ridge({scene,assets,physics,player,cam,hero,rig,bow,a,b,onVictor
     drawBow(){
       if(!active||!drawRig)return;
       if(!flight)actor.arrow.visible=false;
-      drawRig.draw(state.aiming?state.bowDraw/rules.bowDrawSeconds:0,flight?null:actor.arrow);
+      drawRig.draw(bowMorphValue(state),flight?null:actor.arrow);
     },
     get animation(){return active?{aiming:state.aiming||state.heavyCharging,bowDraw:state.bowDraw/rules.bowDrawSeconds,
       action:state.animationAction,actionTime:state.animationActionTime}:{};},
